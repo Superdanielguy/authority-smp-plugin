@@ -22,7 +22,7 @@ skyUltimate, life, corruption, scythe, shrineTiers). These notes are the convent
 
 ## Status
 Done: authorityMain (Core), scythe, shrineTiers (Shrine), wrath (Wrath + WrathMenu), wrathUltimate (WrathUlt), heat (Heat + HeatMenu), sky + skyUltimate (Sky, SkyUlt, SkyMenu), life (Life, LifeBriar, LifeMenu), corruption (Corruption, CorruptionMenu).
-Next: data migration from Skript (variables.csv).
+Data migration: migration/authorityExport.sk + core/Migrate.java.
 replace the stub in auth/<Name>.java, register listeners in AuthorityPlugin). Then: data migration from Skript.
 
 ## Skript semantics that matter

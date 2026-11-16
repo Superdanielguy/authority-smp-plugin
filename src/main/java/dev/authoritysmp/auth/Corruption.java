@@ -179,6 +179,11 @@ public final class Corruption implements Listener {
             for (Player o : Bukkit.getOnlinePlayers()) if (Vars.has("-ability..cyst::" + u(p) + "::" + u(o))) c++;
             Txt.send(p, "&7Parasites out: &f" + n + " &7| Cysts: &f" + c + " &7| Elixir: &f" + Txt.of(Vars.get("elixir::" + u(p))));
         }, null);
+        Cmd.register("authimport", List.of(), true, (s, a) -> {
+            int n = Migrate.run(s);
+            if (n < 0) Txt.send(s, "&cNo export found at plugins/Skript/logs/authority-export.log");
+            else Vars.save(new java.io.File(pl().getDataFolder(), "variables.yml"));
+        }, null);
     }
 
     public static void disable() {

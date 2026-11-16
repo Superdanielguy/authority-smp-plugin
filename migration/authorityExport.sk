@@ -1,0 +1,53 @@
+# Authority SMP - one-time data export for the Java plugin
+# 1. Put this file in plugins/Skript/scripts next to the old scripts and run /sk reload authorityExport
+# 2. Run /authexport (op) once
+# 3. It writes plugins/Skript/logs/authority-export.log
+# 4. Remove the old scripts, install AuthoritySMP.jar and restart: the plugin reads that file on startup
+
+command /authexport:
+	permission: op
+	trigger:
+		set {_n} to 0
+		loop {authority::*}:
+			authExpPlayer(loop-index)
+			add 1 to {_n}
+		loop {elixir::*}:
+			{authority::%loop-index%} is not set
+			authExpPlayer(loop-index)
+			add 1 to {_n}
+		authExpNum("shrine.cooldown", {shrine.cooldown})
+		authExpNum("shrine.cd.success", {shrine.cd.success})
+		authExpNum("shrine.cd.fail", {shrine.cd.fail})
+		authExpNum("shrine.random", {shrine.random})
+		loop {shrine.t.worth::*}:
+			authExpNum("shrine.t.worth::%loop-index%", loop-value)
+		if {shrine.location} is set:
+			log "l|shrine.location|%world of {shrine.location}%|%x-coordinate of {shrine.location}%|%y-coordinate of {shrine.location}%|%z-coordinate of {shrine.location}%" to "authority-export"
+		if {prog1} is true:
+			log "b|prog1|true" to "authority-export"
+		log "end|%{_n}%" to "authority-export"
+		send "&aExported %{_n}% players to plugins/Skript/logs/authority-export.log" to sender
+
+function authExpNum(n: text, v: number):
+	log "n|%{_n}%|%{_v}%" to "authority-export"
+
+function authExpText(n: text, v: text):
+	log "s|%{_n}%|%{_v}%" to "authority-export"
+
+function authExpPlayer(u: text):
+	authExpNum("authority::%{_u}%", {authority::%{_u}%})
+	authExpNum("elixir::%{_u}%", {elixir::%{_u}%})
+	authExpNum("elixir.max::%{_u}%", {elixir.max::%{_u}%})
+	authExpNum("points::%{_u}%", {points::%{_u}%})
+	authExpText("bloodtype::%{_u}%", {bloodtype::%{_u}%})
+	authExpNum("rightClick.laderite.scaled::%{_u}%", {rightClick.laderite.scaled::%{_u}%})
+	loop {skills::%{_u}%::*}:
+		authExpText("skills::%{_u}%::%loop-index%", loop-value)
+	loop {enabled::%{_u}%::*}:
+		authExpText("enabled::%{_u}%::%loop-index%", loop-value)
+	loop {technique::%{_u}%::*}:
+		authExpNum("technique::%{_u}%::%loop-index%", loop-value)
+	loop {ultimate.technique::%{_u}%::*}:
+		authExpNum("ultimate.technique::%{_u}%::%loop-index%", loop-value)
+	loop {trusted::%{_u}%::*}:
+		log "p|trusted::%{_u}%::%loop-index%|%loop-index%" to "authority-export"
