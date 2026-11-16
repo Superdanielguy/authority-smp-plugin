@@ -1,0 +1,5 @@
+name: AuthoritySMP
+version: '${version}'
+main: dev.authoritysmp.AuthorityPlugin
+api-version: '26.2'
+description: Authority SMP (Java port of the Authority Skript scripts)
