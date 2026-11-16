@@ -464,10 +464,13 @@ public final class Heat implements Listener {
         if (!cdLe(a, 13, 0)) return;
         Color c = Fx.rgb(180, 180, 250);
         if (victim.getFreezeTicks() > 200) {
+            // FIX: the Skript version took the elixir and started the 10s cooldown BEFORE checking that the target
+            // stands on the ground, so hitting someone mid-jump wasted both and nothing froze. Now an airborne
+            // target just doesn't freeze yet, and the next hit can still do it.
+            if (!Wrath.solid(Vec.above(victim.getLocation(), -0.35))) return;
             pay(a, 15);
             setCd(a, 13, 10);
             Fx.dust(20, c, 1, Vec.above(victim.getLocation(), 1), U.vec(0.4, 0.5, 0.4), 0, false);
-            if (!Wrath.solid(Vec.above(victim.getLocation(), -0.35))) return;
             Location vl = victim.getLocation();
             Fx.sound("block.glass.break", 0.7, 1.5, vl);
             Fx.sound("entity.player.hurt_freeze", 1, 0.8, vl);
