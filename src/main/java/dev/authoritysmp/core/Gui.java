@@ -26,6 +26,13 @@ public final class Gui implements InventoryHolder {
         return g.inv;
     }
 
+    /** an inventory of another type (hopper, dispenser...) */
+    public static Inventory createType(String id, org.bukkit.event.inventory.InventoryType type, String title) {
+        Gui g = new Gui(id);
+        g.inv = Bukkit.createInventory(g, type, Txt.c(title));
+        return g.inv;
+    }
+
     public static String id(Inventory inv) {
         return inv != null && inv.getHolder(false) instanceof Gui g ? g.id : null;
     }

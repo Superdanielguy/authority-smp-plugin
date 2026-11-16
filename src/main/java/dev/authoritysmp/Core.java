@@ -663,6 +663,12 @@ public final class Core implements Listener {
         return "<none>";
     }
 
+    /** "%getTechnique({technique::uuid::slot}, p)%" - "<none>" when the slot is empty (Skript skips the call) */
+    public static String techName(Player p, int slot) {
+        Integer t = D.tech(p, slot);
+        return t == null ? "<none>" : getTechnique(t, p);
+    }
+
     public static int getTechniqueCost(int i, Player p) {
         Integer a = D.auth(p);
         if (a == null) return 0;
