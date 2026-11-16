@@ -23,6 +23,7 @@ public final class AuthorityPlugin extends JavaPlugin {
         dev.authoritysmp.auth.Scythe.init();
         dev.authoritysmp.auth.Shrine.enable();
         dev.authoritysmp.auth.Heat.enable();
+        dev.authoritysmp.auth.Corruption.enable();
         var pm = getServer().getPluginManager();
         pm.registerEvents(new Core(), this);
         for (org.bukkit.event.Listener l : new org.bukkit.event.Listener[]{
@@ -30,7 +31,8 @@ public final class AuthorityPlugin extends JavaPlugin {
                 new dev.authoritysmp.auth.Sky(), new dev.authoritysmp.auth.Life(), new dev.authoritysmp.auth.Corruption(),
                 new dev.authoritysmp.auth.Scythe(), new dev.authoritysmp.auth.Shrine(), new dev.authoritysmp.auth.WrathMenu(), new dev.authoritysmp.auth.HeatMenu(),
                 new dev.authoritysmp.auth.SkyUlt(), new dev.authoritysmp.auth.SkyMenu(),
-                new dev.authoritysmp.auth.LifeBriar(), new dev.authoritysmp.auth.LifeMenu()}) pm.registerEvents(l, this);
+                new dev.authoritysmp.auth.LifeBriar(), new dev.authoritysmp.auth.LifeMenu(),
+                new dev.authoritysmp.auth.CorruptionMenu()}) pm.registerEvents(l, this);
         getLogger().info("AuthoritySMP enabled");
     }
 
@@ -38,6 +40,7 @@ public final class AuthorityPlugin extends JavaPlugin {
     public void onDisable() {
         Core.disable();
         dev.authoritysmp.auth.Wrath.unload();
+        dev.authoritysmp.auth.Corruption.disable();
         Vars.save(varsFile());
     }
 }

@@ -21,8 +21,8 @@ skyUltimate, life, corruption, scythe, shrineTiers). These notes are the convent
 - Skript's `attacker` = `Core.attacker(event)` (projectile shooter resolved).
 
 ## Status
-Done: authorityMain (Core), scythe, shrineTiers (Shrine), wrath (Wrath + WrathMenu), wrathUltimate (WrathUlt), heat (Heat + HeatMenu), sky + skyUltimate (Sky, SkyUlt, SkyMenu), life (Life, LifeBriar, LifeMenu).
-Next: corruption (each: generate <Name>Menu with sk2java, hand-port the rest,
+Done: authorityMain (Core), scythe, shrineTiers (Shrine), wrath (Wrath + WrathMenu), wrathUltimate (WrathUlt), heat (Heat + HeatMenu), sky + skyUltimate (Sky, SkyUlt, SkyMenu), life (Life, LifeBriar, LifeMenu), corruption (Corruption, CorruptionMenu).
+Next: data migration from Skript (variables.csv).
 replace the stub in auth/<Name>.java, register listeners in AuthorityPlugin). Then: data migration from Skript.
 
 ## Skript semantics that matter

@@ -58,6 +58,18 @@ public final class Sched {
         }.step();
     }
 
+    /** while body returns true: wait every ticks and run it again; then runs right after the round that returned false */
+    public static void loopWhile(long every, java.util.function.BooleanSupplier body, Runnable then) {
+        new Object() {
+            void step() {
+                boolean go;
+                try { go = body.getAsBoolean(); } catch (Throwable t) { error(t); go = false; }
+                if (go) later(every, this::step);
+                else if (then != null) safe(then).run();
+            }
+        }.step();
+    }
+
     static Runnable safe(Runnable r) {
         return () -> {
             try { r.run(); } catch (Throwable t) { error(t); }
