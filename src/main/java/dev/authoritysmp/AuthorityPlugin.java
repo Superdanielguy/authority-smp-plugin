@@ -22,12 +22,13 @@ public final class AuthorityPlugin extends JavaPlugin {
         Core.enable(this);
         dev.authoritysmp.auth.Scythe.init();
         dev.authoritysmp.auth.Shrine.enable();
+        dev.authoritysmp.auth.Heat.enable();
         var pm = getServer().getPluginManager();
         pm.registerEvents(new Core(), this);
         for (org.bukkit.event.Listener l : new org.bukkit.event.Listener[]{
                 new dev.authoritysmp.auth.Wrath(), new dev.authoritysmp.auth.WrathUlt(), new dev.authoritysmp.auth.Heat(),
                 new dev.authoritysmp.auth.Sky(), new dev.authoritysmp.auth.Life(), new dev.authoritysmp.auth.Corruption(),
-                new dev.authoritysmp.auth.Scythe(), new dev.authoritysmp.auth.Shrine(), new dev.authoritysmp.auth.WrathMenu()}) pm.registerEvents(l, this);
+                new dev.authoritysmp.auth.Scythe(), new dev.authoritysmp.auth.Shrine(), new dev.authoritysmp.auth.WrathMenu(), new dev.authoritysmp.auth.HeatMenu()}) pm.registerEvents(l, this);
         getLogger().info("AuthoritySMP enabled");
     }
 
