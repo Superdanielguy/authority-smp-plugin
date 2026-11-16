@@ -20,6 +20,7 @@ public final class AuthorityPlugin extends JavaPlugin {
         // save every 5 minutes, like Skript's default
         getServer().getScheduler().runTaskTimer(this, () -> Vars.save(varsFile()), 6000, 6000);
         Core.enable(this);
+        dev.authoritysmp.auth.Scythe.init();
         var pm = getServer().getPluginManager();
         pm.registerEvents(new Core(), this);
         for (org.bukkit.event.Listener l : new org.bukkit.event.Listener[]{

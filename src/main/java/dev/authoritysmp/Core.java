@@ -83,9 +83,8 @@ public final class Core implements Listener {
     static void registerRecipes() {
         try {
             Bukkit.getPotionBrewer().addPotionMix(new PotionMix(new NamespacedKey("authority", "elixirpot_drink"),
-                    ELIXIR_POT_DRINK.clone(), new RecipeChoice.MaterialChoice(Material.POTION) {
-                        @Override public boolean test(ItemStack s) { return isAwkward(s); }
-                    }, new RecipeChoice.ExactChoice(ELIXIR_FRAG.clone())));
+                    ELIXIR_POT_DRINK.clone(), PotionMix.createPredicateChoice(Core::isAwkward),
+                    new RecipeChoice.ExactChoice(ELIXIR_FRAG.clone())));
         } catch (Throwable t) {
             AuthorityPlugin.get().getLogger().warning("could not add the elixir potion brewing recipe: " + t);
         }
