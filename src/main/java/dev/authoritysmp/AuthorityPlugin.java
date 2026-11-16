@@ -19,11 +19,19 @@ public final class AuthorityPlugin extends JavaPlugin {
         Vars.load(varsFile());
         // save every 5 minutes, like Skript's default
         getServer().getScheduler().runTaskTimer(this, () -> Vars.save(varsFile()), 6000, 6000);
+        Core.enable(this);
+        var pm = getServer().getPluginManager();
+        pm.registerEvents(new Core(), this);
+        for (org.bukkit.event.Listener l : new org.bukkit.event.Listener[]{
+                new dev.authoritysmp.auth.Wrath(), new dev.authoritysmp.auth.WrathUlt(), new dev.authoritysmp.auth.Heat(),
+                new dev.authoritysmp.auth.Sky(), new dev.authoritysmp.auth.Life(), new dev.authoritysmp.auth.Corruption(),
+                new dev.authoritysmp.auth.Scythe()}) pm.registerEvents(l, this);
         getLogger().info("AuthoritySMP enabled");
     }
 
     @Override
     public void onDisable() {
+        Core.disable();
         Vars.save(varsFile());
     }
 }
