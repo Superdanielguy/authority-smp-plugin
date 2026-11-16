@@ -27,13 +27,14 @@ public final class AuthorityPlugin extends JavaPlugin {
         for (org.bukkit.event.Listener l : new org.bukkit.event.Listener[]{
                 new dev.authoritysmp.auth.Wrath(), new dev.authoritysmp.auth.WrathUlt(), new dev.authoritysmp.auth.Heat(),
                 new dev.authoritysmp.auth.Sky(), new dev.authoritysmp.auth.Life(), new dev.authoritysmp.auth.Corruption(),
-                new dev.authoritysmp.auth.Scythe(), new dev.authoritysmp.auth.Shrine()}) pm.registerEvents(l, this);
+                new dev.authoritysmp.auth.Scythe(), new dev.authoritysmp.auth.Shrine(), new dev.authoritysmp.auth.WrathMenu()}) pm.registerEvents(l, this);
         getLogger().info("AuthoritySMP enabled");
     }
 
     @Override
     public void onDisable() {
         Core.disable();
+        dev.authoritysmp.auth.Wrath.unload();
         Vars.save(varsFile());
     }
 }

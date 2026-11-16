@@ -108,6 +108,9 @@ public final class Items {
         return a.isSimilar(b);
     }
 
+    /** item is of material m */
+    public static boolean is(ItemStack i, Material m) { return i != null && i.getType() == m; }
+
     public static boolean isAir(ItemStack i) { return i == null || i.getType().isAir(); }
 
     public static boolean any(ItemStack i, Material... ms) {

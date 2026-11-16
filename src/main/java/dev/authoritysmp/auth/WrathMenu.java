@@ -284,15 +284,16 @@ public final class WrathMenu implements Listener {
         if (slot == 42) {
             if (Wm.nameIs(e.getCurrentItem(), "&e&l‹&f↑&e&l› <##FF5050>sᴛʀᴇɴɢᴛʜ sɪᴘʜᴏɴ")) {
                 if (Vars.gt("points::" + D.u(p), 9)) {
-                    if (!(!D.skill(p, "wrath.upgrade.powergrab"))) return;
-                    Vars.sub("points::" + D.u(p), 10);
-                    Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e10⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
-                    Vars.listAdd("skills::" + D.u(p), "wrath.upgrade.powergrab");
-                    p.closeInventory();
-                    Sched.later(1, () -> {
-                        Fx.sound("entity.player.levelup", 1, 1, p);
-                        WrathMenu.menu(p, 1);
-                    });
+                    if (!D.skill(p, "wrath.upgrade.powergrab")) {
+                        Vars.sub("points::" + D.u(p), 10);
+                        Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e10⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
+                        Vars.listAdd("skills::" + D.u(p), "wrath.upgrade.powergrab");
+                        p.closeInventory();
+                        Sched.later(1, () -> {
+                            Fx.sound("entity.player.levelup", 1, 1, p);
+                            WrathMenu.menu(p, 1);
+                        });
+                    }
                 } else {
                     Fx.soundTo("block.anvil.land", 0.3, 1, p);
                     Txt.send(p, "<##FF0000>You do not have the required &e⌀ Skill Points");
@@ -333,13 +334,37 @@ public final class WrathMenu implements Listener {
             }
         }
         if (slot == 20) {
-            if (!(D.skill(p, "wrath.skill.offensiveengagement"))) return;
-            if (Wm.nameIs(e.getCurrentItem(), "&e&l‹&fζ&e&l› <##C32000>ᴘᴀᴛʜ ᴏғ ᴘᴀssɪᴏɴ")) {
-                if (!D.skill(p, "wrath.path.indignation")) {
-                    if (!D.skill(p, "wrath.path.passion")) {
+            if (D.skill(p, "wrath.skill.offensiveengagement")) {
+                if (Wm.nameIs(e.getCurrentItem(), "&e&l‹&fζ&e&l› <##C32000>ᴘᴀᴛʜ ᴏғ ᴘᴀssɪᴏɴ")) {
+                    if (!D.skill(p, "wrath.path.indignation")) {
+                        if (!D.skill(p, "wrath.path.passion")) {
+                            if (Vars.gt("points::" + D.u(p), 49)) {
+                                Vars.sub("points::" + D.u(p), 50);
+                                Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e50⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
+                                Vars.listAdd("skills::" + D.u(p), "wrath.path.passion");
+                                p.closeInventory();
+                                Sched.later(1, () -> {
+                                    Fx.sound("entity.player.levelup", 1, 1, p);
+                                    Fx.sound("item.totem.use", 1, 0.7, p);
+                                    WrathMenu.menu(p, 1);
+                                });
+                            } else {
+                                Fx.soundTo("block.anvil.land", 0.3, 1, p);
+                                Txt.send(p, "<##FF0000>You do not have the required &e⌀ Skill Points");
+                            }
+                        }
+                    } else {
                         if (Vars.gt("points::" + D.u(p), 49)) {
                             Vars.sub("points::" + D.u(p), 50);
-                            Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e50⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
+                            Txt.send(p, "<##A1FFFF>You swapped to the " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e50⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
+                            Vars.listRemove("skills::" + D.u(p), "wrath.path.indignation");
+                            Vars.listRemove("skills::" + D.u(p), "wrath.skill.miserymirror");
+                            Vars.listRemove("skills::" + D.u(p), "wrath.skill.crimsonscale");
+                            Vars.listRemove("skills::" + D.u(p), "wrath.skill.slashingrebound");
+                            Vars.listRemove("skills::" + D.u(p), "wrath.skill.lethalspite");
+                            Vars.listRemove("skills::" + D.u(p), "wrath.skill.ichor");
+                            Vars.listRemove("skills::" + D.u(p), "wrath.skill.riversofresentment");
+                            Vars.deleteList("technique::" + D.u(p));
                             Vars.listAdd("skills::" + D.u(p), "wrath.path.passion");
                             p.closeInventory();
                             Sched.later(1, () -> {
@@ -352,40 +377,55 @@ public final class WrathMenu implements Listener {
                             Txt.send(p, "<##FF0000>You do not have the required &e⌀ Skill Points");
                         }
                     }
-                } else {
-                    if (Vars.gt("points::" + D.u(p), 49)) {
-                        Vars.sub("points::" + D.u(p), 50);
-                        Txt.send(p, "<##A1FFFF>You swapped to the " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e50⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
-                        Vars.listRemove("skills::" + D.u(p), "wrath.path.indignation");
-                        Vars.listRemove("skills::" + D.u(p), "wrath.skill.miserymirror");
-                        Vars.listRemove("skills::" + D.u(p), "wrath.skill.crimsonscale");
-                        Vars.listRemove("skills::" + D.u(p), "wrath.skill.slashingrebound");
-                        Vars.listRemove("skills::" + D.u(p), "wrath.skill.lethalspite");
-                        Vars.listRemove("skills::" + D.u(p), "wrath.skill.ichor");
-                        Vars.listRemove("skills::" + D.u(p), "wrath.skill.riversofresentment");
-                        Vars.deleteList("technique::" + D.u(p));
-                        Vars.listAdd("skills::" + D.u(p), "wrath.path.passion");
-                        p.closeInventory();
-                        Sched.later(1, () -> {
-                            Fx.sound("entity.player.levelup", 1, 1, p);
-                            Fx.sound("item.totem.use", 1, 0.7, p);
-                            WrathMenu.menu(p, 1);
-                        });
-                    } else {
-                        Fx.soundTo("block.anvil.land", 0.3, 1, p);
-                        Txt.send(p, "<##FF0000>You do not have the required &e⌀ Skill Points");
-                    }
                 }
             }
         }
         if (slot == 24) {
-            if (!(D.skill(p, "wrath.skill.offensiveengagement"))) return;
-            if (Wm.nameIs(e.getCurrentItem(), "&e&l‹&fζ&e&l› <##6E1F46>ᴘᴀᴛʜ ᴏғ ɪɴᴅɪɢɴᴀᴛɪᴏɴ")) {
-                if (!D.skill(p, "wrath.path.passion")) {
-                    if (!D.skill(p, "wrath.path.indignation")) {
+            if (D.skill(p, "wrath.skill.offensiveengagement")) {
+                if (Wm.nameIs(e.getCurrentItem(), "&e&l‹&fζ&e&l› <##6E1F46>ᴘᴀᴛʜ ᴏғ ɪɴᴅɪɢɴᴀᴛɪᴏɴ")) {
+                    if (!D.skill(p, "wrath.path.passion")) {
+                        if (!D.skill(p, "wrath.path.indignation")) {
+                            if (Vars.gt("points::" + D.u(p), 49)) {
+                                Vars.sub("points::" + D.u(p), 50);
+                                Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e50⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
+                                Vars.listAdd("skills::" + D.u(p), "wrath.path.indignation");
+                                Vars.listRemove("enabled::" + D.u(p), "wrath.retribution");
+                                Vars.listAdd("enabled::" + D.u(p), "wrath.retribution");
+                                p.closeInventory();
+                                Sched.later(1, () -> {
+                                    Fx.sound("entity.player.levelup", 1, 1, p);
+                                    Fx.sound("item.totem.use", 1, 0.7, p);
+                                    WrathMenu.menu(p, 1);
+                                });
+                            } else {
+                                Fx.soundTo("block.anvil.land", 0.3, 1, p);
+                                Txt.send(p, "<##FF0000>You do not have the required &e⌀ Skill Points");
+                            }
+                        } else {
+                            if (D.enabled(p, "wrath.retribution")) {
+                                Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
+                                Vars.listRemove("enabled::" + D.u(p), "wrath.retribution");
+                            } else {
+                                Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
+                                Vars.listRemove("enabled::" + D.u(p), "wrath.retribution");
+                                Vars.listAdd("enabled::" + D.u(p), "wrath.retribution");
+                            }
+                            Sched.later(1, () -> {
+                                WrathMenu.menu(p, 1);
+                            });
+                        }
+                    } else {
                         if (Vars.gt("points::" + D.u(p), 49)) {
                             Vars.sub("points::" + D.u(p), 50);
-                            Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e50⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
+                            Txt.send(p, "<##A1FFFF>You swapped to the " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e50⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
+                            Vars.listRemove("skills::" + D.u(p), "wrath.path.passion");
+                            Vars.listRemove("skills::" + D.u(p), "wrath.skill.vendetta");
+                            Vars.listRemove("skills::" + D.u(p), "wrath.skill.lacerate");
+                            Vars.listRemove("skills::" + D.u(p), "wrath.skill.lifeblood");
+                            Vars.listRemove("skills::" + D.u(p), "wrath.skill.crimsoncells");
+                            Vars.listRemove("skills::" + D.u(p), "wrath.skill.onslaught");
+                            Vars.listRemove("skills::" + D.u(p), "wrath.skill.bloodmanipulation");
+                            Vars.deleteList("technique::" + D.u(p));
                             Vars.listAdd("skills::" + D.u(p), "wrath.path.indignation");
                             Vars.listRemove("enabled::" + D.u(p), "wrath.retribution");
                             Vars.listAdd("enabled::" + D.u(p), "wrath.retribution");
@@ -399,110 +439,75 @@ public final class WrathMenu implements Listener {
                             Fx.soundTo("block.anvil.land", 0.3, 1, p);
                             Txt.send(p, "<##FF0000>You do not have the required &e⌀ Skill Points");
                         }
-                    } else {
-                        if (D.enabled(p, "wrath.retribution")) {
-                            Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
-                            Vars.listRemove("enabled::" + D.u(p), "wrath.retribution");
-                        } else {
-                            Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
-                            Vars.listRemove("enabled::" + D.u(p), "wrath.retribution");
-                            Vars.listAdd("enabled::" + D.u(p), "wrath.retribution");
-                        }
-                        Sched.later(1, () -> {
-                            WrathMenu.menu(p, 1);
-                        });
-                    }
-                } else {
-                    if (Vars.gt("points::" + D.u(p), 49)) {
-                        Vars.sub("points::" + D.u(p), 50);
-                        Txt.send(p, "<##A1FFFF>You swapped to the " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e50⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
-                        Vars.listRemove("skills::" + D.u(p), "wrath.path.passion");
-                        Vars.listRemove("skills::" + D.u(p), "wrath.skill.vendetta");
-                        Vars.listRemove("skills::" + D.u(p), "wrath.skill.lacerate");
-                        Vars.listRemove("skills::" + D.u(p), "wrath.skill.lifeblood");
-                        Vars.listRemove("skills::" + D.u(p), "wrath.skill.crimsoncells");
-                        Vars.listRemove("skills::" + D.u(p), "wrath.skill.onslaught");
-                        Vars.listRemove("skills::" + D.u(p), "wrath.skill.bloodmanipulation");
-                        Vars.deleteList("technique::" + D.u(p));
-                        Vars.listAdd("skills::" + D.u(p), "wrath.path.indignation");
-                        Vars.listRemove("enabled::" + D.u(p), "wrath.retribution");
-                        Vars.listAdd("enabled::" + D.u(p), "wrath.retribution");
-                        p.closeInventory();
-                        Sched.later(1, () -> {
-                            Fx.sound("entity.player.levelup", 1, 1, p);
-                            Fx.sound("item.totem.use", 1, 0.7, p);
-                            WrathMenu.menu(p, 1);
-                        });
-                    } else {
-                        Fx.soundTo("block.anvil.land", 0.3, 1, p);
-                        Txt.send(p, "<##FF0000>You do not have the required &e⌀ Skill Points");
                     }
                 }
             }
         }
         if (slot == 18) {
-            if (!(D.skill(p, "wrath.skill.offensiveengagement"))) return;
-            if (Wm.nameIs(e.getCurrentItem(), "&b&l‹&fᴛ&b&l› <##9B1E1E>ʟᴀᴄᴇʀᴀᴛᴇ")) {
-                if (D.skill(p, "wrath.path.passion")) {
-                    if (!D.skill(p, "wrath.skill.lacerate")) {
-                        if (Vars.gt("points::" + D.u(p), 34)) {
-                            Vars.sub("points::" + D.u(p), 35);
-                            Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e35⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
-                            Vars.listAdd("skills::" + D.u(p), "wrath.skill.lacerate");
-                            p.closeInventory();
-                            Sched.later(1, () -> {
-                                Fx.sound("entity.player.levelup", 1, 1, p);
-                                WrathMenu.menu(p, 1);
-                            });
+            if (D.skill(p, "wrath.skill.offensiveengagement")) {
+                if (Wm.nameIs(e.getCurrentItem(), "&b&l‹&fᴛ&b&l› <##9B1E1E>ʟᴀᴄᴇʀᴀᴛᴇ")) {
+                    if (D.skill(p, "wrath.path.passion")) {
+                        if (!D.skill(p, "wrath.skill.lacerate")) {
+                            if (Vars.gt("points::" + D.u(p), 34)) {
+                                Vars.sub("points::" + D.u(p), 35);
+                                Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e35⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
+                                Vars.listAdd("skills::" + D.u(p), "wrath.skill.lacerate");
+                                p.closeInventory();
+                                Sched.later(1, () -> {
+                                    Fx.sound("entity.player.levelup", 1, 1, p);
+                                    WrathMenu.menu(p, 1);
+                                });
+                            } else {
+                                Fx.soundTo("block.anvil.land", 0.3, 1, p);
+                                Txt.send(p, "<##FF0000>You do not have the required &e⌀ Skill Points");
+                            }
                         } else {
-                            Fx.soundTo("block.anvil.land", 0.3, 1, p);
-                            Txt.send(p, "<##FF0000>You do not have the required &e⌀ Skill Points");
-                        }
-                    } else {
-                        if (e.isLeftClick()) {
-                            Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
-                            Vars.listRemove("technique::" + D.u(p), 1);
-                            Vars.set("technique::" + D.u(p) + "::1", 1);
-                            Txt.send(p, "<##A1FFFF>You have swapped your &fAbility 1<##A1FFFF> to " + Core.techName(p, 1));
-                        } else if (e.isRightClick()) {
-                            Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
-                            Vars.listRemove("technique::" + D.u(p), 1);
-                            Vars.set("technique::" + D.u(p) + "::2", 1);
-                            Txt.send(p, "<##A1FFFF>You have swapped your &fAbility 2<##A1FFFF> to " + Core.techName(p, 2));
+                            if (e.isLeftClick()) {
+                                Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
+                                Vars.listRemove("technique::" + D.u(p), 1);
+                                Vars.set("technique::" + D.u(p) + "::1", 1);
+                                Txt.send(p, "<##A1FFFF>You have swapped your &fAbility 1<##A1FFFF> to " + Core.techName(p, 1));
+                            } else if (e.isRightClick()) {
+                                Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
+                                Vars.listRemove("technique::" + D.u(p), 1);
+                                Vars.set("technique::" + D.u(p) + "::2", 1);
+                                Txt.send(p, "<##A1FFFF>You have swapped your &fAbility 2<##A1FFFF> to " + Core.techName(p, 2));
+                            }
                         }
                     }
                 }
             }
         }
         if (slot == 26) {
-            if (!(D.skill(p, "wrath.skill.offensiveengagement"))) return;
-            if (Wm.nameIs(e.getCurrentItem(), "&b&l‹&fᴛ&b&l› <##EC5B5B>ᴍɪʀʀᴏʀ ᴏғ ᴍɪsᴇʀʏ")) {
-                if (D.skill(p, "wrath.path.indignation")) {
-                    if (!D.skill(p, "wrath.skill.miserymirror")) {
-                        if (Vars.gt("points::" + D.u(p), 34)) {
-                            Vars.sub("points::" + D.u(p), 35);
-                            Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e35⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
-                            Vars.listAdd("skills::" + D.u(p), "wrath.skill.miserymirror");
-                            p.closeInventory();
-                            Sched.later(1, () -> {
-                                Fx.sound("entity.player.levelup", 1, 1, p);
-                                WrathMenu.menu(p, 1);
-                            });
+            if (D.skill(p, "wrath.skill.offensiveengagement")) {
+                if (Wm.nameIs(e.getCurrentItem(), "&b&l‹&fᴛ&b&l› <##EC5B5B>ᴍɪʀʀᴏʀ ᴏғ ᴍɪsᴇʀʏ")) {
+                    if (D.skill(p, "wrath.path.indignation")) {
+                        if (!D.skill(p, "wrath.skill.miserymirror")) {
+                            if (Vars.gt("points::" + D.u(p), 34)) {
+                                Vars.sub("points::" + D.u(p), 35);
+                                Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e35⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
+                                Vars.listAdd("skills::" + D.u(p), "wrath.skill.miserymirror");
+                                p.closeInventory();
+                                Sched.later(1, () -> {
+                                    Fx.sound("entity.player.levelup", 1, 1, p);
+                                    WrathMenu.menu(p, 1);
+                                });
+                            } else {
+                                Fx.soundTo("block.anvil.land", 0.3, 1, p);
+                                Txt.send(p, "<##FF0000>You do not have the required &e⌀ Skill Points");
+                            }
                         } else {
-                            Fx.soundTo("block.anvil.land", 0.3, 1, p);
-                            Txt.send(p, "<##FF0000>You do not have the required &e⌀ Skill Points");
-                        }
-                    } else {
-                        if (e.isLeftClick()) {
-                            Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
-                            Vars.listRemove("technique::" + D.u(p), 2);
-                            Vars.set("technique::" + D.u(p) + "::1", 2);
-                            Txt.send(p, "<##A1FFFF>You have swapped your &fAbility 1<##A1FFFF> to " + Core.techName(p, 1));
-                        } else if (e.isRightClick()) {
-                            Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
-                            Vars.listRemove("technique::" + D.u(p), 2);
-                            Vars.set("technique::" + D.u(p) + "::2", 2);
-                            Txt.send(p, "<##A1FFFF>You have swapped your &fAbility 2<##A1FFFF> to " + Core.techName(p, 2));
+                            if (e.isLeftClick()) {
+                                Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
+                                Vars.listRemove("technique::" + D.u(p), 2);
+                                Vars.set("technique::" + D.u(p) + "::1", 2);
+                                Txt.send(p, "<##A1FFFF>You have swapped your &fAbility 1<##A1FFFF> to " + Core.techName(p, 1));
+                            } else if (e.isRightClick()) {
+                                Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
+                                Vars.listRemove("technique::" + D.u(p), 2);
+                                Vars.set("technique::" + D.u(p) + "::2", 2);
+                                Txt.send(p, "<##A1FFFF>You have swapped your &fAbility 2<##A1FFFF> to " + Core.techName(p, 2));
+                            }
                         }
                     }
                 }
@@ -596,67 +601,71 @@ public final class WrathMenu implements Listener {
             }
         }
         if (slot == 29) {
-            if (!(D.skill(p, "wrath.skill.vendetta"))) return;
-            if (Wm.nameIs(e.getCurrentItem(), "<##FFB000>&l‹&fᴇ<##FFB000>&l› <##732E28>ᴏɴsʟᴀᴜɢʜᴛ")) {
-                if (!D.skill(p, "wrath.skill.onslaught")) {
-                    if (Vars.gt("points::" + D.u(p), 34)) {
-                        Vars.sub("points::" + D.u(p), 35);
-                        Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e35⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
-                        Vars.listAdd("skills::" + D.u(p), "wrath.skill.onslaught");
-                        Vars.listRemove("enabled::" + D.u(p), "wrath.skill.onslaught");
-                        Vars.listAdd("enabled::" + D.u(p), "wrath.skill.onslaught");
-                        p.closeInventory();
+            if (D.skill(p, "wrath.skill.vendetta")) {
+                if (Wm.nameIs(e.getCurrentItem(), "<##FFB000>&l‹&fᴇ<##FFB000>&l› <##732E28>ᴏɴsʟᴀᴜɢʜᴛ")) {
+                    if (!D.skill(p, "wrath.skill.onslaught")) {
+                        if (Vars.gt("points::" + D.u(p), 34)) {
+                            Vars.sub("points::" + D.u(p), 35);
+                            Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e35⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
+                            Vars.listAdd("skills::" + D.u(p), "wrath.skill.onslaught");
+                            Vars.listRemove("enabled::" + D.u(p), "wrath.skill.onslaught");
+                            Vars.listAdd("enabled::" + D.u(p), "wrath.skill.onslaught");
+                            p.closeInventory();
+                            Sched.later(1, () -> {
+                                Fx.sound("entity.player.levelup", 1, 1, p);
+                                WrathMenu.menu(p, 3);
+                            });
+                        } else {
+                            Fx.soundTo("block.anvil.land", 0.3, 1, p);
+                            Txt.send(p, "<##FF0000>You do not have the required &e⌀ Skill Points");
+                        }
+                    } else {
+                        if (D.enabled(p, "wrath.skill.onslaught")) {
+                            Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
+                            Vars.listRemove("enabled::" + D.u(p), "wrath.skill.onslaught");
+                        } else {
+                            Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
+                            Vars.listRemove("enabled::" + D.u(p), "wrath.skill.onslaught");
+                            Vars.listAdd("enabled::" + D.u(p), "wrath.skill.onslaught");
+                        }
                         Sched.later(1, () -> {
-                            Fx.sound("entity.player.levelup", 1, 1, p);
                             WrathMenu.menu(p, 3);
                         });
-                    } else {
-                        Fx.soundTo("block.anvil.land", 0.3, 1, p);
-                        Txt.send(p, "<##FF0000>You do not have the required &e⌀ Skill Points");
                     }
-                } else {
-                    if (D.enabled(p, "wrath.skill.onslaught")) {
-                        Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
-                        Vars.listRemove("enabled::" + D.u(p), "wrath.skill.onslaught");
-                    } else {
-                        Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
-                        Vars.listRemove("enabled::" + D.u(p), "wrath.skill.onslaught");
-                        Vars.listAdd("enabled::" + D.u(p), "wrath.skill.onslaught");
-                    }
-                    Sched.later(1, () -> {
-                        WrathMenu.menu(p, 3);
-                    });
                 }
             }
         }
         if (slot == 15) {
-            if (!(D.skill(p, "wrath.skill.crimsoncells"))) return;
-            if (!(D.skill(p, "wrath.skill.lifeblood"))) return;
-            if (Wm.nameIs(e.getCurrentItem(), "<##FF2323>&l‹&f※<##FF2323>&l› <##860000>&lʙ<##8D0004>&lʟ<##940007>&lᴏ<##9A000B>&lᴏ<##A1000E>&lᴅ <##AF0016>&lᴍ<##B60019>&lᴀ<##BD001D>&lɴ<##C30020>&lɪ<##CA0024>&lᴘ<##D10027>&lᴜ<##D8002B>&lʟ<##DF002F>&lᴀ<##E60032>&lᴛ<##EC0036>&lɪ<##F30039>&lᴏ<##FA003D>&lɴ")) {
-                if (!D.skill(p, "wrath.skill.bloodmanipulation")) {
-                    if (Vars.gt("points::" + D.u(p), 99)) {
-                        Vars.sub("points::" + D.u(p), 100);
-                        Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e100⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
-                        Vars.listAdd("skills::" + D.u(p), "wrath.skill.bloodmanipulation");
-                        p.closeInventory();
-                        Sched.later(1, () -> {
-                            Fx.sound("entity.player.levelup", 1, 1, p);
-                            Fx.sound("entity.player.levelup", 1, 0.5, p);
-                            Fx.sound("item.totem.use", 1, 0.9, p);
-                            Fx.sound("ui.toast.challenge_complete", 1, 1, p);
-                            WrathMenu.menu(p, 3);
-                        });
-                    } else {
-                        Fx.soundTo("block.anvil.land", 0.3, 1, p);
-                        Txt.send(p, "<##FF0000>You do not have the required &e⌀ Skill Points");
+            if (D.skill(p, "wrath.skill.crimsoncells")) {
+                if (D.skill(p, "wrath.skill.lifeblood")) {
+                    if (Wm.nameIs(e.getCurrentItem(), "<##FF2323>&l‹&f※<##FF2323>&l› <##860000>&lʙ<##8D0004>&lʟ<##940007>&lᴏ<##9A000B>&lᴏ<##A1000E>&lᴅ <##AF0016>&lᴍ<##B60019>&lᴀ<##BD001D>&lɴ<##C30020>&lɪ<##CA0024>&lᴘ<##D10027>&lᴜ<##D8002B>&lʟ<##DF002F>&lᴀ<##E60032>&lᴛ<##EC0036>&lɪ<##F30039>&lᴏ<##FA003D>&lɴ")) {
+                        if (!D.skill(p, "wrath.skill.bloodmanipulation")) {
+                            if (Vars.gt("points::" + D.u(p), 99)) {
+                                Vars.sub("points::" + D.u(p), 100);
+                                Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e100⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
+                                Vars.listAdd("skills::" + D.u(p), "wrath.skill.bloodmanipulation");
+                                p.closeInventory();
+                                Sched.later(1, () -> {
+                                    Fx.sound("entity.player.levelup", 1, 1, p);
+                                    Fx.sound("entity.player.levelup", 1, 0.5, p);
+                                    Fx.sound("item.totem.use", 1, 0.9, p);
+                                    Fx.sound("ui.toast.challenge_complete", 1, 1, p);
+                                    WrathMenu.menu(p, 3);
+                                });
+                            } else {
+                                Fx.soundTo("block.anvil.land", 0.3, 1, p);
+                                Txt.send(p, "<##FF0000>You do not have the required &e⌀ Skill Points");
+                            }
+                        } else {
+                            if (!D.enabled(p, "wrath.skill.bloodmanipulation")) {
+                                Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
+                                p.closeInventory();
+                                Sched.later(1, () -> {
+                                    WrathMenu.ultimate(p);
+                                });
+                            }
+                        }
                     }
-                } else {
-                    if (!(!D.enabled(p, "wrath.skill.bloodmanipulation"))) return;
-                    Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
-                    p.closeInventory();
-                    Sched.later(1, () -> {
-                        WrathMenu.ultimate(p);
-                    });
                 }
             }
         }
@@ -797,31 +806,32 @@ public final class WrathMenu implements Listener {
             }
         }
         if (slot == 11) {
-            if (!(D.skill(p, "wrath.skill.lethalspite"))) return;
-            if (Wm.nameIs(e.getCurrentItem(), "<##FF2323>&l‹&f※<##FF2323>&l› <##FF7200>&lʀ<##F56E04>&lɪ<##EB6A09>&lᴠ<##E1660D>&lᴇ<##D86212>&lʀ<##CE5D16>&ls <##BA551F>&lᴏ<##B05123>&lғ <##9D492C>&lʀ<##934531>&lᴇ<##894135>&ls<##7F3D39>&lᴇ<##75393E>&lɴ<##6B3442>&lᴛ<##623047>&lᴍ<##582C4B>&lᴇ<##4E2850>&lɴ<##442454>&lᴛ")) {
-                if (!D.skill(p, "wrath.skill.riversofresentment")) {
-                    if (Vars.gt("points::" + D.u(p), 99)) {
-                        Vars.sub("points::" + D.u(p), 100);
-                        Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e100⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
-                        Vars.listAdd("skills::" + D.u(p), "wrath.skill.riversofresentment");
+            if (D.skill(p, "wrath.skill.lethalspite")) {
+                if (Wm.nameIs(e.getCurrentItem(), "<##FF2323>&l‹&f※<##FF2323>&l› <##FF7200>&lʀ<##F56E04>&lɪ<##EB6A09>&lᴠ<##E1660D>&lᴇ<##D86212>&lʀ<##CE5D16>&ls <##BA551F>&lᴏ<##B05123>&lғ <##9D492C>&lʀ<##934531>&lᴇ<##894135>&ls<##7F3D39>&lᴇ<##75393E>&lɴ<##6B3442>&lᴛ<##623047>&lᴍ<##582C4B>&lᴇ<##4E2850>&lɴ<##442454>&lᴛ")) {
+                    if (!D.skill(p, "wrath.skill.riversofresentment")) {
+                        if (Vars.gt("points::" + D.u(p), 99)) {
+                            Vars.sub("points::" + D.u(p), 100);
+                            Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e100⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
+                            Vars.listAdd("skills::" + D.u(p), "wrath.skill.riversofresentment");
+                            p.closeInventory();
+                            Sched.later(1, () -> {
+                                Fx.sound("entity.player.levelup", 1, 1, p);
+                                Fx.sound("entity.player.levelup", 1, 0.5, p);
+                                Fx.sound("item.totem.use", 1, 0.9, p);
+                                Fx.sound("ui.toast.challenge_complete", 1, 1, p);
+                                WrathMenu.menu(p, 2);
+                            });
+                        } else {
+                            Fx.soundTo("block.anvil.land", 0.3, 1, p);
+                            Txt.send(p, "<##FF0000>You do not have the required &e⌀ Skill Points");
+                        }
+                    } else {
+                        Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
                         p.closeInventory();
                         Sched.later(1, () -> {
-                            Fx.sound("entity.player.levelup", 1, 1, p);
-                            Fx.sound("entity.player.levelup", 1, 0.5, p);
-                            Fx.sound("item.totem.use", 1, 0.9, p);
-                            Fx.sound("ui.toast.challenge_complete", 1, 1, p);
-                            WrathMenu.menu(p, 2);
+                            WrathMenu.ultimate1(p);
                         });
-                    } else {
-                        Fx.soundTo("block.anvil.land", 0.3, 1, p);
-                        Txt.send(p, "<##FF0000>You do not have the required &e⌀ Skill Points");
                     }
-                } else {
-                    Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
-                    p.closeInventory();
-                    Sched.later(1, () -> {
-                        WrathMenu.ultimate1(p);
-                    });
                 }
             }
         }
