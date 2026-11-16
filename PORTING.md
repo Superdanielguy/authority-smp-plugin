@@ -21,7 +21,9 @@ skyUltimate, life, corruption, scythe, shrineTiers). These notes are the convent
 - Skript's `attacker` = `Core.attacker(event)` (projectile shooter resolved).
 
 ## Status
-See the commit history; each authority file is ported into `dev.authoritysmp.auth.<Name>`.
+Done: authorityMain (Core), scythe, shrineTiers (Shrine), wrath (Wrath + generated WrathMenu), wrathUltimate (WrathUlt).
+Next: heat, sky, skyUltimate, life, corruption (each: generate <Name>Menu with sk2java, hand-port the rest,
+replace the stub in auth/<Name>.java, register listeners in AuthorityPlugin). Then: data migration from Skript.
 
 ## Skript semantics that matter
 - A bare condition line that fails jumps to the END OF THE ENCLOSING SECTION (Skript's `parent.getNext()`):
