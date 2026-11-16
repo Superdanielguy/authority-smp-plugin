@@ -34,6 +34,8 @@ public final class Wm {
                 case "fire resistance" -> PotionType.FIRE_RESISTANCE;
                 case "poison" -> PotionType.POISON;
                 case "luck" -> PotionType.LUCK;
+                case "night vision" -> PotionType.NIGHT_VISION;
+                case "leaping" -> PotionType.LEAPING;
                 default -> PotionType.WATER;
             };
             pm.setBasePotionType(t);
