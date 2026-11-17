@@ -3,7 +3,7 @@
 	"id": "authoritysmp",
 	"version": "${version}",
 	"name": "Authority SMP",
-	"description": "Visuals, textures and effects for the Authority SMP server.",
+	"description": "Authority SMP Mod",
 	"authors": ["Authority SMP"],
 	"license": "All-Rights-Reserved",
 	"environment": "client",
