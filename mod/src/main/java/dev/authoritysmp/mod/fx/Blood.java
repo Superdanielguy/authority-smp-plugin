@@ -143,7 +143,10 @@ final class Blood {
 			if (s != null) s.ending = true;
 			return null;
 		}
-		if (s != null && !s.done) return null;
+		if (s != null && !s.done) {
+			s.idle = 0;
+			return null;
+		}
 		s = new Scarlet(id);
 		SCARLET.put(id, s);
 		return s;
@@ -151,7 +154,7 @@ final class Blood {
 
 	static final class Scarlet implements Effects.Effect {
 		final int id;
-		int age;
+		int age, idle;
 		boolean ending, done;
 		Vec3 last;
 
@@ -160,7 +163,8 @@ final class Blood {
 		@Override
 		public boolean tick(ClientLevel level) {
 			Entity e = level.getEntity(id);
-			if (e == null || ending || !e.isAlive()) {
+			// the plugin refreshes this every second while Scarlet is on; if that stops, it's over
+			if (e == null || ending || !e.isAlive() || ++idle > 50) {
 				done = true;
 				SCARLET.remove(id, this);
 				return false;

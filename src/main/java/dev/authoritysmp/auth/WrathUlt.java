@@ -447,6 +447,8 @@ public final class WrathUlt implements Listener {
 
     public static void scarletUndulate(Player p) {
         String k = "-ability..scarlet::" + u(p);
+        // keeps the mod's eye and red screen alive (they fade out by themselves if this stops)
+        if (ModNet.visuals() && Vars.isTrue(k)) ModNet.scarlet(p, true);
         Color c = Fx.rgb(255, 0, 0);
         Sched.repeat(20, 1, i -> {
             if (!Vars.isTrue(k) || !p.isOnline()) return false;
