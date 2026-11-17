@@ -1,0 +1,27 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "entries": [
+      {
+        "threshold": 301.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "item/iron_hoe/301"
+        }
+      },
+      {
+        "threshold": 302.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/iron_hoe"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/iron_hoe"
+    }
+  }
+}

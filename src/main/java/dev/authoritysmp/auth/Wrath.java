@@ -1024,7 +1024,10 @@ public final class Wrath implements Listener {
         if (!cdLe(p, 5, 0)) return;
         String list = "-ability..crimsonscale::" + u(p);
         // (the script's 0.5 second check between scales never stopped anything, see the notes)
-        if (Vars.size(list) >= 10) return;
+        if (Vars.size(list) >= 10) {
+            Txt.send(p, "&cYou already have 10 crimson scales placed. &7Double right click to shoot them.");
+            return;
+        }
         Fx.sound("entity.ender_eye.death", 1, 0.7, p);
         Fx.sound("entity.evoker.cast_spell", 1, 1.2, p);
         Vars.set("-ability..scalelast::" + u(p), (double) System.currentTimeMillis());

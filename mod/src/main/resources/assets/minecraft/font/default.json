@@ -1,0 +1,22 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "minecraft:custom/cooldown.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": [
+        "🆒"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:custom/cost.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": [
+        "💹"
+      ]
+    }
+  ]
+}

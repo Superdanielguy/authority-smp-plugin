@@ -1,0 +1,42 @@
+{
+	"credit": "Made with Blockbench",
+	"parent": "item/handheld",
+	"textures": {
+		"layer0": "item/iron_hoe/301"
+	},
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [-44, -90, 0],
+			"translation": [0, 3, -1],
+			"scale": [1.6, 1.5, 1]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [-44, 90, 0],
+			"translation": [0, 3, -1],
+			"scale": [1.6, 1.5, 1]
+		},
+		"firstperson_righthand": {
+			"rotation": [-38, -89, 16],
+			"translation": [1.25, 5.75, 0.75],
+			"scale": [1, 1, 0.5]
+		},
+		"firstperson_lefthand": {
+			"rotation": [-38, 89, -16],
+			"translation": [2.25, 5.75, 0.75],
+			"scale": [1, 1, 0.5]
+		},
+		"ground": {
+			"translation": [0, 6, 0],
+			"scale": [1, 1, 0.5]
+		},
+		"head": {
+			"rotation": [180, 0, 0],
+			"translation": [2.25, -14.25, 4.5],
+			"scale": [2, 2, 1]
+		},
+		"fixed": {
+			"rotation": [0, 180, 0],
+			"scale": [1, 1, 0.5]
+		}
+	}
+}

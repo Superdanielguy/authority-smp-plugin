@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "authoritysmp",
+	"version": "${version}",
+	"name": "Authority SMP",
+	"description": "Visuals, textures and effects for the Authority SMP server.",
+	"authors": ["Authority SMP"],
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"main": ["dev.authoritysmp.mod.AuthorityMod"],
+		"client": ["dev.authoritysmp.mod.AuthorityModClient"]
+	},
+	"mixins": ["authoritysmp.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

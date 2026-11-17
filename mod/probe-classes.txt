@@ -1,0 +1,14 @@
+net.minecraft.client.Camera
+net.minecraft.client.particle.SingleQuadParticle
+net.minecraft.client.particle.SingleQuadParticle$Layer
+net.minecraft.client.particle.Particle
+net.minecraft.client.particle.ParticleProvider
+net.minecraft.client.particle.SpriteSet
+net.minecraft.client.particle.ParticleEngine
+net.minecraft.client.gui.GuiGraphics
+net.minecraft.client.renderer.RenderPipelines
+net.minecraft.client.multiplayer.ClientLevel
+net.minecraft.resources.Identifier
+net.minecraft.network.codec.StreamCodec
+net.minecraft.network.protocol.common.custom.CustomPacketPayload
+net.minecraft.core.particles.SimpleParticleType
