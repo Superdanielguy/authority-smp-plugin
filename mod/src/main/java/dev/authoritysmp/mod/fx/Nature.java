@@ -227,7 +227,7 @@ final class Nature {
 		final float radius;
 		final int total, thaw;
 		final boolean enemy;
-		int age;
+		int age, inside;
 
 		Frost(Vec3 c, float radius, int total, int thaw, boolean enemy) {
 			this.c = c;
@@ -258,6 +258,37 @@ final class Nature {
 				if (mc.player != null && enemy && mc.player.position().distanceTo(c) < radius + 1) ScreenFx.flash(0.55f, 0x86D8FF);
 			}
 			boolean thawing = age >= thaw;
+			// a frost wave spreads over the ground, with cracks of ice light shooting out to the rim
+			if (age <= 9) {
+				double rr = radius * age / 9.0;
+				ring(c.add(0, 0.12, 0), rr, 30 + age * 5, 0.35f, 0.85f, 0.95f, 1f, 10, 0.03);
+				for (int sp = 0; sp < 12; sp++) {
+					double a = sp * Math.PI / 6 + 0.13;
+					Vec3 at = new Vec3(c.x + Math.cos(a) * rr, c.y + 0.1, c.z + Math.sin(a) * rr);
+					FxParticle q = p("spark", at, new Vec3(0, r(0.02, 0.06), 0));
+					if (q != null) q.color(0.7f, 0.95f, 1f).size(0.3f, 0f).fade(1f, 0f).life(16);
+				}
+			}
+			if (!thawing) {
+				// a blizzard swirling round inside the ring
+				for (int i = 0; i < 10; i++) {
+					double a = r(0, Math.PI * 2), rr = r(1, radius);
+					Vec3 at = new Vec3(c.x + Math.cos(a) * rr, c.y + r(0.2, 4), c.z + Math.sin(a) * rr);
+					Vec3 tan = new Vec3(-Math.sin(a), 0, Math.cos(a)).scale(r(0.25, 0.45)).add(Math.cos(a) * -0.03, r(-0.03, 0.01), Math.sin(a) * -0.03);
+					FxParticle q = p(i % 3 == 0 ? "spark" : "glow", at, tan);
+					if (q != null) q.color(0.92f, 0.97f, 1f).size((float) r(0.05, 0.12), 0.03f).fade(0.85f, 0f).life((int) r(12, 22));
+				}
+				// aurora: curtains of cold light rising off the rim, drifting from cyan to violet
+				if (age % 2 == 0) {
+					for (int i = 0; i < 7; i++) {
+						double a = r(0, Math.PI * 2);
+						double hue = 0.5 + 0.5 * Math.sin(a * 2 + age * 0.04);
+						Vec3 at = new Vec3(c.x + Math.cos(a) * radius, c.y + r(0, 1.2), c.z + Math.sin(a) * radius);
+						FxParticle q = p("glow", at, new Vec3(0, r(0.06, 0.12), 0));
+						if (q != null) q.color((float) (0.25 + 0.45 * hue), (float) (0.95 - 0.4 * hue), 1f).size(0.45f, 0.05f).fade(0.4f, 0f).life((int) r(22, 34));
+					}
+				}
+			}
 			int snow = thawing ? (int) Math.round(6.0 * (total - age) / Math.max(1, total - thaw)) : 6;
 			for (int i = 0; i < snow; i++) {
 				Vec3 at = inside(0, r(3, 7));
@@ -290,7 +321,12 @@ final class Nature {
 				// enemies inside feel the cold
 				if (mc.player != null && enemy) {
 					double dx = mc.player.getX() - c.x, dz = mc.player.getZ() - c.z;
-					if (dx * dx + dz * dz < radius * radius) ScreenFx.holdVignette(0.5f, 0x8FD3FF);
+					if (dx * dx + dz * dz < radius * radius) {
+						// the longer they stay inside, the more the cold closes in
+						inside++;
+						ScreenFx.holdVignette(Math.min(0.85f, 0.4f + inside / 120f), 0x8FD3FF);
+						if (inside % 25 == 0) ScreenFx.addShake(0.4f);
+					} else inside = Math.max(0, inside - 2);
 				}
 			}
 			if (age == thaw) {
@@ -312,6 +348,40 @@ final class Nature {
 				if (mc.player != null && mc.player.position().distanceTo(c) < radius + 1) ScreenFx.flash(0.35f, 0xBFE8FF);
 			}
 			if (age >= total) return false;
+			age++;
+			return true;
+		}
+	}
+
+	// ------------------------------------------------------------------ 12: chilled by Frost Ring
+
+	/** frost creeping over an entity: ice crystals clinging to it and its breath fogging */
+	static final class Chill implements Effects.Effect {
+		final int id, ticks;
+		int age;
+
+		Chill(int id, int ticks) {
+			this.id = id;
+			this.ticks = Math.max(1, ticks);
+		}
+
+		@Override
+		public boolean tick(ClientLevel level) {
+			Entity e = level.getEntity(id);
+			if (e == null || age >= ticks) return false;
+			Vec3 feet = e.position();
+			double h = e.getBbHeight(), w = e.getBbWidth() * 0.5 + 0.05;
+			for (int i = 0; i < 3; i++) {
+				double a = r(0, Math.PI * 2);
+				Vec3 at = feet.add(Math.cos(a) * w, r(0, h), Math.sin(a) * w);
+				FxParticle q = p(i == 0 ? "spark" : "glow", at, new Vec3(0, -0.005, 0));
+				if (q != null) q.color(0.75f, 0.93f, 1f).size((float) r(0.08, 0.16), 0.02f).fade(0.9f, 0f).life((int) r(8, 16));
+			}
+			if (age % 8 == 0) {
+				Vec3 mouth = e.getEyePosition().add(e.getLookAngle().scale(0.3)).add(0, -0.1, 0);
+				FxParticle q = p("smoke", mouth, e.getLookAngle().scale(0.04).add(0, 0.01, 0));
+				if (q != null) q.color(0.9f, 0.95f, 1f).size(0.15f, 0.5f).fade(0.5f, 0f).life(18).unlit();
+			}
 			age++;
 			return true;
 		}

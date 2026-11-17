@@ -21,8 +21,10 @@ Every push builds the plugin on GitHub Actions.
 - **Briar Prison** (the original vine particles plus): cracks of green light shoot out along the ground, each part of
   the wall bursts out of the ground with dirt, sparks and a flash, pulses of light run up the wall once it seals,
   pollen and petals drift; caught players get a burst of thorns, a green flash, shake and tint.
-- **Frost Ring**: a crown of ice spikes erupts round the rim with shards inside, snow falls, frost mist hangs on the
-  ground, the rim glows, enemies inside get a cold blue screen, and the ice shatters when it thaws.
+- **Frost Ring**: the original particles, plus a crown of ice spikes erupting round the rim with shards inside, a frost
+  wave and ice cracks spreading over the ground, a swirling blizzard, aurora light rising off the rim, mist, glints,
+  frost and fogged breath on enemies caught in it, a cold blue screen that closes in the longer enemies stay inside,
+  and the ice shattering when it thaws.
 - Both have heavier, layered sounds.
 - **Infernal Body**: your whole body is made of flame (orange, with blue soul fire and orbiting wisps), embers fly,
   smoke rolls off your head, it ignites with a fire ring and burns hotter and whiter as it nears burning out, with an

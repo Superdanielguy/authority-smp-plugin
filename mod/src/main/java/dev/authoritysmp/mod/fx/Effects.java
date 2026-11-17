@@ -69,6 +69,7 @@ public final class Effects {
 				case 8 -> ACTIVE.add(new Nature.Frost(vec(b), b.getFloat(), b.getInt(), b.getInt(), b.get() != 0));
 				case 9 -> { Effect e = Fire.infernal(b.getInt(), b.getFloat()); if (e != null) ACTIVE.add(e); }
 				case 10 -> ACTIVE.add(new Fire.Shot(vec(b), vec(b)));
+				case 12 -> ACTIVE.add(new Nature.Chill(b.getInt(), b.getInt()));
 				case 11 -> { Effect e = Fire.jets(b.getInt(), b.getInt()); if (e != null) ACTIVE.add(e); }
 				default -> {}
 			}
