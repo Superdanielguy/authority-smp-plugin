@@ -18,11 +18,10 @@ Every push builds the plugin on GitHub Actions.
   screen shake, and a shockwave, blood spray, debris and smoke where it lands.
 - **Blood Clots**: glowing clots fly along their curve dripping blood, then burst in a shell of blood, spikes,
   a ring and smoke.
-- **Briar Prison**: a real 3D wall of thorny vines, berry bushes, thorns and roses grows out of the ground round the
-  ring (everyone sees it), with green light along the wall, falling petals, a ripple when it's cast and a band of
-  light when it seals; caught players are wrapped in a coiling vine with roses, and their screen tints green.
-- **Frost Ring**: a crown of ice spikes erupts round the rim with shards inside, snow falls, frost mist hangs on the
-  ground, the rim glows, enemies inside get a cold blue screen, and the ice shatters when it thaws.
+- **Briar Prison** (original particles plus): a green ripple when cast, green light and red sparks along the wall,
+  falling petals, a band of light when it seals, a burst when it ends; caught players get a green flash, shake and tint.
+- **Frost Ring** (original particles plus): a frost shockwave and flying shards when cast, extra snowfall, ground mist,
+  glints, a glowing rim, a cold blue screen for enemies inside, and an ice shatter when it thaws.
 
 Players need Fabric Loader for 26.2, Fabric API and `AuthorityMod-<version>.jar` (from the **AuthorityMod**
 artifact) in their `mods` folder.
@@ -30,7 +29,7 @@ artifact) in their `mods` folder.
 ## Server settings (`plugins/AuthoritySMP/config.yml`)
 - `require-mod` (true): kick players who join without the mod. Give `authoritysmp.bypassmod` to let someone in anyway.
 - `mod-link`: download link shown in the kick message.
-- `mod-visuals` (true): use the new visuals for Crimson Ray, Blood Clots, Briar Prison and Frost Ring (false = the old particles).
+- `mod-visuals` (true): use the mod visuals for Crimson Ray and Blood Clots (false = the old particles), and the extra mod effects on Briar Prison and Frost Ring.
 
 ## Installing
 - Server: Paper 26.2 (Java 25).
