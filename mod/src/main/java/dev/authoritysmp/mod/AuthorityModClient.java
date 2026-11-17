@@ -1,8 +1,37 @@
 package dev.authoritysmp.mod;
 
+import dev.authoritysmp.mod.fx.FxPayload;
+import dev.authoritysmp.mod.fx.Effects;
+import dev.authoritysmp.mod.fx.FxParticle;
+import dev.authoritysmp.mod.fx.ScreenFx;
+import dev.authoritysmp.mod.fx.Sprites;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.resources.Identifier;
 
 public final class AuthorityModClient implements ClientModInitializer {
 	@Override
-	public void onInitializeClient() {}
+	public void onInitializeClient() {
+		// particle textures: keep each sprite set so the effects can build particles directly
+		for (String name : Sprites.NAMES) {
+			SimpleParticleType type = Sprites.TYPES.get(name);
+			ParticleProviderRegistry.getInstance().register(type, sprites -> {
+				Sprites.SETS.put(name, sprites);
+				return (t, level, x, y, z, dx, dy, dz, random) -> new FxParticle(level, x, y, z, dx, dy, dz, sprites.get(random));
+			});
+		}
+		// effects sent by the AuthoritySMP plugin
+		PayloadTypeRegistry.clientboundPlay().register(FxPayload.TYPE, FxPayload.CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(FxPayload.TYPE, (payload, context) -> context.client().execute(() -> Effects.handle(payload.data())));
+		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			Effects.tick(client);
+			ScreenFx.tick();
+		});
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(AuthorityMod.ID, "screen_fx"), ScreenFx::render);
+	}
 }
