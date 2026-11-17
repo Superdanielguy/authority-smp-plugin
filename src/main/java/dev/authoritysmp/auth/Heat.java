@@ -738,10 +738,13 @@ public final class Heat implements Listener {
         pay(p, 30);
         Fx.sound("entity.skeleton.converted_to_stray", p.getLocation());
         Location loc = Vec.above(p.getLocation(), 0.2);
-        Shapes.particleRing(loc, Particle.SNOWFLAKE, 7, 115, 1);
-        Shapes.particleRing(loc, Particle.DOLPHIN, 7, 112, 0.5);
-        Shapes.coloredRing(loc, Fx.color("light blue"), 1, 7, 114, 0.5);
-        if (ModNet.visuals()) {
+        if (!ModNet.visuals()) {
+            Shapes.particleRing(loc, Particle.SNOWFLAKE, 7, 115, 1);
+            Shapes.particleRing(loc, Particle.DOLPHIN, 7, 112, 0.5);
+            Shapes.coloredRing(loc, Fx.color("light blue"), 1, 7, 114, 0.5);
+        } else {
+            // a lighter vanilla ring under the mod's
+            Shapes.particleRing(loc, Particle.SNOWFLAKE, 7, 45, 1);
             ModNet.frost(p, loc, 7.2f, 245, 200);
             Fx.sound("entity.breeze.wind_burst", 1, 0.6, loc);
             Fx.sound("entity.breeze.shoot", 0.7, 0.5, loc);
@@ -1353,7 +1356,7 @@ public final class Heat implements Listener {
                 tb.add(k);
                 if (tg.get(k) > 0) {
                     see(v, en.getValue().clone().add(0, 1, 0), SNOW_LAYER);
-                    if (U.chance(40)) Fx.dust(2, col, 1, en.getValue().clone().add(0, 1.2, 0), U.vec(0.3, 0.1, 0.3), 0, true);
+                    if (U.chance(ModNet.visuals() ? 15 : 40)) Fx.dust(2, col, 1, en.getValue().clone().add(0, 1.2, 0), U.vec(0.3, 0.1, 0.3), 0, true);
                 }
             }
         }
@@ -1438,8 +1441,8 @@ public final class Heat implements Listener {
                     Fx.sound("entity.player.hurt_freeze", 0.4, 1.5, g.c);
                 }
                 if (k % 2 == 0) {
-                    int n = 20;
-                    if (k > ft) n = (int) Math.round(20.0 * (total - k) / (total - ft));
+                    int n0 = vis ? 6 : 20, n = n0;
+                    if (k > ft) n = (int) Math.round((double) n0 * (total - k) / (total - ft));
                     for (int j = 0; j < n; j++) {
                         double a = U.rnd(0, 360), r = Math.sqrt(U.rnd(0, 1)) * 7.2;
                         Fx.draw(1, Particle.SNOWFLAKE, g.c.clone().add(cosD(a) * r, 1 + U.rnd(0.5, 6), sinD(a) * r), null, 0, false);
@@ -1447,16 +1450,16 @@ public final class Heat implements Listener {
                 }
                 if (k < ft) {
                     if (k % 2 == 0) {
-                        for (int j = 0; j < 3; j++) {
+                        for (int j = 0; j < (vis ? 1 : 3); j++) {
                             double a = U.rnd(0, 360), r = Math.sqrt(U.rnd(0, 1)) * 7;
                             Fx.draw(1, Particle.END_ROD, g.c.clone().add(cosD(a) * r, 0.3 + U.rnd(0, 1.8), sinD(a) * r), null, 0, false);
                         }
-                        for (int j = 0; j < 2; j++) {
+                        for (int j = 0; j < (vis && k % 4 != 0 ? 0 : (vis ? 1 : 2)); j++) {
                             double a = U.rnd(0, 360), r = Math.sqrt(U.rnd(0, 1)) * 7;
                             Fx.draw(1, Particle.CLOUD, g.c.clone().add(cosD(a) * r, 0.15 + U.rnd(0, 0.4), sinD(a) * r), null, 0, false);
                         }
                     }
-                    if (k % 4 == 0) {
+                    if (k % 4 == 0 && !vis) {
                         for (int ri = 1; ri <= 20; ri++) {
                             double a = ri * 18 + k * 1.5;
                             Fx.dust(1, rim, 1, g.c.clone().add(cosD(a) * 7.1, 0.25, sinD(a) * 7.1), null, 0, true);
@@ -1471,8 +1474,8 @@ public final class Heat implements Listener {
                 Fx.sound("block.amethyst_cluster.break", 0.9, 0.8, cc);
                 Fx.sound("block.amethyst_block.chime", 0.6, 1.7, cc);
                 Fx.sound("block.powder_snow.fall", 1, 0.7, cc);
-                Fx.draw(40, Particle.SNOWFLAKE, cc.clone().add(0, 0.6, 0), U.vec(3.5, 0.5, 3.5), 0.02, false);
-                Fx.dust(20, Fx.rgb(200, 238, 255), 1.3, cc.clone().add(0, 0.8, 0), U.vec(3.5, 0.6, 3.5), 0, true);
+                Fx.draw(vis ? 15 : 40, Particle.SNOWFLAKE, cc.clone().add(0, 0.6, 0), U.vec(3.5, 0.5, 3.5), 0.02, false);
+                Fx.dust(vis ? 6 : 20, Fx.rgb(200, 238, 255), 1.3, cc.clone().add(0, 0.8, 0), U.vec(3.5, 0.6, 3.5), 0, true);
                 Sched.later(4, () -> {
                     Fx.sound("entity.player.hurt_freeze", 0.4, 0.8, cc);
                     Fx.sound("block.amethyst_block.chime", 0.35, 1.2, cc);

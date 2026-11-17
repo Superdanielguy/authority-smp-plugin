@@ -308,14 +308,27 @@ final class Nature {
 					FxParticle q = p("spark", at);
 					if (q != null) q.color(0.85f, 0.97f, 1f).size(0.14f, 0f).fade(1f, 0f).life((int) r(6, 12));
 				}
-				// the rim breathes cold light
+				// the rim: a crisp line of ice light all the way round, shimmering, with bright points running round it
+				for (int i = 0; i < 72; i++) {
+					double a = Math.PI * 2 * i / 72;
+					double shimmer = 0.55 + 0.45 * Math.sin(a * 6 + age * 0.25);
+					Vec3 at = new Vec3(c.x + Math.cos(a) * radius, c.y + 0.12, c.z + Math.sin(a) * radius);
+					FxParticle q = p("glow", at);
+					if (q != null) q.color(0.55f + 0.35f * (float) shimmer, 0.88f, 1f).size(0.16f, 0.12f).fade((float) (0.5 * shimmer + 0.25), 0f).life(2);
+				}
+				for (int s = 0; s < 4; s++) {
+					double a = age * 0.06 + s * Math.PI / 2;
+					Vec3 at = new Vec3(c.x + Math.cos(a) * radius, c.y + 0.15, c.z + Math.sin(a) * radius);
+					FxParticle q = p("core", at);
+					if (q != null) q.color(0.85f, 0.97f, 1f).size(0.45f, 0.1f).fade(1f, 0f).life(10);
+				}
+				// a soft frosty glow band just above the line
 				if (age % 4 == 0) {
-					double ph = age * 0.05;
 					for (int i = 0; i < 36; i++) {
-						double a = Math.PI * 2 * i / 36 + ph;
-						Vec3 at = new Vec3(c.x + Math.cos(a) * (radius - 0.1), c.y + 0.15, c.z + Math.sin(a) * (radius - 0.1));
+						double a = Math.PI * 2 * i / 36 + age * 0.05;
+						Vec3 at = new Vec3(c.x + Math.cos(a) * (radius - 0.1), c.y + 0.35, c.z + Math.sin(a) * (radius - 0.1));
 						FxParticle q = p("glow", at, new Vec3(0, 0.03, 0));
-						if (q != null) q.color(0.55f, 0.85f, 1f).size(0.28f, 0f).fade(0.8f, 0f).life(12);
+						if (q != null) q.color(0.55f, 0.85f, 1f).size(0.4f, 0f).fade(0.35f, 0f).life(12);
 					}
 				}
 				// enemies inside feel the cold
