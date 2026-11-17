@@ -528,6 +528,7 @@ public final class SkillScreen extends Screen {
 		for (Label l : labels) {
 			int w = font.width(l.text());
 			int lx = (int) (sx(l.x()) - w / 2.0), ly = (int) (sy(l.y()) - 4);
+			g.fill(lx - 4, ly - 3, lx + w + 4, ly + 11, l.mine() ? 0xC0060A16 : 0x90060A16);
 			g.text(font, Component.literal(l.text()).withStyle(Style.EMPTY.withBold(true).withColor(TextColor.fromRgb(l.rgb()))), lx, ly,
 					argb(0xFFFFFF, l.mine() ? 1 : 0.55), true);
 		}
