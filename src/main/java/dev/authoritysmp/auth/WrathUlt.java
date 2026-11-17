@@ -349,11 +349,6 @@ public final class WrathUlt implements Listener {
         } else {
             Fx.sound("block.beacon.power_select", 1.5, 0.8, p);
             Fx.sound("entity.allay.death", 0.3, 0.5, p);
-            if (ModNet.visuals()) {
-                ModNet.sanguine(p, 20);
-                Fx.sound("entity.warden.heartbeat", 1.5, 0.8, p);
-                Fx.sound("entity.warden.sonic_charge", 0.4, 1.4, p);
-            }
             sanguineHeal(p);
             Vars.set(k, true);
             // (the script then looped "players within 30 blocks of {_p}", which is not set in this event - so nothing)
@@ -379,12 +374,6 @@ public final class WrathUlt implements Listener {
                     U.heal(p, 0.25);
                     Fx.sound("entity.vex.hurt", 1, 1, en);
                     Fx.sound("entity.vex.hurt", 1, 1, p);
-                    if (ModNet.visuals()) {
-                        ModNet.bite(en);
-                        ModNet.drain(en, p, Math.max(4, 18 - i * 2));
-                        Fx.sound("item.honey_bottle.drink", 0.8, 0.5, p);
-                        Fx.sound("entity.player.hurt_sweet_berry_bush", 0.7, 0.6, en);
-                    }
                     used.add(en.getUniqueId());
                 } else {
                     Fx.dust(5, c, 1, Vec.above(en.getLocation(), 1), U.vec(0.3, 0.4, 0.3), 0, false);
