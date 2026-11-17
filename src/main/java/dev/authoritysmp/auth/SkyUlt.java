@@ -992,10 +992,6 @@ public final class SkyUlt implements Listener {
             double yaw = p.getLocation().getYaw();
             p.setVelocity(v(-sin(yaw) * JUMP_FORWARD, JUMP_POWER, cos(yaw) * JUMP_FORWARD));
             seraphJumpFx(p);
-            if (vis()) {
-                ModNet.seraph(p, 3);
-                ModNet.feathers(p.getLocation(), 1);
-            }
         } else Fx.soundTo("block.note_block.bass", 0.6, 0.6, p);
     }
 
@@ -1172,7 +1168,6 @@ public final class SkyUlt implements Listener {
         p(14, Particle.END_ROD, g, v(0.4, 0.3, 0.4), 0.3);
         dust(12, 255, 224, 110, 2.5, g, v(0.7, 0.4, 0.7));
         seraphBurstRing(g, 28, 0.55);
-        if (vis()) ModNet.feathers(g, 2);
         for (int h = 0; h < 5; h++) {
             Location cp = at(g, 0, h, 0);
             p(3, Particle.CLOUD, cp, v(0.3, 0.1, 0.3), 0.02);
@@ -1227,10 +1222,6 @@ public final class SkyUlt implements Listener {
         Fx.sound("entity.ender_dragon.flap", 3, 0.9, p);
         Fx.sound("block.bell.use", 3, 1.5, p);
         Fx.sound("entity.player.levelup", 2, 0.8, p);
-        if (vis()) {
-            ModNet.seraph(p, 4);
-            Fx.sound("entity.breeze.wind_burst", 1.5, 0.7, p);
-        }
 
         Sched.repeat(total, 1, idx -> {
             int i = idx + 1;
@@ -1252,7 +1243,6 @@ public final class SkyUlt implements Listener {
                 else if (p.getFallDistance() > 0.4) glide = true;
             }
             gliding[0] = glide;
-            if (vis() && glide != wasGlide) ModNet.seraph(p, glide ? 2 : 1);
             if (glide) {
                 double yaw = c.getYaw(), pit = c.getPitch(), cp = cos(pit);
                 double vx = -sin(yaw) * cp * GLIDE_SPEED, vz = cos(yaw) * cp * GLIDE_SPEED;
@@ -1309,7 +1299,6 @@ public final class SkyUlt implements Listener {
         }, () -> {
             for (String k : new String[]{"seraph", "jumps", "jumpcd", "flap"}) Vars.delete("-sky.." + k + "::" + uid);
             if (!p.isOnline()) return;
-            if (vis()) ModNet.seraph(p, 0);
             restoreWind(p);
             if (why[0].equals("elixir")) title(p, "&f&l✦", "&7Your wings fade... you ran out of elixir", 1.5, 0.2, 0.5);
             if ((p.getGameMode() == GameMode.SURVIVAL || p.getGameMode() == GameMode.ADVENTURE) && !p.hasPotionEffect(PotionEffectType.WIND_CHARGED))

@@ -35,9 +35,6 @@ Every push builds the plugin on GitHub Actions.
   flicker, with a flash and shake), crackling arcs, blue shockwaves, sparks and smoke where bolts land, a crown and
   mantle of lightning in the Zeus form, a bright streak on every flash step, and a dark, turning storm cloud with
   lightning flickering inside it that darkens the screen of everyone under it.
-- **Seraphic Descent** (all the original particles, plus): a soft glow on the wings and halo, a beam of light
-  you descend in when you cast it, streams of light off the wingtips while gliding, feathers when you jump, and a
-  golden shockwave with a pillar of light on a smash.
 
 Players need Fabric Loader for 26.2, Fabric API and `AuthorityMod-<version>.jar` (from the **AuthorityMod**
 artifact) in their `mods` folder.
