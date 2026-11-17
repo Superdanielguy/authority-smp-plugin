@@ -20,7 +20,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * The effects the AuthoritySMP plugin asks for. Every packet starts with one id byte:
  * 1 = Crimson Ray wind-up, 2 = Crimson Ray beam, 3 = blood impact, 4 = blood clot,
  * 5 = Crimson Ray charging (sent on every right click while the % goes up),
- * 6 = Briar Prison, 7 = caught by briars, 8 = Frost Ring (see {@link Nature}).
+ * 6 = Briar Prison, 7 = caught by briars, 8 = Frost Ring (see {@link Nature}),
+ * 9 = Infernal Body, 10 = its fire blast, 11 = Blazing Jets (see {@link Fire}).
  */
 public final class Effects {
 	private static final List<Effect> ACTIVE = new ArrayList<>();
@@ -66,6 +67,9 @@ public final class Effects {
 				case 6 -> ACTIVE.add(new Nature.Briar(vec(b), b.getFloat(), b.getInt(), b.getInt()));
 				case 7 -> ACTIVE.add(new Nature.Caught(b.getInt(), b.getInt()));
 				case 8 -> ACTIVE.add(new Nature.Frost(vec(b), b.getFloat(), b.getInt(), b.getInt(), b.get() != 0));
+				case 9 -> { Effect e = Fire.infernal(b.getInt(), b.getFloat()); if (e != null) ACTIVE.add(e); }
+				case 10 -> ACTIVE.add(new Fire.Shot(vec(b), vec(b)));
+				case 11 -> { Effect e = Fire.jets(b.getInt(), b.getInt()); if (e != null) ACTIVE.add(e); }
 				default -> {}
 			}
 		} catch (RuntimeException ignored) {
@@ -80,6 +84,7 @@ public final class Effects {
 			ACTIVE.clear();
 			ACTIVE_NEXT.clear();
 			HOLDS.clear();
+			Fire.clear();
 			return;
 		}
 		if (mc.isPaused()) return;

@@ -15,7 +15,7 @@ import java.io.IOException;
 /**
  * The link to the Authority client mod: the "authority:fx" channel carries visual effects
  * (1 = Crimson Ray wind-up, 2 = beam, 3 = impact, 4 = blood clot, 5 = Crimson Ray charging, 6 = Briar Prison,
- * 7 = caught by briars, 8 = Frost Ring), and players who join
+ * 7 = caught by briars, 8 = Frost Ring, 9 = Infernal Body, 10 = Infernal Body shot, 11 = Blazing Jets), and players who join
  * without the mod are kicked when require-mod is on.
  */
 public final class ModNet implements Listener {
@@ -123,5 +123,20 @@ public final class ModNet implements Listener {
                 loc(o, c); o.writeFloat(radius); o.writeInt(total); o.writeInt(thaw); o.writeBoolean(enemy);
             }));
         }
+    }
+
+    /** Infernal Body on this player: heat = how close it is to burning out (0..1); below 0 = it ended */
+    public static void infernal(Player p, float heat) {
+        send(p.getLocation(), bytes(9, o -> { o.writeInt(p.getEntityId()); o.writeFloat(heat); }));
+    }
+
+    /** Infernal Body's left-click fire blast from a to b */
+    public static void fireShot(Location a, Location b) {
+        send(a, bytes(10, o -> { loc(o, a); loc(o, b); }));
+    }
+
+    /** Blazing Jets on this player for up to `ticks` (0 = they stopped) */
+    public static void jets(Player p, int ticks) {
+        send(p.getLocation(), bytes(11, o -> { o.writeInt(p.getEntityId()); o.writeInt(ticks); }));
     }
 }

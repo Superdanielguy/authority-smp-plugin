@@ -24,6 +24,11 @@ Every push builds the plugin on GitHub Actions.
 - **Frost Ring**: a crown of ice spikes erupts round the rim with shards inside, snow falls, frost mist hangs on the
   ground, the rim glows, enemies inside get a cold blue screen, and the ice shatters when it thaws.
 - Both have heavier, layered sounds.
+- **Infernal Body**: your whole body is made of flame (orange, with blue soul fire and orbiting wisps), embers fly,
+  smoke rolls off your head, it ignites with a fire ring and burns hotter and whiter as it nears burning out, with an
+  orange screen glow for you; the left-click shot is a jet of fire with a fireball bloom.
+- **Blazing Jets**: lift-off blast ring and debris, then two glowing thrusters on your back blasting fire, soul fire,
+  sparks and smoke behind you, with a light shake and orange glow for you.
 
 Players need Fabric Loader for 26.2, Fabric API and `AuthorityMod-<version>.jar` (from the **AuthorityMod**
 artifact) in their `mods` folder.
@@ -31,7 +36,7 @@ artifact) in their `mods` folder.
 ## Server settings (`plugins/AuthoritySMP/config.yml`)
 - `require-mod` (true): kick players who join without the mod. Give `authoritysmp.bypassmod` to let someone in anyway.
 - `mod-link`: download link shown in the kick message.
-- `mod-visuals` (true): use the mod visuals for Crimson Ray, Blood Clots and Frost Ring (false = the old particles), and the extra mod effects on Briar Prison.
+- `mod-visuals` (true): use the mod visuals for Crimson Ray, Blood Clots, Frost Ring, Infernal Body and Blazing Jets (false = the old particles), and the extra mod effects on Briar Prison.
 
 ## Installing
 - Server: Paper 26.2 (Java 25).
