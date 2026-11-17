@@ -45,7 +45,8 @@ Every push builds the plugin on GitHub Actions.
   authority, every skill an orb (paths are diamonds, techniques circles, upgrades triangles, ultimates hexagons, the
   authority a star): unlocked orbs glow, ones you can unlock are outlined, locked ones show a lock, and lit links run
   between them. Drag to move, scroll to zoom, R to recenter. The world goes quiet while it is open and the tree plays
-  its own ambience. It shows the same pages as the old menu and clicks run the same code, so costs, requirements,
+  its own ambience. Every page is shown, both paths included, each path branching off to its own side (the one you didn't pick stays
+  locked). It shows the same pages as the old menu and clicks run the same code, so costs, requirements,
   paths, toggles and ability slots are unchanged; only your own authority can be unlocked. `/skilltree old` opens the
   old chest menu.
 

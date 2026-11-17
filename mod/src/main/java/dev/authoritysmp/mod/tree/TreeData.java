@@ -25,7 +25,9 @@ public final class TreeData {
 	}
 
 	public static final class Page {
-		public int number;
+		public int number, side;
+		/** this page can be used now (your authority, and the path you picked) */
+		public boolean open;
 		public final List<Item> items = new ArrayList<>();
 	}
 
@@ -69,6 +71,8 @@ public final class TreeData {
 			for (int p = 0; p < np; p++) {
 				Page pg = new Page();
 				pg.number = in.readByte();
+				pg.side = in.readByte();
+				pg.open = in.readBoolean();
 				int ni = in.readShort();
 				for (int i = 0; i < ni; i++) {
 					Item it = new Item();

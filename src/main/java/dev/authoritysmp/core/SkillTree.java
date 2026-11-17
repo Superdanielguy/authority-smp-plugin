@@ -143,6 +143,24 @@ public final class SkillTree implements Listener, PluginMessageListener {
         return l;
     }
 
+    /** every page of an authority's tree (paths you didn't pick included, so the whole tree can be seen) */
+    static int[] allPages(int auth) {
+        return switch (auth) {
+            case 1, 2, 4 -> new int[]{1, 2, 3};
+            default -> new int[]{1, 2};
+        };
+    }
+
+    /** which way a page branches off page 1: -1 left path, 1 right path, 0 straight on (same side as its path orb) */
+    static int side(int auth, int page) {
+        if (page == 1) return 0;
+        return switch (auth) {
+            case 1 -> page == 3 ? -1 : 1;   // passion (left) / indignation (right)
+            case 2, 4 -> page == 2 ? -1 : 1; // flame, verdancy (left) / frost, vitality (right)
+            default -> 0;
+        };
+    }
+
     /** builds menu page n of an authority for this player without opening it */
     static Inventory build(Player p, Auth a, int n) {
         UUID u = p.getUniqueId();
@@ -191,7 +209,8 @@ public final class SkillTree implements Listener, PluginMessageListener {
                 o.writeInt(a.rgb);
                 List<Inventory> invs = new ArrayList<>();
                 List<Integer> nums = new ArrayList<>();
-                for (int n : pages(p, a.id)) {
+                List<Integer> open = pages(p, a.id);
+                for (int n : allPages(a.id)) {
                     Inventory inv = build(p, a, n);
                     if (inv == null) continue;
                     invs.add(inv);
@@ -201,6 +220,8 @@ public final class SkillTree implements Listener, PluginMessageListener {
                 for (int k = 0; k < invs.size(); k++) {
                     Inventory inv = invs.get(k);
                     o.writeByte(nums.get(k));
+                    o.writeByte(side(a.id, nums.get(k)));
+                    o.writeBoolean(a.id == mine && open.contains(nums.get(k)));
                     List<Integer> slots = new ArrayList<>();
                     for (int s = 0; s < inv.getSize(); s++) if (kind(inv.getItem(s)) != 0) slots.add(s);
                     o.writeShort(slots.size());
