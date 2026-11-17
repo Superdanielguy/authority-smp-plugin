@@ -96,7 +96,7 @@ public final class SkillScreen extends Screen {
 			return;
 		}
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.screen instanceof SkillScreen s) s.update(d);
+		if (mc.screen() instanceof SkillScreen s) s.update(d);
 		else if (d.opening) mc.setScreen(new SkillScreen(d));
 	}
 
