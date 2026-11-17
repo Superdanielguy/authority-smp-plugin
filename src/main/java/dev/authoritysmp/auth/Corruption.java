@@ -1079,9 +1079,11 @@ public final class Corruption implements Listener {
                 if (i > 2) Fx.draw(1, Particle.SONIC_BOOM, at);
             }
             Sched.later(5, () -> {
+                Set<Entity> used = new HashSet<>();
                 for (Location at : ee) {
                     for (Entity en : U.near(at, 2.5)) {
-                        if (en == shooter) continue;
+                        // each entity is hit once ({_used.%uuid%} in the script)
+                        if (en == shooter || !used.add(en)) continue;
                         U.damage(en, 3.75, shooter);
                         U.absoluteDamage(en, shooter, 1.875);
                         Vector to = Vec.between(shooter.getLocation(), en.getLocation());
