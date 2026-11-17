@@ -536,9 +536,10 @@ public final class Heat implements Listener {
 
     static void infernalStart(Player p) {
         Location loc = p.getLocation(), mid = Vec.above(loc, 1);
-        Fx.draw(8, Particle.SOUL_FIRE_FLAME, mid, U.vec(0.4, 0.6, 0.4), 0.05, false);
-        Fx.draw(3, Particle.SOUL, mid, U.vec(0.4, 0.6, 0.4), 0, true);
-        if (ModNet.visuals()) {
+        if (!ModNet.visuals()) {
+            Fx.draw(8, Particle.SOUL_FIRE_FLAME, mid, U.vec(0.4, 0.6, 0.4), 0.05, false);
+            Fx.draw(3, Particle.SOUL, mid, U.vec(0.4, 0.6, 0.4), 0, true);
+        } else {
             ModNet.infernal(p, 0);
             Fx.sound("entity.ghast.shoot", 0.6, 0.5, loc);
             Fx.sound("entity.blaze.shoot", 0.9, 0.4, loc);
@@ -562,8 +563,8 @@ public final class Heat implements Listener {
 
     static void infernalEnd(Player p) {
         Location loc = p.getLocation();
-        Fx.draw(3, Particle.SOUL, Vec.above(loc, 1), U.vec(0.4, 0.6, 0.4), 0, true);
-        if (ModNet.visuals()) ModNet.infernal(p, -1);
+        if (!ModNet.visuals()) Fx.draw(3, Particle.SOUL, Vec.above(loc, 1), U.vec(0.4, 0.6, 0.4), 0, true);
+        else ModNet.infernal(p, -1);
         Fx.sound("particle.soul_escape", 1, 0.6, loc);
         Fx.sound("block.fire.extinguish", 0.7, 1.2, loc);
         Fx.sound("block.respawn_anchor.deplete", 0.5, 1.2, loc);
@@ -571,9 +572,10 @@ public final class Heat implements Listener {
 
     static void jetStart(Player p) {
         Location loc = p.getLocation();
-        Fx.draw(8, Particle.SOUL_FIRE_FLAME, loc, U.vec(0.4, 0.1, 0.4), 0.05, false);
-        Fx.draw(4, Particle.LAVA, loc, U.vec(0.4, 0.2, 0.4), 0, false);
-        if (ModNet.visuals()) {
+        if (!ModNet.visuals()) {
+            Fx.draw(8, Particle.SOUL_FIRE_FLAME, loc, U.vec(0.4, 0.1, 0.4), 0.05, false);
+            Fx.draw(4, Particle.LAVA, loc, U.vec(0.4, 0.2, 0.4), 0, false);
+        } else {
             ModNet.jets(p, 140);
             Fx.sound("item.trident.riptide_1", 0.7, 1.3, loc);
             Fx.sound("entity.generic.explode", 0.35, 1.8, loc);
@@ -600,8 +602,8 @@ public final class Heat implements Listener {
 
     static void jetEnd(Player p) {
         Location loc = p.getLocation();
-        Fx.draw(2, Particle.SOUL, loc, U.vec(0.4, 0.5, 0.4), 0, true);
-        if (ModNet.visuals()) ModNet.jets(p, 0);
+        if (!ModNet.visuals()) Fx.draw(2, Particle.SOUL, loc, U.vec(0.4, 0.5, 0.4), 0, true);
+        else ModNet.jets(p, 0);
         Fx.sound("block.fire.extinguish", 0.7, 1.1, loc);
         Fx.sound("particle.soul_escape", 0.7, 0.7, loc);
     }
@@ -653,13 +655,14 @@ public final class Heat implements Listener {
             if (b.contains("nether") || b.contains("basalt") || b.contains("crimson") || b.contains("soul") || b.contains("warped")) Vars.sub(k, 1);
             if (Vars.ge(k, 180)) return false;
             Location l = p.getLocation(), up = Vec.above(l, 1);
-            Fx.draw(2, Particle.LAVA, l, null, 0.3, false);
-            Fx.draw(2, Particle.FLAME, l, null, 0.07, false);
-            Fx.draw(5, Particle.FLAME, up, U.vec(0.3, 0.4, 0.3), 0.07, false);
-            Fx.draw(2, Particle.SOUL_FIRE_FLAME, up, U.vec(0.3, 0.4, 0.3), 0.07, false);
-            if (U.chance(35)) Fx.draw(1, Particle.SOUL, up, U.vec(0.35, 0.5, 0.35), 0, true);
-            if (U.chance(35)) Fx.draw(1, Particle.ELECTRIC_SPARK, up, U.vec(0.3, 0.4, 0.3), 0.1, false);
-            if (ModNet.visuals() && n % 5 == 0) ModNet.infernal(p, (float) Math.min(1, Vars.num(k, 0) / 180.0));
+            if (!ModNet.visuals()) {
+                Fx.draw(2, Particle.LAVA, l, null, 0.3, false);
+                Fx.draw(2, Particle.FLAME, l, null, 0.07, false);
+                Fx.draw(5, Particle.FLAME, up, U.vec(0.3, 0.4, 0.3), 0.07, false);
+                Fx.draw(2, Particle.SOUL_FIRE_FLAME, up, U.vec(0.3, 0.4, 0.3), 0.07, false);
+                if (U.chance(35)) Fx.draw(1, Particle.SOUL, up, U.vec(0.35, 0.5, 0.35), 0, true);
+                if (U.chance(35)) Fx.draw(1, Particle.ELECTRIC_SPARK, up, U.vec(0.3, 0.4, 0.3), 0.1, false);
+            } else if (n % 5 == 0) ModNet.infernal(p, (float) Math.min(1, Vars.num(k, 0) / 180.0));
             infernalSfx(p, n);
             for (Entity en : U.near(l, 2)) {
                 if (en == p || trusted(p, en)) continue;
@@ -704,6 +707,7 @@ public final class Heat implements Listener {
         for (int i = 1; i <= 5; i++) {
             Vec.setLength(v, i);
             Location at = Vec.add(loc, v);
+            if (vis) continue;
             if (U.chance(20)) Fx.draw(1, Particle.LAVA, at, null, 0.1, false);
             if (U.chance(50)) Fx.draw(1, Particle.SMOKE, at, null, 0.1, false);
             Fx.draw(1, Particle.FLAME, at, null, 0, false);
@@ -799,21 +803,25 @@ public final class Heat implements Listener {
                 }
                 U.potion(p, PotionEffectType.LEVITATION, 1, 3, true, true);
                 U.push(p, l.getDirection(), 0.18);
+                if (!ModNet.visuals()) {
                 Fx.draw(1, Particle.FLAME, l, null, 0, false);
                 Location la = Vec.left(Vec.above(l, 1), 0.36), ra = Vec.right(Vec.above(l, 1), 0.36);
                 Fx.draw(1, Particle.FLAME, la, null, 0, false);
                 Fx.draw(1, Particle.FLAME, ra, null, 0, false);
                 Fx.draw(1, Particle.SOUL_FIRE_FLAME, la, null, 0, false);
                 Fx.draw(1, Particle.SOUL_FIRE_FLAME, ra, null, 0, false);
+                }
             } else s[0] = false;
             Vector off = U.vec(0.25, 0.15, 0.25);
-            Fx.dust(20, orange, 1, l, off, 0, false);
-            Fx.draw(10, Particle.FLAME, l, off, 0, false);
-            Fx.draw(3, Particle.SOUL_FIRE_FLAME, l, off, 0, false);
-            Fx.draw(3, Particle.SMOKE, l, off, 0, false);
-            if (U.chance(40)) Fx.draw(1, Particle.SOUL, l, U.vec(0.3, 0.3, 0.3), 0, true);
-            if (U.chance(40)) Fx.draw(2, Particle.ELECTRIC_SPARK, l, U.vec(0.3, 0.2, 0.3), 0.15, false);
-            if (U.chance(20)) Fx.draw(1, Particle.LAVA, l, off, 0, false);
+            if (!ModNet.visuals()) {
+                Fx.dust(20, orange, 1, l, off, 0, false);
+                Fx.draw(10, Particle.FLAME, l, off, 0, false);
+                Fx.draw(3, Particle.SOUL_FIRE_FLAME, l, off, 0, false);
+                Fx.draw(3, Particle.SMOKE, l, off, 0, false);
+                if (U.chance(40)) Fx.draw(1, Particle.SOUL, l, U.vec(0.3, 0.3, 0.3), 0, true);
+                if (U.chance(40)) Fx.draw(2, Particle.ELECTRIC_SPARK, l, U.vec(0.3, 0.2, 0.3), 0.15, false);
+                if (U.chance(20)) Fx.draw(1, Particle.LAVA, l, off, 0, false);
+            }
             jetSfx(p, c);
             for (Block b : blocksAround(l, 3.5)) if (b.getType() == Material.COBWEB) deleteCob(b);
             if (l.getBlock().getType() == Material.WATER) return false;

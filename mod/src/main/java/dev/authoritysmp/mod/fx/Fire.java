@@ -364,6 +364,30 @@ final class Fire {
 					if (q != null) q.size(0.2f, 0f).fade(0.9f, 0f).life((int) r(8, 12));
 				}
 			}
+			// the fire trail they leave behind (hangs in the air where they were)
+			for (int i = 0; i < 4; i++) {
+				Vec3 at = feet.add(r(-0.25, 0.25), r(0, 0.3), r(-0.25, 0.25));
+				FxParticle q = flame("glow", at, new Vec3(0, r(0.005, 0.02), 0), r(0, 0.7));
+				if (q != null) q.size((float) r(0.3, 0.45), 0f).fade(0.85f, 0f).life((int) r(14, 22));
+			}
+			if (age % 2 == 0) {
+				FxParticle q = soul(feet.add(r(-0.2, 0.2), 0.1, r(-0.2, 0.2)), new Vec3(0, 0.02, 0));
+				if (q != null) q.size(0.22f, 0f).fade(0.8f, 0f).life(14);
+			}
+			if (age % 3 == 0) {
+				FxParticle q = p("spark", feet.add(r(-0.3, 0.3), r(0, 0.4), r(-0.3, 0.3)), new Vec3(r(-0.08, 0.08), r(0, 0.1), r(-0.08, 0.08)));
+				if (q != null) q.color(1f, 1f, 0.8f).size(0.08f, 0f).fade(1f, 0f).life(8);
+			}
+			// flames burning in their hands while flying
+			if (air) {
+				for (int s = -1; s <= 1; s += 2) {
+					Vec3 hand = feet.add(0, 0.95, 0).add(side.scale(0.4 * s)).add(fwd.scale(0.1));
+					FxParticle q = flame("glow", hand, new Vec3(0, r(0.02, 0.05), 0), r(0.3, 1));
+					if (q != null) q.size(0.26f, 0f).fade(1f, 0f).life(6);
+					FxParticle b = soul(hand, new Vec3(0, 0.03, 0));
+					if (b != null) b.size(0.16f, 0f).fade(0.9f, 0f).life(5);
+				}
+			}
 			// heat glow round them
 			FxParticle halo = p("glow", feet.add(0, e.getBbHeight() * 0.5, 0));
 			if (halo != null) halo.color(1f, 0.5f, 0.12f).size(air ? 3f : 2f, air ? 3f : 2f).fade(air ? 0.18f : 0.1f, 0f).life(2);
