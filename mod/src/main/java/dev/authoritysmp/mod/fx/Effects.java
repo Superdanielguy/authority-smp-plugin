@@ -18,12 +18,15 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * The effects the AuthoritySMP plugin asks for. Every packet starts with one id byte:
- * 1 = Crimson Ray charge, 2 = Crimson Ray beam, 3 = blood impact, 4 = blood clot.
+ * 1 = Crimson Ray wind-up, 2 = Crimson Ray beam, 3 = blood impact, 4 = blood clot,
+ * 5 = Crimson Ray charging (sent on every right click while the % goes up).
  */
 public final class Effects {
 	private static final List<Effect> ACTIVE = new ArrayList<>();
 	/** effects started while the list is being ticked (an impact started by a beam) */
 	private static final List<Effect> ACTIVE_NEXT = new ArrayList<>();
+	/** the charge-up running for each caster while they keep clicking */
+	private static final java.util.Map<Integer, Charge> HOLDS = new java.util.HashMap<>();
 
 	private Effects() {}
 
@@ -37,7 +40,25 @@ public final class Effects {
 			ByteBuffer b = ByteBuffer.wrap(data);
 			int id = b.get();
 			switch (id) {
-				case 1 -> ACTIVE.add(new Charge(b.getInt(), b.getInt(), b.getFloat()));
+				case 1 -> {
+					int caster = b.getInt();
+					Charge old = HOLDS.remove(caster);
+					if (old != null) old.done = true;
+					ACTIVE.add(new Charge(caster, b.getInt(), b.getFloat()));
+				}
+				case 5 -> {
+					int caster = b.getInt();
+					float pct = Math.max(0f, Math.min(1f, b.getFloat()));
+					Charge c = HOLDS.get(caster);
+					if (c == null || c.done) {
+						c = new Charge(caster, 1, 1f);
+						c.hold = true;
+						HOLDS.put(caster, c);
+						ACTIVE.add(c);
+					}
+					c.pct = pct;
+					c.idle = 0;
+				}
 				case 2 -> ACTIVE.add(new Beam(vec(b), vec(b), b.getInt(), b.getFloat()));
 				case 3 -> ACTIVE.add(new Impact(vec(b), b.getFloat()));
 				case 4 -> ACTIVE.add(new Clot(vec(b), vec(b), vec(b), b.getInt()));
@@ -54,6 +75,7 @@ public final class Effects {
 		if (mc.level == null) {
 			ACTIVE.clear();
 			ACTIVE_NEXT.clear();
+			HOLDS.clear();
 			return;
 		}
 		if (mc.isPaused()) return;
@@ -130,8 +152,12 @@ public final class Effects {
 	/** blood is torn out of the ground and the air and spirals into a glowing orb in front of the caster */
 	static final class Charge implements Effect {
 		final int caster, ticks;
-		final float power;
+		float power;
 		int age, nextBeat;
+		/** hold = the clicking phase: follows pct and ends when the clicks stop */
+		boolean hold, done, ready;
+		float pct;
+		int idle;
 
 		Charge(int caster, int ticks, float power) {
 			this.caster = caster;
@@ -142,10 +168,44 @@ public final class Effects {
 		@Override
 		public boolean tick(ClientLevel level) {
 			Entity e = level.getEntity(caster);
-			if (e == null || age > ticks) return false;
-			float f = (float) age / ticks;
+			if (done || e == null) return false;
+			float f;
 			Vec3 look = e.getLookAngle();
 			Vec3 orb = e.getEyePosition().add(look.scale(1.1)).add(0, -0.25, 0);
+			if (hold) {
+				// no click for a while: the ray was cancelled, the blood falls apart
+				if (++idle > 12) {
+					HOLDS.remove(caster);
+					for (int i = 0; i < 12; i++) {
+						FxParticle sm = p("smoke", orb, new Vec3(r(-0.05, 0.05), r(0, 0.05), r(-0.05, 0.05)));
+						if (sm != null) sm.color(0.3f, 0f, 0.02f).size(0.3f, 0.9f).fade(0.6f, 0f).life((int) r(15, 25)).unlit();
+					}
+					bloodSplash(level, orb, 12, 0.2);
+					return false;
+				}
+				f = pct;
+				power = 0.35f + 0.85f * pct;
+				// fully charged: a pulse of light rolls out every half second
+				if (pct >= 1f) {
+					if (!ready) {
+						ready = true;
+						FxParticle fl = p("core", orb);
+						if (fl != null) fl.color(1f, 0.95f, 0.95f).size(1.6f, 0.2f).life(5);
+						ring(e.position().add(0, 0.15, 0), 0.6, 40, 0.55f, 1f, 0.1f, 0.1f, 8, 0.4);
+						Minecraft mcr = Minecraft.getInstance();
+						if (mcr.player != null && mcr.player.getId() == caster) ScreenFx.flash(0.4f);
+					}
+					if (age % 10 == 0) {
+						ring(e.position().add(0, 0.15, 0), 0.6, 32, 0.45f, 1f, 0.05f, 0.05f, 6, 0.32);
+						FxParticle pr = p("ring", orb);
+						if (pr != null) pr.color(1f, 0.15f, 0.15f).size(0.4f, 2.4f).fade(0.8f, 0f).life(8);
+					}
+				}
+			} else {
+				if (age > ticks) return false;
+				// the release: the orb is already charged, it only gets more violent before it fires
+				f = 0.6f + 0.4f * age / ticks;
+			}
 
 			// the orb: a white-hot heart inside layers of red glow, growing with the charge
 			float s = 0.25f + 0.55f * f * (0.6f + power);

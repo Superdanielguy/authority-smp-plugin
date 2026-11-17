@@ -100,6 +100,7 @@ public final class WrathUlt implements Listener {
         String k = scaledKey(p);
         double s = Vars.num(k, 0);
         if (Vars.has(k) && s >= 100 && s <= 106 && s == Math.rint(s)) Fx.sound("block.note_block.pling", p);
+        if (ModNet.visuals() && Vars.has(k)) ModNet.charging(p, (float) Math.min(s, 100) / 100f);
         if (Vars.ge(k, 100)) {
             Txt.title(p, "", "&a100%", 0, 14, 10);
         } else {

@@ -14,7 +14,7 @@ import java.io.IOException;
 
 /**
  * The link to the Authority client mod: the "authority:fx" channel carries visual effects
- * (1 = Crimson Ray charge, 2 = Crimson Ray beam, 3 = impact, 4 = blood clot), and players who join
+ * (1 = Crimson Ray wind-up, 2 = beam, 3 = impact, 4 = blood clot, 5 = Crimson Ray charging), and players who join
  * without the mod are kicked when require-mod is on.
  */
 public final class ModNet implements Listener {
@@ -81,6 +81,11 @@ public final class ModNet implements Listener {
     /** Crimson Ray wind-up: blood spirals into an orb in front of the caster for `ticks` */
     public static void charge(Player caster, int ticks, float power) {
         send(caster.getLocation(), bytes(1, o -> { o.writeInt(caster.getEntityId()); o.writeInt(ticks); o.writeFloat(power); }));
+    }
+
+    /** Crimson Ray while the player keeps clicking: pct = how charged it is (0..1) */
+    public static void charging(Player caster, float pct) {
+        send(caster.getLocation(), bytes(5, o -> { o.writeInt(caster.getEntityId()); o.writeFloat(pct); }));
     }
 
     /** the Crimson Ray beam from start to end, lasting `ticks` (it lands with an impact at the end) */
