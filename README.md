@@ -31,7 +31,7 @@ Every push builds the plugin on GitHub Actions.
   orange screen glow for you; the left-click shot is a jet of fire with a fireball bloom.
 - **Blazing Jets**: lift-off blast ring and debris, then two glowing thrusters on your back blasting fire, soul fire,
   sparks and smoke behind you, with a light shake and orange glow for you.
-- **Judgment Tempest / Storm Sovereign** (all the original particles, plus): real glowing lightning (white-hot cores in blue light that branch and
+- **Judgment Tempest / Storm Sovereign** (lighter original particles underneath): real glowing lightning (white-hot cores in blue light that branch and
   flicker, with a flash and shake), crackling arcs, blue shockwaves, sparks and smoke where bolts land, a crown and
   mantle of lightning in the Zeus form, a bright streak on every flash step, and a dark, turning storm cloud with
   lightning flickering inside it that darkens the screen of everyone under it.

@@ -66,7 +66,7 @@ public final class SkyUlt implements Listener {
         if (l != null && l.getWorld() != null) l.getWorld().strikeLightningEffect(l);
     }
 
-    /** true = the Authority mod adds its glow on top of the vanilla particles */
+    /** true = the Authority mod draws the glow (lighter vanilla particles underneath) */
     static boolean vis() { return ModNet.visuals(); }
 
     static boolean laderite(ItemStack i) { return Items.model(i) == 11 && Items.is(i, Material.PRISMARINE_SHARD); }
@@ -278,8 +278,8 @@ public final class SkyUlt implements Listener {
             if (i <= 20) {
                 stormRing(c, 1.5, 14, i * 24, i * 0.11, 255, 240, 130, 1.5, true);
                 stormRing(c, 1.5, 14, 180 + i * 24, i * 0.11, 120, 210, 255, 1.5, true);
-                p(6, Particle.END_ROD, c, v(0.8, 0.2, 0.8), 0.25);
-                if (i <= 10) {
+                p(vis() ? 2 : 6, Particle.END_ROD, c, v(0.8, 0.2, 0.8), 0.25);
+                if (i <= 10 && !vis()) {
                     for (int h = 0; h < 8; h++) {
                         Location bp = at(c, 0, h * 1.5, 0);
                         p(1, Particle.END_ROD, bp, v(0.12, 0.2, 0.12), 0.02);
@@ -326,9 +326,9 @@ public final class SkyUlt implements Listener {
     static void zeusFade(Player p) {
         Location c = p.getLocation(), cu = at(c, 0, 1, 0);
         title(p, "", "&7The storm leaves you...", 1.5, 0, 0.5);
-        p(40, Particle.ELECTRIC_SPARK, cu, v(1, 1, 1), 0.3);
-        p(20, Particle.END_ROD, cu, v(1, 1, 1), 0.15);
-        p(12, Particle.CLOUD, cu, v(0.8, 0.8, 0.8), 0.05);
+        p(vis() ? 14 : 40, Particle.ELECTRIC_SPARK, cu, v(1, 1, 1), 0.3);
+        p(vis() ? 6 : 20, Particle.END_ROD, cu, v(1, 1, 1), 0.15);
+        p(vis() ? 4 : 12, Particle.CLOUD, cu, v(0.8, 0.8, 0.8), 0.05);
         zeusBurst(c, false);
         stormRing(c, 2.5, 22, 0, 0.2, 150, 215, 255, 1.8, true);
         for (int k = 0; k < 4; k++) {
@@ -342,6 +342,7 @@ public final class SkyUlt implements Listener {
     }
 
     static void zeusAura(Player p, int t, double sc, Vector mv) {
+        if (vis()) return;
         Location c = p.getLocation();
         for (int k = 0; k < 2; k++) {
             Location a1 = at(c, r(-0.55, 0.55), r(0.1, 1.8), r(-0.55, 0.55));
@@ -433,7 +434,12 @@ public final class SkyUlt implements Listener {
 
     static void zeusBurst(Location g, boolean big) {
         Location gu = at(g, 0, 0.3, 0);
-        if (vis()) ModNet.shock(g, big);
+        if (vis()) {
+            ModNet.shock(g, big);
+            p(8, Particle.ELECTRIC_SPARK, gu, v(0.6, 0.3, 0.6), 0.35);
+            p(1, big ? Particle.EXPLOSION_EMITTER : Particle.EXPLOSION, g, null, 0);
+            return;
+        }
         p(20, Particle.ELECTRIC_SPARK, gu, v(0.6, 0.3, 0.6), 0.35);
         p(10, Particle.END_ROD, gu, v(0.3, 0.2, 0.3), 0.3);
         dust(8, 255, 250, 190, 3, gu, v(0.4, 0.3, 0.4));
@@ -505,6 +511,10 @@ public final class SkyUlt implements Listener {
         for (int k = 0; k <= n; k++) {
             double f = n == 0 ? 0 : (double) k / n;
             Location pt = a1.clone().add(vv.clone().multiply(f));
+            if (vis()) {
+                if (k % 2 == 0) p(1, Particle.END_ROD, pt, null, 0);
+                continue;
+            }
             p(1, Particle.END_ROD, pt, null, 0);
             p(1, Particle.ELECTRIC_SPARK, pt, v(0.2, 0.3, 0.2), 0.05);
             Fx.draw(1, Particle.DUST_COLOR_TRANSITION, pt, v(0.15, 0.25, 0.15), 0, tr, true);
@@ -542,7 +552,7 @@ public final class SkyUlt implements Listener {
         if (vis()) ModNet.dash(hand, at(hand, 0, 24, 0));
         Sched.repeat(6, 1, idx -> {
             int k = idx + 1;
-            for (int s = 1; s <= 8; s++) {
+            if (!vis()) for (int s = 1; s <= 8; s++) {
                 Location pt = at(hand, 0, (k - 1) * 4 + s * 0.5, 0);
                 p(2, Particle.END_ROD, pt, v(0.1, 0.05, 0.1), 0.01);
                 dust(2, 255, 245, 160, 2, pt, v(0.15, 0.1, 0.15));
@@ -627,7 +637,7 @@ public final class SkyUlt implements Listener {
 
     static void stormArc(Location a, Location b) {
         if (a.getWorld() != b.getWorld()) return;
-        if (vis()) ModNet.arc(a, b);
+        if (vis()) { ModNet.arc(a, b); return; }
         long n = Math.round(a.distance(b) / 0.45);
         if (!(n > 1)) return;
         double dx = b.getX() - a.getX(), dy = b.getY() - a.getY(), dz = b.getZ() - a.getZ();
@@ -651,7 +661,12 @@ public final class SkyUlt implements Listener {
         double dx = bottom.getX() - top.getX(), dy = bottom.getY() - top.getY(), dz = bottom.getZ() - top.getZ();
         double jx = 0, jz = 0, px = 0, py = 0, pz = 0;
         double gs = 1.8 + 0.5 * width, go = 0.12 + 0.06 * width;
-        if (vis()) ModNet.bolt(top, bottom, width);
+        if (vis()) {
+            // the mod draws the bolt; a few vanilla sparks along it
+            ModNet.bolt(top, bottom, width);
+            for (int i = 1; i <= n; i += 3) p(1, Particle.ELECTRIC_SPARK, at(top, dx * i / n, dy * i / n, dz * i / n), v(0.3, 0.3, 0.3), 0.05);
+            return;
+        }
         for (int i = 1; i <= n; i++) {
             double t = (double) i / n, f = 1 - t;
             jx += r(-0.9, 0.9);
@@ -671,7 +686,15 @@ public final class SkyUlt implements Listener {
     }
 
     static void stormImpact(Location g, boolean big, double vol) {
-        if (vis()) ModNet.shock(g, big);
+        if (vis()) {
+            ModNet.shock(g, big);
+            p(6, Particle.ELECTRIC_SPARK, g, v(0.6, 0.15, 0.6), 0.35);
+            p(1, big ? Particle.EXPLOSION_EMITTER : Particle.EXPLOSION, g, null, 0);
+        } else stormImpactParticles(g, big);
+        stormImpactSound(g, big, vol);
+    }
+
+    static void stormImpactParticles(Location g, boolean big) {
         p(18, Particle.ELECTRIC_SPARK, g, v(0.6, 0.15, 0.6), 0.35);
         p(10, Particle.END_ROD, g, v(0.3, 0.1, 0.3), 0.3);
         dust(6, 255, 250, 190, 3, g, v(0.4, 0.3, 0.4));
@@ -689,6 +712,9 @@ public final class SkyUlt implements Listener {
             p(0, Particle.ELECTRIC_SPARK, g, v(cos(a), 0.04, sin(a)), sp);
             p(0, Particle.END_ROD, g, v(cos(a), 0.02, sin(a)), sp);
         }
+    }
+
+    static void stormImpactSound(Location g, boolean big, double vol) {
         double pi = r(0.9, 1.4), pl = r(0.6, 1);
         double v1 = vol, v2 = 2 * vol, v3 = 3 * vol, v5 = 5 * vol;
         Fx.sound("entity.lightning_bolt.impact", Math.min(v3, 1) * SOUND_SCALE, pi, g);
@@ -749,7 +775,7 @@ public final class SkyUlt implements Listener {
                 se.teleport(to);
             }
             Location sl = se.getLocation();
-            p(3, Particle.ELECTRIC_SPARK, at(sl, 0, 1, 0), v(0.35, 0.6, 0.35), 0.12);
+            p(vis() ? 1 : 3, Particle.ELECTRIC_SPARK, at(sl, 0, 1, 0), v(0.35, 0.6, 0.35), 0.12);
             if (U.chance(35)) {
                 Location a1 = at(sl, r(-0.5, 0.5), r(0.1, 1.7), r(-0.5, 0.5));
                 Location a2 = at(sl, r(-0.5, 0.5), r(0.1, 1.7), r(-0.5, 0.5));
@@ -828,9 +854,9 @@ public final class SkyUlt implements Listener {
 
             int nb = 16;
             if (i < wi) nb = (int) Math.floor(((double) i / wi) * 16);
-            for (int k = 0; k < nb; k++) {
+            for (int k = 0; k < (vis() ? nb / 3 : nb); k++) {
                 Location pt = stormDisc(top, RADIUS, r(-1.5, 1.5));
-                dust(3, 40, 42, 62, 4, pt, v(2.6, 0.7, 2.6));
+                dust(vis() ? 1 : 3, 40, 42, 62, 4, pt, v(2.6, 0.7, 2.6));
                 p(1, Particle.LARGE_SMOKE, pt, v(2, 0.5, 2), 0.01);
             }
             if (U.chance(50)) {
@@ -849,7 +875,7 @@ public final class SkyUlt implements Listener {
             if (i <= wi) {
                 double hh = ((double) i / wi) * CLOUD_HEIGHT;
                 stormRing(c, 2.5, 20, 0, hh, 255, 245, 160, 1.6, true);
-                p(8, Particle.END_ROD, c, v(1.2, 0.2, 1.2), 0.25);
+                p(vis() ? 3 : 8, Particle.END_ROD, c, v(1.2, 0.2, 1.2), 0.25);
                 Fx.sound("block.beacon.power_select", SOUND_SCALE, 0.5 + ((double) i / wi) * 1.2, p);
                 if (i == wi) {
                     stormBolt(top, c, 3);

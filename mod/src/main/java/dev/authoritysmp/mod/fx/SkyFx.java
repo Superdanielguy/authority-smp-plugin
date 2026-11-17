@@ -256,7 +256,7 @@ final class SkyFx {
 			double yaw = Math.toRadians(e.getYRot());
 			Vec3 right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw)), back = new Vec3(Math.sin(yaw), 0, -Math.cos(yaw));
 			// arcs crawling over the body
-			for (int k = 0; k < 1; k++) {
+			for (int k = 0; k < 2; k++) {
 				Vec3 a = feet.add(r(-0.5, 0.5), r(0.1, h), r(-0.5, 0.5));
 				drawPath(jagged(a, a.add(r(-0.7, 0.7), r(-0.5, 0.5), r(-0.7, 0.7)), 4, 0.2), 0.05f, 0.18f, 0.9f, 0.18);
 			}
@@ -278,7 +278,7 @@ final class SkyFx {
 					for (int j = 0; j < 3; j++) {
 						double ang = Math.toRadians(20 + j * 28);
 						Vec3 dir = back.scale(Math.cos(ang)).add(right.scale(s * Math.sin(ang))).add(0, 0.55 - j * 0.4, 0);
-						drawPath(jagged(sh, sh.add(dir.scale(1.5 * sc)), 3, 0.15), 0.04f, 0.22f, 0.5f, 0.25);
+						drawPath(jagged(sh, sh.add(dir.scale(1.5 * sc)), 3, 0.15), 0.05f, 0.2f, 0.85f, 0.2);
 					}
 				}
 			}
