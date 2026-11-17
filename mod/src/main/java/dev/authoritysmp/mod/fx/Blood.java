@@ -53,27 +53,12 @@ final class Blood {
 			if (e == null || age >= ticks) return false;
 			Vec3 c = chest(e);
 			if (age == 0) {
-				// a crimson pulse marks the reach (10 blocks)
-				ring(e.position().add(0, 0.15, 0), 0.6, 60, 0.45f, 0.9f, 0.03f, 0.05f, 14, 0.75);
-				FxParticle f = p("core", c);
-				if (f != null) f.color(1f, 0.3f, 0.3f).size(2.8f, 0.3f).fade(0.9f, 0f).life(6);
-				shakeNear(c, 0.6f, 12);
-				if (isLocal(e)) ScreenFx.flash(0.4f);
+				// a faint crimson ring runs out to the edge of its reach
+				ring(e.position().add(0, 0.15, 0), 0.6, 48, 0.3f, 0.85f, 0.03f, 0.05f, 12, 0.75);
 			}
-			// a vortex of blood motes spiralling in from the edge of its reach
-			for (int i = 0; i < 10; i++) {
-				double a = r(0, Math.PI * 2), d = r(3, 10);
-				Vec3 at = c.add(Math.cos(a) * d, r(-1, 1.5), Math.sin(a) * d);
-				Vec3 in = c.subtract(at).normalize().scale(r(0.25, 0.45));
-				Vec3 sw = new Vec3(-Math.sin(a), 0, Math.cos(a)).scale(0.2);
-				FxParticle q = crimson("glow", at, in.add(sw), (float) r(0.2, 1));
-				if (q != null) q.size((float) r(0.15, 0.28), 0.03f).fade(0.9f, 0.2f).life((int) r(12, 20)).drag(0.95f);
-			}
-			// a beating heart of blood in their chest
-			float beat = (float) Math.pow(Math.max(0, Math.sin(age * 0.6)), 4);
-			FxParticle h = crimson("glow", c, Vec3.ZERO, 0.6f);
-			if (h != null) h.size(1.2f + beat * 1.4f, 0.8f).fade(0.35f + beat * 0.3f, 0f).life(3);
-			if (isLocal(e)) ScreenFx.holdVignette(0.25f + beat * 0.15f);
+			// a soft red glow in the chest while it drinks
+			FxParticle h = crimson("glow", c, Vec3.ZERO, 0.5f);
+			if (h != null) h.size(0.9f, 0.7f).fade(0.2f, 0f).life(3);
 			age++;
 			return true;
 		}
@@ -108,20 +93,22 @@ final class Blood {
 			Vec3 pa = chest(a), pb = chest(b);
 			if (age < ticks) {
 				beads.add(new double[]{0, r(0.07, 0.11)});
-				if (age % 2 == 0) bloodSplash(level, pa, 2, 0.15);
+				if (age % 4 == 0) bloodSplash(level, pa, 1, 0.12);
 			}
 			for (int i = beads.size() - 1; i >= 0; i--) {
 				double[] bd = beads.get(i);
 				Vec3 now = at(pa, pb, bd[0]);
 				FxParticle core = crimson("glow", now, Vec3.ZERO, 0.9f);
-				if (core != null) core.size(0.32f, 0.1f).fade(1f, 0f).life(4);
-				FxParticle drop = crimson("drop", now, new Vec3(0, -0.02, 0), 0.3f);
-				if (drop != null) drop.size(0.14f, 0.05f).fade(0.9f, 0f).life(8).gravity(0.3f);
+				if (core != null) core.size(0.2f, 0.06f).fade(0.85f, 0f).life(4);
+				if (i % 2 == 0) {
+					FxParticle drop = crimson("drop", now, new Vec3(0, -0.02, 0), 0.3f);
+					if (drop != null) drop.size(0.1f, 0.04f).fade(0.9f, 0f).life(8).gravity(0.3f);
+				}
 				bd[0] += bd[1];
 				if (bd[0] >= 1) {
 					beads.remove(i);
 					FxParticle pulse = crimson("glow", pb, Vec3.ZERO, 1f);
-					if (pulse != null) pulse.size(0.9f, 0.1f).fade(0.7f, 0f).life(5);
+					if (pulse != null) pulse.size(0.5f, 0.1f).fade(0.5f, 0f).life(4);
 				}
 			}
 			age++;
@@ -141,14 +128,9 @@ final class Blood {
 			Entity e = level.getEntity(id);
 			if (e == null) return false;
 			Vec3 c = chest(e);
-			bloodSplash(level, c, 24, 0.45);
-			FxParticle f = p("core", c);
-			if (f != null) f.color(1f, 0.85f, 0.85f).size(1.6f, 0.2f).fade(0.9f, 0f).life(4);
-			ring(c, 0.3, 20, 0.3f, 1f, 0.08f, 0.1f, 8, 0.3);
-			if (isLocal(e)) {
-				ScreenFx.flash(0.6f);
-				ScreenFx.addShake(1.2f);
-			}
+			bloodSplash(level, c, 12, 0.3);
+			FxParticle f = crimson("glow", c, Vec3.ZERO, 0.9f);
+			if (f != null) f.size(0.9f, 0.1f).fade(0.7f, 0f).life(5);
 			return false;
 		}
 	}
@@ -184,20 +166,21 @@ final class Blood {
 				return false;
 			}
 			Vec3 look = e.getLookAngle();
-			Vec3 right = Effects.side(look).scale(-1);
+			// same spot as the plugin's red eye dust (0.11 to the right, 0.27 in front)
+			Vec3 right = Effects.side(look);
 			Vec3 eye = e.getEyePosition().add(look.scale(0.28)).add(right.scale(0.11));
 			if (age == 0) {
-				for (int i = 0; i < 30; i++) {
-					FxParticle q = crimson("glow", eye, new Vec3(r(-1, 1), r(-1, 1), r(-1, 1)).normalize().scale(r(0.05, 0.25)), (float) r(0.3, 1));
-					if (q != null) q.size(0.2f, 0f).fade(1f, 0f).life((int) r(8, 16)).drag(0.9f);
+				for (int i = 0; i < 16; i++) {
+					FxParticle q = crimson("glow", eye, new Vec3(r(-1, 1), r(-1, 1), r(-1, 1)).normalize().scale(r(0.04, 0.15)), (float) r(0.3, 1));
+					if (q != null) q.size(0.1f, 0f).fade(1f, 0f).life((int) r(8, 14)).drag(0.9f);
 				}
 				if (isLocal(e)) ScreenFx.flash(0.5f);
 			}
-			// the burning right eye, leaving a streak when the head turns
+			// a small ember in the right eye, leaving a thin streak when the head turns
 			FxParticle core = p("core", eye);
-			if (core != null) core.color(1f, 0.35f, 0.3f).size(0.16f, 0.1f).fade(1f, 0f).life(3);
+			if (core != null) core.color(1f, 0.3f, 0.25f).size(0.07f, 0.05f).fade(1f, 0f).life(2);
 			FxParticle glow = crimson("glow", eye, Vec3.ZERO, 0.8f);
-			if (glow != null) glow.size(0.45f, 0.05f).fade(0.8f, 0f).life(9);
+			if (glow != null) glow.size(0.13f, 0.02f).fade(0.55f, 0f).life(6);
 			// a red haze clinging to them
 			if (age % 2 == 0) {
 				Vec3 at = e.position().add(r(-0.4, 0.4), r(0, e.getBbHeight()), r(-0.4, 0.4));

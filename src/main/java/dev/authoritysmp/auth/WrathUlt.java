@@ -349,6 +349,7 @@ public final class WrathUlt implements Listener {
         } else {
             Fx.sound("block.beacon.power_select", 1.5, 0.8, p);
             Fx.sound("entity.allay.death", 0.3, 0.5, p);
+            if (ModNet.visuals()) ModNet.sanguine(p, 20);
             sanguineHeal(p);
             Vars.set(k, true);
             // (the script then looped "players within 30 blocks of {_p}", which is not set in this event - so nothing)
@@ -374,6 +375,10 @@ public final class WrathUlt implements Listener {
                     U.heal(p, 0.25);
                     Fx.sound("entity.vex.hurt", 1, 1, en);
                     Fx.sound("entity.vex.hurt", 1, 1, p);
+                    if (ModNet.visuals()) {
+                        ModNet.bite(en);
+                        ModNet.drain(en, p, Math.max(4, 18 - i * 2));
+                    }
                     used.add(en.getUniqueId());
                 } else {
                     Fx.dust(5, c, 1, Vec.above(en.getLocation(), 1), U.vec(0.3, 0.4, 0.3), 0, false);
@@ -434,8 +439,6 @@ public final class WrathUlt implements Listener {
             Fx.sound("entity.allay.death", 0.3, 0.5, p);
             if (ModNet.visuals()) {
                 ModNet.scarlet(p, true);
-                Fx.sound("entity.warden.heartbeat", 1.5, 1.2, p);
-                Fx.sound("entity.ravager.roar", 0.35, 1.7, p);
             }
             scarletUndulate(p);
             Vars.set(k, true);
@@ -465,7 +468,6 @@ public final class WrathUlt implements Listener {
             Wrath.drawRedAttack(p.getLocation(), Display.Billboard.FIXED, 3.5, 0, -90, 0.025);
             if (ModNet.visuals()) {
                 ModNet.burst(Vec.above(p.getLocation(), 0.2), 0.7f);
-                Fx.sound("entity.breeze.wind_burst", 0.7, 0.6, p);
             }
             U.push(p, new Vector(0, 0.8, 0));
         });
@@ -488,8 +490,6 @@ public final class WrathUlt implements Listener {
         Sched.later(1, () -> {
             if (ModNet.visuals()) {
                 ModNet.blink(from, Vec.above(p.getLocation(), 1));
-                Fx.sound("entity.enderman.teleport", 0.7, 0.6, p);
-                Fx.sound("item.trident.riptide_1", 0.5, 1.6, p);
             }
             Fx.sound("item.chorus_fruit.teleport", 1, 0.7, p);
             Fx.dust(15, Fx.rgb(255, 0, 0), 1, Vec.above(p.getLocation(), 1), U.vec(0.3, 0.4, 0.3), 0, false);

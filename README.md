@@ -35,7 +35,9 @@ Every push builds the plugin on GitHub Actions.
   flicker, with a flash and shake), crackling arcs, blue shockwaves, sparks and smoke where bolts land, a crown and
   mantle of lightning in the Zeus form, a bright streak on every flash step, and a dark, turning storm cloud with
   lightning flickering inside it that darkens the screen of everyone under it.
-- **Scarlet Undulation**: a burning red eye that leaves a streak, a red haze and crimson afterimages; the blink
+- **Sanguine Siphoning** (original particles and sounds, plus): a faint crimson ring to its reach, a soft glow in
+  your chest, a small blood burst on each victim and a thin glowing stream of blood flowing from them into you.
+- **Scarlet Undulation** (original sounds): a small ember in the red eye that leaves a thin streak, a red haze and crimson afterimages; the blink
   leaves a crimson silhouette and a streak, jumps and hits burst with blood.
 - **Bloodflow Reversal**: eight arms of blood spiral out over a spreading pool, then snap into a turning ring where
   the blood falls upwards; everyone caught has their blood pulled out of them in a dark helix.
