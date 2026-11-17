@@ -256,7 +256,7 @@ final class SkyFx {
 			double yaw = Math.toRadians(e.getYRot());
 			Vec3 right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw)), back = new Vec3(Math.sin(yaw), 0, -Math.cos(yaw));
 			// arcs crawling over the body
-			for (int k = 0; k < 2; k++) {
+			for (int k = 0; k < 1; k++) {
 				Vec3 a = feet.add(r(-0.5, 0.5), r(0.1, h), r(-0.5, 0.5));
 				drawPath(jagged(a, a.add(r(-0.7, 0.7), r(-0.5, 0.5), r(-0.7, 0.7)), 4, 0.2), 0.05f, 0.18f, 0.9f, 0.18);
 			}
@@ -278,7 +278,7 @@ final class SkyFx {
 					for (int j = 0; j < 3; j++) {
 						double ang = Math.toRadians(20 + j * 28);
 						Vec3 dir = back.scale(Math.cos(ang)).add(right.scale(s * Math.sin(ang))).add(0, 0.55 - j * 0.4, 0);
-						drawPath(jagged(sh, sh.add(dir.scale(1.5 * sc)), 3, 0.15), 0.05f, 0.2f, 0.85f, 0.2);
+						drawPath(jagged(sh, sh.add(dir.scale(1.5 * sc)), 3, 0.15), 0.04f, 0.22f, 0.5f, 0.25);
 					}
 				}
 			}
@@ -464,7 +464,8 @@ final class SkyFx {
 						Vec3 at = c.add(rx * xr + bx * zb, ry + vv, rz * xr + bz * zb);
 						FxParticle q = p("glow", at);
 						float gold = (float) uu0;
-						if (q != null) q.color(1f, 1f - 0.12f * gold, 1f - 0.55f * gold).size(0.16f + 0.06f * (float) uu0, 0.1f).fade(0.85f, 0.3f).life(2);
+						// a soft glow round the plugin's wing particles, so the feathers shine
+						if (q != null) q.color(1f, 1f - 0.12f * gold, 1f - 0.55f * gold).size(0.3f + 0.1f * (float) uu0, 0.2f).fade(0.32f, 0.1f).life(2);
 						if (k == 6 && age % 3 == 0) {
 							FxParticle tip = p("core", at);
 							if (tip != null) tip.color(1f, 0.95f, 0.75f).size(0.14f, 0f).fade(1f, 0f).life(4);
@@ -482,7 +483,7 @@ final class SkyFx {
 			for (int k = 0; k < 20; k++) {
 				double a = Math.toRadians(k * 18 + t * 6);
 				FxParticle q = p("glow", c.add(0.45 * Math.cos(a), hy, 0.45 * Math.sin(a)));
-				if (q != null) q.color(1f, 0.85f, 0.4f).size(0.13f, 0.1f).fade(0.95f, 0.5f).life(2);
+				if (q != null) q.color(1f, 0.85f, 0.4f).size(0.22f, 0.15f).fade(0.4f, 0.1f).life(2);
 			}
 			FxParticle g = p("glow", c.add(0, hy, 0));
 			if (g != null) g.color(1f, 0.9f, 0.55f).size(1.2f, 1.2f).fade(0.18f, 0f).life(2);
