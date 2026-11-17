@@ -265,12 +265,18 @@ public final class SkillTree implements Listener, PluginMessageListener {
         try {
             DataInputStream in = new DataInputStream(new ByteArrayInputStream(data));
             int action = in.readByte();
-            switch (action) {
-                case 1 -> click(p, in.readByte(), in.readByte(), in.readByte(), in.readByte());
-                case 2 -> OPEN.remove(p.getUniqueId());
-                case 3 -> { if (OPEN.contains(p.getUniqueId())) send(p, false); }
-                default -> {}
-            }
+            int[] v = new int[4];
+            if (action == 1) for (int i = 0; i < 4; i++) v[i] = in.readByte();
+            // run it on the main thread, like a normal menu click
+            Bukkit.getScheduler().runTask(AuthorityPlugin.get(), () -> {
+                if (!p.isOnline()) return;
+                switch (action) {
+                    case 1 -> click(p, v[0], v[1], v[2], v[3]);
+                    case 2 -> OPEN.remove(p.getUniqueId());
+                    case 3 -> { if (OPEN.contains(p.getUniqueId())) send(p, false); }
+                    default -> {}
+                }
+            });
         } catch (IOException | RuntimeException ignored) {}
     }
 
