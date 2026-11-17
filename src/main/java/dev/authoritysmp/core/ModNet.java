@@ -1,0 +1,99 @@
+package dev.authoritysmp.core;
+
+import dev.authoritysmp.AuthorityPlugin;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+
+/**
+ * The link to the Authority client mod: the "authority:fx" channel carries visual effects
+ * (1 = Crimson Ray charge, 2 = Crimson Ray beam, 3 = impact, 4 = blood clot), and players who join
+ * without the mod are kicked when require-mod is on.
+ */
+public final class ModNet implements Listener {
+    public static final String CHANNEL = "authority:fx";
+    /** how far away players see an effect */
+    static final double RANGE = 96;
+
+    public static void enable(AuthorityPlugin pl) {
+        pl.saveDefaultConfig();
+        Bukkit.getMessenger().registerOutgoingPluginChannel(pl, CHANNEL);
+        Bukkit.getPluginManager().registerEvents(new ModNet(), pl);
+    }
+
+    /** true when the abilities should use the mod's visuals instead of the old particles */
+    public static boolean visuals() { return AuthorityPlugin.get().getConfig().getBoolean("mod-visuals", true); }
+
+    public static boolean hasMod(Player p) { return p.getListeningPluginChannels().contains(CHANNEL); }
+
+    @EventHandler
+    public void join(PlayerJoinEvent e) {
+        Player p = e.getPlayer();
+        var cfg = AuthorityPlugin.get().getConfig();
+        if (!cfg.getBoolean("require-mod", true)) return;
+        long delay = Math.max(1, cfg.getLong("mod-check-delay", 5)) * 20;
+        Sched.later(delay, () -> {
+            if (!p.isOnline() || hasMod(p) || p.hasPermission("authoritysmp.bypassmod")) return;
+            String link = cfg.getString("mod-link", "");
+            String msg = "&cYou need the &4Authority SMP mod &cto play on this server."
+                    + (link == null || link.isBlank() ? "" : "\n&7Download it here: &f" + link);
+            p.kick(Txt.c(msg));
+        });
+    }
+
+    // ------------------------------------------------------------------ packets
+
+    static void send(Location center, byte[] data) {
+        if (center == null || center.getWorld() == null) return;
+        for (Player p : center.getWorld().getPlayers()) {
+            if (p.getLocation().distanceSquared(center) > RANGE * RANGE || !hasMod(p)) continue;
+            p.sendPluginMessage(AuthorityPlugin.get(), CHANNEL, data);
+        }
+    }
+
+    interface Writer { void write(DataOutputStream o) throws IOException; }
+
+    static byte[] bytes(int id, Writer w) {
+        try {
+            ByteArrayOutputStream b = new ByteArrayOutputStream();
+            DataOutputStream o = new DataOutputStream(b);
+            o.writeByte(id);
+            w.write(o);
+            return b.toByteArray();
+        } catch (IOException e) {
+            return new byte[0];
+        }
+    }
+
+    static void loc(DataOutputStream o, Location l) throws IOException {
+        o.writeDouble(l.getX());
+        o.writeDouble(l.getY());
+        o.writeDouble(l.getZ());
+    }
+
+    /** Crimson Ray wind-up: blood spirals into an orb in front of the caster for `ticks` */
+    public static void charge(Player caster, int ticks, float power) {
+        send(caster.getLocation(), bytes(1, o -> { o.writeInt(caster.getEntityId()); o.writeInt(ticks); o.writeFloat(power); }));
+    }
+
+    /** the Crimson Ray beam from start to end, lasting `ticks` (it lands with an impact at the end) */
+    public static void beam(Location start, Location end, int ticks, float power) {
+        send(start, bytes(2, o -> { loc(o, start); loc(o, end); o.writeInt(ticks); o.writeFloat(power); }));
+    }
+
+    public static void impact(Location at, float power) {
+        send(at, bytes(3, o -> { loc(o, at); o.writeFloat(power); }));
+    }
+
+    /** a blood clot flying along the curve from a to b (control point c) in `ticks`, bursting at b */
+    public static void clot(Location a, Location b, Location c, int ticks) {
+        send(a, bytes(4, o -> { loc(o, a); loc(o, b); loc(o, c); o.writeInt(ticks); }));
+    }
+}

@@ -119,6 +119,8 @@ public final class WrathUlt implements Listener {
         }
         final int loops = t > 99 ? 7 : t > 50 ? 6 : t > 32 ? 5 : t > 19 ? 4 : t > 9 ? 3 : t > 3 ? 2 : 1;
         Color c240 = Fx.rgb(240, 0, 0);
+        boolean mod = ModNet.visuals();
+        if (mod) ModNet.charge(p, loops * 5, t / 100f);
         // wind-up: loops x (5 dots, a tick each)
         new Object() {
             int i = 1, k = 0;
@@ -130,7 +132,7 @@ public final class WrathUlt implements Listener {
                     if (i == 6) Fx.sound("entity.lightning_bolt.thunder", 3, 0.8, p);
                 }
                 double size = i / 3.0;
-                Fx.dust(1, c240, size, Vec.infront(Vec.above(p.getLocation(), 1.5), 1), null, 0, false);
+                if (!mod) Fx.dust(1, c240, size, Vec.infront(Vec.above(p.getLocation(), 1.5), 1), null, 0, false);
                 k++;
                 if (k >= 5) { k = 0; i++; }
                 Sched.later(1, this::step);
@@ -154,6 +156,20 @@ public final class WrathUlt implements Listener {
         int damage = (int) Math.floor(t / 7.0), damage1 = (int) Math.floor(t / 12.0), damage2 = (int) Math.floor(t / 130.0);
         int outer = (int) Math.ceil(loops / 1.8);
         Set<UUID> used = new HashSet<>();
+        boolean mod = ModNet.visuals();
+        if (mod) {
+            // where the beam stops (the first solid block, like the damage loop below) and how long it runs
+            int stop = llll;
+            for (int j = 1; j <= llll; j++) {
+                Vector vv = v.clone();
+                Vec.setLength(vv, j);
+                if (Wrath.solid(Vec.add(d, vv))) { stop = j; break; }
+            }
+            Vector ve = v.clone();
+            Vec.setLength(ve, stop);
+            int ticks = outer * ((int) Math.ceil(stop / 10.0) + 3);
+            ModNet.beam(d, Vec.add(d, ve), ticks, t / 100f);
+        }
         Color c225 = Fx.rgb(225, 0, 0), c255 = Fx.rgb(255, 0, 0), c130 = Fx.rgb(130, 0, 0), red = Fx.color("red");
         new Object() {
             int k = 1, j = 1;
@@ -165,6 +181,7 @@ public final class WrathUlt implements Listener {
                         double ll = (71 - j) / 100.0, ll1 = (71 - j) / 5.0, ll2 = 1 + ((71 - j) / 70.0), ll3 = 0.5 + ((71 - j) / 150.0);
                         double talt = t / 150.0, talt1 = t / 600.0;
                         Vector ot = U.vec(talt, talt, talt);
+                        if (!mod) {
                         Fx.dust(2, c225, ll2, loc, null, 0, true);
                         Fx.dust(1, c225, 1.5, loc, null, 0, true);
                         Fx.dust(n(ll1), c255, ll3, loc, U.vec(ll, ll, ll), 0, true);
@@ -180,6 +197,7 @@ public final class WrathUlt implements Listener {
                             Vec.setPitch(sph1, j * -17);
                             Vec.setYaw(sph1, d.getYaw() - 90);
                             Fx.draw(1, Particle.LARGE_SMOKE, Vec.add(loc, sph1), null, 0, true);
+                        }
                         }
                         if (t > 6 && j % 5 == 0 && k < 4)
                             Wrath.drawRedAttack1(loc, Display.Billboard.HORIZONTAL, loops, loc.getYaw(), loc.getPitch(), 4);
@@ -255,15 +273,19 @@ public final class WrathUlt implements Listener {
         double d = loc.distance(loc1) * amo;
         List<Location> curve = Shapes.bezier(loc, loc1, loc2, d);
         Color c = Fx.rgb(255, 0, 0), red = Fx.color("red");
+        boolean mod = ModNet.visuals();
+        if (mod) ModNet.clot(loc, loc1, loc2, (curve.size() + 1) / 2);
         new Object() {
             int idx = 0, counter = 0;
             void step() {
                 while (idx < curve.size()) {
                     Location pt = curve.get(idx++);
                     counter++;
-                    Fx.dust(1, c, 1, pt, null, 0, false);
-                    if (U.chance(50)) Fx.dust(1, red, 1, pt, null, 0, false);
-                    if (U.chance(20)) Fx.draw(1, Particle.SMOKE, pt, null, 0, false);
+                    if (!mod) {
+                        Fx.dust(1, c, 1, pt, null, 0, false);
+                        if (U.chance(50)) Fx.dust(1, red, 1, pt, null, 0, false);
+                        if (U.chance(20)) Fx.draw(1, Particle.SMOKE, pt, null, 0, false);
+                    }
                     if (counter % 2 == 0) { Sched.later(1, this::step); return; }
                 }
                 end();
@@ -271,8 +293,10 @@ public final class WrathUlt implements Listener {
             void end() {
                 Fx.sound("item.axe.strip", 3, 0.8, loc1);
                 Fx.sound("entity.dragon_fireball.explode", 0.3, 0.9, loc1);
-                if (U.chance(70)) Fx.draw(1, Particle.EXPLOSION, loc1, null, 0, false);
-                Shapes.firework(loc1, red);
+                if (!mod) {
+                    if (U.chance(70)) Fx.draw(1, Particle.EXPLOSION, loc1, null, 0, false);
+                    Shapes.firework(loc1, red);
+                }
                 for (Entity en : U.near(loc1, 4)) {
                     if (en == p || D.trusted(p, en)) continue;
                     if (en instanceof Item || en instanceof Display || en instanceof ExperienceOrb) continue;

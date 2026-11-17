@@ -21,6 +21,7 @@ public final class AuthorityPlugin extends JavaPlugin {
         if (dev.authoritysmp.core.Migrate.run(null) > 0) Vars.save(varsFile());
         // save every 5 minutes, like Skript's default
         getServer().getScheduler().runTaskTimer(this, () -> Vars.save(varsFile()), 6000, 6000);
+        dev.authoritysmp.core.ModNet.enable(this);
         Core.enable(this);
         dev.authoritysmp.auth.Scythe.init();
         dev.authoritysmp.auth.Shrine.enable();

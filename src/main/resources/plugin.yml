@@ -3,3 +3,7 @@ version: '${version}'
 main: dev.authoritysmp.AuthorityPlugin
 api-version: '26.2'
 description: Authority SMP (Java port of the Authority Skript scripts)
+permissions:
+  authoritysmp.bypassmod:
+    description: Can join without the Authority mod
+    default: false

@@ -1,0 +1,12 @@
+# Authority SMP
+
+# Kick players who join without the Authority mod (they get the message below).
+require-mod: true
+# Seconds a player has after joining before the mod check runs.
+mod-check-delay: 5
+# Link shown in the kick message (where players can download the mod). Leave empty for none.
+mod-link: ""
+
+# Use the mod's visuals for the abilities that have them (Crimson Ray, Blood Clots).
+# false = the old particles for everyone.
+mod-visuals: true
