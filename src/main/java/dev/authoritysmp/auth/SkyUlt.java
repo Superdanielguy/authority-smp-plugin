@@ -784,10 +784,32 @@ public final class SkyUlt implements Listener {
         }
     }
 
-    static void stormStrike(Entity e, Player p, double dmg, int stun, boolean big) {
+    /** the top of the first solid block straight down from (x, fromY, z), checking no lower than block y = minY; null if none */
+    static Location firstSolidBelow(World w, double x, double fromY, double z, int minY) {
+        int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
+        for (int y = (int) Math.floor(fromY); y >= Math.max(minY, w.getMinHeight()); y--) {
+            if (w.getBlockAt(bx, y, bz).getType().isSolid()) return new Location(w, x, y + 1, z);
+        }
+        return null;
+    }
+
+    /** the ground under a point of the cloud (where a bolt from there lands) */
+    static Location groundUnder(World w, double x, double cloudY, double z) {
+        return firstSolidBelow(w, x, cloudY, z, (int) Math.floor(cloudY) - 64);
+    }
+
+    static void stormStrike(Entity e, Player p, double dmg, int stun, boolean big, double cloudY) {
         if (!U.alive(e)) return;
         Location g = e.getLocation(), gh = at(g, 0, 0.1, 0);
-        Location bt = at(g, r(-3, 3), CLOUD_HEIGHT, r(-3, 3));
+        if (g.getY() >= cloudY) return;
+        Location bt = new Location(g.getWorld(), g.getX() + r(-1.5, 1.5), cloudY, g.getZ() + r(-1.5, 1.5));
+        // the bolt comes straight down from the cloud: anything solid above them (a roof, the ground over a cave) takes it
+        Location roof = firstSolidBelow(g.getWorld(), g.getX(), cloudY, g.getZ(), (int) Math.ceil(g.getY() + e.getHeight()));
+        if (roof != null) {
+            stormBolt(bt, roof, big ? 3 : 2);
+            stormImpact(roof, big, big ? 1.6 : 1);
+            return;
+        }
         if (big) {
             stormBolt(bt, gh, 3);
             stormImpact(gh, true, 1.6);
@@ -845,11 +867,14 @@ public final class SkyUlt implements Listener {
         Fx.sound("entity.ender_dragon.growl", SOUND_SCALE, 1.4, p);
 
         Map<UUID, Integer> nx = new HashMap<>();
-        if (vis()) ModNet.storm(p, RADIUS, CLOUD_HEIGHT, wi * 2, total * 2);
+        // the storm stays where it was called
+        Location sc = p.getLocation().clone();
+        double cloudY = sc.getY() + CLOUD_HEIGHT;
+        if (vis()) ModNet.storm(p, sc, RADIUS, CLOUD_HEIGHT, wi * 2, total * 2);
         Sched.repeat(total, 2, idx -> {
             int i = idx + 1;
             if (!p.isOnline() || !U.alive(p) || p.getWorld() != w) { ok[0] = false; return false; }
-            Location c = p.getLocation(), top = at(c, 0, CLOUD_HEIGHT, 0);
+            Location c = sc, top = at(sc, 0, CLOUD_HEIGHT, 0), pc = p.getLocation();
             Vars.set("-sky..storm::" + uid, Math.max((total - i) * 2, 0));
 
             int nb = 16;
@@ -869,7 +894,7 @@ public final class SkyUlt implements Listener {
                 stormArc(a1, at(a1, r(-6, 6), r(-1, 1), r(-6, 6)));
             }
             stormRing(top, RADIUS, 10, i * 11, 0, 150, 215, 255, 1.2, true);
-            stormHelix(c, i);
+            stormHelix(pc, i);
             if (i % 4 == 0) stormRing(c, RADIUS, 48, 0, 0.15, 120, 205, 255, 1.5, false);
 
             if (i <= wi) {
@@ -878,23 +903,25 @@ public final class SkyUlt implements Listener {
                 p(vis() ? 3 : 8, Particle.END_ROD, c, v(1.2, 0.2, 1.2), 0.25);
                 Fx.sound("block.beacon.power_select", SOUND_SCALE, 0.5 + ((double) i / wi) * 1.2, p);
                 if (i == wi) {
-                    stormBolt(top, c, 3);
-                    stormImpact(c, true, 2);
-                    stormFlash(c);
+                    Location hit = groundUnder(w, top.getX(), cloudY, top.getZ());
+                    if (hit == null) hit = c;
+                    stormBolt(top, hit, 3);
+                    stormImpact(hit, true, 2);
+                    stormFlash(hit);
                     Fx.sound("entity.lightning_bolt.thunder", SOUND_SCALE, 0.5, c);
                     Fx.sound("entity.generic.explode", SOUND_SCALE, 0.6, c);
                 }
             } else {
                 int s = i - wi;
                 List<LivingEntity> tg = new ArrayList<>();
-                for (LivingEntity le : U.nearLiving(p.getLocation(), RADIUS)) {
+                for (LivingEntity le : U.nearLiving(sc, RADIUS)) {
                     if (!stormTarget(le, p)) continue;
                     tg.add(le);
                     UUID k = le.getUniqueId();
                     if (!nx.containsKey(k)) nx.put(k, i + U.rndInt(1, 5));
                     if (i >= nx.get(k)) {
                         nx.put(k, i + U.rndInt(STRIKE_MIN / 2, STRIKE_MAX / 2));
-                        stormStrike(le, p, DIRECT_DAMAGE, STUN_TICKS, false);
+                        stormStrike(le, p, DIRECT_DAMAGE, STUN_TICKS, false, cloudY);
                     }
                 }
                 for (int k = 0; k < 2; k++) {
@@ -904,13 +931,18 @@ public final class SkyUlt implements Listener {
                         LivingEntity ent = tg.get(U.rndInt(1, tg.size()) - 1);
                         gl = at(ent.getLocation(), r(-4, 4), 0.1, r(-4, 4));
                     }
-                    Location bt = at(gl, r(-4, 4), CLOUD_HEIGHT, r(-4, 4));
+                    gl = groundUnder(w, gl.getX(), cloudY, gl.getZ());
+                    if (gl == null) continue;
+                    Location bt = new Location(w, gl.getX() + r(-1.5, 1.5), cloudY, gl.getZ() + r(-1.5, 1.5));
                     stormBolt(bt, gl, 1);
                     stormImpact(gl, false, 0.7);
                     if (U.chance(6)) stormFlash(gl);
                 }
                 for (int k = 0; k < 3; k++) {
-                    Location g1 = stormDisc(c, RADIUS, 0.15);
+                    Location d1 = stormDisc(c, RADIUS, 0);
+                    Location g1 = groundUnder(w, d1.getX(), cloudY, d1.getZ());
+                    if (g1 == null) continue;
+                    g1.add(0, 0.15, 0);
                     stormArc(g1, at(g1, r(-3, 3), 0.05, r(-3, 3)));
                 }
                 if (U.chance(35)) Fx.sound("entity.lightning_bolt.thunder", SOUND_SCALE, r(0.6, 1.1), stormDisc(c, RADIUS, 0));
@@ -947,10 +979,11 @@ public final class SkyUlt implements Listener {
                 STORM_OLD.remove(wn);
             }
             Vars.delete("-sky..storm::" + uid);
-            if (vis() && p.isOnline()) ModNet.storm(p, RADIUS, CLOUD_HEIGHT, 0, 0);
+            if (vis() && p.isOnline()) ModNet.storm(p, sc, RADIUS, CLOUD_HEIGHT, 0, 0);
             Runnable clear = () -> STUNS.remove(p.getUniqueId());
             if (!ok[0]) { clear.run(); return; }
-            Location fc = p.getLocation(), ft = at(fc, 0, CLOUD_HEIGHT, 0);
+            Location ft = at(sc, 0, CLOUD_HEIGHT, 0), fg = groundUnder(w, sc.getX(), cloudY, sc.getZ());
+            Location fc = fg == null ? sc : fg;
             Fx.sound("entity.lightning_bolt.thunder", SOUND_SCALE, 0.5, fc);
             Fx.sound("entity.generic.explode", SOUND_SCALE, 0.6, fc);
             Fx.sound("entity.warden.sonic_boom", SOUND_SCALE, 0.8, fc);
@@ -960,8 +993,8 @@ public final class SkyUlt implements Listener {
             stormBolt(ft, fc, 3);
             stormImpact(fc, true, 2);
             stormFlash(fc);
-            for (LivingEntity le : U.nearLiving(p.getLocation(), RADIUS)) {
-                if (stormTarget(le, p)) stormStrike(le, p, FINAL_DAMAGE, FINAL_STUN_TICKS, true);
+            for (LivingEntity le : U.nearLiving(sc, RADIUS)) {
+                if (stormTarget(le, p)) stormStrike(le, p, FINAL_DAMAGE, FINAL_STUN_TICKS, true, cloudY);
             }
             Sched.repeat(25, 2, idx -> {
                 int o = idx + 1;

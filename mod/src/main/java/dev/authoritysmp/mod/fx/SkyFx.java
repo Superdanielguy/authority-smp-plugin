@@ -302,14 +302,14 @@ final class SkyFx {
 
 	// ------------------------------------------------------------------ 18: the storm cloud
 
-	static Effects.Effect storm(int id, float radius, float height, int windup, int ticks) {
+	static Effects.Effect storm(int id, Vec3 at, float radius, float height, int windup, int ticks) {
 		Storm s = STORMS.get(id);
 		if (ticks <= 0) {
 			if (s != null) s.ending = true;
 			return null;
 		}
 		if (s != null && !s.done) return null;
-		s = new Storm(id, radius, height, windup, ticks);
+		s = new Storm(id, at, radius, height, windup, ticks);
 		STORMS.put(id, s);
 		return s;
 	}
@@ -317,11 +317,14 @@ final class SkyFx {
 	static final class Storm implements Effects.Effect {
 		final int id, windup, total;
 		final float radius, height;
+		/** where the storm was called: it stays there */
+		final Vec3 c;
 		int age;
 		boolean ending, done;
 
-		Storm(int id, float radius, float height, int windup, int total) {
+		Storm(int id, Vec3 c, float radius, float height, int windup, int total) {
 			this.id = id;
+			this.c = c;
 			this.radius = radius;
 			this.height = height;
 			this.windup = Math.max(1, windup);
@@ -330,13 +333,12 @@ final class SkyFx {
 
 		@Override
 		public boolean tick(ClientLevel level) {
-			Entity e = level.getEntity(id);
-			if (e == null || ending || age > total + 40) {
+			if (ending || age > total + 40) {
 				done = true;
 				STORMS.remove(id, this);
 				return false;
 			}
-			Vec3 c = e.position(), top = c.add(0, height, 0);
+			Vec3 top = c.add(0, height, 0);
 			double grow = Math.min(1, (double) age / windup);
 			// the cloud: dark, heavy, slowly turning
 			int n = (int) (14 * grow) + 2;

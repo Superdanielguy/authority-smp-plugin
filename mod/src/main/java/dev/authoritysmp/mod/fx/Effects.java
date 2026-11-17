@@ -75,7 +75,7 @@ public final class Effects {
 				case 15 -> { Effect e = SkyFx.zeus(b.getInt(), b.getInt()); if (e != null) ACTIVE.add(e); }
 				case 16 -> ACTIVE.add(new SkyFx.Shock(vec(b), b.get() != 0));
 				case 17 -> ACTIVE.add(new SkyFx.Dash(vec(b), vec(b)));
-				case 18 -> { Effect e = SkyFx.storm(b.getInt(), b.getFloat(), b.getFloat(), b.getInt(), b.getInt()); if (e != null) ACTIVE.add(e); }
+				case 18 -> { Effect e = SkyFx.storm(b.getInt(), vec(b), b.getFloat(), b.getFloat(), b.getInt(), b.getInt()); if (e != null) ACTIVE.add(e); }
 				case 19 -> { Effect e = SkyFx.seraph(b.getInt(), b.get()); if (e != null) ACTIVE.add(e); }
 				case 20 -> ACTIVE.add(new SkyFx.Feathers(vec(b), b.get()));
 				case 11 -> { Effect e = Fire.jets(b.getInt(), b.getInt()); if (e != null) ACTIVE.add(e); }

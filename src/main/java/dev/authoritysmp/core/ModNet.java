@@ -173,9 +173,9 @@ public final class ModNet implements Listener {
         send(a, bytes(17, o -> { loc(o, a); loc(o, b); }));
     }
 
-    /** the Judgment Tempest cloud over this player (ticks = 0 ends it) */
-    public static void storm(Player p, double radius, double height, int windup, int ticks) {
-        send(p.getLocation(), bytes(18, o -> { o.writeInt(p.getEntityId()); o.writeFloat((float) radius); o.writeFloat((float) height); o.writeInt(windup); o.writeInt(ticks); }));
+    /** the Judgment Tempest cloud, fixed over c where it was called (ticks = 0 ends it) */
+    public static void storm(Player p, Location c, double radius, double height, int windup, int ticks) {
+        send(c, bytes(18, o -> { o.writeInt(p.getEntityId()); loc(o, c); o.writeFloat((float) radius); o.writeFloat((float) height); o.writeInt(windup); o.writeInt(ticks); }));
     }
 
     /** Seraphic Descent wings: 0 = gone, 1 = normal, 2 = gliding, 3 = a flap (jump), 4 = cast */
