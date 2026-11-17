@@ -32,7 +32,7 @@ tasks.register('probe') {
 		def cp = jars.join(File.pathSeparator)
 		def classes = (project.findProperty('probeClasses') ?: '').split(',').findAll { it }
 		classes.each { c ->
-			def pb = new ProcessBuilder('javap', '-cp', cp, '-public', '-protected', c).redirectErrorStream(true)
+			def pb = new ProcessBuilder('javap', '-cp', cp, '-protected', c).redirectErrorStream(true)
 			def proc = pb.start()
 			proc.inputStream.text.eachLine { println "PROBE| " + it }
 			proc.waitFor()
