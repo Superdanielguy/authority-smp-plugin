@@ -112,7 +112,7 @@ public final class LifeMenu implements Listener {
         if (i != 1) {
             Gui.set(gui, 49, Items.named(Material.ARROW, "&eLast Page"));
         }
-        p.openInventory(gui);
+        Gui.open(p, gui);
     }
 
     /** on inventory click (line 145) */
@@ -127,13 +127,13 @@ public final class LifeMenu implements Listener {
         e.setCancelled(true);
         if ((slot >= 0 && slot <= 8)) {
             if (D.skill(p, "life.path.verdancy")) {
-                p.closeInventory();
+                Gui.close(p);
                 Sched.later(1, () -> {
                     LifeMenu.menu(p, 2);
                     Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
                 });
             } else if (D.skill(p, "life.path.vitality")) {
-                p.closeInventory();
+                Gui.close(p);
                 Sched.later(1, () -> {
                     LifeMenu.menu(p, 3);
                     Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
@@ -145,7 +145,7 @@ public final class LifeMenu implements Listener {
         }
         if ((slot >= 45 && slot <= 53)) {
             if (!Items.is(top.getItem(4), Material.ARROW)) {
-                p.closeInventory();
+                Gui.close(p);
                 Sched.later(1, () -> {
                     LifeMenu.menu(p, 1);
                     Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
@@ -160,7 +160,7 @@ public final class LifeMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 35);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e35⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "life.skill.persistence");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 LifeMenu.menu(p, 3);
@@ -193,7 +193,7 @@ public final class LifeMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 35);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e35⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "life.skill.lifedrainer");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 LifeMenu.menu(p, 3);
@@ -226,7 +226,7 @@ public final class LifeMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 40);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e40⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "life.skill.lifechain");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 LifeMenu.menu(p, 3);
@@ -259,7 +259,7 @@ public final class LifeMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 40);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e40⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "life.skill.briarprison");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 LifeMenu.menu(p, 2);
@@ -292,7 +292,7 @@ public final class LifeMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 30);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e30⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "life.skill.bloomcycle");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 LifeMenu.menu(p, 2);
@@ -325,7 +325,7 @@ public final class LifeMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 30);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e30⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "life.skill.vinegrasp");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 LifeMenu.menu(p, 2);
@@ -359,7 +359,7 @@ public final class LifeMenu implements Listener {
                                 Vars.sub("points::" + D.u(p), 50);
                                 Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e50⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                                 Vars.listAdd("skills::" + D.u(p), "life.path.verdancy");
-                                p.closeInventory();
+                                Gui.close(p);
                                 Sched.later(1, () -> {
                                     Fx.sound("entity.player.levelup", 1, 1, p);
                                     Fx.sound("item.totem.use", 1, 0.7, p);
@@ -393,7 +393,7 @@ public final class LifeMenu implements Listener {
                             Vars.listRemove("skills::" + D.u(p), "life.skill.sanctuary");
                             Vars.deleteList("technique::" + D.u(p));
                             Vars.listAdd("skills::" + D.u(p), "life.path.verdancy");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 Fx.sound("item.totem.use", 1, 0.7, p);
@@ -418,7 +418,7 @@ public final class LifeMenu implements Listener {
                                 Vars.listAdd("skills::" + D.u(p), "life.path.vitality");
                                 Vars.listRemove("enabled::" + D.u(p), "life.fracture");
                                 Vars.listAdd("enabled::" + D.u(p), "life.fracture");
-                                p.closeInventory();
+                                Gui.close(p);
                                 Sched.later(1, () -> {
                                     Fx.sound("entity.player.levelup", 1, 1, p);
                                     Fx.sound("item.totem.use", 1, 0.7, p);
@@ -454,7 +454,7 @@ public final class LifeMenu implements Listener {
                             Vars.listAdd("skills::" + D.u(p), "life.path.vitality");
                             Vars.listRemove("enabled::" + D.u(p), "life.fracture");
                             Vars.listAdd("enabled::" + D.u(p), "life.fracture");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 Fx.sound("item.totem.use", 1, 0.7, p);
@@ -477,7 +477,7 @@ public final class LifeMenu implements Listener {
                         Vars.listAdd("skills::" + D.u(p), "life.skill.germination");
                         Vars.listRemove("enabled::" + D.u(p), "life.germination");
                         Vars.listAdd("enabled::" + D.u(p), "life.germination");
-                        p.closeInventory();
+                        Gui.close(p);
                         Sched.later(1, () -> {
                             Fx.sound("entity.player.levelup", 1, 1, p);
                             LifeMenu.menu(p, 1);

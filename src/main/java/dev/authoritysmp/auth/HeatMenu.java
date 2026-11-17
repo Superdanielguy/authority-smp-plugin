@@ -148,7 +148,7 @@ public final class HeatMenu implements Listener {
         if (i != 1) {
             Gui.set(gui, 49, Items.named(Material.ARROW, "&eLast Page"));
         }
-        p.openInventory(gui);
+        Gui.open(p, gui);
     }
 
     /** on inventory click (line 162) */
@@ -163,13 +163,13 @@ public final class HeatMenu implements Listener {
         e.setCancelled(true);
         if ((slot >= 0 && slot <= 8)) {
             if (D.skill(p, "heat.path.flame")) {
-                p.closeInventory();
+                Gui.close(p);
                 Sched.later(1, () -> {
                     HeatMenu.menu(p, 2);
                     Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
                 });
             } else if (D.skill(p, "heat.path.frost")) {
-                p.closeInventory();
+                Gui.close(p);
                 Sched.later(1, () -> {
                     HeatMenu.menu(p, 3);
                     Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
@@ -181,7 +181,7 @@ public final class HeatMenu implements Listener {
         }
         if ((slot >= 45 && slot <= 53)) {
             if (!Items.is(top.getItem(4), Material.ARROW)) {
-                p.closeInventory();
+                Gui.close(p);
                 Sched.later(1, () -> {
                     HeatMenu.menu(p, 1);
                     Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
@@ -196,7 +196,7 @@ public final class HeatMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 35);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e35⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "heat.skill.frostring");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 HeatMenu.menu(p, 3);
@@ -229,7 +229,7 @@ public final class HeatMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 30);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e30⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "heat.skill.frozenserum");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 HeatMenu.menu(p, 3);
@@ -262,7 +262,7 @@ public final class HeatMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 30);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e30⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "heat.skill.habitualcold");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 HeatMenu.menu(p, 3);
@@ -283,7 +283,7 @@ public final class HeatMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 30);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e30⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "heat.skill.infernalbody");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 HeatMenu.menu(p, 2);
@@ -316,7 +316,7 @@ public final class HeatMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 30);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e30⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "heat.skill.blazingjets");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 HeatMenu.menu(p, 2);
@@ -349,7 +349,7 @@ public final class HeatMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 20);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e20⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "heat.skill.hestia");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 HeatMenu.menu(p, 2);
@@ -370,7 +370,7 @@ public final class HeatMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 30);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e30⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "heat.skill.remotedetonation");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 HeatMenu.menu(p, 2);
@@ -402,7 +402,7 @@ public final class HeatMenu implements Listener {
                         Vars.sub("points::" + D.u(p), 50);
                         Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e40⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                         Vars.listAdd("skills::" + D.u(p), "heat.skill.fireimmunity");
-                        p.closeInventory();
+                        Gui.close(p);
                         Sched.later(1, () -> {
                             Fx.sound("entity.player.levelup", 1, 1, p);
                             HeatMenu.menu(p, 1);
@@ -422,7 +422,7 @@ public final class HeatMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 30);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e30⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "heat.skill.frostpiercer");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 HeatMenu.menu(p, 1);
@@ -455,7 +455,7 @@ public final class HeatMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 30);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e30⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "heat.skill.flamepiercer");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 HeatMenu.menu(p, 1);
@@ -487,7 +487,7 @@ public final class HeatMenu implements Listener {
                         Vars.sub("points::" + D.u(p), 20);
                         Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e20⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                         Vars.listAdd("skills::" + D.u(p), "heat.skill.temperate");
-                        p.closeInventory();
+                        Gui.close(p);
                         Sched.later(1, () -> {
                             Fx.sound("entity.player.levelup", 1, 1, p);
                             HeatMenu.menu(p, 1);
@@ -510,7 +510,7 @@ public final class HeatMenu implements Listener {
                                 Vars.listAdd("skills::" + D.u(p), "heat.path.flame");
                                 Vars.listRemove("enabled::" + D.u(p), "heat.flamehit");
                                 Vars.listAdd("enabled::" + D.u(p), "heat.flamehit");
-                                p.closeInventory();
+                                Gui.close(p);
                                 Sched.later(1, () -> {
                                     Fx.sound("entity.player.levelup", 1, 1, p);
                                     Fx.sound("item.totem.use", 1, 0.7, p);
@@ -546,7 +546,7 @@ public final class HeatMenu implements Listener {
                             Vars.listAdd("skills::" + D.u(p), "heat.path.flame");
                             Vars.listRemove("enabled::" + D.u(p), "heat.flamehit");
                             Vars.listAdd("enabled::" + D.u(p), "heat.flamehit");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 Fx.sound("item.totem.use", 1, 0.7, p);
@@ -571,7 +571,7 @@ public final class HeatMenu implements Listener {
                                 Vars.listAdd("skills::" + D.u(p), "heat.path.frost");
                                 Vars.listRemove("enabled::" + D.u(p), "heat.frosthit");
                                 Vars.listAdd("enabled::" + D.u(p), "heat.frosthit");
-                                p.closeInventory();
+                                Gui.close(p);
                                 Sched.later(1, () -> {
                                     Fx.sound("entity.player.levelup", 1, 1, p);
                                     Fx.sound("item.totem.use", 1, 0.7, p);
@@ -608,7 +608,7 @@ public final class HeatMenu implements Listener {
                             Vars.listAdd("skills::" + D.u(p), "heat.path.frost");
                             Vars.listRemove("enabled::" + D.u(p), "heat.frosthit");
                             Vars.listAdd("enabled::" + D.u(p), "heat.frosthit");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 Fx.sound("item.totem.use", 1, 0.7, p);

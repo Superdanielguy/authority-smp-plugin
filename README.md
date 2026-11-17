@@ -41,6 +41,13 @@ Every push builds the plugin on GitHub Actions.
   leaves a crimson silhouette and a streak, jumps and hits burst with blood.
 - **Bloodflow Reversal**: eight arms of blood spiral out over a spreading pool, then snap into a turning ring where
   the blood falls upwards; everyone caught has their blood pulled out of them in a dark helix.
+- **Skill tree** (`/skilltree`): a star map instead of the chest menu. A glowing core with a branch for every
+  authority, every skill an orb (paths are diamonds, techniques circles, upgrades triangles, ultimates hexagons, the
+  authority a star): unlocked orbs glow, ones you can unlock are outlined, locked ones show a lock, and lit links run
+  between them. Drag to move, scroll to zoom, R to recenter. The world goes quiet while it is open and the tree plays
+  its own ambience. It shows the same pages as the old menu and clicks run the same code, so costs, requirements,
+  paths, toggles and ability slots are unchanged; only your own authority can be unlocked. `/skilltree old` opens the
+  old chest menu.
 
 Players need Fabric Loader for 26.2, Fabric API and `AuthorityMod-<version>.jar` (from the **AuthorityMod**
 artifact) in their `mods` folder.

@@ -38,6 +38,11 @@ public final class Effects {
 	}
 
 	public static void handle(byte[] data) {
+		// 30 = the skill tree (its own reader)
+		if (data.length > 0 && data[0] == 30) {
+			dev.authoritysmp.mod.tree.SkillScreen.receive(data);
+			return;
+		}
 		try {
 			ByteBuffer b = ByteBuffer.wrap(data);
 			int id = b.get();

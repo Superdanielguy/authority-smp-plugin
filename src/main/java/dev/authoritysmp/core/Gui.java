@@ -43,6 +43,18 @@ public final class Gui implements InventoryHolder {
 
     public static boolean is(Inventory inv, String id) { return id.equals(id(inv)); }
 
+    /** opens a menu (or hands it to the skill tree screen of the mod, which draws it instead) */
+    public static void open(org.bukkit.entity.Player p, Inventory inv) {
+        if (SkillTree.intercept(p, inv)) return;
+        p.openInventory(inv);
+    }
+
+    /** closes the open menu (nothing to close while the skill tree screen is used instead) */
+    public static void close(org.bukkit.entity.Player p) {
+        if (SkillTree.keepOpen(p)) return;
+        p.closeInventory();
+    }
+
     /** set slot n of inv to item (ignores slots outside the inventory, like Skript) */
     public static void set(Inventory inv, int slot, ItemStack item) {
         if (inv != null && slot >= 0 && slot < inv.getSize()) inv.setItem(slot, item);

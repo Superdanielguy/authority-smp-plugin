@@ -92,7 +92,7 @@ public final class CorruptionMenu implements Listener {
         if (i != 1) {
             Gui.set(gui, 49, Items.named(Material.ARROW, "&eLast Page"));
         }
-        p.openInventory(gui);
+        Gui.open(p, gui);
     }
 
     /** on inventory click (line 99) */
@@ -119,7 +119,7 @@ public final class CorruptionMenu implements Listener {
         e.setCancelled(true);
         if ((slot >= 0 && slot <= 8)) {
             if (D.skill(p, "corruption.skill.concoctions")) {
-                p.closeInventory();
+                Gui.close(p);
                 Sched.later(1, () -> {
                     CorruptionMenu.menu(p, 2);
                     Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
@@ -128,7 +128,7 @@ public final class CorruptionMenu implements Listener {
         }
         if ((slot >= 45 && slot <= 53)) {
             if (!Items.is(top.getItem(4), Material.ARROW)) {
-                p.closeInventory();
+                Gui.close(p);
                 Sched.later(1, () -> {
                     CorruptionMenu.menu(p, 1);
                     Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
@@ -143,7 +143,7 @@ public final class CorruptionMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 45);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e45⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "corruption.skill.disguise");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 CorruptionMenu.menu(p, 2);
@@ -176,7 +176,7 @@ public final class CorruptionMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 30);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e20⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "corruption.skill.parasite");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 CorruptionMenu.menu(p, 2);
@@ -209,7 +209,7 @@ public final class CorruptionMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 20);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e20⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "corruption.skill.unveiled");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 CorruptionMenu.menu(p, 2);
@@ -243,7 +243,7 @@ public final class CorruptionMenu implements Listener {
                         Vars.listAdd("skills::" + D.u(p), "corruption.skill.subversion");
                         Vars.listRemove("enabled::" + D.u(p), "corruption.subversion");
                         Vars.listAdd("enabled::" + D.u(p), "corruption.subversion");
-                        p.closeInventory();
+                        Gui.close(p);
                         Sched.later(1, () -> {
                             Fx.sound("entity.player.levelup", 1, 1, p);
                             CorruptionMenu.menu(p, 1);
@@ -275,7 +275,7 @@ public final class CorruptionMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 20);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e20⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "corruption.skill.corrosion");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 CorruptionMenu.menu(p, 1);
@@ -309,7 +309,7 @@ public final class CorruptionMenu implements Listener {
                         Vars.listAdd("skills::" + D.u(p), "corruption.skill.concoctions");
                         Vars.listRemove("enabled::" + D.u(p), "corruption.concoctions");
                         Vars.listAdd("enabled::" + D.u(p), "corruption.concoctions");
-                        p.closeInventory();
+                        Gui.close(p);
                         Sched.later(1, () -> {
                             Fx.sound("entity.player.levelup", 1, 1, p);
                             CorruptionMenu.menu(p, 1);
@@ -340,7 +340,7 @@ public final class CorruptionMenu implements Listener {
                         Vars.sub("points::" + D.u(p), 25);
                         Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e25⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                         Vars.listAdd("skills::" + D.u(p), "corruption.skill.evilfriend");
-                        p.closeInventory();
+                        Gui.close(p);
                         Sched.later(1, () -> {
                             Fx.sound("entity.player.levelup", 1, 1, p);
                             CorruptionMenu.menu(p, 1);

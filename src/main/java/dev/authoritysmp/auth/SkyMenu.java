@@ -111,7 +111,7 @@ public final class SkyMenu implements Listener {
         if (n != 1) {
             Gui.set(gui, 49, Items.named(Material.ARROW, "&eLast Page"));
         }
-        p.openInventory(gui);
+        Gui.open(p, gui);
     }
 
     /** on inventory click (line 136) */
@@ -138,7 +138,7 @@ public final class SkyMenu implements Listener {
         e.setCancelled(true);
         if ((slot >= 0 && slot <= 8)) {
             if (D.skill(p, "sky.skill.billow")) {
-                p.closeInventory();
+                Gui.close(p);
                 Sched.later(1, () -> {
                     SkyMenu.menu(p, 2);
                     Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
@@ -146,7 +146,7 @@ public final class SkyMenu implements Listener {
             }
         }
         if ((slot >= 45 && slot <= 53)) {
-            p.closeInventory();
+            Gui.close(p);
             Sched.later(1, () -> {
                 SkyMenu.menu(p, 1);
                 Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
@@ -161,7 +161,7 @@ public final class SkyMenu implements Listener {
                                 Vars.sub("points::" + D.u(p), 50);
                                 Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e50⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                                 Vars.listAdd("skills::" + D.u(p), "sky.path.wind");
-                                p.closeInventory();
+                                Gui.close(p);
                                 Sched.later(1, () -> {
                                     Fx.sound("entity.player.levelup", 1, 1, p);
                                     Fx.sound("item.totem.use", 1, 0.7, p);
@@ -181,7 +181,7 @@ public final class SkyMenu implements Listener {
                             Vars.listRemove("skills::" + D.u(p), "sky.skill.seraphicdescent");
                             Vars.deleteList("technique::" + D.u(p));
                             Vars.listAdd("skills::" + D.u(p), "sky.path.wind");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 Fx.sound("item.totem.use", 1, 0.7, p);
@@ -204,7 +204,7 @@ public final class SkyMenu implements Listener {
                                 Vars.sub("points::" + D.u(p), 50);
                                 Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e50⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                                 Vars.listAdd("skills::" + D.u(p), "sky.path.lightning");
-                                p.closeInventory();
+                                Gui.close(p);
                                 Core.setBase(p, org.bukkit.attribute.Attribute.ATTACK_SPEED, 4);
                                 Sched.later(1, () -> {
                                     Fx.sound("entity.player.levelup", 1, 1, p);
@@ -237,7 +237,7 @@ public final class SkyMenu implements Listener {
                             Vars.listRemove("skills::" + D.u(p), "sky.skill.seraphicdescent");
                             Vars.deleteList("technique::" + D.u(p));
                             Vars.listAdd("skills::" + D.u(p), "sky.path.lightning");
-                            p.closeInventory();
+                            Gui.close(p);
                             Core.setBase(p, org.bukkit.attribute.Attribute.ATTACK_SPEED, 4);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
@@ -261,7 +261,7 @@ public final class SkyMenu implements Listener {
                             Vars.sub("points::" + D.u(p), sc);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e" + Txt.of(sc) + "⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "sky.skill.judgmenttempest");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 Fx.sound("entity.player.levelup", 1, 0.5, p);
@@ -275,7 +275,7 @@ public final class SkyMenu implements Listener {
                         }
                     } else {
                         Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
-                        p.closeInventory();
+                        Gui.close(p);
                         Sched.later(1, () -> {
                             SkyUlt.menuTempest(p);
                         });
@@ -292,7 +292,7 @@ public final class SkyMenu implements Listener {
                             Vars.sub("points::" + D.u(p), sc);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e" + Txt.of(sc) + "⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "sky.skill.seraphicdescent");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 Fx.sound("entity.player.levelup", 1, 0.5, p);
@@ -306,7 +306,7 @@ public final class SkyMenu implements Listener {
                         }
                     } else {
                         Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
-                        p.closeInventory();
+                        Gui.close(p);
                         Sched.later(1, () -> {
                             SkyUlt.menuSeraph(p);
                         });
@@ -322,7 +322,7 @@ public final class SkyMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 35);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e35⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "sky.skill.billow");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 SkyMenu.menu(p, 1);
@@ -355,7 +355,7 @@ public final class SkyMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 25);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e25⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "sky.skill.windmanipulation");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 SkyMenu.menu(p, 1);
@@ -378,7 +378,7 @@ public final class SkyMenu implements Listener {
                             Vars.listAdd("skills::" + D.u(p), "sky.skill.whirlwind");
                             Vars.listRemove("enabled::" + D.u(p), "sky.skill.whirlwind");
                             Vars.listAdd("enabled::" + D.u(p), "sky.skill.whirlwind");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 SkyMenu.menu(p, 1);
@@ -411,7 +411,7 @@ public final class SkyMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 40);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e40⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "sky.skill.strafe");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 SkyMenu.menu(p, 1);
@@ -444,7 +444,7 @@ public final class SkyMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 50);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e50⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "sky.skill.windpreservation");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 SkyMenu.menu(p, 1);
@@ -467,7 +467,7 @@ public final class SkyMenu implements Listener {
                             Vars.listAdd("skills::" + D.u(p), "sky.skill.aspirus");
                             Vars.listRemove("enabled::" + D.u(p), "sky.skill.aspirus");
                             Vars.listAdd("enabled::" + D.u(p), "sky.skill.aspirus");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 SkyMenu.menu(p, 2);

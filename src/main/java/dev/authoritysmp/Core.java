@@ -846,6 +846,12 @@ public final class Core implements Listener {
             if (!(s instanceof Player p)) return;
             Integer au = D.auth(p);
             if (au == null) return;
+            // the mod's star map, unless they ask for the old chest menu with "/skilltree old"
+            boolean old = a.length > 0 && a[0].equalsIgnoreCase("old");
+            if (!old && SkillTree.canOpen(p)) {
+                SkillTree.open(p);
+                return;
+            }
             switch (au) {
                 case 1 -> Wrath.menu(p, 1);
                 case 2 -> Heat.menu(p, 1);

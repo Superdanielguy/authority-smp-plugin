@@ -27,6 +27,8 @@ public final class AuthorityModClient implements ClientModInitializer {
 		}
 		// effects sent by the AuthoritySMP plugin
 		PayloadTypeRegistry.clientboundPlay().register(FxPayload.TYPE, FxPayload.CODEC);
+		// skill tree clicks back to the plugin
+		PayloadTypeRegistry.serverboundPlay().register(dev.authoritysmp.mod.tree.ActPayload.TYPE, dev.authoritysmp.mod.tree.ActPayload.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(FxPayload.TYPE, (payload, context) -> context.client().execute(() -> Effects.handle(payload.data())));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			Effects.tick(client);

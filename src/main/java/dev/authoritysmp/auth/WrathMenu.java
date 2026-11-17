@@ -33,7 +33,7 @@ public final class WrathMenu implements Listener {
             Gui.set(gui, 0, Items.named(Material.REDSTONE, "<##BE63D7>&l‹&fɪ<##BE63D7>&l› &c&lʙʟᴏᴏᴅғʟᴏᴡ ʀᴇᴠᴇʀsᴀʟ", "&7&oCreates an area in which all nearby players", "&7&oare applied negative effects for each", "&7&opositive effect you have.", "", "&6&lRMB", "&8Cost: <##2BBBE0>🧪 50", ""));
         }
         Gui.set(gui, 4, Items.named(Material.ARROW, "&fLast Page"));
-        p.openInventory(gui);
+        Gui.open(p, gui);
     }
 
     /** menuWrathUltimate1 (line 34) */
@@ -44,7 +44,7 @@ public final class WrathMenu implements Listener {
         Gui.set(gui, 2, Wm.potion("slow falling", "<##CAA07F>&lʟᴇᴛʜᴇ", "&7&oThe river of forgetfulness.", "&7&oAll touched by it have a chance to", "&7&oforget their actions.", "", "&6&lLMB+RMB", "&8Cost: <##2BBBE0>🧪 50"));
         Gui.set(gui, 3, Wm.potion("weakness", "<##463051>&lᴄᴏᴄʏᴛᴜs", "&7&oThe river of sorrow.", "&7&oAll touched by it are slowed and weakened.", "&7&oAdditionally, they lose their strength effect.", "", "&6&lRMB+RMB", "&8Cost: <##2BBBE0>🧪 50"));
         Gui.set(gui, 4, Items.named(Material.ARROW, "&fLast Page"));
-        p.openInventory(gui);
+        Gui.open(p, gui);
     }
 
     /** menuWrath (line 66) */
@@ -203,7 +203,7 @@ public final class WrathMenu implements Listener {
                 }
             }
         }
-        p.openInventory(gui);
+        Gui.open(p, gui);
     }
 
     /** on inventory click (line 46) */
@@ -217,7 +217,7 @@ public final class WrathMenu implements Listener {
         int slot = e.getSlot();
         e.setCancelled(true);
         if (slot == 4) {
-            p.closeInventory();
+            Gui.close(p);
             Sched.later(1, () -> {
                 WrathMenu.menu(p, 3);
                 Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
@@ -236,7 +236,7 @@ public final class WrathMenu implements Listener {
         int slot = e.getSlot();
         e.setCancelled(true);
         if (slot == 4) {
-            p.closeInventory();
+            Gui.close(p);
             Sched.later(1, () -> {
                 WrathMenu.menu(p, 2);
                 Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
@@ -256,13 +256,13 @@ public final class WrathMenu implements Listener {
         e.setCancelled(true);
         if ((slot >= 0 && slot <= 8)) {
             if (D.skill(p, "wrath.path.indignation")) {
-                p.closeInventory();
+                Gui.close(p);
                 Sched.later(1, () -> {
                     WrathMenu.menu(p, 2);
                     Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
                 });
             } else if (D.skill(p, "wrath.path.passion")) {
-                p.closeInventory();
+                Gui.close(p);
                 Sched.later(1, () -> {
                     WrathMenu.menu(p, 3);
                     Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
@@ -274,7 +274,7 @@ public final class WrathMenu implements Listener {
         }
         if ((slot >= 45 && slot <= 53)) {
             if (!Items.is(top.getItem(4), Material.ARROW)) {
-                p.closeInventory();
+                Gui.close(p);
                 Sched.later(1, () -> {
                     WrathMenu.menu(p, 1);
                     Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
@@ -288,7 +288,7 @@ public final class WrathMenu implements Listener {
                         Vars.sub("points::" + D.u(p), 10);
                         Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e10⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                         Vars.listAdd("skills::" + D.u(p), "wrath.upgrade.powergrab");
-                        p.closeInventory();
+                        Gui.close(p);
                         Sched.later(1, () -> {
                             Fx.sound("entity.player.levelup", 1, 1, p);
                             WrathMenu.menu(p, 1);
@@ -309,7 +309,7 @@ public final class WrathMenu implements Listener {
                         Vars.listAdd("skills::" + D.u(p), "wrath.skill.offensiveengagement");
                         Vars.listRemove("enabled::" + D.u(p), "wrath.offensiveengagement");
                         Vars.listAdd("enabled::" + D.u(p), "wrath.offensiveengagement");
-                        p.closeInventory();
+                        Gui.close(p);
                         Sched.later(1, () -> {
                             Fx.sound("entity.player.levelup", 1, 1, p);
                             WrathMenu.menu(p, 1);
@@ -342,7 +342,7 @@ public final class WrathMenu implements Listener {
                                 Vars.sub("points::" + D.u(p), 50);
                                 Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e50⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                                 Vars.listAdd("skills::" + D.u(p), "wrath.path.passion");
-                                p.closeInventory();
+                                Gui.close(p);
                                 Sched.later(1, () -> {
                                     Fx.sound("entity.player.levelup", 1, 1, p);
                                     Fx.sound("item.totem.use", 1, 0.7, p);
@@ -366,7 +366,7 @@ public final class WrathMenu implements Listener {
                             Vars.listRemove("skills::" + D.u(p), "wrath.skill.riversofresentment");
                             Vars.deleteList("technique::" + D.u(p));
                             Vars.listAdd("skills::" + D.u(p), "wrath.path.passion");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 Fx.sound("item.totem.use", 1, 0.7, p);
@@ -391,7 +391,7 @@ public final class WrathMenu implements Listener {
                                 Vars.listAdd("skills::" + D.u(p), "wrath.path.indignation");
                                 Vars.listRemove("enabled::" + D.u(p), "wrath.retribution");
                                 Vars.listAdd("enabled::" + D.u(p), "wrath.retribution");
-                                p.closeInventory();
+                                Gui.close(p);
                                 Sched.later(1, () -> {
                                     Fx.sound("entity.player.levelup", 1, 1, p);
                                     Fx.sound("item.totem.use", 1, 0.7, p);
@@ -429,7 +429,7 @@ public final class WrathMenu implements Listener {
                             Vars.listAdd("skills::" + D.u(p), "wrath.path.indignation");
                             Vars.listRemove("enabled::" + D.u(p), "wrath.retribution");
                             Vars.listAdd("enabled::" + D.u(p), "wrath.retribution");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 Fx.sound("item.totem.use", 1, 0.7, p);
@@ -452,7 +452,7 @@ public final class WrathMenu implements Listener {
                                 Vars.sub("points::" + D.u(p), 35);
                                 Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e35⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                                 Vars.listAdd("skills::" + D.u(p), "wrath.skill.lacerate");
-                                p.closeInventory();
+                                Gui.close(p);
                                 Sched.later(1, () -> {
                                     Fx.sound("entity.player.levelup", 1, 1, p);
                                     WrathMenu.menu(p, 1);
@@ -487,7 +487,7 @@ public final class WrathMenu implements Listener {
                                 Vars.sub("points::" + D.u(p), 35);
                                 Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e35⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                                 Vars.listAdd("skills::" + D.u(p), "wrath.skill.miserymirror");
-                                p.closeInventory();
+                                Gui.close(p);
                                 Sched.later(1, () -> {
                                     Fx.sound("entity.player.levelup", 1, 1, p);
                                     WrathMenu.menu(p, 1);
@@ -521,7 +521,7 @@ public final class WrathMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 30);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e30⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "wrath.skill.vendetta");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 WrathMenu.menu(p, 3);
@@ -554,7 +554,7 @@ public final class WrathMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 40);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e40⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "wrath.skill.lifeblood");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 WrathMenu.menu(p, 3);
@@ -587,7 +587,7 @@ public final class WrathMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 20);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e40⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "wrath.skill.crimsoncells");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 WrathMenu.menu(p, 3);
@@ -610,7 +610,7 @@ public final class WrathMenu implements Listener {
                             Vars.listAdd("skills::" + D.u(p), "wrath.skill.onslaught");
                             Vars.listRemove("enabled::" + D.u(p), "wrath.skill.onslaught");
                             Vars.listAdd("enabled::" + D.u(p), "wrath.skill.onslaught");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 WrathMenu.menu(p, 3);
@@ -644,7 +644,7 @@ public final class WrathMenu implements Listener {
                                 Vars.sub("points::" + D.u(p), 100);
                                 Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e100⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                                 Vars.listAdd("skills::" + D.u(p), "wrath.skill.bloodmanipulation");
-                                p.closeInventory();
+                                Gui.close(p);
                                 Sched.later(1, () -> {
                                     Fx.sound("entity.player.levelup", 1, 1, p);
                                     Fx.sound("entity.player.levelup", 1, 0.5, p);
@@ -659,7 +659,7 @@ public final class WrathMenu implements Listener {
                         } else {
                             if (!D.enabled(p, "wrath.skill.bloodmanipulation")) {
                                 Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
-                                p.closeInventory();
+                                Gui.close(p);
                                 Sched.later(1, () -> {
                                     WrathMenu.ultimate(p);
                                 });
@@ -677,7 +677,7 @@ public final class WrathMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 35);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e35⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "wrath.skill.crimsonscale");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 WrathMenu.menu(p, 2);
@@ -712,7 +712,7 @@ public final class WrathMenu implements Listener {
                             Vars.listAdd("skills::" + D.u(p), "wrath.skill.slashingrebound");
                             Vars.listRemove("enabled::" + D.u(p), "wrath.skill.slashingrebound");
                             Vars.listAdd("enabled::" + D.u(p), "wrath.skill.slashingrebound");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 WrathMenu.menu(p, 2);
@@ -745,7 +745,7 @@ public final class WrathMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 30);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e30⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "wrath.skill.lethalspite");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 WrathMenu.menu(p, 2);
@@ -780,7 +780,7 @@ public final class WrathMenu implements Listener {
                             Vars.listAdd("skills::" + D.u(p), "wrath.skill.ichor");
                             Vars.listRemove("enabled::" + D.u(p), "wrath.skill.ichor");
                             Vars.listAdd("enabled::" + D.u(p), "wrath.skill.ichor");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 WrathMenu.menu(p, 2);
@@ -813,7 +813,7 @@ public final class WrathMenu implements Listener {
                             Vars.sub("points::" + D.u(p), 100);
                             Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e100⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
                             Vars.listAdd("skills::" + D.u(p), "wrath.skill.riversofresentment");
-                            p.closeInventory();
+                            Gui.close(p);
                             Sched.later(1, () -> {
                                 Fx.sound("entity.player.levelup", 1, 1, p);
                                 Fx.sound("entity.player.levelup", 1, 0.5, p);
@@ -827,7 +827,7 @@ public final class WrathMenu implements Listener {
                         }
                     } else {
                         Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
-                        p.closeInventory();
+                        Gui.close(p);
                         Sched.later(1, () -> {
                             WrathMenu.ultimate1(p);
                         });
