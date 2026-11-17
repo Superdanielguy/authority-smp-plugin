@@ -437,16 +437,16 @@ final class SkyFx {
 		void wings(Entity e, Vec3 c, int t, double sc, boolean glide, double fl) {
 			double yaw = e.getYRot();
 			double rx = -cosd(yaw), rz = -sind(yaw), bx = sind(yaw), bz = -cosd(yaw);
-			double w = 0.5 - 0.5 * cosd(t * 5.625);
+			double w = 0.5 - 0.5 * cosd(t * 11.25);
 			double cm = w, alpha = 14 - 28 * w, phi = 30, ry = e.isCrouching() ? 1.1 : 1.35;
 			if (fl > 0) {
-				double sw = sind(t * 27.5);
+				double sw = sind(t * 55);
 				alpha = (22 + fl) * sw - 8;
 				cm = 0.5 - 0.5 * sw;
 			}
 			if (glide) {
 				phi = 8;
-				alpha = 5 * sind(t * 5);
+				alpha = 5 * sind(t * 10);
 				cm = 0.15 * w;
 			}
 			double phi2 = phi - 10 * cm;
@@ -478,9 +478,9 @@ final class SkyFx {
 		}
 
 		void halo(Entity e, Vec3 c, int t) {
-			double hy = (e.isCrouching() ? 1.95 : 2.2) + 0.05 * sind(t * 4.5);
+			double hy = (e.isCrouching() ? 1.95 : 2.2) + 0.05 * sind(t * 9);
 			for (int k = 0; k < 20; k++) {
-				double a = Math.toRadians(k * 18 + t * 3);
+				double a = Math.toRadians(k * 18 + t * 6);
 				FxParticle q = p("glow", c.add(0.45 * Math.cos(a), hy, 0.45 * Math.sin(a)));
 				if (q != null) q.color(1f, 0.85f, 0.4f).size(0.13f, 0.1f).fade(0.95f, 0.5f).life(2);
 			}
