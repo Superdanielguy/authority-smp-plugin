@@ -81,7 +81,7 @@ public final class Effects {
 				case 21 -> ACTIVE.add(new Blood.Sanguine(b.getInt(), b.getInt()));
 				case 22 -> ACTIVE.add(new Blood.Drain(b.getInt(), b.getInt(), b.getInt()));
 				case 23 -> ACTIVE.add(new Blood.Bite(b.getInt()));
-				case 24 -> { int id = b.getInt(); Effect e = Blood.scarlet(id, b.get() != 0); if (e != null) ACTIVE.add(e); }
+				case 24 -> { Effect e = Blood.scarlet(b.getInt(), b.get() != 0); if (e != null) ACTIVE.add(e); }
 				case 25 -> ACTIVE.add(new Blood.Blink(vec(b), vec(b)));
 				case 26 -> ACTIVE.add(new Blood.Burst(vec(b), b.getFloat()));
 				case 27 -> ACTIVE.add(new Blood.Bloodflow(vec(b), b.getFloat(), b.getInt(), b.getInt()));
