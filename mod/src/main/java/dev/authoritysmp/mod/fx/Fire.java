@@ -112,13 +112,50 @@ final class Fire {
 				shakeNear(feet, 0.7f, 10);
 				if (isLocal(e)) ScreenFx.flash(0.5f, 0xFF7A10);
 			}
-			int n = water ? 1 : 5 + (int) (heat * 5);
+			int n = water ? 1 : 8 + (int) (heat * 8);
 			// the body burns: flames licking up its whole surface
 			for (int i = 0; i < n; i++) {
 				double a = r(0, Math.PI * 2), y = r(0, h);
 				Vec3 at = feet.add(Math.cos(a) * w, y, Math.sin(a) * w);
 				FxParticle q = flame("glow", at, new Vec3(Math.cos(a) * 0.01, r(0.04, 0.1), Math.sin(a) * 0.01), r(0, hot));
-				if (q != null) q.size((float) r(0.14, 0.28), 0f).fade(0.9f, 0f).life((int) r(8, 14));
+				if (q != null) q.size((float) r(0.2, 0.38), 0f).fade(0.9f, 0f).life((int) r(8, 14));
+			}
+			if (!water) {
+				// tongues of fire reaching up above the head
+				for (int i = 0; i < 3 + (int) (heat * 3); i++) {
+					Vec3 at = feet.add(r(-w, w) * 0.8, r(h * 0.6, h), r(-w, w) * 0.8);
+					FxParticle q = flame("glow", at, new Vec3(r(-0.02, 0.02), r(0.12, 0.24), r(-0.02, 0.02)), r(0.2, hot));
+					if (q != null) q.size((float) r(0.3, 0.45), 0f).fade(0.95f, 0f).life((int) r(9, 15)).drag(0.92f);
+				}
+				// a crown of fire turning round the head
+				for (int i = 0; i < 8; i++) {
+					double a = Math.PI * 2 * i / 8 + age * 0.2;
+					FxParticle q = flame("glow", feet.add(Math.cos(a) * 0.4, h + 0.15, Math.sin(a) * 0.4), new Vec3(0, 0.05, 0), 0.5 + heat * 0.5);
+					if (q != null) q.size(0.2f, 0f).fade(0.9f, 0f).life(5);
+				}
+				// burning footprints and a trail of fire where they walk
+				Vec3 mv = e.getDeltaMovement();
+				if (mv.x * mv.x + mv.z * mv.z > 0.002 && e.onGround()) {
+					for (int i = 0; i < 2; i++) {
+						Vec3 at = feet.add(r(-0.3, 0.3), 0.05, r(-0.3, 0.3));
+						FxParticle q = flame("glow", at, new Vec3(0, r(0.01, 0.03), 0), r(0, 0.6));
+						if (q != null) q.size(0.3f, 0f).fade(0.9f, 0f).life((int) r(20, 30));
+					}
+					FxParticle mark = p("glow", feet.add(0, 0.03, 0));
+					if (mark != null) mark.color(1f, 0.3f, 0.02f).size(0.7f, 0.2f).fade(0.35f, 0f).life(40);
+				}
+				// molten drops falling off the body
+				if (age % 3 == 0) {
+					FxParticle q = flame("drop", feet.add(r(-w, w), r(0.4, h * 0.8), r(-w, w)), new Vec3(r(-0.03, 0.03), 0, r(-0.03, 0.03)), r(0.2, 0.8));
+					if (q != null) q.size(0.12f, 0.06f).fade(1f, 0.6f).life(30).gravity(0.8f).physics(true);
+				}
+				// a pulse of fire bursts out every so often
+				if (age > 0 && age % 30 == 0) {
+					ring(feet.add(0, 0.15, 0), 0.4, 36, 0.4f, 1f, 0.5f, 0.08f, 10, 0.35);
+					FxParticle c = p("core", feet.add(0, h * 0.5, 0));
+					if (c != null) c.color(1f, 0.6f, 0.15f).size(2.4f, 0.4f).fade(0.5f, 0f).life(6);
+					shakeNear(feet, 0.3f, 8);
+				}
 			}
 			// blue soul flames mixed in
 			if (age % 2 == 0) {

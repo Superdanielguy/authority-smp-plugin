@@ -536,10 +536,9 @@ public final class Heat implements Listener {
 
     static void infernalStart(Player p) {
         Location loc = p.getLocation(), mid = Vec.above(loc, 1);
-        if (!ModNet.visuals()) {
-            Fx.draw(8, Particle.SOUL_FIRE_FLAME, mid, U.vec(0.4, 0.6, 0.4), 0.05, false);
-            Fx.draw(3, Particle.SOUL, mid, U.vec(0.4, 0.6, 0.4), 0, true);
-        } else {
+        Fx.draw(8, Particle.SOUL_FIRE_FLAME, mid, U.vec(0.4, 0.6, 0.4), 0.05, false);
+        Fx.draw(3, Particle.SOUL, mid, U.vec(0.4, 0.6, 0.4), 0, true);
+        if (ModNet.visuals()) {
             ModNet.infernal(p, 0);
             Fx.sound("entity.ghast.shoot", 0.6, 0.5, loc);
             Fx.sound("entity.blaze.shoot", 0.9, 0.4, loc);
@@ -557,12 +556,14 @@ public final class Heat implements Listener {
         if (n % 7 == 0) Fx.sound("block.lava.pop", 0.4, 0.8 + U.rnd(0, 0.5), loc);
         if (n % 9 == 0) Fx.sound("particle.soul_escape", 0.6, 0.8 + U.rnd(0, 0.5), loc);
         if (n % 15 == 0) Fx.sound("entity.blaze.ambient", 0.35, 0.6, loc);
+        if (n % 3 == 1) Fx.sound("entity.blaze.burn", 0.35, 0.5 + U.rnd(0, 0.3), loc);
+        if (n % 20 == 10) Fx.sound("entity.blaze.shoot", 0.3, 0.5, loc);
     }
 
     static void infernalEnd(Player p) {
         Location loc = p.getLocation();
-        if (!ModNet.visuals()) Fx.draw(3, Particle.SOUL, Vec.above(loc, 1), U.vec(0.4, 0.6, 0.4), 0, true);
-        else ModNet.infernal(p, -1);
+        Fx.draw(3, Particle.SOUL, Vec.above(loc, 1), U.vec(0.4, 0.6, 0.4), 0, true);
+        if (ModNet.visuals()) ModNet.infernal(p, -1);
         Fx.sound("particle.soul_escape", 1, 0.6, loc);
         Fx.sound("block.fire.extinguish", 0.7, 1.2, loc);
         Fx.sound("block.respawn_anchor.deplete", 0.5, 1.2, loc);
@@ -652,14 +653,13 @@ public final class Heat implements Listener {
             if (b.contains("nether") || b.contains("basalt") || b.contains("crimson") || b.contains("soul") || b.contains("warped")) Vars.sub(k, 1);
             if (Vars.ge(k, 180)) return false;
             Location l = p.getLocation(), up = Vec.above(l, 1);
-            if (!ModNet.visuals()) {
-                Fx.draw(2, Particle.LAVA, l, null, 0.3, false);
-                Fx.draw(2, Particle.FLAME, l, null, 0.07, false);
-                Fx.draw(5, Particle.FLAME, up, U.vec(0.3, 0.4, 0.3), 0.07, false);
-                Fx.draw(2, Particle.SOUL_FIRE_FLAME, up, U.vec(0.3, 0.4, 0.3), 0.07, false);
-                if (U.chance(35)) Fx.draw(1, Particle.SOUL, up, U.vec(0.35, 0.5, 0.35), 0, true);
-                if (U.chance(35)) Fx.draw(1, Particle.ELECTRIC_SPARK, up, U.vec(0.3, 0.4, 0.3), 0.1, false);
-            } else if (n % 5 == 0) ModNet.infernal(p, (float) Math.min(1, Vars.num(k, 0) / 180.0));
+            Fx.draw(2, Particle.LAVA, l, null, 0.3, false);
+            Fx.draw(2, Particle.FLAME, l, null, 0.07, false);
+            Fx.draw(5, Particle.FLAME, up, U.vec(0.3, 0.4, 0.3), 0.07, false);
+            Fx.draw(2, Particle.SOUL_FIRE_FLAME, up, U.vec(0.3, 0.4, 0.3), 0.07, false);
+            if (U.chance(35)) Fx.draw(1, Particle.SOUL, up, U.vec(0.35, 0.5, 0.35), 0, true);
+            if (U.chance(35)) Fx.draw(1, Particle.ELECTRIC_SPARK, up, U.vec(0.3, 0.4, 0.3), 0.1, false);
+            if (ModNet.visuals() && n % 5 == 0) ModNet.infernal(p, (float) Math.min(1, Vars.num(k, 0) / 180.0));
             infernalSfx(p, n);
             for (Entity en : U.near(l, 2)) {
                 if (en == p || trusted(p, en)) continue;
@@ -671,7 +671,7 @@ public final class Heat implements Listener {
             glow(p, false);
             Vars.delete(k);
             Fx.sound("entity.generic.extinguish_fire", p);
-            if (!ModNet.visuals()) Fx.draw(10, Particle.LARGE_SMOKE, p.getLocation(), null, 0.05, false);
+            Fx.draw(10, Particle.LARGE_SMOKE, p.getLocation(), null, 0.05, false);
             infernalEnd(p);
         });
     }
@@ -704,14 +704,17 @@ public final class Heat implements Listener {
         for (int i = 1; i <= 5; i++) {
             Vec.setLength(v, i);
             Location at = Vec.add(loc, v);
-            if (vis) continue;
             if (U.chance(20)) Fx.draw(1, Particle.LAVA, at, null, 0.1, false);
             if (U.chance(50)) Fx.draw(1, Particle.SMOKE, at, null, 0.1, false);
             Fx.draw(1, Particle.FLAME, at, null, 0, false);
             Fx.draw(1, Particle.FLAME, at, null, 0.05, false);
         }
         Location end = Vec.add(loc, v);
-        if (vis) ModNet.fireShot(loc, end);
+        if (vis) {
+            ModNet.fireShot(loc, end);
+            Fx.sound("entity.generic.explode", 0.3, 1.6, end);
+            Fx.sound("item.firecharge.use", 0.7, 0.7, end);
+        }
         Fx.sound("entity.firework_rocket.blast", 1, 1.1, end);
         for (Entity en : U.near(end, 2.5)) {
             if (en == p || trusted(p, en)) continue;
