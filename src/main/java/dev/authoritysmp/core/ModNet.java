@@ -16,7 +16,8 @@ import java.io.IOException;
  * The link to the Authority client mod: the "authority:fx" channel carries visual effects
  * (1 = Crimson Ray wind-up, 2 = beam, 3 = impact, 4 = blood clot, 5 = Crimson Ray charging, 6 = Briar Prison,
  * 7 = caught by briars, 8 = Frost Ring, 9 = Infernal Body, 10 = Infernal Body shot, 11 = Blazing Jets, 12 = chilled by Frost Ring,
- * 13-20 = Sky ultimates: bolt, arc, Zeus form, shock, flash step, storm cloud, seraph wings, feathers), and players who join
+ * 13-20 = Sky ultimates: bolt, arc, Zeus form, shock, flash step, storm cloud, seraph wings, feathers,
+ * 21-28 = Wrath blood: siphon, drain, bite, scarlet, blink, burst, bloodflow, curse), and players who join
  * without the mod are kicked when require-mod is on.
  */
 public final class ModNet implements Listener {
@@ -186,5 +187,40 @@ public final class ModNet implements Listener {
     /** a burst of feathers: kind 1 = jump, 2 = smash */
     public static void feathers(Location at, int kind) {
         send(at, bytes(20, o -> { loc(o, at); o.writeByte(kind); }));
+    }
+
+    // ------------------------------------------------------------------ Wrath blood techniques
+
+    public static void sanguine(Player p, int ticks) {
+        send(p.getLocation(), bytes(21, o -> { o.writeInt(p.getEntityId()); o.writeInt(ticks); }));
+    }
+
+    /** a stream of blood from `from` into `to` for `ticks` */
+    public static void drain(org.bukkit.entity.Entity from, org.bukkit.entity.Entity to, int ticks) {
+        send(to.getLocation(), bytes(22, o -> { o.writeInt(from.getEntityId()); o.writeInt(to.getEntityId()); o.writeInt(ticks); }));
+    }
+
+    public static void bite(org.bukkit.entity.Entity e) {
+        send(e.getLocation(), bytes(23, o -> o.writeInt(e.getEntityId())));
+    }
+
+    public static void scarlet(Player p, boolean on) {
+        send(p.getLocation(), bytes(24, o -> { o.writeInt(p.getEntityId()); o.writeBoolean(on); }));
+    }
+
+    public static void blink(Location a, Location b) {
+        send(b, bytes(25, o -> { loc(o, a); loc(o, b); }));
+    }
+
+    public static void burst(Location at, float power) {
+        send(at, bytes(26, o -> { loc(o, at); o.writeFloat(power); }));
+    }
+
+    public static void bloodflow(Location c, double radius, int expand, int hold) {
+        send(c, bytes(27, o -> { loc(o, c); o.writeFloat((float) radius); o.writeInt(expand); o.writeInt(hold); }));
+    }
+
+    public static void curse(org.bukkit.entity.Entity e, int ticks) {
+        send(e.getLocation(), bytes(28, o -> { o.writeInt(e.getEntityId()); o.writeInt(ticks); }));
     }
 }

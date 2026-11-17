@@ -78,6 +78,14 @@ public final class Effects {
 				case 18 -> { Effect e = SkyFx.storm(b.getInt(), vec(b), b.getFloat(), b.getFloat(), b.getInt(), b.getInt()); if (e != null) ACTIVE.add(e); }
 				case 19 -> { Effect e = SkyFx.seraph(b.getInt(), b.get()); if (e != null) ACTIVE.add(e); }
 				case 20 -> ACTIVE.add(new SkyFx.Feathers(vec(b), b.get()));
+				case 21 -> ACTIVE.add(new Blood.Sanguine(b.getInt(), b.getInt()));
+				case 22 -> ACTIVE.add(new Blood.Drain(b.getInt(), b.getInt(), b.getInt()));
+				case 23 -> ACTIVE.add(new Blood.Bite(b.getInt()));
+				case 24 -> { int id = b.getInt(); Effect e = Blood.scarlet(id, b.get() != 0); if (e != null) ACTIVE.add(e); }
+				case 25 -> ACTIVE.add(new Blood.Blink(vec(b), vec(b)));
+				case 26 -> ACTIVE.add(new Blood.Burst(vec(b), b.getFloat()));
+				case 27 -> ACTIVE.add(new Blood.Bloodflow(vec(b), b.getFloat(), b.getInt(), b.getInt()));
+				case 28 -> ACTIVE.add(new Blood.Curse(b.getInt(), b.getInt()));
 				case 11 -> { Effect e = Fire.jets(b.getInt(), b.getInt()); if (e != null) ACTIVE.add(e); }
 				default -> {}
 			}
@@ -95,6 +103,7 @@ public final class Effects {
 			HOLDS.clear();
 			Fire.clear();
 			SkyFx.clear();
+			Blood.clear();
 			return;
 		}
 		if (mc.isPaused()) return;
