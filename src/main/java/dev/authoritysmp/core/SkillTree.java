@@ -61,12 +61,20 @@ public final class SkillTree implements Listener, PluginMessageListener {
     static final Map<UUID, Deque<Inventory>> CAPTURE = new HashMap<>();
     static final Set<UUID> RESEND = new HashSet<>();
 
+    /** other menus that are part of the tree (Sky's ultimate pages), refreshed instead of opened */
+    static final Set<String> TREE_MENUS = Set.of("<##FFE02E>Storm Sovereign", "<##BFE8FF>Seraphic Descent");
+
     record Auth(int id, String name, int rgb, String menuId, BiConsumer<Player, Integer> menu) {}
 
     static final List<Auth> AUTHS = List.of(
             new Auth(1, "WRATH", 0xFF2A2A, "<##FF1F1F>Wrath", WrathMenu::menu),
             new Auth(2, "HEAT", 0xFFA42B, "<##FFB42B>Heat", HeatMenu::menu),
-            new Auth(3, "SKY", 0x8FD8FF, "&fSky", SkyMenu::menu),
+            // Sky's two paths each lead to their ultimate's own menu (101 = Seraphic Descent, 102 = Storm Sovereign)
+            new Auth(3, "SKY", 0x8FD8FF, "&fSky", (p, n) -> {
+                if (n == 101) dev.authoritysmp.auth.SkyUlt.menuSeraph(p);
+                else if (n == 102) dev.authoritysmp.auth.SkyUlt.menuTempest(p);
+                else SkyMenu.menu(p, n);
+            }),
             new Auth(4, "LIFE", 0x5BFF3A, "<##50FF2B>Life", LifeMenu::menu),
             new Auth(5, "CORRUPTION", 0xA55BFF, "<##513080>Corruption", CorruptionMenu::menu));
 
@@ -89,7 +97,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
         Long t = LAST_CLICK.get(u);
         boolean fromClick = t != null && System.currentTimeMillis() - t < 1500;
         String id = Gui.id(inv);
-        boolean main = AUTHS.stream().anyMatch(a -> a.menuId.equals(id));
+        boolean main = AUTHS.stream().anyMatch(a -> a.menuId.equals(id)) || TREE_MENUS.contains(id);
         if (fromClick && main) {
             // a page refreshed after a click: refresh the screen instead
             resendSoon(p);
@@ -135,7 +143,11 @@ public final class SkillTree implements Listener, PluginMessageListener {
         switch (auth) {
             case 1 -> { if (D.skill(p, "wrath.path.indignation")) l.add(2); else if (D.skill(p, "wrath.path.passion")) l.add(3); }
             case 2 -> { if (D.skill(p, "heat.path.flame")) l.add(2); else if (D.skill(p, "heat.path.frost")) l.add(3); }
-            case 3 -> { if (D.skill(p, "sky.skill.billow")) l.add(2); }
+            case 3 -> {
+                if (D.skill(p, "sky.skill.billow")) l.add(2);
+                if (D.skill(p, "sky.skill.seraphicdescent")) l.add(101);
+                if (D.skill(p, "sky.skill.judgmenttempest")) l.add(102);
+            }
             case 4 -> { if (D.skill(p, "life.path.verdancy")) l.add(2); else if (D.skill(p, "life.path.vitality")) l.add(3); }
             case 5 -> { if (D.skill(p, "corruption.skill.concoctions")) l.add(2); }
             default -> {}
@@ -147,6 +159,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
     static int[] allPages(int auth) {
         return switch (auth) {
             case 1, 2, 4 -> new int[]{1, 2, 3};
+            case 3 -> new int[]{1, 2, 101, 102};
             default -> new int[]{1, 2};
         };
     }
@@ -157,6 +170,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
         return switch (auth) {
             case 1 -> page == 3 ? -1 : 1;   // passion (left) / indignation (right)
             case 2, 4 -> page == 2 ? -1 : 1; // flame, verdancy (left) / frost, vitality (right)
+            case 3 -> page == 101 ? -1 : page == 102 ? 1 : 0; // wind (left) / lightning (right), after page 2
             default -> 0;
         };
     }

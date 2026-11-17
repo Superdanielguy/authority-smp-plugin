@@ -112,7 +112,7 @@ public final class SkyUlt implements Listener {
         Gui.set(gui, 2, Wm.potion("night vision", "<##8FDFFF>&lᴊᴜᴅɢᴍᴇɴᴛ ᴛᴇᴍᴘᴇsᴛ", "&7&oThe sky answers, and nothing beneath it is spared.", "&7&oEnds the Zeus Form and calls down a storm that", "&7&ofollows you, striking and stunning every", "&7&oenemy around you.", "", "&6&lTHROW TRIDENT &7while looking up", "&8Duration: &a⌛ " + sd + "s", "&8Cost: <##2BBBE0>🧪 " + FINALE_COST, ""));
         Gui.set(gui, 3, Wm.potion("harming", "<##FFFAE3>&lғɪɴᴀʟ ʙᴀʀʀᴀɢᴇ", "&7&oWhen the storm breaks, the heavens fall.", "&7&oA final, devastating barrage strikes everything", "&7&ostill standing in the storm.", "", "&6&lAUTOMATIC &7when the storm ends", "&8Cost: <##2BBBE0>🧪 Included", ""));
         Gui.set(gui, 4, Items.named(Material.ARROW, "&fLast Page"));
-        p.openInventory(gui);
+        Gui.open(p, gui);
     }
 
     public static void menuSeraph(Player p) {
@@ -123,7 +123,7 @@ public final class SkyUlt implements Listener {
         Gui.set(gui, 2, Wm.potion("leaping", "<##B8FFC8>&lsᴜᴘᴇʀ ᴊᴜᴍᴘ", "&7&oA single beat of the wings throws the user", "&7&ohigh into the sky. You get &f" + JUMPS + "&7&o jumps", "&7&obefore you have to land.", "", "&6&lDOUBLE TAP JUMP", "&8Cost: <##2BBBE0>🧪 " + Txt.n(WIND_JUMP_COST) + " &7(per jump)", ""));
         Gui.set(gui, 3, Wm.potion("strength", "<##FFB58A>&lᴀxᴇ sᴍᴀsʜ", "&7&oAn axe that falls like a star hits like a mace.", "&7&oThe farther you fall, the harder it hits.", "&7&oEnemies are blasted away, you launch back", "&7&oup and some of your elixir returns.", "", "&6&lATK &7while falling with an axe", "&8Restores: <##2BBBE0>🧪 " + Txt.n(WIND_SMASH_GAIN), ""));
         Gui.set(gui, 4, Items.named(Material.ARROW, "&fLast Page"));
-        p.openInventory(gui);
+        Gui.open(p, gui);
     }
 
     @EventHandler

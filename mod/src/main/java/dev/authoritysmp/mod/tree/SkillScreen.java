@@ -146,6 +146,76 @@ public final class SkillScreen extends Screen {
 		};
 	}
 
+	/** a small menu (a hopper): its parts are laid out as a chain */
+	static boolean hopper(TreeData.Page pg) {
+		for (TreeData.Item it : pg.items) if (it.slot >= 9) return false;
+		return true;
+	}
+
+	/** puts one menu page on the map, starting at (bx, by) and growing along (fx, fy); returns its authority orb */
+	Node place(TreeData.Auth a, TreeData.Page pg, double bx, double by, double fx, double fy, boolean mine) {
+		double gx = -fy, gy = fx;
+		boolean chain = hopper(pg);
+		Node authNode = null;
+		Map<Integer, Node> slots = new HashMap<>();
+		for (TreeData.Item it : pg.items) {
+			int row = it.slot / 9, col = it.slot % 9;
+			double u, v;
+			if (chain) {
+				u = col * SU * 1.15;
+				v = (col % 2 == 0 ? -1 : 1) * SV * 0.45;
+			} else {
+				u = (4 - row) * SU;
+				v = (col - 4) * SV;
+			}
+			// a small fixed nudge per orb so it reads like a constellation, not a grid
+			int h = (a.id * 131 + pg.number * 977 + it.slot * 7919) & 0xFFFF;
+			u += ((h % 11) - 5) * 0.9;
+			v += (((h / 11) % 11) - 5) * 0.9;
+			Node nd = new Node();
+			nd.auth = a;
+			nd.page = pg;
+			nd.item = it;
+			nd.mine = mine;
+			nd.x = bx + fx * u + gx * v;
+			nd.y = by + fy * u + gy * v;
+			nd.shape = shapeOf(it.plainName);
+			nd.size = sizeOf(nd.shape, it.plainName);
+			nd.special = it.plainName.contains("‹※›") || it.plainName.contains("‹ɪ›") || it.plainName.contains("💹");
+			if (chain) {
+				nd.shape = "hexagon";
+				nd.size = 19;
+			}
+			nodes.add(nd);
+			slots.put(it.slot, nd);
+			if (it.plainName.contains("💹")) authNode = nd;
+		}
+		boolean usable = pg.open || !mine;
+		if (chain) {
+			// the parts of an ultimate, one after another
+			for (int c = 0; c < 8; c++) {
+				Node p = slots.get(c), q = slots.get(c + 1);
+				if (p != null && q != null) links.add(new Link(p, q, usable, mine, a.rgb, (c * 0.29) % 1));
+			}
+			return null;
+		}
+		// links: every link pane joins the orbs and panes next to it
+		for (Node p : slots.values()) {
+			int k = p.item.kind;
+			if (k != 4 && k != 5) continue;
+			int sl = p.item.slot;
+			int[] nb = {sl % 9 == 8 ? -1 : sl + 1, sl % 9 == 0 ? -1 : sl - 1, sl + 9, sl - 9};
+			for (int t : nb) {
+				Node q = slots.get(t);
+				if (q == null) continue;
+				boolean qPane = q.item.kind == 4 || q.item.kind == 5;
+				if (qPane && t < sl) continue; // each pane-pane link once
+				links.add(new Link(p, q, k == 4 && usable, mine, a.rgb, (sl * 0.37 + t * 0.11) % 1));
+			}
+		}
+		return authNode;
+	}
+
 	void setData(TreeData d, boolean first) {
 		data = d;
 		nodes.clear();
@@ -161,76 +231,47 @@ public final class SkillScreen extends Screen {
 			double ang = Math.toRadians(-90 + (i - mineIdx) * 360.0 / n);
 			double dx = Math.cos(ang), dy = Math.sin(ang), ex = -dy, ey = dx;
 			Node authNode = null;
-			// page 1 sits on the trunk; path pages split off to the side their path orb is on, the next page goes straight on
+			// straight pages run out along the trunk one after another; path pages split off to the side their path orb
+			// is on, after the last straight page
 			String leftPath = "", rightPath = "";
-			if (!a.pages.isEmpty()) for (TreeData.Item it : a.pages.get(0).items) {
-				if (it.slot == 20 && it.plainName.contains("‹ζ›")) leftPath = it.plainName.replace("‹ζ›", "").trim();
-				if (it.slot == 24 && it.plainName.contains("‹ζ›")) rightPath = it.plainName.replace("‹ζ›", "").trim();
-			}
-			double topU = R0 + 4 * SU;
-			for (int pi = 0; pi < a.pages.size(); pi++) {
-				TreeData.Page pg = a.pages.get(pi);
-				double bx, by, fx, fy, gx, gy;
-				if (pi == 0) {
-					bx = dx * (R0 + SU);
-					by = dy * (R0 + SU);
-					fx = dx;
-					fy = dy;
-				} else {
-					double br = Math.toRadians(BRANCH * pg.side), ca = Math.cos(br), sa = Math.sin(br);
-					fx = dx * ca - dy * sa;
-					fy = dx * sa + dy * ca;
-					double base = R0 + 5 * SU + GAP;
-					bx = dx * base + ex * LAT * pg.side;
-					by = dy * base + ey * LAT * pg.side;
-				}
-				gx = -fy;
-				gy = fx;
-				Map<Integer, Node> slots = new HashMap<>();
+			for (TreeData.Page pg : a.pages) {
+				if (pg.side != 0) continue;
+				int minC = 99, maxC = -1;
 				for (TreeData.Item it : pg.items) {
-					int row = it.slot / 9, col = it.slot % 9;
-					double u = (4 - row) * SU, v = (col - 4) * SV;
-					// a small fixed nudge per orb so it reads like a constellation, not a grid
-					int h = (a.id * 131 + pg.number * 977 + it.slot * 7919) & 0xFFFF;
-					u += ((h % 11) - 5) * 0.9;
-					v += (((h / 11) % 11) - 5) * 0.9;
-					Node nd = new Node();
-					nd.auth = a;
-					nd.page = pg;
-					nd.item = it;
-					nd.mine = mine;
-					nd.x = bx + fx * u + gx * v;
-					nd.y = by + fy * u + gy * v;
-					nd.shape = shapeOf(it.plainName);
-					nd.size = sizeOf(nd.shape, it.plainName);
-					nd.special = it.plainName.contains("‹※›") || it.plainName.contains("‹ɪ›") || it.plainName.contains("💹");
-					nodes.add(nd);
-					slots.put(it.slot, nd);
-					if (pi == 0 && it.plainName.contains("💹")) authNode = nd;
+					if (!it.plainName.contains("‹ζ›")) continue;
+					int c = it.slot % 9;
+					String nm = it.plainName.replace("‹ζ›", "").trim();
+					if (c < minC) { minC = c; leftPath = nm; }
+					if (c > maxC) { maxC = c; rightPath = nm; }
 				}
-				// links: every link pane joins the orbs and panes next to it
-				boolean usable = pg.open || !mine;
-				for (Node p : slots.values()) {
-					int k = p.item.kind;
-					if (k != 4 && k != 5) continue;
-					int sl = p.item.slot;
-					int[] nb = {sl % 9 == 8 ? -1 : sl + 1, sl % 9 == 0 ? -1 : sl - 1, sl + 9, sl - 9};
-					for (int t : nb) {
-						Node q = slots.get(t);
-						if (q == null) continue;
-						boolean qPane = q.item.kind == 4 || q.item.kind == 5;
-						if (qPane && t < sl) continue; // each pane-pane link once
-						links.add(new Link(p, q, k == 4 && usable, mine, a.rgb, (sl * 0.37 + t * 0.11) % 1));
-					}
-				}
-				if (pi > 0) {
-					// a branch from the top of page 1 out to this page, solid once it's yours
-					double ex2 = bx + fx * (3 * SU), ey2 = by + fy * (3 * SU);
+			}
+			double base = R0 + SU, lastTop = base + 3 * SU;
+			boolean firstStraight = true;
+			for (TreeData.Page pg : a.pages) {
+				if (pg.side != 0) continue;
+				if (!firstStraight) {
 					boolean lit = mine && pg.open;
-					trunks.add(new Trunk(dx * topU, dy * topU, bx + fx * (-SU * 0.6), by + fy * (-SU * 0.6), a.rgb, mine, !lit));
-					String pathName = pg.side < 0 ? leftPath : pg.side > 0 ? rightPath : "";
-					if (!pathName.isEmpty()) labels.add(new Label(pathName, ex2 + fx * 52, ey2 + fy * 52, a.rgb, mine && (pg.open || !anyOpen(a))));
+					trunks.add(new Trunk(dx * lastTop, dy * lastTop, dx * (base - SU * 0.6), dy * (base - SU * 0.6), a.rgb, mine, !lit));
 				}
+				Node an = place(a, pg, dx * base, dy * base, dx, dy, mine);
+				if (firstStraight && an != null) authNode = an;
+				firstStraight = false;
+				lastTop = base + 3 * SU;
+				base += 4 * SU + GAP;
+			}
+			double split = lastTop + SU + GAP;
+			for (TreeData.Page pg : a.pages) {
+				if (pg.side == 0) continue;
+				double br = Math.toRadians(BRANCH * pg.side), ca = Math.cos(br), sa = Math.sin(br);
+				double fx = dx * ca - dy * sa, fy = dx * sa + dy * ca;
+				double bx = dx * split + ex * LAT * pg.side, by = dy * split + ey * LAT * pg.side;
+				place(a, pg, bx, by, fx, fy, mine);
+				// a branch out to this page, solid once it's yours
+				boolean lit = mine && pg.open;
+				trunks.add(new Trunk(dx * lastTop, dy * lastTop, bx + fx * (-SU * 0.6), by + fy * (-SU * 0.6), a.rgb, mine, !lit));
+				String pathName = pg.side < 0 ? leftPath : rightPath;
+				double depth = hopper(pg) ? 4 * SU : 3 * SU;
+				if (!pathName.isEmpty()) labels.add(new Label(pathName, bx + fx * (depth + 52), by + fy * (depth + 52), a.rgb, mine && (pg.open || !anyOpen(a))));
 			}
 			// the trunk from the core out to the authority orb
 			double tbx = dx * (R0 + SU), tby = dy * (R0 + SU);
@@ -238,7 +279,7 @@ public final class SkillScreen extends Screen {
 			trunks.add(new Trunk(dx * 48, dy * 48, tbx - dx * 17, tby - dy * 17, a.rgb, mine, false));
 			labels.add(new Label(a.name, dx * 86, dy * 86, a.rgb, mine));
 			if (mine) {
-				double hu = R0 + 2.5 * SU + (a.pages.size() > 1 ? 3 * SU : 0);
+				double hu = R0 + 2.5 * SU + (a.pages.size() > 1 ? 3.5 * SU : 0);
 				homeX = dx * hu;
 				homeY = dy * hu;
 			}
@@ -569,7 +610,7 @@ public final class SkillScreen extends Screen {
 				lines.add(Component.literal("Only users of " + hovered.auth.name + " can unlock this.").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x888888)).withItalic(true)));
 			} else if (!hovered.page.open) {
 				lines.add(Component.empty());
-				lines.add(Component.literal(hovered.page.side != 0 ? "Pick this path to open this branch." : "Unlock the skill before it to open this branch.")
+				lines.add(Component.literal(hovered.page.side != 0 ? "Pick this path (and its skills) to open this branch." : "Unlock the skill before it to open this branch.")
 						.withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x888888)).withItalic(true)));
 			}
 			g.setComponentTooltipForNextFrame(font, lines, mx, my);
