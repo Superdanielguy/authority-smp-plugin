@@ -1,0 +1,269 @@
+package dev.authoritysmp.mod.fx;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+import static dev.authoritysmp.mod.fx.Effects.*;
+
+/**
+ * Briar Prison and Frost Ring. The plugin grows the vines and the ice itself (real 3D block shapes everyone sees);
+ * the mod adds the light: glow, motes, petals, snowfall, mist, shockwaves and the screen tint.
+ */
+final class Nature {
+	private Nature() {}
+
+	/** height of the top of the ground under (x, z), searching down from y + 3 */
+	static double groundY(ClientLevel level, double x, double y, double z) {
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		int top = (int) Math.floor(y) + 3;
+		for (int by = top; by > top - 12; by--) {
+			pos.set((int) Math.floor(x), by, (int) Math.floor(z));
+			BlockState s = level.getBlockState(pos);
+			if (!s.isAir() && !s.getCollisionShape(level, pos).isEmpty()) return by + s.getCollisionShape(level, pos).max(net.minecraft.core.Direction.Axis.Y);
+		}
+		return y;
+	}
+
+	static boolean isLocal(Entity e) {
+		Minecraft mc = Minecraft.getInstance();
+		return mc.player != null && e == mc.player;
+	}
+
+	// ------------------------------------------------------------------ 6: Briar Prison
+
+	static final class Briar implements Effects.Effect {
+		final Vec3 c;
+		final float radius;
+		final int life, grow;
+		final double[] gy = new double[32];
+		int age;
+
+		Briar(Vec3 c, float radius, int life, int grow) {
+			this.c = c;
+			this.radius = radius;
+			this.life = Math.max(1, life);
+			this.grow = grow;
+		}
+
+		Vec3 wall(int i, double up) {
+			double a = Math.PI * 2 * i / gy.length;
+			return new Vec3(c.x + Math.cos(a) * radius, gy[i] + up, c.z + Math.sin(a) * radius);
+		}
+
+		Vec3 wallAt(double a, double up) {
+			int i = Math.floorMod((int) Math.round(a / (Math.PI * 2) * gy.length), gy.length);
+			double x = c.x + Math.cos(a) * radius, z = c.z + Math.sin(a) * radius;
+			return new Vec3(x, gy[i] + up, z);
+		}
+
+		@Override
+		public boolean tick(ClientLevel level) {
+			if (age == 0) {
+				for (int i = 0; i < gy.length; i++) {
+					double a = Math.PI * 2 * i / gy.length;
+					gy[i] = groundY(level, c.x + Math.cos(a) * radius, c.y, c.z + Math.sin(a) * radius);
+				}
+				shakeNear(c, 0.9f, 14);
+				debris(level, c, 18);
+			}
+			boolean dying = age >= life - 20;
+			// green ripple running out to the wall
+			if (age <= 12) {
+				double rr = radius * age / 12.0;
+				Vec3 rc = new Vec3(c.x, c.y + 0.15, c.z);
+				ring(rc, rr, 28 + age * 3, 0.32f, 0.25f, 0.85f, 0.3f, 10, 0.02);
+				if (age % 3 == 0) ring(rc, rr, 14, 0.2f, 0.55f, 0.35f, 0.15f, 14, 0.01);
+			}
+			// soft green light hanging on the wall
+			if (!dying) {
+				for (int j = 0; j < 5; j++) {
+					Vec3 at = wallAt(r(0, Math.PI * 2), r(0.1, 2.3));
+					FxParticle q = p("glow", at, new Vec3(r(-0.01, 0.01), r(0.01, 0.03), r(-0.01, 0.01)));
+					if (q != null) q.color(0.3f, (float) r(0.75, 1f), 0.3f).size((float) r(0.1, 0.22), 0f).fade(0.7f, 0f).life((int) r(20, 40));
+				}
+				if (age % 3 == 0) {
+					Vec3 at = wallAt(r(0, Math.PI * 2), r(0.8, 2.0));
+					FxParticle q = p("spark", at);
+					if (q != null) q.color(1f, 0.12f, 0.22f).size(0.16f, 0f).fade(1f, 0f).life(12);
+				}
+				if (age % 2 == 0) {
+					Vec3 at = wallAt(r(0, Math.PI * 2), r(1.6, 2.4));
+					level.addParticle(ParticleTypes.CHERRY_LEAVES, at.x, at.y, at.z, 0, 0, 0);
+				}
+			}
+			// sealed: a band of light runs round the top of the wall
+			if (age == grow) {
+				for (int i = 0; i < gy.length * 3; i++) {
+					double a = Math.PI * 2 * i / (gy.length * 3);
+					Vec3 at = wallAt(a, 2.2);
+					FxParticle q = p("glow", at, new Vec3(0, 0.02, 0));
+					if (q != null) q.color(1f, 0.92f, 0.6f).size(0.35f, 0f).fade(1f, 0f).life(18);
+				}
+				shakeNear(c, 0.5f, 10);
+			}
+			// withering: brown dust and leaves falling off
+			if (dying) {
+				for (int j = 0; j < 4; j++) {
+					Vec3 at = wallAt(r(0, Math.PI * 2), r(0.2, 2.2));
+					FxParticle q = p("smoke", at, new Vec3(0, r(0.01, 0.03), 0));
+					if (q != null) q.color(0.42f, 0.3f, 0.16f).size(0.25f, 0.6f).fade(0.5f, 0f).life((int) r(18, 30)).unlit();
+					if (j % 2 == 0) level.addParticle(ParticleTypes.CHERRY_LEAVES, at.x, at.y, at.z, 0, 0, 0);
+				}
+			}
+			if (age >= life) {
+				for (int i = 0; i < gy.length; i++) {
+					Vec3 at = wall(i, r(0.4, 1.8));
+					Vec3 out = new Vec3(at.x - c.x, 0, at.z - c.z).normalize();
+					for (int j = 0; j < 3; j++) {
+						FxParticle q = p("glow", at, out.scale(r(0.05, 0.2)).add(0, r(0.02, 0.15), 0));
+						if (q != null) q.color(0.45f, 0.65f, 0.2f).size(0.2f, 0f).fade(0.9f, 0f).life((int) r(12, 24)).gravity(0.3f);
+					}
+					level.addParticle(ParticleTypes.CHERRY_LEAVES, at.x, at.y + 0.5, at.z, 0, 0, 0);
+				}
+				return false;
+			}
+			age++;
+			return true;
+		}
+	}
+
+	// ------------------------------------------------------------------ 7: caught by briars
+
+	static final class Caught implements Effects.Effect {
+		final int id, ticks;
+		int age;
+
+		Caught(int id, int ticks) {
+			this.id = id;
+			this.ticks = Math.max(1, ticks);
+		}
+
+		@Override
+		public boolean tick(ClientLevel level) {
+			Entity e = level.getEntity(id);
+			if (e == null || age >= ticks) return false;
+			Vec3 feet = e.position();
+			double h = e.getBbHeight() + 0.2;
+			if (age == 0) {
+				ring(feet.add(0, 0.1, 0), 0.4, 24, 0.3f, 0.3f, 0.9f, 0.3f, 10, 0.12);
+				if (isLocal(e)) {
+					ScreenFx.flash(0.6f, 0x2C9A3C);
+					ScreenFx.addShake(1.4f);
+				}
+			}
+			for (int s = 0; s < 2; s++) {
+				double a = age * 0.45 + s * Math.PI, y = (age * 0.12 + s * h * 0.5) % h;
+				Vec3 at = feet.add(Math.cos(a) * 0.6, y, Math.sin(a) * 0.6);
+				FxParticle q = p("glow", at, new Vec3(0, 0.01, 0));
+				if (q != null) q.color(s == 0 ? 0.3f : 0.95f, s == 0 ? 0.95f : 0.15f, s == 0 ? 0.35f : 0.25f).size(0.16f, 0f).fade(0.9f, 0f).life(14);
+			}
+			if (isLocal(e)) ScreenFx.holdVignette(0.38f * Math.min(1f, (ticks - age) / 10f), 0x1F6E2A);
+			age++;
+			return true;
+		}
+	}
+
+	// ------------------------------------------------------------------ 8: Frost Ring
+
+	static final class Frost implements Effects.Effect {
+		final Vec3 c;
+		final float radius;
+		final int total, thaw;
+		final boolean enemy;
+		int age;
+
+		Frost(Vec3 c, float radius, int total, int thaw, boolean enemy) {
+			this.c = c;
+			this.radius = radius;
+			this.total = Math.max(1, total);
+			this.thaw = thaw;
+			this.enemy = enemy;
+		}
+
+		Vec3 inside(double minR, double up) {
+			double a = r(0, Math.PI * 2), rr = Math.sqrt(r(minR / radius, 1)) * radius;
+			return new Vec3(c.x + Math.cos(a) * rr, c.y + up, c.z + Math.sin(a) * rr);
+		}
+
+		@Override
+		public boolean tick(ClientLevel level) {
+			Minecraft mc = Minecraft.getInstance();
+			if (age == 0) {
+				// the cast: a shockwave of frost and shards flung out
+				ring(c.add(0, 0.2, 0), 0.6, 64, 0.45f, 0.75f, 0.92f, 1f, 14, 0.75);
+				ring(c.add(0, 0.6, 0), 0.4, 40, 0.3f, 1f, 1f, 1f, 10, 0.6);
+				for (int i = 0; i < 50; i++) {
+					Vec3 v = new Vec3(r(-1, 1), r(0.2, 0.9), r(-1, 1)).normalize().scale(r(0.2, 0.7));
+					FxParticle q = p("spark", c.add(0, 0.5, 0), v);
+					if (q != null) q.color(0.75f, 0.92f, 1f).size((float) r(0.1, 0.2), 0f).fade(1f, 0.3f).life((int) r(15, 30)).gravity(0.6f).drag(0.94f).physics(true);
+				}
+				shakeNear(c, 1.2f, 14);
+				if (mc.player != null && enemy && mc.player.position().distanceTo(c) < radius + 1) ScreenFx.flash(0.55f, 0x86D8FF);
+			}
+			boolean thawing = age >= thaw;
+			int snow = thawing ? (int) Math.round(6.0 * (total - age) / Math.max(1, total - thaw)) : 6;
+			for (int i = 0; i < snow; i++) {
+				Vec3 at = inside(0, r(3, 7));
+				FxParticle q = p("glow", at, new Vec3(r(-0.02, 0.02), -r(0.04, 0.08), r(-0.02, 0.02)));
+				if (q != null) q.color(0.9f, 0.96f, 1f).size((float) r(0.05, 0.1), 0.05f).fade(0.9f, 0.3f).life(70).physics(true);
+			}
+			if (!thawing) {
+				// frost mist close to the ground
+				if (age % 2 == 0) for (int i = 0; i < 2; i++) {
+					Vec3 at = inside(0, r(0.1, 0.5));
+					FxParticle q = p("smoke", at, new Vec3(r(-0.01, 0.01), 0.005, r(-0.01, 0.01)));
+					if (q != null) q.color(0.75f, 0.88f, 1f).size(0.6f, 1.6f).fade(0.22f, 0f).life((int) r(40, 60)).unlit();
+				}
+				// glints in the ice
+				for (int i = 0; i < 2; i++) {
+					Vec3 at = inside(0.5, r(0.1, 2.2));
+					FxParticle q = p("spark", at);
+					if (q != null) q.color(0.85f, 0.97f, 1f).size(0.14f, 0f).fade(1f, 0f).life((int) r(6, 12));
+				}
+				// the rim breathes cold light
+				if (age % 4 == 0) {
+					double ph = age * 0.05;
+					for (int i = 0; i < 36; i++) {
+						double a = Math.PI * 2 * i / 36 + ph;
+						Vec3 at = new Vec3(c.x + Math.cos(a) * (radius - 0.1), c.y + 0.15, c.z + Math.sin(a) * (radius - 0.1));
+						FxParticle q = p("glow", at, new Vec3(0, 0.03, 0));
+						if (q != null) q.color(0.55f, 0.85f, 1f).size(0.28f, 0f).fade(0.8f, 0f).life(12);
+					}
+				}
+				// enemies inside feel the cold
+				if (mc.player != null && enemy) {
+					double dx = mc.player.getX() - c.x, dz = mc.player.getZ() - c.z;
+					if (dx * dx + dz * dz < radius * radius) ScreenFx.holdVignette(0.5f, 0x8FD3FF);
+				}
+			}
+			if (age == thaw) {
+				// thaw: the ice shatters
+				BlockParticleOption ice = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState());
+				for (int i = 0; i < 70; i++) {
+					Vec3 at = inside(0, r(0.2, 1.8));
+					level.addParticle(ice, at.x, at.y, at.z, r(-0.3, 0.3), r(0.1, 0.5), r(-0.3, 0.3));
+				}
+				for (int i = 0; i < 60; i++) {
+					double a = Math.PI * 2 * i / 60;
+					Vec3 at = new Vec3(c.x + Math.cos(a) * radius, c.y + r(0.3, 2.0), c.z + Math.sin(a) * radius);
+					Vec3 out = new Vec3(Math.cos(a), r(0.1, 0.6), Math.sin(a)).scale(r(0.15, 0.4));
+					FxParticle q = p("spark", at, out);
+					if (q != null) q.color(0.8f, 0.95f, 1f).size(0.18f, 0f).fade(1f, 0.2f).life((int) r(14, 26)).gravity(0.7f).drag(0.95f).physics(true);
+				}
+				ring(c.add(0, 0.3, 0), radius - 0.5, 50, 0.4f, 0.85f, 0.95f, 1f, 12, 0.35);
+				shakeNear(c, 0.8f, 12);
+				if (mc.player != null && mc.player.position().distanceTo(c) < radius + 1) ScreenFx.flash(0.35f, 0xBFE8FF);
+			}
+			if (age >= total) return false;
+			age++;
+			return true;
+		}
+	}
+}

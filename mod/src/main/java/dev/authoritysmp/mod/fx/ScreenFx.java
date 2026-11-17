@@ -21,9 +21,20 @@ public final class ScreenFx {
 
 	public static void addShake(float s) { shake = Math.min(4f, Math.max(shake, s)); }
 
-	public static void holdVignette(float v) { vignetteHold = Math.max(vignetteHold, v); }
+	public static void holdVignette(float v) { holdVignette(v, 0xC00010); }
 
-	public static void flash(float f) { flash = Math.min(1f, Math.max(flash, f)); }
+	public static void flash(float f) { flash(f, 0xC00010); }
+
+	/** the vignette in a colour (0xRRGGBB); the strongest request this tick picks the colour */
+	public static void holdVignette(float v, int rgb) {
+		if (v >= vignetteHold) color = rgb;
+		vignetteHold = Math.max(vignetteHold, v);
+	}
+
+	public static void flash(float f, int rgb) {
+		if (f >= flash) color = rgb;
+		flash = Math.min(1f, Math.max(flash, f));
+	}
 
 	public static void tick() {
 		shake *= 0.82f;

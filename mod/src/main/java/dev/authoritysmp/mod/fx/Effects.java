@@ -19,7 +19,8 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * The effects the AuthoritySMP plugin asks for. Every packet starts with one id byte:
  * 1 = Crimson Ray wind-up, 2 = Crimson Ray beam, 3 = blood impact, 4 = blood clot,
- * 5 = Crimson Ray charging (sent on every right click while the % goes up).
+ * 5 = Crimson Ray charging (sent on every right click while the % goes up),
+ * 6 = Briar Prison, 7 = caught by briars, 8 = Frost Ring (see {@link Nature}).
  */
 public final class Effects {
 	private static final List<Effect> ACTIVE = new ArrayList<>();
@@ -62,6 +63,9 @@ public final class Effects {
 				case 2 -> ACTIVE.add(new Beam(vec(b), vec(b), b.getInt(), b.getFloat()));
 				case 3 -> ACTIVE.add(new Impact(vec(b), b.getFloat()));
 				case 4 -> ACTIVE.add(new Clot(vec(b), vec(b), vec(b), b.getInt()));
+				case 6 -> ACTIVE.add(new Nature.Briar(vec(b), b.getFloat(), b.getInt(), b.getInt()));
+				case 7 -> ACTIVE.add(new Nature.Caught(b.getInt(), b.getInt()));
+				case 8 -> ACTIVE.add(new Nature.Frost(vec(b), b.getFloat(), b.getInt(), b.getInt(), b.get() != 0));
 				default -> {}
 			}
 		} catch (RuntimeException ignored) {

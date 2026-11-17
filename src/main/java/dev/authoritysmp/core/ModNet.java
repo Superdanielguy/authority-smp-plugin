@@ -14,7 +14,8 @@ import java.io.IOException;
 
 /**
  * The link to the Authority client mod: the "authority:fx" channel carries visual effects
- * (1 = Crimson Ray wind-up, 2 = beam, 3 = impact, 4 = blood clot, 5 = Crimson Ray charging), and players who join
+ * (1 = Crimson Ray wind-up, 2 = beam, 3 = impact, 4 = blood clot, 5 = Crimson Ray charging, 6 = Briar Prison,
+ * 7 = caught by briars, 8 = Frost Ring), and players who join
  * without the mod are kicked when require-mod is on.
  */
 public final class ModNet implements Listener {
@@ -100,5 +101,27 @@ public final class ModNet implements Listener {
     /** a blood clot flying along the curve from a to b (control point c) in `ticks`, bursting at b */
     public static void clot(Location a, Location b, Location c, int ticks) {
         send(a, bytes(4, o -> { loc(o, a); loc(o, b); loc(o, c); o.writeInt(ticks); }));
+    }
+
+    /** Briar Prison: the ring of radius `radius` round c lasts `life` ticks and is fully grown after `grow` */
+    public static void briar(Location c, double radius, int life, int grow) {
+        send(c, bytes(6, o -> { loc(o, c); o.writeFloat((float) radius); o.writeInt(life); o.writeInt(grow); }));
+    }
+
+    /** briars hold this entity for `ticks` */
+    public static void caught(org.bukkit.entity.Entity e, int ticks) {
+        send(e.getLocation(), bytes(7, o -> { o.writeInt(e.getEntityId()); o.writeInt(ticks); }));
+    }
+
+    /** Frost Ring round c: lasts `total` ticks and thaws at `thaw`; enemies of the caster get the cold screen */
+    public static void frost(Player caster, Location c, float radius, int total, int thaw) {
+        if (c.getWorld() == null) return;
+        for (Player p : c.getWorld().getPlayers()) {
+            if (p.getLocation().distanceSquared(c) > RANGE * RANGE || !hasMod(p)) continue;
+            boolean enemy = p != caster && !D.trusted(caster, p);
+            p.sendPluginMessage(AuthorityPlugin.get(), CHANNEL, bytes(8, o -> {
+                loc(o, c); o.writeFloat(radius); o.writeInt(total); o.writeInt(thaw); o.writeBoolean(enemy);
+            }));
+        }
     }
 }
