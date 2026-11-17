@@ -193,8 +193,11 @@ public final class LifeBriar implements Listener {
             gr[0] = ground(t.getLocation());
         }
         Location g0 = gr[0];
-        if (ModNet.visuals()) ModNet.caught(t, holdTicks);
         Fx.sound("entity.evoker_fangs.attack", 0.56 * sv, 0.8, g0);
+        Fx.sound("entity.player.attack.sweep", 0.7 * sv, 0.6, g0);
+        Fx.sound("block.chain.place", 0.8 * sv, 0.6, g0);
+        Fx.sound("entity.evoker_fangs.attack", 0.9 * sv, 1.2, g0);
+        if (ModNet.visuals()) ModNet.caught(t, holdTicks);
         Fx.sound("block.roots.place", 0.8 * sv, 0.7, g0);
         Fx.sound("block.cave_vines.break", 0.72 * sv, 0.6, g0);
         Fx.sound("block.sweet_berry_bush.break", 0.64 * sv, 0.9, g0);
@@ -257,6 +260,7 @@ public final class LifeBriar implements Listener {
             Fx.dust(10, Fx.rgb(220, 20, 50), 1.3, endtop, U.vec(0.5, 0.35, 0.5), 0, true);
             Fx.draw(4, Particle.CHERRY_LEAVES, endtop, U.vec(0.4, 0.3, 0.4), 0, false);
             Fx.sound("block.roots.break", 0.8 * sv, 0.7, end);
+            Fx.sound("block.vine.break", 0.8 * sv, 0.6, end);
             Fx.sound("block.cave_vines.break", 0.8 * sv, 0.5, end);
             Fx.sound("block.amethyst_cluster.break", 0.64 * sv, 1.2, endtop);
             Fx.sound("block.beacon.deactivate", 0.32 * sv, 1.8, end);
@@ -484,6 +488,8 @@ public final class LifeBriar implements Listener {
         }
         double pt = 0.6 + U.rnd(0, 0.4);
         Fx.sound("block.roots.place", 0.7 * sv, pt, b);
+        Fx.sound("entity.evoker_fangs.attack", 0.45 * sv, 0.9 + U.rnd(0, 0.3), b);
+        Fx.sound("block.hanging_roots.place", 0.6 * sv, pt, b);
         if (m % 2 == 0) Fx.sound("block.cave_vines.break", 0.5 * sv, pt, b);
         if (m % 4 == 1) Fx.sound("block.grass.break", 0.6 * sv, 0.6 + pt, b);
     }
@@ -797,6 +803,8 @@ public final class LifeBriar implements Listener {
             }
             if (k == gr) {
                 seal(pr);
+                Fx.sound("block.respawn_anchor.charge", 0.6 * sv, 1.4, c);
+                Fx.sound("entity.illusioner.cast_spell", 0.6 * sv, 1.2, c);
                 Fx.sound("block.amethyst_block.chime", 0.6 * sv, 1.5, c);
                 Fx.sound("block.azalea_leaves.break", 0.5 * sv, 1.2, c);
             }
@@ -819,6 +827,7 @@ public final class LifeBriar implements Listener {
             ring(c, 1.9, rad, 30, 10, 220, 20, 50, 1.2);
             Fx.draw(24, Particle.CHERRY_LEAVES, cu, U.vec(3, 1, 3), 0, false);
             Fx.sound("block.roots.break", sv, 0.7, c);
+            Fx.sound("entity.warden.dig", 0.7 * sv, 1.6, c);
             Fx.sound("block.cave_vines.break", 0.8 * sv, 0.5, c);
             Fx.sound("block.amethyst_cluster.break", 0.6 * sv, 1.2, cu);
             Fx.sound("block.beacon.deactivate", 0.32 * sv, 1.8, c);
@@ -835,6 +844,11 @@ public final class LifeBriar implements Listener {
         Fx.sound("entity.evoker.prepare_summon", sv, 0.8, p);
         Fx.sound("block.roots.place", 1.4 * sv, 0.6, p);
         Fx.sound("block.beacon.activate", 0.5 * sv, 1.6, p);
+        // the ground splits open
+        Fx.sound("entity.warden.dig", 0.9 * sv, 1.3, p);
+        Fx.sound("block.rooted_dirt.break", 1.2 * sv, 0.5, p);
+        Fx.sound("entity.evoker_fangs.attack", 0.8 * sv, 0.6, p);
+        Fx.sound("block.hanging_roots.place", 1.2 * sv, 0.5, p);
         wave(p);
         prison(p);
     }

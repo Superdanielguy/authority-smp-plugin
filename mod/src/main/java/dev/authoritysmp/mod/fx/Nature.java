@@ -74,6 +74,49 @@ final class Nature {
 				debris(level, c, 18);
 			}
 			boolean dying = age >= life - 20;
+			// cracks of green light shoot out along the ground to the wall
+			if (age <= 8) {
+				for (int sp = 0; sp < 8; sp++) {
+					double a = sp * Math.PI / 4 + 0.2, d = radius * age / 8.0;
+					Vec3 at = new Vec3(c.x + Math.cos(a) * d, c.y + 0.1, c.z + Math.sin(a) * d);
+					FxParticle q = p("spark", at, new Vec3(0, r(0.02, 0.08), 0));
+					if (q != null) q.color(0.5f, 1f, 0.35f).size(0.3f, 0f).fade(1f, 0f).life(14);
+					if (age % 2 == 0) debris(level, at, 2);
+				}
+			}
+			// each part of the wall bursts out of the ground (same timing as the plugin's vines)
+			for (int m = 0; m < 16; m++) {
+				int t0 = 4 + Math.floorMod(m * 5, 16);
+				if (age != t0) continue;
+				double a = Math.toRadians(6 + m * 22.5);
+				Vec3 b = wallAt(a, 0.1);
+				debris(level, b, 8);
+				for (int j = 0; j < 14; j++) {
+					Vec3 v = new Vec3(r(-0.12, 0.12), r(0.15, 0.4), r(-0.12, 0.12));
+					FxParticle q = p(j % 3 == 0 ? "spark" : "glow", b, v);
+					if (q == null) continue;
+					if (j % 3 == 0) q.color(1f, 0.15f, 0.2f).size(0.18f, 0f).fade(1f, 0f).life(16).gravity(0.5f);
+					else q.color(0.3f, (float) r(0.7, 1f), 0.25f).size(0.24f, 0f).fade(0.9f, 0f).life((int) r(14, 24)).gravity(0.4f).drag(0.93f);
+				}
+				FxParticle flash = p("core", b.add(0, 0.6, 0));
+				if (flash != null) flash.color(0.55f, 1f, 0.45f).size(1.4f, 0.2f).fade(0.7f, 0f).life(6);
+				shakeNear(b, 0.25f, 8);
+			}
+			// once sealed, pulses of light run up the wall
+			if (age > grow && !dying && (age - grow) % 24 < 10) {
+				double up = ((age - grow) % 24) * 0.24;
+				for (int i = 0; i < 40; i++) {
+					Vec3 at = wallAt(Math.PI * 2 * i / 40 + age * 0.03, up);
+					FxParticle q = p("glow", at);
+					if (q != null) q.color(0.4f, 1f, 0.45f).size(0.18f, 0f).fade(0.6f, 0f).life(8);
+				}
+			}
+			// pollen drifting inside
+			if (!dying && age % 2 == 0) {
+				double a = r(0, Math.PI * 2), d = Math.sqrt(r(0, 1)) * radius;
+				FxParticle q = p("glow", new Vec3(c.x + Math.cos(a) * d, c.y + r(0.3, 2.5), c.z + Math.sin(a) * d), new Vec3(r(-0.01, 0.01), 0.01, r(-0.01, 0.01)));
+				if (q != null) q.color(1f, 0.95f, 0.55f).size(0.07f, 0f).fade(0.9f, 0f).life(40);
+			}
 			// green ripple running out to the wall
 			if (age <= 12) {
 				double rr = radius * age / 12.0;
@@ -153,6 +196,12 @@ final class Nature {
 			double h = e.getBbHeight() + 0.2;
 			if (age == 0) {
 				ring(feet.add(0, 0.1, 0), 0.4, 24, 0.3f, 0.3f, 0.9f, 0.3f, 10, 0.12);
+				debris(level, feet, 10);
+				for (int j = 0; j < 16; j++) {
+					Vec3 v = new Vec3(r(-1, 1), r(0.3, 1), r(-1, 1)).normalize().scale(r(0.1, 0.3));
+					FxParticle q = p("spark", feet.add(0, h * 0.5, 0), v);
+					if (q != null) q.color(1f, 0.12f, 0.2f).size(0.16f, 0f).fade(1f, 0f).life(14).gravity(0.4f);
+				}
 				if (isLocal(e)) {
 					ScreenFx.flash(0.6f, 0x2C9A3C);
 					ScreenFx.addShake(1.4f);
@@ -164,6 +213,7 @@ final class Nature {
 				FxParticle q = p("glow", at, new Vec3(0, 0.01, 0));
 				if (q != null) q.color(s == 0 ? 0.3f : 0.95f, s == 0 ? 0.95f : 0.15f, s == 0 ? 0.35f : 0.25f).size(0.16f, 0f).fade(0.9f, 0f).life(14);
 			}
+			if (age % 6 == 0) level.addParticle(ParticleTypes.CHERRY_LEAVES, feet.x + r(-0.4, 0.4), feet.y + h, feet.z + r(-0.4, 0.4), 0, 0, 0);
 			if (isLocal(e)) ScreenFx.holdVignette(0.38f * Math.min(1f, (ticks - age) / 10f), 0x1F6E2A);
 			age++;
 			return true;
