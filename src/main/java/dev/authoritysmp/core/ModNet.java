@@ -15,7 +15,8 @@ import java.io.IOException;
 /**
  * The link to the Authority client mod: the "authority:fx" channel carries visual effects
  * (1 = Crimson Ray wind-up, 2 = beam, 3 = impact, 4 = blood clot, 5 = Crimson Ray charging, 6 = Briar Prison,
- * 7 = caught by briars, 8 = Frost Ring, 9 = Infernal Body, 10 = Infernal Body shot, 11 = Blazing Jets, 12 = chilled by Frost Ring), and players who join
+ * 7 = caught by briars, 8 = Frost Ring, 9 = Infernal Body, 10 = Infernal Body shot, 11 = Blazing Jets, 12 = chilled by Frost Ring,
+ * 13-20 = Sky ultimates: bolt, arc, Zeus form, shock, flash step, storm cloud, seraph wings, feathers), and players who join
  * without the mod are kicked when require-mod is on.
  */
 public final class ModNet implements Listener {
@@ -143,5 +144,47 @@ public final class ModNet implements Listener {
     /** frost forming on an entity caught in Frost Ring, for `ticks` */
     public static void chill(org.bukkit.entity.Entity e, int ticks) {
         send(e.getLocation(), bytes(12, o -> { o.writeInt(e.getEntityId()); o.writeInt(ticks); }));
+    }
+
+    // ------------------------------------------------------------------ Sky ultimates
+
+    /** a lightning bolt from top to bottom (width 1-3) */
+    public static void bolt(Location top, Location bottom, int width) {
+        send(bottom, bytes(13, o -> { loc(o, top); loc(o, bottom); o.writeByte(width); }));
+    }
+
+    /** a small electric arc from a to b */
+    public static void arc(Location a, Location b) {
+        send(a, bytes(14, o -> { loc(o, a); loc(o, b); }));
+    }
+
+    /** the Zeus form on this player for `ticks` (0 = it ended) */
+    public static void zeus(Player p, int ticks) {
+        send(p.getLocation(), bytes(15, o -> { o.writeInt(p.getEntityId()); o.writeInt(ticks); }));
+    }
+
+    /** a lightning impact on the ground */
+    public static void shock(Location g, boolean big) {
+        send(g, bytes(16, o -> { loc(o, g); o.writeBoolean(big); }));
+    }
+
+    /** a flash step streak from a to b */
+    public static void dash(Location a, Location b) {
+        send(a, bytes(17, o -> { loc(o, a); loc(o, b); }));
+    }
+
+    /** the Judgment Tempest cloud over this player (ticks = 0 ends it) */
+    public static void storm(Player p, double radius, double height, int windup, int ticks) {
+        send(p.getLocation(), bytes(18, o -> { o.writeInt(p.getEntityId()); o.writeFloat((float) radius); o.writeFloat((float) height); o.writeInt(windup); o.writeInt(ticks); }));
+    }
+
+    /** Seraphic Descent wings: 0 = gone, 1 = normal, 2 = gliding, 3 = a flap (jump), 4 = cast */
+    public static void seraph(Player p, int state) {
+        send(p.getLocation(), bytes(19, o -> { o.writeInt(p.getEntityId()); o.writeByte(state); }));
+    }
+
+    /** a burst of feathers: kind 1 = jump, 2 = smash */
+    public static void feathers(Location at, int kind) {
+        send(at, bytes(20, o -> { loc(o, at); o.writeByte(kind); }));
     }
 }

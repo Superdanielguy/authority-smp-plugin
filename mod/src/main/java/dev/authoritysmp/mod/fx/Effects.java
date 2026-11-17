@@ -70,6 +70,14 @@ public final class Effects {
 				case 9 -> { Effect e = Fire.infernal(b.getInt(), b.getFloat()); if (e != null) ACTIVE.add(e); }
 				case 10 -> ACTIVE.add(new Fire.Shot(vec(b), vec(b)));
 				case 12 -> ACTIVE.add(new Nature.Chill(b.getInt(), b.getInt()));
+				case 13 -> ACTIVE.add(new SkyFx.Bolt(vec(b), vec(b), b.get()));
+				case 14 -> ACTIVE.add(new SkyFx.Arc(vec(b), vec(b)));
+				case 15 -> { Effect e = SkyFx.zeus(b.getInt(), b.getInt()); if (e != null) ACTIVE.add(e); }
+				case 16 -> ACTIVE.add(new SkyFx.Shock(vec(b), b.get() != 0));
+				case 17 -> ACTIVE.add(new SkyFx.Dash(vec(b), vec(b)));
+				case 18 -> { Effect e = SkyFx.storm(b.getInt(), b.getFloat(), b.getFloat(), b.getInt(), b.getInt()); if (e != null) ACTIVE.add(e); }
+				case 19 -> { Effect e = SkyFx.seraph(b.getInt(), b.get()); if (e != null) ACTIVE.add(e); }
+				case 20 -> ACTIVE.add(new SkyFx.Feathers(vec(b), b.get()));
 				case 11 -> { Effect e = Fire.jets(b.getInt(), b.getInt()); if (e != null) ACTIVE.add(e); }
 				default -> {}
 			}
@@ -86,6 +94,7 @@ public final class Effects {
 			ACTIVE_NEXT.clear();
 			HOLDS.clear();
 			Fire.clear();
+			SkyFx.clear();
 			return;
 		}
 		if (mc.isPaused()) return;
