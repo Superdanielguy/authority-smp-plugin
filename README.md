@@ -10,12 +10,29 @@ Every push builds the plugin on GitHub Actions.
 2. Click the newest run of **Build** with a green check.
 3. Scroll down to **Artifacts** and download **AuthoritySMP** (a zip with `AuthoritySMP.jar` inside).
 
+## The Authority mod (players)
+`mod/` is a Fabric mod for Minecraft 26.2 that every player installs. It contains the whole resource pack
+(textures, models, fonts), so no server resource pack is needed, plus the new visuals:
+- **Crimson Ray**: blood torn out of the ground spirals into a glowing orb, a heartbeat speeds up and your screen
+  bleeds red while it charges; the beam is a white-hot core in red light with blood twisting round it, a flash,
+  screen shake, and a shockwave, blood spray, debris and smoke where it lands.
+- **Blood Clots**: glowing clots fly along their curve dripping blood, then burst in a shell of blood, spikes,
+  a ring and smoke.
+
+Players need Fabric Loader for 26.2, Fabric API and `AuthorityMod-<version>.jar` (from the **AuthorityMod**
+artifact) in their `mods` folder.
+
+## Server settings (`plugins/AuthoritySMP/config.yml`)
+- `require-mod` (true): kick players who join without the mod. Give `authoritysmp.bypassmod` to let someone in anyway.
+- `mod-link`: download link shown in the kick message.
+- `mod-visuals` (true): use the mod's visuals for Crimson Ray and Blood Clots (false = the old particles).
+
 ## Installing
 - Server: Paper 26.2 (Java 25).
 - Put `AuthoritySMP.jar` in `plugins/`.
 - **Remove the old Authority `.sk` scripts** from `plugins/Skript/scripts` (or rename them to start with `-`),
   otherwise every ability runs twice. Skript and its addons are not needed by this plugin.
-- The resource pack is unchanged - keep serving it the way you do now.
+- Remove the server resource pack: everything in it is inside the mod now.
 
 ## Moving the old data over (optional, once)
 1. While the old scripts are still running, copy `migration/authorityExport.sk` into `plugins/Skript/scripts`
