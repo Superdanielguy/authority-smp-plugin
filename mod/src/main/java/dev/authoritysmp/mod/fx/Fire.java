@@ -279,31 +279,45 @@ final class Fire {
 					}
 				}
 				// exhaust: pushed out behind and below, against the way they fly
-				Vec3 ex = look.scale(-0.7).add(0, -1, 0).normalize();
+				Vec3 mv = e.getDeltaMovement();
+				Vec3 back = mv.lengthSqr() > 0.004 ? mv.normalize().scale(-1) : look.scale(-1);
+				Vec3 ex = back.scale(0.8).add(0, -0.6, 0).normalize();
 				for (int s = -1; s <= 1; s += 2) {
 					Vec3 n = nozzle(feet, fwd, side, s);
-					FxParticle core = p("core", n);
-					if (core != null) core.color(1f, 0.95f, 0.8f).size(0.35f, 0.1f).fade(1f, 0f).life(2);
-					for (int i = 0; i < 4; i++) {
-						double sp = r(0.18, 0.4);
-						Vec3 v = ex.scale(sp).add(r(-0.03, 0.03), r(-0.03, 0.03), r(-0.03, 0.03));
-						FxParticle q = flame("glow", n, v, 1 - i / 4.0);
-						if (q != null) q.size((float) r(0.18, 0.28), 0.04f).fade(1f, 0f).life((int) r(5, 9)).drag(0.88f);
+					// two long glowing streaks left hanging in the air behind them
+					FxParticle streak = p("core", n);
+					if (streak != null) streak.color(1f, 0.92f, 0.65f).size(0.5f, 0.05f).fade(1f, 0f).life(16);
+					FxParticle outer = flame("glow", n, Vec3.ZERO, 0.35);
+					if (outer != null) outer.size(0.75f, 0.05f).fade(0.7f, 0f).life(22);
+					FxParticle blue = soul(n, ex.scale(0.12));
+					if (blue != null) blue.size(0.35f, 0f).fade(0.9f, 0f).life(7);
+					// the fire plume
+					for (int i = 0; i < 8; i++) {
+						Vec3 v = ex.scale(r(0.25, 0.6)).add(r(-0.05, 0.05), r(-0.05, 0.05), r(-0.05, 0.05));
+						FxParticle q = flame("glow", n, v, 1 - i / 8.0);
+						if (q != null) q.size((float) r(0.3, 0.5), 0.05f).fade(1f, 0f).life((int) r(6, 12)).drag(0.86f);
 					}
-					FxParticle sq = soul(n, ex.scale(0.25));
-					if (sq != null) sq.size(0.15f, 0f).fade(0.9f, 0f).life(4);
-					if (age % 2 == 0) {
-						FxParticle sm = p("smoke", n.add(ex.scale(0.8)), ex.scale(0.05).add(0, 0.02, 0));
-						if (sm != null) sm.color(0.22f, 0.19f, 0.17f).size(0.25f, 0.9f).fade(0.35f, 0f).life((int) r(20, 30)).unlit();
-					}
-					if (age % 3 == 0) {
-						FxParticle sp = flame("spark", n, ex.scale(r(0.3, 0.6)).add(r(-0.08, 0.08), 0, r(-0.08, 0.08)), 1);
-						if (sp != null) sp.size(0.08f, 0f).fade(1f, 0f).life((int) r(10, 18)).gravity(0.4f);
+					// smoke trail
+					FxParticle sm = p("smoke", n.add(ex.scale(0.9)), ex.scale(0.04).add(0, 0.015, 0));
+					if (sm != null) sm.color(0.2f, 0.17f, 0.15f).size(0.35f, 1.3f).fade(0.45f, 0f).life((int) r(30, 45)).unlit();
+					// embers raining down
+					FxParticle sp = flame("spark", n, ex.scale(r(0.3, 0.7)).add(r(-0.1, 0.1), 0, r(-0.1, 0.1)), r(0.6, 1));
+					if (sp != null) sp.size(0.1f, 0f).fade(1f, 0.3f).life((int) r(20, 35)).gravity(0.5f).physics(true);
+				}
+				// shockwave rings blown off their back
+				if (age % 7 == 0) {
+					Vec3 c = feet.add(0, 1.1, 0).add(back.scale(0.6));
+					Vec3 u = side(back), w = back.cross(u).normalize();
+					for (int i = 0; i < 28; i++) {
+						double a = Math.PI * 2 * i / 28;
+						Vec3 dir = u.scale(Math.cos(a)).add(w.scale(Math.sin(a)));
+						FxParticle q = flame("glow", c.add(dir.scale(0.3)), dir.scale(0.22).add(back.scale(0.1)), 0.7);
+						if (q != null) q.size(0.22f, 0f).fade(0.9f, 0f).life(8).drag(0.85f);
 					}
 				}
 				if (isLocal(e)) {
-					ScreenFx.holdVignette(0.2f, 0xFF7010);
-					ScreenFx.addShake(0.12f);
+					ScreenFx.holdVignette(0.3f, 0xFF6A00);
+					ScreenFx.addShake(0.2f);
 				}
 			} else {
 				// on the ground: flames lick round the feet, ready to go
@@ -315,7 +329,7 @@ final class Fire {
 			}
 			// heat glow round them
 			FxParticle halo = p("glow", feet.add(0, e.getBbHeight() * 0.5, 0));
-			if (halo != null) halo.color(1f, 0.5f, 0.12f).size(2f, 2f).fade(0.1f, 0f).life(2);
+			if (halo != null) halo.color(1f, 0.5f, 0.12f).size(air ? 3f : 2f, air ? 3f : 2f).fade(air ? 0.18f : 0.1f, 0f).life(2);
 			wasAir = air;
 			age++;
 			return true;

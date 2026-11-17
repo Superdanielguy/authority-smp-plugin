@@ -570,10 +570,9 @@ public final class Heat implements Listener {
 
     static void jetStart(Player p) {
         Location loc = p.getLocation();
-        if (!ModNet.visuals()) {
-            Fx.draw(8, Particle.SOUL_FIRE_FLAME, loc, U.vec(0.4, 0.1, 0.4), 0.05, false);
-            Fx.draw(4, Particle.LAVA, loc, U.vec(0.4, 0.2, 0.4), 0, false);
-        } else {
+        Fx.draw(8, Particle.SOUL_FIRE_FLAME, loc, U.vec(0.4, 0.1, 0.4), 0.05, false);
+        Fx.draw(4, Particle.LAVA, loc, U.vec(0.4, 0.2, 0.4), 0, false);
+        if (ModNet.visuals()) {
             ModNet.jets(p, 140);
             Fx.sound("item.trident.riptide_1", 0.7, 1.3, loc);
             Fx.sound("entity.generic.explode", 0.35, 1.8, loc);
@@ -590,12 +589,18 @@ public final class Heat implements Listener {
         if (n % 5 == 0) Fx.sound("entity.firework_rocket.launch", 0.2, 0.6, loc);
         if (n % 6 == 0) Fx.sound("block.lava.pop", 0.4, 0.8 + U.rnd(0, 0.5), loc);
         if (n % 8 == 0) Fx.sound("particle.soul_escape", 0.5, 0.9 + U.rnd(0, 0.4), loc);
+        // a roaring burn while flying
+        if (!p.isOnGround()) {
+            if (n % 2 == 0) Fx.sound("entity.blaze.shoot", 0.35, 0.5 + U.rnd(0, 0.2), loc);
+            if (n % 4 == 1) Fx.sound("item.firecharge.use", 0.45, 0.6 + U.rnd(0, 0.3), loc);
+            if (n % 10 == 5) Fx.sound("entity.generic.explode", 0.2, 1.9, loc);
+        }
     }
 
     static void jetEnd(Player p) {
         Location loc = p.getLocation();
-        if (!ModNet.visuals()) Fx.draw(2, Particle.SOUL, loc, U.vec(0.4, 0.5, 0.4), 0, true);
-        else ModNet.jets(p, 0);
+        Fx.draw(2, Particle.SOUL, loc, U.vec(0.4, 0.5, 0.4), 0, true);
+        if (ModNet.visuals()) ModNet.jets(p, 0);
         Fx.sound("block.fire.extinguish", 0.7, 1.1, loc);
         Fx.sound("particle.soul_escape", 0.7, 0.7, loc);
     }
@@ -787,25 +792,21 @@ public final class Heat implements Listener {
                 }
                 U.potion(p, PotionEffectType.LEVITATION, 1, 3, true, true);
                 U.push(p, l.getDirection(), 0.18);
-                if (!ModNet.visuals()) {
                 Fx.draw(1, Particle.FLAME, l, null, 0, false);
                 Location la = Vec.left(Vec.above(l, 1), 0.36), ra = Vec.right(Vec.above(l, 1), 0.36);
                 Fx.draw(1, Particle.FLAME, la, null, 0, false);
                 Fx.draw(1, Particle.FLAME, ra, null, 0, false);
                 Fx.draw(1, Particle.SOUL_FIRE_FLAME, la, null, 0, false);
                 Fx.draw(1, Particle.SOUL_FIRE_FLAME, ra, null, 0, false);
-                }
             } else s[0] = false;
             Vector off = U.vec(0.25, 0.15, 0.25);
-            if (!ModNet.visuals()) {
-                Fx.dust(20, orange, 1, l, off, 0, false);
-                Fx.draw(10, Particle.FLAME, l, off, 0, false);
-                Fx.draw(3, Particle.SOUL_FIRE_FLAME, l, off, 0, false);
-                Fx.draw(3, Particle.SMOKE, l, off, 0, false);
-                if (U.chance(40)) Fx.draw(1, Particle.SOUL, l, U.vec(0.3, 0.3, 0.3), 0, true);
-                if (U.chance(40)) Fx.draw(2, Particle.ELECTRIC_SPARK, l, U.vec(0.3, 0.2, 0.3), 0.15, false);
-                if (U.chance(20)) Fx.draw(1, Particle.LAVA, l, off, 0, false);
-            }
+            Fx.dust(20, orange, 1, l, off, 0, false);
+            Fx.draw(10, Particle.FLAME, l, off, 0, false);
+            Fx.draw(3, Particle.SOUL_FIRE_FLAME, l, off, 0, false);
+            Fx.draw(3, Particle.SMOKE, l, off, 0, false);
+            if (U.chance(40)) Fx.draw(1, Particle.SOUL, l, U.vec(0.3, 0.3, 0.3), 0, true);
+            if (U.chance(40)) Fx.draw(2, Particle.ELECTRIC_SPARK, l, U.vec(0.3, 0.2, 0.3), 0.15, false);
+            if (U.chance(20)) Fx.draw(1, Particle.LAVA, l, off, 0, false);
             jetSfx(p, c);
             for (Block b : blocksAround(l, 3.5)) if (b.getType() == Material.COBWEB) deleteCob(b);
             if (l.getBlock().getType() == Material.WATER) return false;
