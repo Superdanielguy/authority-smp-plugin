@@ -881,8 +881,10 @@ public final class Wrath implements Listener {
             Fx.sound("entity.armadillo.hurt_reduced", 1, 1.2, p);
             return true;
         }, () -> Sched.now(() -> {
-            // The script spawned the two orbiting panels at a location built from a vector that was not set yet,
-            // so they never appeared - only the particle orbit below did. Kept the same here.
+            // the two textured orbs (red dye model 16) start 1 block above you and circle you with the dust
+            Location start = Vec.above(p.getLocation(), 1);
+            ItemDisplay d = Disp.item(start, Disp.dye(16), 0.3, 0.3, 0.01, Display.Billboard.CENTER, null, null, 2);
+            ItemDisplay d1 = Disp.item(start, Disp.dye(16), 0.3, 0.3, 0.01, Display.Billboard.CENTER, null, null, 2);
             double[] yaw = {0, 180};
             Color red = Fx.rgb(255, 0, 0);
             Sched.repeat(200, 1, i -> {
@@ -894,8 +896,14 @@ public final class Wrath implements Listener {
                 Location at = Vec.above(p.getLocation(), 1);
                 Fx.dust(1, red, 1.25, Vec.add(at, v), null, 0, true);
                 Fx.dust(1, red, 1.25, Vec.add(at, v1), null, 0, true);
+                Disp.move(d, Vec.add(at, v));
+                Disp.move(d1, Vec.add(at, v1));
                 return true;
-            }, () -> Fx.sound("block.respawn_anchor.deplete", 1, 1.2, p));
+            }, () -> {
+                Fx.sound("block.respawn_anchor.deplete", 1, 1.2, p);
+                Disp.kill(d);
+                Disp.kill(d1);
+            });
         }));
     }
 
