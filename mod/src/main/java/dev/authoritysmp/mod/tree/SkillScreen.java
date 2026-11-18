@@ -29,6 +29,9 @@ import java.util.Random;
  * Only your own authority can be unlocked; the others can be looked at.
  */
 public final class SkillScreen extends Screen {
+	/** the high-detail stone textures are 256px, the rest 128px */
+	static int texSize(String name) { return name.equals("socket") || name.equals("gem") || name.equals("halo") ? 256 : 128; }
+
 	static Identifier tex(String name) { return Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/tree/" + name + ".png"); }
 
 	static final Identifier VIGNETTE = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/vignette.png");
@@ -130,14 +133,11 @@ public final class SkillScreen extends Screen {
 	}
 
 	static double sizeOf(String shape, String name) {
-		if (name.contains("💹")) return 34;
-		if (name.contains("‹※›") || name.contains("‹ɪ›")) return 28;
-		return switch (shape) {
-			case "diamond" -> 24;
-			case "hexagon" -> 21;
-			case "triangle" -> 16;
-			default -> 18;
-		};
+		// stones are all about the same size, a little bigger for what matters more
+		if (name.contains("💹")) return 26;
+		if (name.contains("‹※›") || name.contains("‹ɪ›")) return 24;
+		if (name.contains("‹ζ›")) return 22;
+		return 19;
 	}
 
 	/** a small menu (a hopper): its parts form a chain */
@@ -701,7 +701,8 @@ public final class SkillScreen extends Screen {
 		if (s < 1) return;
 		int x = (int) Math.round(cx - s / 2.0), y = (int) Math.round(cy - s / 2.0);
 		if (x > width || y > height || x + s < 0 || y + s < 0) return;
-		g.blit(RenderPipelines.GUI_TEXTURED, tex(name), x, y, 0f, 0f, s, s, 128, 128, 128, 128, color);
+		int ts = texSize(name);
+		g.blit(RenderPipelines.GUI_TEXTURED, tex(name), x, y, 0f, 0f, s, s, ts, ts, ts, ts, color);
 	}
 
 	void imgRot(GuiGraphicsExtractor g, String name, double cx, double cy, double size, double rot, int color) {
@@ -711,7 +712,8 @@ public final class SkillScreen extends Screen {
 		m.pushMatrix();
 		m.translate((float) cx, (float) cy);
 		m.rotate((float) rot);
-		g.blit(RenderPipelines.GUI_TEXTURED, tex(name), -s / 2, -s / 2, 0f, 0f, s, s, 128, 128, 128, 128, color);
+		int ts = texSize(name);
+		g.blit(RenderPipelines.GUI_TEXTURED, tex(name), -s / 2, -s / 2, 0f, 0f, s, s, ts, ts, ts, ts, color);
 		m.popMatrix();
 	}
 
@@ -792,27 +794,31 @@ public final class SkillScreen extends Screen {
 			} else img(g, "glow", x, y, us * 2, argb(c, (st == 1 ? 0.2 : 0.08) * a));
 			imgRot(g, "ult", x, y, us * 1.25, t * 0.012, argb(st == 0 ? mix(c, 0x0A0C14, 0.65) : c, (st == 2 ? 1 : 0.75) * a));
 			imgRot(g, "ult", x, y, us * 0.8, -t * 0.02, argb(st == 2 ? mix(c, 0xFFFFFF, 0.5) : mix(c, 0x0A0C14, 0.4), (st == 2 ? 0.9 : 0.5) * a));
-			imgRot(g, "ornate", x, y, us * 1.35, -t * 0.006, argb(c, (st == 2 ? 0.7 : 0.3) * a));
+			img(g, "halo", x, y, us * 1.3, argb(c, (st == 2 ? 0.8 : 0.35) * a));
 			if (st == 2) {
 				img(g, "core", x, y, us * 0.45, argb(0xFFFFFF, 0.9 * a));
 				sparkles(g, x, y, us * 0.75, c, a, t, 5);
 			}
 			return;
 		}
-		if (st == 2) img(g, "glow", x, y, s * (2.6 + 0.4 * p), argb(c, (0.38 + 0.2 * p) * a));
-		else if (st == 1) img(g, "glow", x, y, s * 1.8, argb(c, 0.16 * a));
-		if (auth || path) imgRot(g, "ornate", x, y, s * 1.45, (auth ? 1 : -1) * t * 0.008, argb(st == 0 ? mix(c, 0x3B414E, 0.6) : c, (st == 2 ? 0.85 : 0.5) * a));
+		// bloom behind the stone
+		if (st == 2) {
+			img(g, "glow", x, y, s * (2.4 + 0.3 * p), argb(c, (0.42 + 0.18 * p) * a));
+			img(g, "glow", x, y, s * 1.35, argb(mix(c, 0xFFFFFF, 0.4), 0.55 * a));
+		} else if (st == 1) img(g, "glow", x, y, s * 1.7, argb(c, 0.14 * a));
+		if (auth || path) img(g, "halo", x, y, s * 1.42, argb(st == 0 ? mix(c, 0x3B414E, 0.6) : c, (st == 2 ? 0.9 : 0.45) * a));
 		img(g, "socket", x, y, s, argb(0xFFFFFF, a));
 		if (st == 2) {
-			img(g, "gem", x, y, s, argb(mix(c, 0xFFFFFF, 0.35), a));
-			img(g, "glow", x, y, s * 0.75, argb(0xFFFFFF, (0.55 + 0.3 * p) * a));
-			sparkles(g, x, y, s * 0.6, c, a, t, auth ? 4 : 3);
+			// lit: the gem burns white-hot in its colour
+			img(g, "gem", x, y, s, argb(mix(c, 0xFFFFFF, 0.45), a));
+			img(g, "glow", x, y, s * 0.62, argb(0xFFFFFF, (0.65 + 0.25 * p) * a));
+			sparkles(g, x, y, s * 0.62, c, a, t, auth ? 4 : 2);
 		} else if (st == 1) {
-			img(g, "gem", x, y, s, argb(mix(c, 0x10131C, 0.25), 0.85 * a));
+			img(g, "gem", x, y, s, argb(mix(c, 0x10131C, 0.2), 0.95 * a));
 		} else {
-			img(g, "gem", x, y, s, argb(mix(c, 0x0A0C14, 0.72), 0.9 * a));
+			img(g, "gem", x, y, s, argb(mix(c, 0x0A0C14, 0.74), 0.95 * a));
 		}
-		if (auth) imgRot(g, "sparkle", x, y, s * 1.6, Math.PI / 4 + t * 0.004, argb(0xFFFFFF, (st == 2 ? 0.7 : 0.3) * a));
+		if (auth) imgRot(g, "sparkle", x, y, s * 1.5, Math.PI / 4 + t * 0.004, argb(0xFFFFFF, (st == 2 ? 0.6 : 0.25) * a));
 	}
 
 	/** little stars of light dancing around a stone */
@@ -906,7 +912,7 @@ public final class SkillScreen extends Screen {
 		for (Node n : nodes) {
 			if (!n.isOrb()) continue;
 			double x = sx(n.x), y = sy(n.y);
-			double s = Math.max(n.size * zoom, n.size * 0.5) * 1.35 * (n == hovered ? 1.15 : 1);
+			double s = Math.max(n.size * zoom, n.size * 0.55) * 1.4 * (n == hovered ? 1.12 : 1);
 			if (x < -s * 3 || y < -s * 3 || x > width + s * 3 || y > height + s * 3) continue;
 			boolean lockedPage = n.mine && !n.page.open;
 			int kind = lockedPage ? 3 : n.item.kind;
@@ -915,7 +921,7 @@ public final class SkillScreen extends Screen {
 			int st = kind == 2 || kind == 6 ? 2 : kind == 1 ? 1 : 0; // 2 unlocked, 1 can unlock, 0 locked
 			double a = n.mine || pick ? 1 : 0.6;
 			drawStone(g, n, x, y, s, st, a, t);
-			if (n == hovered) imgRot(g, "ornate", x, y, s * 1.7, t * 0.03, argb(0xFFFFFF, 0.45 + 0.25 * Math.sin(t * 0.3)));
+			if (n == hovered) img(g, "halo", x, y, s * 1.65, argb(0xFFFFFF, 0.55 + 0.25 * Math.sin(t * 0.3)));
 		}
 
 		// unlock bursts

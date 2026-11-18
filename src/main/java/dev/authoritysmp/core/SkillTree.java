@@ -283,6 +283,38 @@ public final class SkillTree implements Listener, PluginMessageListener {
         };
     }
 
+    /** every skill of each authority (to see what the menu hides behind its placeholders) */
+    static final Map<Integer, List<String>> ALL_SKILLS = Map.of(
+            1, List.of("wrath.path.indignation", "wrath.path.passion", "wrath.skill.bloodmanipulation", "wrath.skill.crimsoncells", "wrath.skill.crimsonscale",
+                    "wrath.skill.ichor", "wrath.skill.lacerate", "wrath.skill.lethalspite", "wrath.skill.lifeblood", "wrath.skill.miserymirror",
+                    "wrath.skill.offensiveengagement", "wrath.skill.onslaught", "wrath.skill.riversofresentment", "wrath.skill.slashingrebound",
+                    "wrath.skill.vendetta", "wrath.upgrade.powergrab"),
+            2, List.of("heat.path.flame", "heat.path.frost", "heat.skill.blazingjets", "heat.skill.fireimmunity", "heat.skill.flamepiercer",
+                    "heat.skill.frostpiercer", "heat.skill.frostring", "heat.skill.frozenserum", "heat.skill.habitualcold", "heat.skill.hestia",
+                    "heat.skill.infernalbody", "heat.skill.remotedetonation", "heat.skill.temperate"),
+            3, List.of("sky.path.lightning", "sky.path.wind", "sky.skill.aspirus", "sky.skill.billow", "sky.skill.judgmenttempest",
+                    "sky.skill.seraphicdescent", "sky.skill.strafe", "sky.skill.whirlwind", "sky.skill.windmanipulation", "sky.skill.windpreservation"),
+            4, List.of("life.path.verdancy", "life.path.vitality", "life.skill.bloomcycle", "life.skill.briarprison", "life.skill.germination",
+                    "life.skill.lifechain", "life.skill.lifedrainer", "life.skill.persistence", "life.skill.vinegrasp"),
+            5, List.of("corruption.skill.concoctions", "corruption.skill.corrosion", "corruption.skill.disguise", "corruption.skill.evilfriend",
+                    "corruption.skill.parasite", "corruption.skill.subversion", "corruption.skill.unveiled"));
+
+    /**
+     * builds the page as if the player had every skill of the authority, to read the real skill behind each
+     * "previous must be unlocked first" placeholder; the player's skill list is put back exactly as it was
+     */
+    static Inventory buildReveal(Player p, Auth a, int n) {
+        String key = "skills::" + D.u(p);
+        java.util.LinkedHashMap<String, Object> saved = Vars.entries(key);
+        try {
+            for (String sk : ALL_SKILLS.getOrDefault(a.id, List.of())) if (!Vars.contains(key, sk)) Vars.listAdd(key, sk);
+            return build(p, a, n);
+        } finally {
+            Vars.deleteList(key);
+            for (Map.Entry<String, Object> e : saved.entrySet()) Vars.set(key + "::" + e.getKey(), e.getValue());
+        }
+    }
+
     /** builds menu page n of an authority for this player without opening it */
     static Inventory build(Player p, Auth a, int n) {
         UUID u = p.getUniqueId();
@@ -344,19 +376,43 @@ public final class SkillTree implements Listener, PluginMessageListener {
                     o.writeByte(nums.get(k));
                     o.writeByte(side(a.id, nums.get(k)));
                     o.writeBoolean(a.id == mine && open.contains(nums.get(k)));
+                    // "previous must be unlocked first" placeholders show the real skill behind them, locked
+                    Inventory reveal = null;
+                    for (int s = 0; s < inv.getSize(); s++) if (kind(inv.getItem(s)) == 3) { reveal = buildReveal(p, a, nums.get(k)); break; }
                     List<Integer> slots = new ArrayList<>();
-                    for (int s = 0; s < inv.getSize(); s++) if (kind(inv.getItem(s)) != 0) slots.add(s);
+                    Map<Integer, ItemStack> shown = new HashMap<>();
+                    for (int s = 0; s < inv.getSize(); s++) {
+                        ItemStack it = inv.getItem(s);
+                        if (kind(it) == 3) {
+                            ItemStack real = reveal == null ? null : reveal.getItem(s);
+                            int rk = kind(real);
+                            if (rk != 1 && rk != 2) continue;
+                            it = real;
+                        }
+                        if (kind(it) == 0) continue;
+                        slots.add(s);
+                        shown.put(s, it);
+                    }
                     o.writeShort(slots.size());
                     for (int s : slots) {
-                        ItemStack it = inv.getItem(s);
+                        ItemStack it = shown.get(s);
+                        boolean hidden = kind(inv.getItem(s)) == 3;
                         o.writeByte(s);
-                        o.writeByte(kind(it));
+                        o.writeByte(hidden ? 3 : kind(it));
                         ItemMeta m = it.getItemMeta();
                         writeText(o, m == null ? null : m.displayName());
                         List<Component> lore = m == null ? null : m.lore();
-                        int nl = lore == null ? 0 : Math.min(lore.size(), 60);
-                        o.writeShort(nl);
-                        for (int l = 0; l < nl; l++) writeText(o, lore.get(l));
+                        List<Component> keep = new ArrayList<>();
+                        if (lore != null) for (Component c : lore) {
+                            String pl = Txt.plain(c);
+                            // the revealed copy is the unlocked version: leave out its "click to select / toggle" lines
+                            if (hidden && (pl.contains("LMB") || pl.contains("RMB") || pl.contains("Click") || pl.contains("Currently") || pl.contains("ᴄʟɪᴄᴋ"))) continue;
+                            keep.add(c);
+                            if (keep.size() >= 60) break;
+                        }
+                        while (hidden && !keep.isEmpty() && Txt.plain(keep.get(keep.size() - 1)).isBlank()) keep.remove(keep.size() - 1);
+                        o.writeShort(keep.size());
+                        for (Component c : keep) writeText(o, c);
                     }
                 }
                 writeBoons(o, p, a, a.id == mine);
