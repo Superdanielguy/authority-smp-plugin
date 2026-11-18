@@ -1,2 +1,5 @@
-net.minecraft.client.Minecraft
-net.minecraft.client.gui.Gui
+net.minecraft.client.renderer.RenderPipelines
+com.mojang.blaze3d.pipeline.RenderPipeline
+com.mojang.blaze3d.pipeline.RenderPipeline$Builder
+com.mojang.blaze3d.pipeline.BlendFunction
+com.mojang.blaze3d.pipeline.ColorTargetState
