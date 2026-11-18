@@ -214,6 +214,12 @@ public final class Shade {
 
 	static int argb(int rgb, double a) { return ((int) Math.max(0, Math.min(255, a * 255)) << 24) | (rgb & 0xFFFFFF); }
 
+	/** true when this is you seen from your own eyes (things wrapped round your body would fill the screen) */
+	static boolean selfView(Entity e) {
+		Minecraft mc = Minecraft.getInstance();
+		return mc.player != null && e == mc.player && !mc.gameRenderer.mainCamera().isDetached();
+	}
+
 	/** where an entity is between ticks */
 	static Vec3 pos(Entity e, float pt) { return e.getPosition(pt); }
 

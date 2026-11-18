@@ -297,8 +297,8 @@ final class Cuts {
 			b.flat(Shade.Kind.SIGIL, feet, r1 * 1.08, t * 0.03, 0, Shade.argb(Shade.BLOOD, 0.45 + 0.55 * f));
 			b.flat(Shade.Kind.SIGIL, feet, r1 * 0.7, -t * 0.05, 1, Shade.argb(Shade.DARK_BLOOD, 0.4 + 0.5 * f));
 			Vec3 c = Shade.chest(e, pt);
-			b.billboard(Shade.Kind.GLOW, c, 1 + 2.4 * f, 0, 0, Shade.argb(Shade.BLOOD, 0.5 + 0.4 * f));
-			b.billboard(Shade.Kind.ORB, c, 0.25 + 0.55 * f, t * 0.05, id % 500, Shade.argb(Shade.BLOOD, 0.7 + 0.3 * f));
+			if (!Shade.selfView(e)) b.billboard(Shade.Kind.GLOW, c, 1 + 2.4 * f, 0, 0, Shade.argb(Shade.BLOOD, 0.5 + 0.4 * f));
+			if (!Shade.selfView(e)) b.billboard(Shade.Kind.ORB, c, 0.25 + 0.55 * f, t * 0.05, id % 500, Shade.argb(Shade.BLOOD, 0.7 + 0.3 * f));
 			if (age >= 22) b.cylinder(Shade.Kind.AURA, Shade.pos(e, pt), r1, 1.2, 24, 9, Shade.argb(Shade.BLOOD, 0.45));
 		}
 
@@ -593,7 +593,7 @@ final class Cuts {
 			double pulse = beat < 3 ? 1 : beat < 6 ? 0.55 : Math.max(0, 0.35 - (beat - 6) * 0.03);
 			// the heart, and a red haze round the body that swells with each beat
 			if (!isLocal(e)) b.billboard(Shade.Kind.GLOW, Shade.chest(e, pt), 0.6 + 1.3 * pulse, 0, 0, Shade.argb(Shade.BLOOD, 0.5 + 0.4 * pulse));
-			b.cylinder(Shade.Kind.AURA, Shade.pos(e, pt), 0.55 + 0.08 * pulse, e.getBbHeight() * 1.05, 14, id % 400, Shade.argb(Shade.BLOOD, 0.16 + 0.2 * pulse));
+			if (!Shade.selfView(e)) b.cylinder(Shade.Kind.AURA, Shade.pos(e, pt), 0.55 + 0.08 * pulse, e.getBbHeight() * 1.05, 14, id % 400, Shade.argb(Shade.BLOOD, 0.16 + 0.2 * pulse));
 		}
 		boolean ending, done;
 

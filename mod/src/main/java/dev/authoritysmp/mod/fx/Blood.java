@@ -189,7 +189,7 @@ final class Blood {
 			if (e == null || done) return;
 			double t = age + pt;
 			// a faint red haze rising round them (the glinting eye is drawn for everyone but yourself)
-			b.cylinder(Shade.Kind.AURA, Shade.pos(e, pt), 0.5, e.getBbHeight() * 1.05, 12, id % 300, Shade.argb(Shade.BLOOD, 0.22 + 0.06 * Math.sin(t * 0.2)));
+			if (!Shade.selfView(e)) b.cylinder(Shade.Kind.AURA, Shade.pos(e, pt), 0.5, e.getBbHeight() * 1.05, 12, id % 300, Shade.argb(Shade.BLOOD, 0.22 + 0.06 * Math.sin(t * 0.2)));
 			if (!isLocal(e)) {
 				Vec3 look = e.getViewVector(pt);
 				Vec3 eye = e.getEyePosition(pt).add(look.scale(0.28)).add(Effects.side(look).scale(0.11));

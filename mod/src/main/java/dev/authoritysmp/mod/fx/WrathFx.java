@@ -287,7 +287,7 @@ final class WrathFx {
 			Vec3 base = Shade.pos(e, pt);
 			if (mark) {
 				// marked: a dark haze clings to them under a seal
-				b.cylinder(Shade.Kind.AURA, base, 0.55, e.getBbHeight() * 1.1, 14, id % 300, Shade.argb(0x8A0010, 0.45 * fade));
+				if (!Shade.selfView(e)) b.cylinder(Shade.Kind.AURA, base, 0.55, e.getBbHeight() * 1.1, 14, id % 300, Shade.argb(0x8A0010, 0.45 * fade));
 				if (!isLocal(e)) b.billboard(Shade.Kind.SIGIL, base.add(0, e.getBbHeight() + 0.5, 0), 0.9, 0, 2, Shade.argb(0x8A0010, 0.9 * fade));
 				return;
 			}
@@ -374,7 +374,7 @@ final class WrathFx {
 			double t = age + pt;
 			float fade = (float) Math.min(1, (ticks - t) / 12);
 			// golden ichor running down them: their armour softening
-			b.cylinder(Shade.Kind.AURA, Shade.pos(e, pt), 0.55, e.getBbHeight(), 14, 11, Shade.argb(GOLD, 0.35 * fade));
+			if (!Shade.selfView(e)) b.cylinder(Shade.Kind.AURA, Shade.pos(e, pt), 0.55, e.getBbHeight(), 14, 11, Shade.argb(GOLD, 0.35 * fade));
 		}
 	}
 
