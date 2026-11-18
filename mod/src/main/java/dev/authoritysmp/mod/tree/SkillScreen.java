@@ -41,6 +41,9 @@ public final class SkillScreen extends Screen {
 	/** the pipeline light is drawn with (additive where the game has one, so glows add up like real light) */
 	static final com.mojang.blaze3d.pipeline.RenderPipeline LIGHT = Light.pipeline();
 
+	/** registers the light pipeline at startup, before the game builds its pipelines */
+	public static void warm() {}
+
 	static Identifier tex(String name) { return Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/tree/" + name + ".png"); }
 
 	static final Identifier VIGNETTE = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/vignette.png");
