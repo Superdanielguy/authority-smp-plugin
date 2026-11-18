@@ -158,7 +158,7 @@ public final class SkillScreen extends Screen {
 	/** an edge of an authority's tree: which orb needs which (read from the menu's link panes) */
 	record Edge(Node a, Node b, boolean lit) {}
 
-	static final double R0 = 170, STEP = 52, MIN_GAP = 36;
+	static final double R0 = 175, STEP = 74, MIN_GAP = 46;
 
 	/** true when this authority already has one of its later pages open (a path picked) */
 	static boolean anyOpen(TreeData.Auth a) {
@@ -192,6 +192,7 @@ public final class SkillScreen extends Screen {
 	void setData(TreeData d, boolean first) {
 		data = d;
 		pathLabel.clear();
+		pathFrom.clear();
 		nodes.clear();
 		links.clear();
 		trunks.clear();
@@ -320,8 +321,10 @@ public final class SkillScreen extends Screen {
 			int col = bright(po0 != null && po0.item.rgb >= 0 ? po0.item.rgb : a.rgb);
 			for (Node o : po) o.rgb = col;
 			if (po0 != null) po0.rgb = col;
-			if (po0 != null && !po0.item.plainName.isEmpty())
+			if (po0 != null && !po0.item.plainName.isEmpty()) {
 				pathLabel.put(r, new String[]{po0.item.plainName.replace("‹ζ›", "").trim(), String.valueOf(col)});
+				pathFrom.put(r, po0);
+			}
 		}
 		// a spanning tree from the authority orb outwards (orbs nothing links to hang off their nearest neighbour)
 		Map<Node, List<Node>> adj = new HashMap<>();
@@ -383,8 +386,10 @@ public final class SkillScreen extends Screen {
 		for (Map.Entry<Node, String[]> e : pathLabel.entrySet()) {
 			Node r = e.getKey();
 			if (r.auth != a) continue;
-			double len = Math.hypot(r.x, r.y);
-			labels.add(new Label(e.getValue()[0], r.x - r.x / len * 26, r.y - r.y / len * 26 - 16, Integer.parseInt(e.getValue()[1]),
+			// the path's name just past where its branch starts, along the branch
+			Node from = pathFrom.getOrDefault(r, root);
+			double ddx = r.x - from.x, ddy = r.y - from.y, len = Math.max(1, Math.hypot(ddx, ddy));
+			labels.add(new Label(e.getValue()[0], r.x + ddx / len * 34, r.y + ddy / len * 34 - 4, Integer.parseInt(e.getValue()[1]),
 					mine && (r.page.open || !anyOpen(a))));
 		}
 		if (mine) {
@@ -394,6 +399,7 @@ public final class SkillScreen extends Screen {
 	}
 
 	final Map<Node, String[]> pathLabel = new HashMap<>();
+	final Map<Node, Node> pathFrom = new HashMap<>();
 
 	static int[] neighbours(int s) {
 		List<Integer> l = new ArrayList<>();
