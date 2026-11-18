@@ -727,6 +727,104 @@ public final class SkillScreen extends Screen {
 		m.popMatrix();
 	}
 
+
+	static int mix(int a, int b, double f) {
+		int r = (int) (((a >> 16) & 255) * (1 - f) + ((b >> 16) & 255) * f);
+		int g = (int) (((a >> 8) & 255) * (1 - f) + ((b >> 8) & 255) * f);
+		int bl = (int) ((a & 255) * (1 - f) + (b & 255) * f);
+		return (r << 16) | (g << 8) | bl;
+	}
+
+	/** a texture of any size, centred on (cx, cy), turned by rot */
+	void imgTex(GuiGraphicsExtractor g, String name, double cx, double cy, double w, double h, double rot, int tw, int th, int color) {
+		int iw = (int) Math.round(w), ih = (int) Math.round(h);
+		if (iw < 1 || ih < 1) return;
+		Matrix3x2fStack m = g.pose();
+		m.pushMatrix();
+		m.translate((float) cx, (float) cy);
+		m.rotate((float) rot);
+		g.blit(RenderPipelines.GUI_TEXTURED, tex(name), -iw / 2, -ih / 2, 0f, 0f, iw, ih, tw, th, tw, th, color);
+		m.popMatrix();
+	}
+
+	/** a link: burning bright with a spark running along it when unlocked, a dashed line in its colour when not */
+	void drawLink(GuiGraphicsExtractor g, double wx1, double wy1, double wx2, double wy2, int rgb, boolean lit, boolean mine, double phase, double t) {
+		double x1 = sx(wx1), y1 = sy(wy1), x2 = sx(wx2), y2 = sy(wy2);
+		double a = mine ? 1 : 0.45, z = Math.max(0.45, zoom);
+		if (lit) {
+			line(g, x1, y1, x2, y2, 11 * z, argb(rgb, 0.16 * a));
+			line(g, x1, y1, x2, y2, 4.5 * z, argb(rgb, 0.55 * a));
+			line(g, x1, y1, x2, y2, 1.8 * z, argb(mix(rgb, 0xFFFFFF, 0.7), 0.95 * a));
+			if (mine) {
+				double f = (t * 0.025 + phase) % 1;
+				imgRot(g, "sparkle", x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, 16 * z, t * 0.05, argb(0xFFFFFF, 0.9));
+				img(g, "glow", x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, 12 * z, argb(rgb, 0.8));
+			}
+			return;
+		}
+		double len = Math.hypot(x2 - x1, y2 - y1), dash = 6 * z, gap = 6 * z;
+		if (len < 1) return;
+		double ux = (x2 - x1) / len, uy = (y2 - y1) / len, off = (t * 0.3 * z) % (dash + gap);
+		for (double d = off - dash; d < len; d += dash + gap) {
+			double d0 = Math.max(0, d), d1 = Math.min(len, d + dash);
+			if (d1 <= d0) continue;
+			line(g, x1 + ux * d0, y1 + uy * d0, x1 + ux * d1, y1 + uy * d1, 1.8 * z, argb(rgb, (mine ? 0.7 : 0.35)));
+		}
+	}
+
+	/** one stone: a socket with a gem (lit up and sparkling once unlocked), a nebula for ultimates, a sun for boons */
+	void drawStone(GuiGraphicsExtractor g, Node n, double x, double y, double s, int st, double a, double t) {
+		int c = n.rgb;
+		boolean auth = n.item.plainName.contains("💹"), path = n.item.plainName.contains("‹ζ›");
+		boolean ult = !auth && (n.item.plainName.contains("‹※›") || n.item.plainName.contains("‹ɪ›"));
+		double p = 0.5 + 0.5 * Math.sin(t * 0.07 + n.x * 0.013 + n.y * 0.007);
+		if (n.boon != null) {
+			if (st == 2) img(g, "glow", x, y, s * 2.6, argb(c, (0.35 + 0.2 * p) * a));
+			imgRot(g, "boon", x, y, s * 1.1, t * 0.008, argb(st == 2 ? mix(c, 0xFFFFFF, 0.25) : st == 1 ? c : mix(c, 0x0A0C14, 0.6), (st == 0 ? 0.8 : 1) * a));
+			if (st == 2) img(g, "glow", x, y, s * 0.6, argb(0xFFFFFF, 0.7 * a));
+			return;
+		}
+		if (ult) {
+			double us = s * 1.5;
+			if (st == 2) {
+				img(g, "glow", x, y, us * 3.2, argb(c, (0.4 + 0.2 * p) * a));
+				img(g, "glow", x, y, us * 1.6, argb(mix(c, 0xFFFFFF, 0.3), 0.6 * a));
+			} else img(g, "glow", x, y, us * 2, argb(c, (st == 1 ? 0.2 : 0.08) * a));
+			imgRot(g, "ult", x, y, us * 1.25, t * 0.012, argb(st == 0 ? mix(c, 0x0A0C14, 0.65) : c, (st == 2 ? 1 : 0.75) * a));
+			imgRot(g, "ult", x, y, us * 0.8, -t * 0.02, argb(st == 2 ? mix(c, 0xFFFFFF, 0.5) : mix(c, 0x0A0C14, 0.4), (st == 2 ? 0.9 : 0.5) * a));
+			imgRot(g, "ornate", x, y, us * 1.35, -t * 0.006, argb(c, (st == 2 ? 0.7 : 0.3) * a));
+			if (st == 2) {
+				img(g, "core", x, y, us * 0.45, argb(0xFFFFFF, 0.9 * a));
+				sparkles(g, x, y, us * 0.75, c, a, t, 5);
+			}
+			return;
+		}
+		if (st == 2) img(g, "glow", x, y, s * (2.6 + 0.4 * p), argb(c, (0.38 + 0.2 * p) * a));
+		else if (st == 1) img(g, "glow", x, y, s * 1.8, argb(c, 0.16 * a));
+		if (auth || path) imgRot(g, "ornate", x, y, s * 1.45, (auth ? 1 : -1) * t * 0.008, argb(st == 0 ? mix(c, 0x3B414E, 0.6) : c, (st == 2 ? 0.85 : 0.5) * a));
+		img(g, "socket", x, y, s, argb(0xFFFFFF, a));
+		if (st == 2) {
+			img(g, "gem", x, y, s, argb(mix(c, 0xFFFFFF, 0.35), a));
+			img(g, "glow", x, y, s * 0.75, argb(0xFFFFFF, (0.55 + 0.3 * p) * a));
+			sparkles(g, x, y, s * 0.6, c, a, t, auth ? 4 : 3);
+		} else if (st == 1) {
+			img(g, "gem", x, y, s, argb(mix(c, 0x10131C, 0.25), 0.85 * a));
+		} else {
+			img(g, "gem", x, y, s, argb(mix(c, 0x0A0C14, 0.72), 0.9 * a));
+		}
+		if (auth) imgRot(g, "sparkle", x, y, s * 1.6, Math.PI / 4 + t * 0.004, argb(0xFFFFFF, (st == 2 ? 0.7 : 0.3) * a));
+	}
+
+	/** little stars of light dancing around a stone */
+	void sparkles(GuiGraphicsExtractor g, double x, double y, double r, int c, double a, double t, int n) {
+		for (int i = 0; i < n; i++) {
+			double ang = t * 0.03 + i * Math.PI * 2 / n + Math.sin(t * 0.05 + i) * 0.4;
+			double rr = r * (0.8 + 0.35 * Math.sin(t * 0.07 + i * 1.7));
+			double tw = 0.5 + 0.5 * Math.sin(t * 0.15 + i * 2.3);
+			imgRot(g, "sparkle", x + Math.cos(ang) * rr, y + Math.sin(ang) * rr, r * (0.35 + 0.3 * tw), t * 0.02, argb(mix(c, 0xFFFFFF, 0.6), tw * a));
+		}
+	}
+
 	// ------------------------------------------------------------------ drawing
 
 	@Override
@@ -741,8 +839,14 @@ public final class SkillScreen extends Screen {
 		camY += (tCamY - camY) * k;
 		zoom += (tZoom - zoom) * k;
 
-		// deep space
-		g.fillGradient(0, 0, width, height, 0xFF03050C, 0xFF070B18);
+		// deep blue space with drifting nebula clouds
+		g.fillGradient(0, 0, width, height, 0xFF0B1631, 0xFF050913);
+		for (int i = 0; i < 7; i++) {
+			double wx = Math.cos(i * 2.1) * 900, wy = Math.sin(i * 1.7) * 750, p = 0.35;
+			double px = width / 2.0 + (wx - camX * p) * zoom * p, py = height / 2.0 + (wy - camY * p) * zoom * p;
+			double sz = (900 + 300 * (i % 3)) * Math.max(0.5, zoom * 0.8);
+			imgTex(g, "clouds", px, py, sz, sz, i * 0.9 + t * 0.0004, 256, 256, argb(i % 3 == 0 ? 0x7A4FD0 : 0x3C6FE0, i % 3 == 0 ? 0.16 : 0.22));
+		}
 		for (double[] s : stars) {
 			double px = width / 2.0 + (s[0] - camX * s[2]) * zoom * s[2];
 			double py = height / 2.0 + (s[1] - camY * s[2]) * zoom * s[2];
@@ -750,118 +854,92 @@ public final class SkillScreen extends Screen {
 			double tw = 0.45 + 0.55 * Math.sin(t * 0.05 + s[3]);
 			img(g, "twinkle", px, py, 2 + s[2] * 5, argb(0xCFE0FF, 0.25 + 0.6 * tw * s[2]));
 		}
-		// a nebula glow behind each branch
-		for (TreeData.Auth a : data.auths) {
-			for (Node n : nodes) {
-				if (n.auth != a || !n.item.plainName.contains("💹")) continue;
-				boolean mine = a.id == data.mine;
-				img(g, "glow", sx(n.x * 1.25), sy(n.y * 1.25), 720 * zoom, argb(a.rgb, mine ? 0.13 : 0.06));
-				break;
-			}
-		}
-
-		// the core
-		double pulse = 0.5 + 0.5 * Math.sin(t * 0.08);
+		// light rays fanning out from the core
 		double cx = sx(0), cy = sy(0);
-		img(g, "glow", cx, cy, (260 + 30 * pulse) * zoom, argb(0x3A8DFF, 0.45));
-		img(g, "glow", cx, cy, 150 * zoom, argb(0x7FC4FF, 0.7));
-		img(g, "core", cx, cy, (92 + 6 * pulse) * zoom, argb(0xDDF1FF, 1));
-
-		// trunks from the core
-		for (Trunk tr : trunks) {
-			double a = tr.mine() ? 1 : 0.35;
-			if (tr.dashed()) {
-				int seg = 10;
-				for (int i = 0; i < seg; i += 2) {
-					double f1 = (double) i / seg, f2 = (double) (i + 1) / seg;
-					line(g, sx(tr.x1() + (tr.x2() - tr.x1()) * f1), sy(tr.y1() + (tr.y2() - tr.y1()) * f1),
-							sx(tr.x1() + (tr.x2() - tr.x1()) * f2), sy(tr.y1() + (tr.y2() - tr.y1()) * f2), 2 * zoom, argb(tr.rgb(), 0.6 * a));
-				}
-				continue;
-			}
-			line(g, sx(tr.x1()), sy(tr.y1()), sx(tr.x2()), sy(tr.y2()), 7 * zoom, argb(tr.rgb(), 0.18 * a));
-			line(g, sx(tr.x1()), sy(tr.y1()), sx(tr.x2()), sy(tr.y2()), 2.4 * zoom, argb(tr.rgb(), 0.95 * a));
-			if (tr.mine()) {
-				// light running out from the core
-				double f = (t * 0.012) % 1;
-				img(g, "glow", sx(tr.x1() + (tr.x2() - tr.x1()) * f), sy(tr.y1() + (tr.y2() - tr.y1()) * f), 14 * zoom, argb(0xFFFFFF, 0.8));
-			}
+		for (int i = 0; i < 12; i++) {
+			double ang = i * Math.PI * 2 / 12 + t * 0.0012 + (i % 2) * 0.13;
+			double len = (i % 3 == 0 ? 2600 : 1700) * Math.max(0.6, zoom);
+			double th = (i % 2 == 0 ? 90 : 55) * Math.max(0.6, zoom);
+			Matrix3x2fStack m = g.pose();
+			m.pushMatrix();
+			m.translate((float) cx, (float) cy);
+			m.rotate((float) ang);
+			g.blit(RenderPipelines.GUI_TEXTURED, tex("ray"), 0, (int) (-th / 2), 0f, 0f, (int) len, (int) th, 256, 32, 256, 32,
+					argb(i % 3 == 1 ? 0x9FC8FF : 0xFFFFFF, 0.06 + 0.02 * Math.sin(t * 0.02 + i)));
+			m.popMatrix();
 		}
-		// names grow and shrink with the zoom, so they never pile up when zoomed out
-		float ls = (float) Math.max(0.5, Math.min(1.4, zoom * 1.25));
+		// a soft glow behind each authority's branch
+		for (Node n : nodes) {
+			if (!n.item.plainName.contains("💹")) continue;
+			img(g, "glow", sx(n.x * 1.6), sy(n.y * 1.6), 900 * zoom, argb(n.auth.rgb, n.mine ? 0.12 : 0.06));
+		}
+
+		// the core: layers of light, two rings turning against each other, a cross of light
+		double pulse = 0.5 + 0.5 * Math.sin(t * 0.08);
+		img(g, "glow", cx, cy, (420 + 40 * pulse) * zoom, argb(0x3A7BFF, 0.35));
+		img(g, "glow", cx, cy, 220 * zoom, argb(0x8FC8FF, 0.75));
+		imgRot(g, "ornate", cx, cy, 150 * zoom, t * 0.006, argb(0xCFE6FF, 0.75));
+		imgRot(g, "ornate", cx, cy, 118 * zoom, -t * 0.01, argb(0xFFFFFF, 0.55));
+		imgRot(g, "ult", cx, cy, 120 * zoom, t * 0.004, argb(0xBFE0FF, 0.6));
+		img(g, "core", cx, cy, (100 + 8 * pulse) * zoom, argb(0xEAF6FF, 1));
+		imgRot(g, "sparkle", cx, cy, (190 + 20 * pulse) * zoom, Math.PI / 4 + t * 0.002, argb(0xFFFFFF, 0.8));
+
+		// links: unlocked ones burn bright and sparkle, the rest are dashed lines in their colour
+		for (Trunk tr : trunks) drawLink(g, tr.x1(), tr.y1(), tr.x2(), tr.y2(), tr.rgb(), tr.mine() && !tr.dashed(), tr.mine(), 0.37, t);
+		for (Link l : links) drawLink(g, l.a().x, l.a().y, l.b().x, l.b().y, l.rgb(), l.lit(), l.mine(), l.phase(), t);
+
+		// branch names
+		float ls = (float) Math.max(0.55, Math.min(1.5, zoom * 1.3));
 		for (Label l : labels) {
 			int w = font.width(l.text());
 			Matrix3x2fStack m = g.pose();
 			m.pushMatrix();
 			m.translate((float) sx(l.x()), (float) sy(l.y()));
 			m.scale(ls, ls);
-			int lx = -w / 2, ly = -4;
-			g.fill(lx - 4, ly - 3, lx + w + 4, ly + 11, l.mine() || data.mine == 0 ? 0xC0060A16 : 0x90060A16);
-			g.text(font, Component.literal(l.text()).withStyle(Style.EMPTY.withBold(true).withColor(TextColor.fromRgb(l.rgb()))), lx, ly,
-					argb(0xFFFFFF, l.mine() || data.mine == 0 ? 1 : 0.55), true);
+			g.text(font, Component.literal(l.text()).withStyle(Style.EMPTY.withBold(true).withColor(TextColor.fromRgb(l.rgb()))), -w / 2, -4,
+					argb(0xFFFFFF, l.mine() || data.mine == 0 ? 1 : 0.6), true);
 			m.popMatrix();
 		}
 
-		// links between orbs
-		for (Link l : links) {
-			double a = l.mine() ? 1 : 0.4;
-			double x1 = sx(l.a().x), y1 = sy(l.a().y), x2 = sx(l.b().x), y2 = sy(l.b().y);
-			if (l.lit()) {
-				line(g, x1, y1, x2, y2, 6 * zoom, argb(l.rgb(), 0.22 * a));
-				line(g, x1, y1, x2, y2, 2.2 * zoom, argb(l.rgb(), 0.95 * a));
-				if (l.mine()) {
-					double f = (t * 0.03 + l.phase()) % 1;
-					img(g, "glow", x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, 9 * zoom, argb(0xFFFFFF, 0.85));
-				}
-			} else line(g, x1, y1, x2, y2, 1.6 * zoom, argb(0x343A48, 0.9 * a));
-		}
-
-		// orbs
+		// the stones
 		hovered = pick(mx, my);
 		for (Node n : nodes) {
 			if (!n.isOrb()) continue;
 			double x = sx(n.x), y = sy(n.y);
-			double s = Math.max(n.size * zoom, n.size * 0.5) * (n == hovered ? 1.18 : 1);
-			if (x < -s * 2 || y < -s * 2 || x > width + s * 2 || y > height + s * 2) continue;
+			double s = Math.max(n.size * zoom, n.size * 0.5) * 1.35 * (n == hovered ? 1.15 : 1);
+			if (x < -s * 3 || y < -s * 3 || x > width + s * 3 || y > height + s * 3) continue;
 			boolean lockedPage = n.mine && !n.page.open;
-			double a = n.mine ? (lockedPage ? 0.7 : 1) : 0.42;
 			int kind = lockedPage ? 3 : n.item.kind;
 			boolean pick = data.mine == 0 && n.item.plainName.contains("💹");
-			if (pick) {
-				// picking an authority: every authority's star glows, waiting to be chosen
-				a = 1;
-				kind = 2;
-				img(g, "glow", x, y, s * (3.4 + 0.6 * Math.sin(t * 0.12 + n.auth.id)), argb(n.rgb, 0.55));
+			if (pick) kind = 2;
+			int st = kind == 2 || kind == 6 ? 2 : kind == 1 ? 1 : 0; // 2 unlocked, 1 can unlock, 0 locked
+			double a = n.mine || pick ? 1 : 0.6;
+			drawStone(g, n, x, y, s, st, a, t);
+			if (n == hovered) imgRot(g, "ornate", x, y, s * 1.7, t * 0.03, argb(0xFFFFFF, 0.45 + 0.25 * Math.sin(t * 0.3)));
+			// its name underneath, once zoomed in enough to read
+			if (zoom > 0.5 || n == hovered) {
+				String nm = n.boon != null ? "Boon" : n.item.kind == 3 ? "" : n.item.plainName.replaceAll("‹[^›]*›", "").replace("💹", "").trim();
+				if (!nm.isEmpty()) {
+					float ts = (float) Math.max(0.5, Math.min(1.0, zoom * 0.85));
+					int w = font.width(nm);
+					Matrix3x2fStack m = g.pose();
+					m.pushMatrix();
+					m.translate((float) x, (float) (y + s * 0.62 + 2));
+					m.scale(ts, ts);
+					int c = st == 0 ? mix(n.rgb, 0x6B7282, 0.55) : n.rgb;
+					g.text(font, nm, -w / 2, 0, argb(c, (st == 2 ? 1 : 0.8) * a), true);
+					m.popMatrix();
+				}
 			}
-			double spin = n.shape.equals("star") || n.special ? t * 0.01 : 0;
-			if (kind == 2 || kind == 6) {
-				double p = 0.5 + 0.5 * Math.sin(t * 0.07 + n.x * 0.01);
-				img(g, "glow", x, y, s * (2.6 + 0.4 * p), argb(n.rgb, (0.35 + 0.25 * p) * a));
-				if (n.special) imgRot(g, "hexagon_line", x, y, s * 1.55, -spin * 2, argb(n.rgb, 0.55 * a));
-				imgRot(g, n.shape, x, y, s, spin, argb(n.rgb, a));
-				imgRot(g, n.shape, x, y, s * 0.5, spin, argb(0xFFFFFF, 0.75 * a));
-				imgRot(g, n.shape + "_line", x, y, s, spin, argb(0xFFFFFF, 0.55 * a));
-			} else if (kind == 1) {
-				img(g, "glow", x, y, s * 2, argb(n.rgb, 0.18 * a));
-				if (n.special) imgRot(g, "hexagon_line", x, y, s * 1.5, -spin * 2, argb(n.rgb, 0.3 * a));
-				imgRot(g, n.shape, x, y, s, spin, argb(0x0B0F1A, a));
-				imgRot(g, n.shape + "_line", x, y, s, spin, argb(n.rgb, 0.9 * a));
-				img(g, "glow", x, y, s * 0.45, argb(n.rgb, 0.45 * a));
-			} else {
-				imgRot(g, n.shape, x, y, s * 0.9, spin, argb(0x080A10, a));
-				imgRot(g, n.shape + "_line", x, y, s * 0.9, spin, argb(0x3B414E, a));
-				img(g, "lock", x, y, s * 0.5, argb(0x6B7282, a));
-			}
-			if (n == hovered) img(g, "circle_line", x, y, s * 1.6, argb(0xFFFFFF, 0.35 + 0.25 * Math.sin(t * 0.3)));
 		}
 
 		// unlock bursts
 		for (Burst b : bursts) {
 			double f = b.age()[0] / 24.0;
 			double x = sx(b.x()), y = sy(b.y());
-			img(g, "circle_line", x, y, (20 + 90 * f) * zoom, argb(b.rgb(), 1 - f));
-			img(g, "glow", x, y, (60 + 60 * f) * zoom, argb(b.rgb(), 0.8 * (1 - f)));
-			img(g, "core", x, y, 30 * (1 - f) * zoom, argb(0xFFFFFF, 1 - f));
+			imgRot(g, "ornate", x, y, (20 + 110 * f) * zoom, f * 2, argb(b.rgb(), 1 - f));
+			img(g, "glow", x, y, (70 + 80 * f) * zoom, argb(b.rgb(), 0.8 * (1 - f)));
+			imgRot(g, "sparkle", x, y, (80 + 60 * f) * zoom, f, argb(0xFFFFFF, 1 - f));
 		}
 
 		// dark edges
