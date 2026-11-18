@@ -103,7 +103,7 @@ public final class SkillScreen extends Screen {
 		closing = 0;
 		tCamX = 0;
 		tCamY = 0;
-		tZoom = 4.5;
+		tZoom = 0.012;
 		TreeSounds.play("block.beacon.deactivate", 0.6f, 1.3f);
 		TreeSounds.play("block.respawn_anchor.deplete", 0.5f, 1.4f);
 		TreeSounds.play("item.trident.riptide_1", 0.35f, 1.6f);
@@ -1205,13 +1205,16 @@ public final class SkillScreen extends Screen {
 			return;
 		}
 		if (out >= EXIT_ZOOM_T) {
-			// warping out: the flash fades and the world comes back through the blue
+			// the whole tree is now a single star far away: it winks out and the blue drains off the world
 			double p = Math.min(1, (out - EXIT_ZOOM_T) / (EXIT_T - EXIT_ZOOM_T));
-			g.fill(0, 0, width, height, argb(0x050913, (1 - p) * 0.92));
+			g.fill(0, 0, width, height, argb(0x050913, Math.pow(1 - p, 1.3) * 0.92));
 			g.blit(RenderPipelines.GUI_TEXTURED, VIGNETTE, 0, 0, 0f, 0f, width, height, width, height, argb(0x0B1631, 1 - p));
-			warp(g, out, 1 - p, true);
-			g.fill(0, 0, width, height, argb(0xEAF4FF, Math.pow(1 - p, 2.5)));
-			lit(g, "bloom", width / 2.0, height / 2.0, diag * (0.4 + 0.8 * p), argb(0x8FC0FF, (1 - p) * 0.8));
+			warp(g, out, (1 - p) * 0.6, true);
+			double star = p < 0.25 ? 1 + p * 2 : Math.max(0, 1.5 * (1 - (p - 0.25) / 0.75));
+			lit(g, "bloom", width / 2.0, height / 2.0, 40 * star + 10, argb(0x8FC0FF, Math.min(1, star)));
+			lit(g, "bloom", width / 2.0, height / 2.0, 16 * star, argb(0xFFFFFF, Math.min(1, star)));
+			litRot(g, "flare", width / 2.0, height / 2.0, 90 * star, out * 0.05, argb(0xFFFFFF, Math.min(1, star) * 0.9));
+			if (p < 0.3) lit(g, "ringline", width / 2.0, height / 2.0, diag * p * 2.5, argb(0x9FCBFF, (0.3 - p) * 2.5));
 			return;
 		}
 		drawTree(g, mx, my, pt);
@@ -1223,28 +1226,28 @@ public final class SkillScreen extends Screen {
 			lit(g, "bloom", width / 2.0, height / 2.0, diag * (1.2 - 0.6 * f), argb(0x8FC0FF, f * 0.7));
 		}
 		if (out >= 0) {
-			// diving into the core: light rushes past and turns white
+			// pulling away: the tree shrinks into the distance while light streaks rush in toward it
 			double p = out / EXIT_ZOOM_T;
-			warp(g, out, p, true);
-			lit(g, "bloom", width / 2.0, height / 2.0, 40 + diag * 1.2 * p * p, argb(0xFFFFFF, p));
-			g.fill(0, 0, width, height, argb(0xEAF4FF, Math.pow(p, 2.2) * 0.95));
+			warp(g, out, 0.4 + 0.6 * p, true);
+			g.blit(RenderPipelines.GUI_TEXTURED, VIGNETTE, 0, 0, 0f, 0f, width, height, width, height, argb(0x050913, p));
 		}
 	}
 
 	/** streaks of light rushing out from the middle of the screen (faster and longer the stronger it is) */
-	void warp(GuiGraphicsExtractor g, double t, double strength, boolean outward) {
+	void warp(GuiGraphicsExtractor g, double t, double strength, boolean inward) {
 		if (strength <= 0.01) return;
 		double cx = width / 2.0, cy = height / 2.0, diag = Math.hypot(width, height) * 0.6;
 		for (int i = 0; i < 110; i++) {
 			double h = hash(i * 3.17 + 0.5), h2 = hash(i * 7.71 + 1.3);
 			double ang = h * Math.PI * 2;
 			double f = (h2 + t * (0.035 + 0.04 * h) * (0.6 + strength)) % 1;
+			if (inward) f = 1 - f; // rushing in toward the middle instead
 			double r0 = diag * Math.pow(f, 1.8), len = diag * (0.05 + 0.35 * strength) * f;
 			double r1 = r0 + len;
 			double x0 = cx + Math.cos(ang) * r0, y0 = cy + Math.sin(ang) * r0;
 			double x1 = cx + Math.cos(ang) * r1, y1 = cy + Math.sin(ang) * r1;
 			int c = i % 4 == 0 ? 0xFFFFFF : i % 4 == 1 ? 0xBFDDFF : i % 4 == 2 ? 0x8FB8FF : 0xC9A8FF;
-			double a = strength * Math.min(1, f * 3) * (0.5 + 0.5 * h2);
+			double a = strength * Math.min(1, f * 3) * (0.5 + 0.5 * h2) * (inward ? Math.min(1, (1 - f) * 4 + 0.2) : 1);
 			beam(g, x0, y0, x1, y1, (1.5 + 3 * h) * (0.6 + strength), argb(c, a));
 		}
 	}
@@ -1252,7 +1255,7 @@ public final class SkillScreen extends Screen {
 	void drawTree(GuiGraphicsExtractor g, int mx, int my, float pt) {
 		double t = age + pt;
 		// glide the camera (quickly when diving out, slowly while flying in)
-		double k = closing >= 0 ? 0.22 : age < 30 ? 0.06 : 0.18;
+		double k = closing >= 0 ? 0.3 : age < 30 ? 0.06 : 0.18;
 		camX += (tCamX - camX) * k;
 		camY += (tCamY - camY) * k;
 		zoom += (tZoom - zoom) * k;
@@ -1339,6 +1342,7 @@ public final class SkillScreen extends Screen {
 			// sized like the game font was: grows with zoom up to a point, never vanishes zoomed out
 			double em = (l.big() ? AUTH_EM : PATH_EM) * Math.max(0.35, Math.min(1.5, zoom * 1.3));
 			double al = l.mine() || data.mine == 0 ? 1 : 0.55;
+			if (closing >= 0) al *= Math.max(0, 1 - closing / 4.0); // names fade as the tree pulls away
 			fancyText(g, l.text(), sx(l.x()), sy(l.y()), em, l.rgb(), al, l.big() ? AUTH_TRACK : PATH_TRACK, l.big() ? 1 : 0.8, t, l.big());
 		}
 
