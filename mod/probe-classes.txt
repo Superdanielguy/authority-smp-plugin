@@ -1,8 +1,4 @@
-net.minecraft.client.renderer.OrderedSubmitNodeCollector
-net.minecraft.client.renderer.SubmitNodeCollector$CustomGeometryRenderer
-net.fabricmc.fabric.api.client.rendering.v1.level.LevelTerrainRenderContext
-net.minecraft.client.renderer.state.level.CameraRenderState
-com.mojang.blaze3d.pipeline.RenderPipeline$Snippet
-com.mojang.blaze3d.pipeline.BindGroupLayout$Builder
-com.mojang.blaze3d.vertex.PoseStack
-net.minecraft.client.Camera
+net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents$CollectSubmits
+com.mojang.blaze3d.platform.CompareOp
+net.minecraft.client.renderer.GameRenderer
+net.minecraft.client.renderer.state.level.LevelRenderState
