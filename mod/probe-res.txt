@@ -1,4 +1,1 @@
-shaders/core/position_tex_color
 shaders/core/rendertype_lightning
-shaders/include/
-shaders/core/particle
