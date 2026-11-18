@@ -845,7 +845,7 @@ public final class SkillScreen extends Screen {
 			double wx = Math.cos(i * 2.1) * 900, wy = Math.sin(i * 1.7) * 750, p = 0.35;
 			double px = width / 2.0 + (wx - camX * p) * zoom * p, py = height / 2.0 + (wy - camY * p) * zoom * p;
 			double sz = (900 + 300 * (i % 3)) * Math.max(0.5, zoom * 0.8);
-			imgTex(g, "clouds", px, py, sz, sz, i * 0.9 + t * 0.0004, 256, 256, argb(i % 3 == 0 ? 0x7A4FD0 : 0x3C6FE0, i % 3 == 0 ? 0.16 : 0.22));
+			imgTex(g, "clouds", px, py, sz, sz, i * 0.9 + t * 0.0004, 512, 512, argb(i % 3 == 0 ? 0x7A4FD0 : 0x3C6FE0, i % 3 == 0 ? 0.16 : 0.22));
 		}
 		for (double[] s : stars) {
 			double px = width / 2.0 + (s[0] - camX * s[2]) * zoom * s[2];
