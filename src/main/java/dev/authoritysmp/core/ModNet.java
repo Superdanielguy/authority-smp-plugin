@@ -260,4 +260,70 @@ public final class ModNet implements Listener {
     public static void lifeblood(Player p, boolean on) {
         send(p.getLocation(), bytes(37, o -> { o.writeInt(p.getEntityId()); o.writeBoolean(on); }));
     }
+
+    // ------------------------------------------------------------------ the rest of Wrath's techniques (shader effects)
+
+    /** Slashing Rebound: the thrown sword (a display entity) spinning for `ticks` */
+    public static void spin(org.bukkit.entity.Entity display, int ticks) {
+        send(display.getLocation(), bytes(38, o -> { o.writeInt(display.getEntityId()); o.writeInt(ticks); }));
+    }
+
+    /** a red strike (drawRedAttack): mode 0 faces the viewer, 1 fixed by yaw/pitch, 2 horizontal */
+    public static void strike(Location at, double size, double yaw, double pitch, int mode) {
+        send(at, bytes(39, o -> { loc(o, at); o.writeFloat((float) size); o.writeFloat((float) yaw); o.writeFloat((float) pitch); o.writeByte(mode); }));
+    }
+
+    /** Mirror of Misery: its two orbs (display entities) round the owner for `ticks` */
+    public static void mirror(Player p, org.bukkit.entity.Entity o1, org.bukkit.entity.Entity o2, int ticks) {
+        send(p.getLocation(), bytes(40, o -> { o.writeInt(p.getEntityId()); o.writeInt(o1 == null ? -1 : o1.getEntityId()); o.writeInt(o2 == null ? -1 : o2.getEntityId()); o.writeInt(ticks); }));
+    }
+
+    public static void reflect(org.bukkit.entity.Entity victim, org.bukkit.entity.Entity attacker) {
+        send(victim.getLocation(), bytes(41, o -> { o.writeInt(victim.getEntityId()); o.writeInt(attacker.getEntityId()); }));
+    }
+
+    /** a Crimson Scale placed at `at`, pointing the way `at` faces */
+    public static void scale(Player p, Location at) {
+        send(at, bytes(42, o -> { o.writeInt(p.getEntityId()); loc(o, at); o.writeFloat(at.getYaw()); o.writeFloat(at.getPitch()); }));
+    }
+
+    public static void scaleFire(Player p, Location at) {
+        send(at, bytes(43, o -> { o.writeInt(p.getEntityId()); loc(o, at); }));
+    }
+
+    public static void scaleClear(Player p) {
+        send(p.getLocation(), bytes(44, o -> o.writeInt(p.getEntityId())));
+    }
+
+    /** Lethal Spite armed on p */
+    public static void spite(Player p, int ticks) {
+        send(p.getLocation(), bytes(45, o -> { o.writeInt(p.getEntityId()); o.writeInt(ticks); }));
+    }
+
+    /** whoever hit them is marked by their spite */
+    public static void spiteMark(org.bukkit.entity.Entity e, int ticks) {
+        send(e.getLocation(), bytes(46, o -> { o.writeInt(e.getEntityId()); o.writeInt(ticks); }));
+    }
+
+    /** Ichor Conversion's shot along the curve a -> b (control c) */
+    public static void ichor(Player p, Location a, Location b, Location c) {
+        send(a, bytes(47, o -> { o.writeInt(p.getEntityId()); loc(o, a); loc(o, b); loc(o, c); }));
+    }
+
+    public static void ichorMark(org.bukkit.entity.Entity e, int ticks) {
+        send(e.getLocation(), bytes(48, o -> { o.writeInt(e.getEntityId()); o.writeInt(ticks); }));
+    }
+
+    /** Rivers of Resentment: 1 Styx, 2 Phlegethon, 3 Lethe, 4 Cocytus */
+    public static void river(Location c, int which, int ticks) {
+        send(c, bytes(49, o -> { loc(o, c); o.writeByte(which); o.writeInt(ticks); }));
+    }
+
+    public static void riverMark(org.bukkit.entity.Entity e, int which, int ticks) {
+        send(e.getLocation(), bytes(50, o -> { o.writeInt(e.getEntityId()); o.writeByte(which); o.writeInt(ticks); }));
+    }
+
+    public static void onslaught(org.bukkit.entity.Entity target) {
+        send(target.getLocation(), bytes(51, o -> o.writeInt(target.getEntityId())));
+    }
 }

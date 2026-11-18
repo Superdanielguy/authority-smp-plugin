@@ -634,6 +634,7 @@ public final class WrathUlt implements Listener {
         Fx.sound("block.beacon.power_select", 2, 0.75, p);
         Fx.sound("entity.evoker.cast_spell", 2, 0.75, p);
         Location loc = p.getLocation();
+        if (ModNet.visuals()) ModNet.river(loc, which, 68);
         Set<UUID> used = new HashSet<>();
         Sched.repeat(4, 17, i -> {
             // Styx only ever looped over players
@@ -643,6 +644,7 @@ public final class WrathUlt implements Listener {
                 if (!U.alive(en) || !notSpectator(en)) continue;
                 if (en instanceof Item || en instanceof Projectile || en == p || en instanceof ItemDisplay) continue;
                 Fx.sound("entity.warden.attack_impact", 1, 1.3, en);
+                if (ModNet.visuals()) ModNet.riverMark(en, which, which == 1 ? 100 : 200);
                 switch (which) {
                     case 1 -> {
                         Vars.set(D.fxKey(en, "styx"), 10);

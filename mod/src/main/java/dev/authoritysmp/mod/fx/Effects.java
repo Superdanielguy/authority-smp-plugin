@@ -98,12 +98,47 @@ public final class Effects {
 				case 35 -> ACTIVE.add(new Cuts.Field(vec(b), b.getFloat(), b.getInt(), b.getInt()));
 				case 36 -> ACTIVE.add(new Cuts.Sealed(b.getInt(), b.getInt()));
 				case 37 -> { Effect e = Cuts.lifeblood(b.getInt(), b.get() != 0); if (e != null) ACTIVE.add(e); }
+				case 38 -> ACTIVE.add(new WrathFx.Spin(b.getInt(), b.getInt()));
+				case 39 -> ACTIVE.add(new WrathFx.Strike(vec(b), b.getFloat(), b.getFloat(), b.getFloat(), b.get()));
+				case 40 -> ACTIVE.add(new WrathFx.Mirror(b.getInt(), b.getInt(), b.getInt(), b.getInt()));
+				case 41 -> { if (Minecraft.getInstance().level != null) WrathFx.reflect(Minecraft.getInstance().level, b.getInt(), b.getInt()); }
+				case 42 -> { WrathFx.Scale sc = new WrathFx.Scale(b.getInt(), vec(b), b.getFloat(), b.getFloat()); WrathFx.SCALES.add(sc); ACTIVE.add(sc); }
+				case 43 -> { if (Minecraft.getInstance().level != null) WrathFx.scaleFire(Minecraft.getInstance().level, b.getInt(), vec(b)); }
+				case 44 -> WrathFx.scaleClear(b.getInt());
+				case 45 -> ACTIVE.add(new WrathFx.Spite(b.getInt(), b.getInt(), false));
+				case 46 -> ACTIVE.add(new WrathFx.Spite(b.getInt(), b.getInt(), true));
+				case 47 -> ACTIVE.add(new WrathFx.Ichor(b.getInt(), vec(b), vec(b), vec(b)));
+				case 48 -> ACTIVE.add(new WrathFx.IchorMark(b.getInt(), b.getInt()));
+				case 49 -> ACTIVE.add(new WrathFx.River(vec(b), b.get(), b.getInt()));
+				case 50 -> ACTIVE.add(new WrathFx.RiverMark(b.getInt(), b.get(), b.getInt()));
+				case 51 -> { if (Minecraft.getInstance().level != null) WrathFx.onslaught(Minecraft.getInstance().level, b.getInt()); }
 				case 11 -> { Effect e = Fire.jets(b.getInt(), b.getInt()); if (e != null) ACTIVE.add(e); }
 				default -> {}
 			}
 		} catch (RuntimeException ignored) {
 			// a malformed or newer packet: just skip it
 		}
+	}
+
+	/** draws every running effect that has a shader part (called each frame by {@link Shade}) */
+	static void drawShaded(Shade.Batch b, float pt, ClientLevel level) {
+		for (Effect e : ACTIVE) {
+			if (!(e instanceof Shade.Shaded s)) continue;
+			try {
+				s.draw(b, pt, level);
+			} catch (RuntimeException ignored) {}
+		}
+	}
+
+	/** the top of the ground under a point (looks a few blocks down), or the point itself */
+	static Vec3 ground(ClientLevel level, Vec3 at) {
+		BlockPos p = BlockPos.containing(at.x, at.y + 0.5, at.z);
+		for (int i = 0; i < 8; i++) {
+			BlockState st = level.getBlockState(p);
+			if (!st.getCollisionShape(level, p).isEmpty()) return new Vec3(at.x, p.getY() + st.getCollisionShape(level, p).max(net.minecraft.core.Direction.Axis.Y), at.z);
+			p = p.below();
+		}
+		return at;
 	}
 
 	/** start an effect from inside another effect's tick (it runs from the next tick) */
@@ -120,9 +155,11 @@ public final class Effects {
 			SkyFx.clear();
 			Blood.clear();
 			Cuts.clear();
+			WrathFx.clear();
 			return;
 		}
 		if (mc.isPaused()) return;
+		Shade.tick();
 		ACTIVE.addAll(ACTIVE_NEXT);
 		ACTIVE_NEXT.clear();
 		ACTIVE.removeIf(e -> {
@@ -194,9 +231,11 @@ public final class Effects {
 	// ------------------------------------------------------------------ 1: Crimson Ray charge
 
 	/** blood is torn out of the ground and the air and spirals into a glowing orb in front of the caster */
-	static final class Charge implements Effect {
+	static final class Charge implements Effect, Shade.Shaded {
 		final int caster, ticks;
 		float power;
+		/** how charged and how big the orb is this tick (for the shader orb) */
+		float curF, curS;
 		int age, nextBeat;
 		/** hold = the clicking phase: follows pct and ends when the clicks stop */
 		boolean hold, done, ready;
@@ -251,14 +290,10 @@ public final class Effects {
 				f = 0.6f + 0.4f * age / ticks;
 			}
 
-			// the orb: a white-hot heart inside layers of red glow, growing with the charge
+			// the orb itself is a shader (see draw); sparks crackle round it
 			float s = 0.25f + 0.55f * f * (0.6f + power);
-			FxParticle c = p("core", orb);
-			if (c != null) c.color(1f, 0.9f, 0.9f).size(s, s * 0.8f).life(2);
-			FxParticle g = p("glow", orb);
-			if (g != null) g.color(1f, 0.05f, 0.08f).size(s * 2.6f, s * 2.2f).fade(0.75f, 0f).life(3);
-			FxParticle g2 = p("glow", orb);
-			if (g2 != null) g2.color(0.45f, 0f, 0.02f).size(s * 4f, s * 3f).fade(0.35f, 0f).life(4);
+			curF = f;
+			curS = s;
 			for (int i = 0; i < 2; i++) {
 				Vec3 off = new Vec3(r(-1, 1), r(-1, 1), r(-1, 1)).normalize().scale(s * 1.8);
 				FxParticle sp = p("spark", orb.add(off), off.scale(-0.18));
@@ -297,12 +332,28 @@ public final class Effects {
 			age++;
 			return true;
 		}
+
+		@Override
+		public void draw(Shade.Batch b, float pt, ClientLevel level) {
+			Entity e = level.getEntity(caster);
+			if (e == null || done || curS <= 0) return;
+			Vec3 look = e.getViewVector(pt);
+			Vec3 orb = e.getEyePosition(pt).add(look.scale(1.1)).add(0, -0.25, 0);
+			double t = age + pt;
+			// a swirling sphere of blood in a halo of red light, a starburst once it's full
+			b.billboard(Shade.Kind.GLOW, orb, curS * 7, 0, 0, Shade.argb(Shade.BLOOD, 0.55 + 0.35 * curF));
+			b.billboard(Shade.Kind.ORB, orb, curS * 2.6, t * 0.03, caster % 700, Shade.argb(Shade.BLOOD, 0.55 + 0.45 * curF));
+			if (curF > 0.95f || ready) b.billboard(Shade.Kind.GLOW, orb, curS * 10, t * 0.02, 1, Shade.argb(0xFF4040, 0.7 + 0.3 * Math.sin(t * 0.4)));
+			// a circle of runes under them, drawing in as it charges
+			Vec3 feet = e.getPosition(pt).add(0, 0.05, 0);
+			b.flat(Shade.Kind.SIGIL, feet, 1.2 + 2.6 * (1 - curF), t * 0.01, 0, Shade.argb(Shade.BLOOD, 0.35 + 0.6 * curF));
+		}
 	}
 
 	// ------------------------------------------------------------------ 2: Crimson Ray beam
 
 	/** a solid beam: a white-hot core inside red light, blood spiralling round it, embers and smoke left behind */
-	static final class Beam implements Effect {
+	static final class Beam implements Effect, Shade.Shaded {
 		final Vec3 start, end, dir;
 		final double len;
 		final int ticks;
@@ -333,16 +384,10 @@ public final class Effects {
 			float fade = Math.min(1f, (ticks - age) / 8f);
 			float w = (0.6f + 0.9f * power) * fade;
 			Vec3 side = side(dir), up = dir.cross(side).normalize();
+			curW = w;
+			curReach = reach;
 			for (double t = 0; t <= reach; t += 0.32) {
 				Vec3 at = start.add(dir.scale(t));
-				FxParticle core = p("core", at);
-				if (core != null) core.color(1f, 0.93f, 0.9f).size(w * 0.5f, w * 0.35f).life(2);
-				FxParticle red = p("glow", at);
-				if (red != null) red.color(1f, 0.04f, 0.05f).size(w * 1.5f, w * 1.2f).fade(0.6f, 0f).life(2);
-				if (((int) (t / 0.32)) % 2 == 0) {
-					FxParticle dark = p("glow", at);
-					if (dark != null) dark.color(0.4f, 0f, 0.02f).size(w * 2.6f, w * 2.2f).fade(0.25f, 0f).life(3);
-				}
 				// three strands of blood twisting round the core
 				for (int k = 0; k < 3; k++) {
 					double a = Math.toRadians(age * 38 + t * 32 + k * 120);
@@ -364,6 +409,23 @@ public final class Effects {
 			if (age % 4 == 0) ring(start.add(dir.scale(0.6)), 0.4, 14, 0.4f * w, 1f, 0.15f, 0.15f, 4, 0.25);
 			age++;
 			return true;
+		}
+
+		float curW;
+		double curReach;
+
+		@Override
+		public void draw(Shade.Batch b, float pt, ClientLevel level) {
+			if (curReach <= 0) return;
+			double reach = Math.min(len, curReach + pt * 10);
+			Vec3 end = start.add(dir.scale(reach));
+			int lp = (int) Math.min(4000, reach * 10);
+			// a wide bloom, the beam itself and a thin white-hot core, all flowing
+			b.beam(Shade.Kind.BEAM, start, end, curW * 4.2, lp, Shade.argb(0xB00010, 0.35));
+			b.beam(Shade.Kind.BEAM, start, end, curW * 1.7, lp, Shade.argb(Shade.BLOOD, 1));
+			b.beam(Shade.Kind.BEAM, start, end, curW * 0.6, lp, Shade.argb(0xFF8070, 0.9));
+			b.billboard(Shade.Kind.GLOW, start, curW * 5, 0, 1, Shade.argb(Shade.BLOOD, 0.9));
+			if (hit) b.billboard(Shade.Kind.GLOW, this.end, curW * 6, (age + pt) * 0.05, 1, Shade.argb(Shade.BLOOD, 0.8));
 		}
 
 		/** the moment it fires: a blinding flash at the hand, recoil, red edges for everyone near */
@@ -408,6 +470,12 @@ public final class Effects {
 				}
 				shakeNear(at, 1.2f + 1.6f * power, 30);
 				sound(level, at, SoundEvents.DRAGON_FIREBALL_EXPLODE, 0.6f + 0.4f * power, 0.6f);
+				// shader: a blinding flash, a shockwave over the ground and a pool of blood left behind
+				Vec3 gr = ground(level, at);
+				Shade.flash(at, 5 + 5 * power, Shade.BLOOD, 10);
+				Shade.shock(gr, 4 + 6 * power, 14, Shade.BLOOD, 70);
+				Shade.shock(gr, 2.5 + 4 * power, 20, 0xFF6050, 30);
+				Shade.pool(gr, 1.6 + 1.6 * power, 160);
 			}
 			// the shockwave ripples out over 10 ticks
 			if (age < 10) {
@@ -423,7 +491,7 @@ public final class Effects {
 	// ------------------------------------------------------------------ 4: blood clot
 
 	/** a clot of blood flies along a curve, dripping, then bursts in a spray of blood and spikes */
-	static final class Clot implements Effect {
+	static final class Clot implements Effect, Shade.Shaded {
 		final Vec3 a, b, c;
 		final int ticks;
 		int age;
@@ -452,10 +520,6 @@ public final class Effects {
 					FxParticle t = p("glow", q);
 					if (t != null) t.color(0.55f, 0f, 0.03f).size(0.55f, 0.1f).fade(0.6f, 0f).life(8);
 				}
-				FxParticle core = p("core", pos);
-				if (core != null) core.color(1f, 0.2f, 0.2f).size(0.45f, 0.35f).life(2);
-				FxParticle g = p("glow", pos);
-				if (g != null) g.color(0.9f, 0f, 0.05f).size(1.1f, 0.8f).fade(0.7f, 0f).life(3);
 				for (int k = 0; k < 3; k++) {
 					double ang = Math.toRadians(age * 50 + k * 120);
 					Vec3 o = side(vel.lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : vel.normalize()).scale(Math.cos(ang) * 0.35).add(0, Math.sin(ang) * 0.35, 0);
@@ -471,6 +535,18 @@ public final class Effects {
 			}
 			burst(level, b);
 			return false;
+		}
+
+		@Override
+		public void draw(Shade.Batch bt, float pt, ClientLevel level) {
+			if (age >= ticks) return;
+			Vec3 pos = at(Math.min(1, (age + pt) / ticks));
+			double t = age + pt;
+			bt.billboard(Shade.Kind.GLOW, pos, 2.6, 0, 0, Shade.argb(Shade.BLOOD, 0.75));
+			bt.billboard(Shade.Kind.ORB, pos, 0.95, t * 0.08, (int) (a.x * 7 + a.z * 3) & 511, Shade.argb(Shade.BLOOD, 0.9));
+			// a short smear of light behind it
+			Vec3 back = at(Math.max(0, (age + pt - 2.5) / ticks));
+			bt.beam(Shade.Kind.BEAM, back, pos, 0.5, (int) (back.distanceTo(pos) * 10), Shade.argb(Shade.BLOOD, 0.8));
 		}
 
 		void burst(ClientLevel level, Vec3 at) {
@@ -504,6 +580,14 @@ public final class Effects {
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.player != null && mc.player.position().distanceTo(at) < 6) ScreenFx.flash(0.35f);
 			sound(level, at, SoundEvents.WARDEN_ATTACK_IMPACT, 0.9f, 0.7f);
+			// shader: a shell of light bursting outwards, a flash, and blood on the ground
+			Shade.bill(Shade.Kind.RING, at, 10, Shade.BLOOD).size(0.6, 6.5).alpha(1, 0).param(90).start();
+			Shade.flash(at, 4.5, Shade.BLOOD, 8);
+			Vec3 gr = ground(level, at);
+			if (gr.distanceTo(at) < 4) {
+				Shade.shock(gr, 4.5, 12, Shade.BLOOD, 60);
+				Shade.pool(gr, 1.8, 140);
+			}
 		}
 	}
 }

@@ -1,0 +1,471 @@
+package dev.authoritysmp.mod.fx;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static dev.authoritysmp.mod.fx.Blood.crimson;
+import static dev.authoritysmp.mod.fx.Blood.isLocal;
+import static dev.authoritysmp.mod.fx.Effects.*;
+
+/**
+ * Shader effects for the rest of Wrath's techniques: Slashing Rebound's spinning blade, the red strikes of Offensive
+ * Engagement / Onslaught, Mirror of Misery, Crimson Scale, Lethal Spite, Ichor Conversion and Rivers of Resentment.
+ */
+final class WrathFx {
+	private WrathFx() {}
+
+	static final List<Scale> SCALES = new ArrayList<>();
+
+	static void clear() { SCALES.clear(); }
+
+	/** a direction from a yaw and pitch in degrees (Minecraft's convention) */
+	static Vec3 dir(float yaw, float pitch) {
+		double y = Math.toRadians(yaw), p = Math.toRadians(pitch);
+		return new Vec3(-Math.sin(y) * Math.cos(p), -Math.sin(p), Math.cos(y) * Math.cos(p));
+	}
+
+	// ------------------------------------------------------------------ 38: Slashing Rebound's spinning sword
+
+	static final class Spin implements Effects.Effect, Shade.Shaded {
+		final int display, ticks;
+		int age;
+		Vec3 last;
+
+		Spin(int display, int ticks) {
+			this.display = display;
+			this.ticks = Math.max(1, ticks);
+		}
+
+		@Override
+		public boolean tick(ClientLevel level) {
+			Entity d = level.getEntity(display);
+			if (d == null || age >= ticks) return false;
+			Vec3 at = d.position();
+			if (age % 2 == 0) bloodSplash(level, at, 2, 0.15);
+			last = at;
+			age++;
+			return true;
+		}
+
+		@Override
+		public void draw(Shade.Batch b, float pt, ClientLevel level) {
+			Entity d = level.getEntity(display);
+			if (d == null) return;
+			Vec3 c = d.getPosition(pt);
+			double t = age + pt, spin = Math.toRadians(t * 35);
+			// a disc of blood-light cut by the whirling blade: two blades of light chasing each other round
+			Vec3 ex = new Vec3(1, 0, 0), ey = new Vec3(0, 0, 1);
+			for (int k = 0; k < 2; k++) {
+				double a0 = spin + k * Math.PI;
+				b.arc(Shade.Kind.SLASH, c, ex, ey, 0.45, 1.45, a0, a0 + Math.toRadians(150), 14, 120, Shade.argb(Shade.BLOOD, 1));
+			}
+			b.flat(Shade.Kind.RING, c, 1.5, -spin, 50, Shade.argb(Shade.BLOOD, 0.55));
+			b.billboard(Shade.Kind.GLOW, c, 2.4, 0, 0, Shade.argb(Shade.BLOOD, 0.5));
+		}
+	}
+
+	// ------------------------------------------------------------------ 39: a red strike (the punches and swings)
+
+	static final class Strike implements Effects.Effect, Shade.Shaded {
+		final Vec3 at, ex, ey;
+		final double size, start;
+		final boolean facing;
+		final int seed;
+		int age;
+
+		Strike(Vec3 at, float size, float yaw, float pitch, int mode) {
+			this.at = at;
+			this.size = Math.max(0.3, size);
+			this.facing = mode == 0;
+			Vec3 f = dir(yaw, pitch);
+			Vec3 right = Effects.side(f);
+			this.ex = right;
+			this.ey = f.cross(right).normalize();
+			this.start = r(0, Math.PI * 2);
+			this.seed = (int) r(0, 900);
+		}
+
+		@Override
+		public boolean tick(ClientLevel level) {
+			if (age == 0) {
+				bloodSplash(level, at, 6, 0.25);
+				Shade.bill(Shade.Kind.GLOW, at, 5, Shade.BLOOD).size(size * 1.4, size * 0.6).alpha(0.8f, 0).start();
+			}
+			return ++age < 9;
+		}
+
+		@Override
+		public void draw(Shade.Batch b, float pt, ClientLevel level) {
+			double t = age + pt;
+			double sweep = Math.min(1, t / 2.0);
+			int burn = (int) Math.min(999, Math.max(0, (t - 2) / 7) * 1000);
+			Vec3 x = ex, y = ey;
+			if (facing) {
+				x = b.right;
+				y = b.up;
+			}
+			double a0 = start, a1 = start + Math.toRadians(210) * sweep;
+			b.arc(Shade.Kind.SLASH, at, x, y, size * 0.32, size * 0.55, a0, a1, 16, burn, Shade.argb(Shade.BLOOD, 1));
+			b.arc(Shade.Kind.SLASH, at, x, y, size * 0.2, size * 0.36, a0 + 0.5, a1 + 0.3, 12, Math.min(999, burn + 200), Shade.argb(0xFF5A40, 0.8));
+		}
+	}
+
+	// ------------------------------------------------------------------ 40: Mirror of Misery (follows its two orbs)
+
+	static final class Mirror implements Effects.Effect, Shade.Shaded {
+		final int owner, o1, o2, ticks;
+		int age;
+
+		Mirror(int owner, int o1, int o2, int ticks) {
+			this.owner = owner;
+			this.o1 = o1;
+			this.o2 = o2;
+			this.ticks = Math.max(1, ticks);
+		}
+
+		@Override
+		public boolean tick(ClientLevel level) {
+			if (age >= ticks || level.getEntity(owner) == null) return false;
+			if (age % 3 == 0) for (int id : new int[]{o1, o2}) {
+				Entity o = level.getEntity(id);
+				if (o == null) continue;
+				FxParticle q = crimson("glow", o.position(), Vec3.ZERO, 0.6f);
+				if (q != null) q.size(0.35f, 0f).fade(0.7f, 0f).life(10);
+			}
+			age++;
+			return true;
+		}
+
+		@Override
+		public void draw(Shade.Batch b, float pt, ClientLevel level) {
+			Entity p = level.getEntity(owner);
+			if (p == null) return;
+			double t = age + pt;
+			float fade = (float) Math.min(1, Math.min(t / 6, (ticks - t) / 10));
+			for (int id : new int[]{o1, o2}) {
+				Entity o = level.getEntity(id);
+				if (o == null) continue;
+				Vec3 c = o.getPosition(pt);
+				b.billboard(Shade.Kind.GLOW, c, 1.4, 0, 0, Shade.argb(Shade.BLOOD, 0.7 * fade));
+				b.billboard(Shade.Kind.ORB, c, 0.55, t * 0.06, id % 500, Shade.argb(Shade.BLOOD, fade));
+			}
+			// a mirror of runes turning at their feet while it lasts
+			b.flat(Shade.Kind.SIGIL, Shade.pos(p, pt).add(0, 0.05, 0), 1.6, -t * 0.02, 1, Shade.argb(Shade.BLOOD, 0.45 * fade));
+		}
+	}
+
+	/** 41: pain thrown back at the attacker */
+	static void reflect(ClientLevel level, int victim, int attacker) {
+		Entity v = level.getEntity(victim), a = level.getEntity(attacker);
+		if (v == null || a == null) return;
+		Vec3 from = Blood.chest(v), to = Blood.chest(a);
+		Shade.beam(Shade.Kind.BEAM, from, to, 8, Shade.BLOOD).size(0.45, 0.1).alpha(1, 0).param((int) Math.min(4000, from.distanceTo(to) * 10)).start();
+		Shade.flash(to, 2.8, Shade.BLOOD, 7);
+		Shade.bill(Shade.Kind.RING, to, 8, Shade.BLOOD).size(0.3, 2.2).alpha(1, 0).param(120).start();
+		bloodSplash(level, to, 14, 0.3);
+		if (isLocal(a)) {
+			ScreenFx.flash(0.4f);
+			ScreenFx.addShake(0.8f);
+		}
+	}
+
+	// ------------------------------------------------------------------ 42-44: Crimson Scale
+
+	static final class Scale implements Effects.Effect, Shade.Shaded {
+		final int owner;
+		final Vec3 at, f;
+		int age;
+		boolean done;
+
+		Scale(int owner, Vec3 at, float yaw, float pitch) {
+			this.owner = owner;
+			this.at = at;
+			this.f = dir(yaw, pitch);
+		}
+
+		@Override
+		public boolean tick(ClientLevel level) {
+			if (age == 0) {
+				Shade.flash(at, 1.8, Shade.BLOOD, 6);
+				bloodSplash(level, at, 8, 0.2);
+			}
+			if (done || ++age > 420) {
+				SCALES.remove(this);
+				return false;
+			}
+			return true;
+		}
+
+		@Override
+		public void draw(Shade.Batch b, float pt, ClientLevel level) {
+			double t = age + pt;
+			// a hovering shard of blood pointing the way it will fire, in a slowly turning halo
+			Vec3 tip = at.add(f.scale(0.55)), tail = at.add(f.scale(-0.2));
+			b.beam(Shade.Kind.SLASH, tail, tip, 0.32 + 0.04 * Math.sin(t * 0.3), 80, Shade.argb(Shade.BLOOD, 1));
+			b.billboard(Shade.Kind.GLOW, at, 0.9, 0, 0, Shade.argb(Shade.BLOOD, 0.6));
+			b.billboard(Shade.Kind.SIGIL, at, 0.7, t * 0.04, 2, Shade.argb(Shade.BLOOD, 0.45));
+		}
+
+		/** fires: a streak of blood-light along its line, stopping at the first solid block */
+		void fire(ClientLevel level) {
+			done = true;
+			Vec3 end = at;
+			for (int j = 1; j <= 14; j++) {
+				Vec3 p = at.add(f.scale(j / 2.0));
+				BlockPos bp = BlockPos.containing(p);
+				if (!level.getBlockState(bp).getCollisionShape(level, bp).isEmpty()) break;
+				end = p;
+			}
+			Shade.beam(Shade.Kind.BEAM, at, end, 9, Shade.BLOOD).size(0.55, 0.1).alpha(1, 0).param((int) (at.distanceTo(end) * 10)).start();
+			Shade.flash(at, 2.2, Shade.BLOOD, 6);
+			Shade.bill(Shade.Kind.RING, end, 8, Shade.BLOOD).size(0.3, 1.8).alpha(1, 0).param(120).start();
+		}
+
+		void pop() {
+			done = true;
+			Shade.flash(at, 2.5, Shade.BLOOD, 8);
+			Shade.bill(Shade.Kind.RING, at, 8, Shade.BLOOD).size(0.3, 2).alpha(1, 0).param(120).start();
+		}
+	}
+
+	static void scaleFire(ClientLevel level, int owner, Vec3 at) {
+		Scale best = null;
+		double bd = 0.5;
+		for (Scale s : SCALES) {
+			if (s.owner != owner || s.done) continue;
+			double d = s.at.distanceTo(at);
+			if (d < bd) { bd = d; best = s; }
+		}
+		if (best != null) best.fire(level);
+	}
+
+	static void scaleClear(int owner) {
+		for (Scale s : SCALES) if (s.owner == owner && !s.done) s.pop();
+	}
+
+	// ------------------------------------------------------------------ 45 / 46: Lethal Spite
+
+	static final class Spite implements Effects.Effect, Shade.Shaded {
+		final int id, ticks;
+		final boolean mark;
+		int age;
+
+		Spite(int id, int ticks, boolean mark) {
+			this.id = id;
+			this.ticks = Math.max(1, ticks);
+			this.mark = mark;
+		}
+
+		@Override
+		public boolean tick(ClientLevel level) {
+			Entity e = level.getEntity(id);
+			if (e == null || age >= ticks) return false;
+			if (age == 0 && mark) {
+				Shade.flash(Blood.chest(e), 2.5, 0x8A0010, 8);
+				if (isLocal(e)) {
+					ScreenFx.flash(0.6f, 0x300006);
+					ScreenFx.addShake(1f);
+				}
+			}
+			if (mark && isLocal(e)) ScreenFx.holdVignette(0.3f * (1 - (float) age / ticks), 0x300006);
+			age++;
+			return true;
+		}
+
+		@Override
+		public void draw(Shade.Batch b, float pt, ClientLevel level) {
+			Entity e = level.getEntity(id);
+			if (e == null) return;
+			double t = age + pt;
+			float fade = (float) Math.min(1, Math.min(t / 5, (ticks - t) / 10));
+			Vec3 base = Shade.pos(e, pt);
+			if (mark) {
+				// marked: a dark haze clings to them under a seal
+				b.cylinder(Shade.Kind.AURA, base, 0.55, e.getBbHeight() * 1.1, 14, id % 300, Shade.argb(0x8A0010, 0.45 * fade));
+				if (!isLocal(e)) b.billboard(Shade.Kind.SIGIL, base.add(0, e.getBbHeight() + 0.5, 0), 0.9, 0, 2, Shade.argb(0x8A0010, 0.9 * fade));
+				return;
+			}
+			// armed: three drops of blood circling, waiting for someone to hit them
+			Vec3 c = base.add(0, 1.2, 0);
+			for (int k = 0; k < 3; k++) {
+				double a = Math.toRadians(t * 10 + k * 120);
+				Vec3 at = c.add(Math.cos(a), Math.sin(t * 0.1 + k) * 0.15, Math.sin(a));
+				b.billboard(Shade.Kind.GLOW, at, 0.9, 0, 0, Shade.argb(Shade.BLOOD, 0.6 * fade));
+				b.billboard(Shade.Kind.ORB, at, 0.32, t * 0.08, k * 97, Shade.argb(Shade.BLOOD, fade));
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------ 47 / 48: Ichor Conversion
+
+	static final int GOLD = 0xFFC21E;
+
+	static final class Ichor implements Effects.Effect, Shade.Shaded {
+		final int owner;
+		final Vec3 a, b, c;
+		final int ticks = 7;
+		int age;
+		boolean done;
+
+		Ichor(int owner, Vec3 a, Vec3 b, Vec3 c) {
+			this.owner = owner;
+			this.a = a;
+			this.b = b;
+			this.c = c;
+		}
+
+		Vec3 at(double t) {
+			double u = 1 - t;
+			return a.scale(u * u).add(c.scale(2 * u * t)).add(b.scale(t * t));
+		}
+
+		@Override
+		public boolean tick(ClientLevel level) {
+			if (done || age >= ticks) return false;
+			Vec3 p = at((double) age / ticks);
+			FxParticle d = p("drop", p, new Vec3(0, -0.02, 0));
+			if (d != null) d.color(1f, 0.75f, 0.1f).size(0.1f, 0.05f).life(25).gravity(0.7f).physics(true).unlit();
+			age++;
+			return true;
+		}
+
+		@Override
+		public void draw(Shade.Batch bt, float pt, ClientLevel level) {
+			if (done) return;
+			double t = Math.min(1, (age + pt) / ticks);
+			Vec3 p = at(t), back = at(Math.max(0, t - 0.25));
+			bt.beam(Shade.Kind.BEAM, back, p, 0.3, (int) (back.distanceTo(p) * 10), Shade.argb(GOLD, 0.9));
+			bt.billboard(Shade.Kind.GLOW, p, 1.4, 0, 0, Shade.argb(GOLD, 0.8));
+			bt.billboard(Shade.Kind.ORB, p, 0.4, (age + pt) * 0.1, 33, Shade.argb(GOLD, 1));
+		}
+	}
+
+	static final class IchorMark implements Effects.Effect, Shade.Shaded {
+		final int id, ticks;
+		int age;
+
+		IchorMark(int id, int ticks) {
+			this.id = id;
+			this.ticks = Math.max(1, ticks);
+		}
+
+		@Override
+		public boolean tick(ClientLevel level) {
+			Entity e = level.getEntity(id);
+			if (e == null || age >= ticks) return false;
+			if (age == 0) {
+				Shade.flash(Blood.chest(e), 2.4, GOLD, 8);
+				Shade.bill(Shade.Kind.RING, Blood.chest(e), 8, GOLD).size(0.3, 2.2).alpha(1, 0).param(110).start();
+			}
+			age++;
+			return true;
+		}
+
+		@Override
+		public void draw(Shade.Batch b, float pt, ClientLevel level) {
+			Entity e = level.getEntity(id);
+			if (e == null) return;
+			double t = age + pt;
+			float fade = (float) Math.min(1, (ticks - t) / 12);
+			// golden ichor running down them: their armour softening
+			b.cylinder(Shade.Kind.AURA, Shade.pos(e, pt), 0.55, e.getBbHeight(), 14, 11, Shade.argb(GOLD, 0.35 * fade));
+		}
+	}
+
+	// ------------------------------------------------------------------ 49 / 50: Rivers of Resentment
+
+	/** Styx, Phlegethon, Lethe, Cocytus */
+	static int riverColour(int which) {
+		return switch (which) {
+			case 1 -> 0xC8961E;
+			case 2 -> 0xFF5A10;
+			case 3 -> 0xD8F0DA;
+			case 4 -> 0x8A30D0;
+			default -> Shade.BLOOD;
+		};
+	}
+
+	static final class River implements Effects.Effect, Shade.Shaded {
+		final Vec3 c;
+		final int which, ticks, rgb;
+		int age;
+
+		River(Vec3 c, int which, int ticks) {
+			this.c = c;
+			this.which = which;
+			this.ticks = Math.max(1, ticks);
+			this.rgb = riverColour(which);
+		}
+
+		@Override
+		public boolean tick(ClientLevel level) {
+			if (age >= ticks) return false;
+			if (age % 17 == 0) {
+				// each surge: a wave rolls out over the ground
+				Shade.shock(c, 7, 16, rgb, 60);
+				shakeNear(c, 0.8f, 12);
+				Minecraft mc = Minecraft.getInstance();
+				if (mc.player != null && mc.player.position().distanceTo(c) < 7) ScreenFx.flash(0.3f, rgb);
+			}
+			age++;
+			return true;
+		}
+
+		@Override
+		public void draw(Shade.Batch b, float pt, ClientLevel level) {
+			double t = age + pt;
+			float fade = (float) Math.min(1, Math.min(t / 6, (ticks - t) / 12));
+			Vec3 g = c.add(0, 0.06, 0);
+			// the river's circle: runes, a turning inner ring and a wall of its colour along the edge
+			b.flat(Shade.Kind.SIGIL, g, 6.2, t * 0.01, 0, Shade.argb(rgb, 0.8 * fade));
+			b.flat(Shade.Kind.SIGIL, g, 3.4, -t * 0.02, 1, Shade.argb(rgb, 0.55 * fade));
+			b.cylinder(Shade.Kind.AURA, c, 6, 2.4, 48, which * 31, Shade.argb(rgb, 0.5 * fade));
+		}
+	}
+
+	static final class RiverMark implements Effects.Effect, Shade.Shaded {
+		final int id, ticks, rgb;
+		int age;
+
+		RiverMark(int id, int which, int ticks) {
+			this.id = id;
+			this.ticks = Math.max(1, ticks);
+			this.rgb = riverColour(which);
+		}
+
+		@Override
+		public boolean tick(ClientLevel level) {
+			Entity e = level.getEntity(id);
+			if (e == null || age >= ticks) return false;
+			if (age == 0) Shade.flash(Blood.chest(e), 2.2, rgb, 8);
+			age++;
+			return true;
+		}
+
+		@Override
+		public void draw(Shade.Batch b, float pt, ClientLevel level) {
+			Entity e = level.getEntity(id);
+			if (e == null || isLocal(e)) return;
+			double t = age + pt;
+			float fade = (float) Math.min(1, Math.min(t / 5, (ticks - t) / 15));
+			b.billboard(Shade.Kind.SIGIL, Shade.pos(e, pt).add(0, e.getBbHeight() + 0.5, 0), 0.85, 0, 2, Shade.argb(rgb, 0.85 * fade));
+		}
+	}
+
+	/** 51: Onslaught lands: a crack of red light on the target */
+	static void onslaught(ClientLevel level, int target) {
+		Entity e = level.getEntity(target);
+		if (e == null) return;
+		Vec3 c = Blood.chest(e);
+		Shade.flash(c, 3.2, Shade.BLOOD, 8);
+		Shade.bill(Shade.Kind.RING, c, 9, Shade.BLOOD).size(0.4, 3).alpha(1, 0).param(90).start();
+		bloodSplash(level, c, 16, 0.35);
+		shakeNear(c, 0.6f, 8);
+	}
+}

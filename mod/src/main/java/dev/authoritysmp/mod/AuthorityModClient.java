@@ -18,6 +18,7 @@ public final class AuthorityModClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		dev.authoritysmp.mod.tree.SkillScreen.warm();
+		dev.authoritysmp.mod.fx.Shade.init();
 		// particle textures: keep each sprite set so the effects can build particles directly
 		for (String name : Sprites.NAMES) {
 			SimpleParticleType type = Sprites.TYPES.get(name);

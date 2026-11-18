@@ -1,4 +1,1 @@
-net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents$CollectSubmits
-com.mojang.blaze3d.platform.CompareOp
-net.minecraft.client.renderer.GameRenderer
-net.minecraft.client.renderer.state.level.LevelRenderState
+net.minecraft.client.Minecraft

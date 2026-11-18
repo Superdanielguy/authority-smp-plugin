@@ -38,9 +38,19 @@ final class Blood {
 
 	// ------------------------------------------------------------------ 21: Sanguine Siphoning cast
 
-	static final class Sanguine implements Effects.Effect {
+	static final class Sanguine implements Effects.Effect, Shade.Shaded {
 		final int id, ticks;
 		int age;
+
+		@Override
+		public void draw(Shade.Batch b, float pt, ClientLevel level) {
+			Entity e = level.getEntity(id);
+			if (e == null) return;
+			double f = Math.min(1, (age + pt) / ticks), t = age + pt;
+			// a faint circle opening under them and a soft red heart while it drinks
+			b.flat(Shade.Kind.SIGIL, Shade.pos(e, pt).add(0, 0.05, 0), 0.6 + 2.6 * Math.sqrt(f), t * 0.02, 1, Shade.argb(Shade.BLOOD, 0.45 * (1 - f * f)));
+			b.billboard(Shade.Kind.GLOW, Shade.chest(e, pt), 1.6, 0, 0, Shade.argb(Shade.BLOOD, 0.35 * (1 - f)));
+		}
 
 		Sanguine(int id, int ticks) {
 			this.id = id;
@@ -66,7 +76,7 @@ final class Blood {
 
 	// ------------------------------------------------------------------ 22: a blood stream from a victim into the caster
 
-	static final class Drain implements Effects.Effect {
+	static final class Drain implements Effects.Effect, Shade.Shaded {
 		final int from, to, ticks;
 		final List<double[]> beads = new ArrayList<>();
 		final double side;
@@ -77,6 +87,23 @@ final class Blood {
 			this.to = to;
 			this.ticks = Math.max(1, ticks);
 			this.side = r(-1, 1);
+		}
+
+		@Override
+		public void draw(Shade.Batch b, float pt, ClientLevel level) {
+			Entity ea = level.getEntity(from), eb = level.getEntity(to);
+			if (ea == null || eb == null) return;
+			double fade = age < ticks ? Math.min(1, (age + pt) / 4) : Math.max(0, 1 - (age - ticks + pt) / 8);
+			if (fade <= 0) return;
+			Vec3 pa = Shade.chest(ea, pt), pb = Shade.chest(eb, pt);
+			// a stream of blood light along the curve, drawn as short flowing pieces
+			Vec3 last = pa;
+			for (int i = 1; i <= 14; i++) {
+				Vec3 now = at(pa, pb, i / 14.0);
+				b.beam(Shade.Kind.BEAM, last, now, 0.22, (int) (last.distanceTo(now) * 10), Shade.argb(Shade.BLOOD, 0.8 * fade));
+				last = now;
+			}
+			b.billboard(Shade.Kind.GLOW, pb, 1.1, 0, 0, Shade.argb(Shade.BLOOD, 0.45 * fade));
 		}
 
 		Vec3 at(Vec3 a, Vec3 b, double t) {
@@ -152,9 +179,24 @@ final class Blood {
 		return s;
 	}
 
-	static final class Scarlet implements Effects.Effect {
+	static final class Scarlet implements Effects.Effect, Shade.Shaded {
 		final int id;
 		int age, idle;
+
+		@Override
+		public void draw(Shade.Batch b, float pt, ClientLevel level) {
+			Entity e = level.getEntity(id);
+			if (e == null || done) return;
+			double t = age + pt;
+			// a faint red haze rising round them (the glinting eye is drawn for everyone but yourself)
+			b.cylinder(Shade.Kind.AURA, Shade.pos(e, pt), 0.5, e.getBbHeight() * 1.05, 12, id % 300, Shade.argb(Shade.BLOOD, 0.22 + 0.06 * Math.sin(t * 0.2)));
+			if (!isLocal(e)) {
+				Vec3 look = e.getViewVector(pt);
+				Vec3 eye = e.getEyePosition(pt).add(look.scale(0.28)).add(Effects.side(look).scale(0.11));
+				b.billboard(Shade.Kind.GLOW, eye, 0.3, 0, 0, Shade.argb(0xFF3020, 0.95));
+				b.billboard(Shade.Kind.GLOW, eye, 0.7, t * 0.03, 1, Shade.argb(0xFF3020, 0.55));
+			}
+		}
 		boolean ending, done;
 		Vec3 last;
 
@@ -233,6 +275,10 @@ final class Blood {
 				FxParticle q = crimson("glow", at, Vec3.ZERO, 0.9f);
 				if (q != null) q.size(0.35f, 0f).fade(0.9f, 0f).life(8);
 			}
+			// shader: the streak lingers and burns out, a flash where they land
+			Shade.beam(Shade.Kind.BEAM, a, b, 10, Shade.BLOOD).size(0.6, 0.15).alpha(1, 0).param((int) Math.min(4000, len * 10)).start();
+			Shade.flash(b, 2.6, Shade.BLOOD, 7);
+			Shade.bill(Shade.Kind.GLOW, a, 12, Shade.BLOOD).size(1.6, 0.4).alpha(0.7f, 0).start();
 			// arrival burst
 			bloodSplash(level, b, 16, 0.35);
 			ring(b.add(0, -0.9, 0), 0.3, 24, 0.3f, 1f, 0.05f, 0.08f, 8, 0.35);
@@ -265,17 +311,32 @@ final class Blood {
 			if (f != null) f.size(1.2f + 1.5f * power, 0.2f).fade(0.8f, 0f).life(5);
 			ring(at, 0.25, 18, 0.28f, 1f, 0.05f, 0.08f, 7, 0.25 + 0.2 * power);
 			shakeNear(at, 0.3f + 0.5f * power, 6);
+			Shade.bill(Shade.Kind.RING, at, 8, Shade.BLOOD).size(0.3, 1.6 + 2 * power).alpha(1, 0).param(110).start();
+			Shade.bill(Shade.Kind.GLOW, at, 6, Shade.BLOOD).size(1.5 + 1.5 * power, 0.5).alpha(0.9f, 0).start();
 			return false;
 		}
 	}
 
 	// ------------------------------------------------------------------ 27: Bloodflow Reversal
 
-	static final class Bloodflow implements Effects.Effect {
+	static final class Bloodflow implements Effects.Effect, Shade.Shaded {
 		final Vec3 c;
 		final float radius;
 		final int expand, hold;
 		int age;
+
+		@Override
+		public void draw(Shade.Batch b, float pt, ClientLevel level) {
+			double t = age + pt;
+			double rr = age < expand ? radius * Math.min(1, t / expand) : radius;
+			float hold1 = age < expand ? 0 : (float) Math.min(1, (t - expand) / 6);
+			float end = age >= expand + hold - 8 ? (float) Math.max(0, (expand + hold - t) / 8) : 1;
+			Vec3 g = c.add(0, 0.06, 0);
+			// a great circle of runes spreading over the ground, then a wall of blood light rising off its edge
+			b.flat(Shade.Kind.SIGIL, g, rr * 1.05, t * 0.01, 0, Shade.argb(Shade.BLOOD, (0.45 + 0.45 * hold1) * end));
+			b.flat(Shade.Kind.SIGIL, g, rr * 0.6, -t * 0.015, 1, Shade.argb(Shade.DARK_BLOOD, (0.3 + 0.4 * hold1) * end));
+			if (hold1 > 0) b.cylinder(Shade.Kind.AURA, c, radius, 2.6, 40, 77, Shade.argb(Shade.BLOOD, 0.6 * hold1 * end));
+		}
 
 		Bloodflow(Vec3 c, float radius, int expand, int hold) {
 			this.c = c;
@@ -291,6 +352,8 @@ final class Blood {
 				if (f != null) f.color(1f, 0.3f, 0.3f).size(3.5f, 0.3f).fade(0.9f, 0f).life(6);
 				bloodSplash(level, c.add(0, 0.3, 0), 40, 0.5);
 				debris(level, c.add(0, 0.2, 0), 14);
+				Shade.flash(c.add(0, 1, 0), 6, Shade.BLOOD, 10);
+				Shade.pool(c, Math.min(radius, 3.5), 200);
 				shakeNear(c, 1f, 16);
 				Minecraft mc = Minecraft.getInstance();
 				if (mc.player != null && mc.player.position().distanceTo(c) < 3) ScreenFx.flash(0.5f);
@@ -317,6 +380,7 @@ final class Blood {
 				if (k == 0) {
 					// the reversal: the ring snaps shut and the blood starts falling upwards
 					ring(c.add(0, 0.2, 0), radius, 80, 0.55f, 1f, 0.1f, 0.12f, 10, -0.05);
+					Shade.shock(c, radius * 1.1, 12, Shade.BLOOD, 50);
 					FxParticle f = crimson("glow", c.add(0, 1, 0), Vec3.ZERO, 1f);
 					if (f != null) f.size(radius * 2.2f, 2f).fade(0.35f, 0f).life(10);
 					shakeNear(c, 1.4f, 16);
@@ -352,6 +416,7 @@ final class Blood {
 				}
 			} else {
 				// it bursts upwards and is gone
+				Shade.shock(c, radius * 1.5, 14, 0xFF5040, 40);
 				for (int i = 0; i < 40; i++) {
 					double a = Math.PI * 2 * i / 40;
 					Vec3 at = c.add(Math.cos(a) * radius, 0.3, Math.sin(a) * radius);
@@ -367,9 +432,17 @@ final class Blood {
 
 	// ------------------------------------------------------------------ 28: cursed by Bloodflow Reversal
 
-	static final class Curse implements Effects.Effect {
+	static final class Curse implements Effects.Effect, Shade.Shaded {
 		final int id, ticks;
 		int age;
+
+		@Override
+		public void draw(Shade.Batch b, float pt, ClientLevel level) {
+			Entity e = level.getEntity(id);
+			if (e == null || isLocal(e)) return;
+			double f = (age + pt) / ticks;
+			b.billboard(Shade.Kind.SIGIL, Shade.pos(e, pt).add(0, e.getBbHeight() + 0.55, 0), 0.9, 0, 2, Shade.argb(Shade.BLOOD, 0.85 * (1 - f * f)));
+		}
 
 		Curse(int id, int ticks) {
 			this.id = id;

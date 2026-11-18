@@ -110,6 +110,8 @@ final class Cuts {
 			}
 			debris(level, pos.add(0, 0.3, 0), 8);
 			shakeNear(pos, extra ? 0.7f : 0.45f, 10);
+			Shade.shock(ground(level, pos), extra ? 3.5 : 2.6, 10, Shade.BLOOD, 70);
+			Shade.flash(pos.add(0, 0.9, 0), extra ? 3.5 : 2.5, Shade.BLOOD, 6);
 			if (isLocal(e)) ScreenFx.flash(extra ? 0.45f : 0.3f);
 		}
 
@@ -126,7 +128,7 @@ final class Cuts {
 	static void ACTIVE_ADD(Effects.Effect e) { Effects.later(e); }
 
 	/** one blade of blood swept round the entity over 3 ticks */
-	static final class Slash implements Effects.Effect {
+	static final class Slash implements Effects.Effect, Shade.Shaded {
 		final int id;
 		final float sign, tilt;
 		final double radius;
@@ -145,7 +147,8 @@ final class Cuts {
 		@Override
 		public boolean tick(ClientLevel level) {
 			Entity e = level.getEntity(id);
-			if (e == null || age >= 3) return false;
+			if (e == null || age >= 9) return false;
+			if (age >= 3) { age++; return true; } // the shader blade burns out
 			Vec3 c = e.position().add(0, e.getBbHeight() * 0.55, 0);
 			Vec3 f = flat(e.getLookAngle()), s = side(f);
 			double t = Math.tan(Math.toRadians(tilt));
@@ -175,6 +178,23 @@ final class Cuts {
 			}
 			age++;
 			return true;
+		}
+
+		@Override
+		public void draw(Shade.Batch b, float pt, ClientLevel level) {
+			Entity e = level.getEntity(id);
+			if (e == null) return;
+			double t = age + pt;
+			Vec3 c = Shade.pos(e, pt).add(0, e.getBbHeight() * 0.55, 0);
+			Vec3 f = flat(e.getViewVector(pt)), s = side(f);
+			// the blade's plane: forward and sideways, tipped by the tilt
+			Vec3 ey = s.scale(sign).add(0, Math.tan(Math.toRadians(tilt)) * 0.6, 0).normalize();
+			double sweep = Math.min(1, t / 3);
+			double a0 = Math.toRadians(-95), a1 = Math.toRadians(-95 + 190 * sweep);
+			int burn = (int) (Math.max(0, (t - 3) / 6) * 1000);
+			int col = Shade.argb(extra ? 0xFF2A20 : Shade.BLOOD, 1);
+			b.arc(Shade.Kind.SLASH, c, f, ey, radius * 0.62, radius * 1.08, a0, a1, 18, Math.min(999, burn), col);
+			if (extra) b.arc(Shade.Kind.SLASH, c, f, ey, radius * 0.5, radius * 0.72, a0, a1, 14, Math.min(999, burn + 150), Shade.argb(0x700008, 0.9));
 		}
 	}
 
@@ -218,6 +238,8 @@ final class Cuts {
 
 		/** a glowing slit across the body: white-hot in the middle, red at the ends, dragged through by the blade */
 		void line(Vec3 c, Vec3 d, Vec3 dir) {
+			Vec3 m = c.add(d.scale(-0.25));
+			Shade.beam(Shade.Kind.BEAM, m.add(dir.scale(-0.8)), m.add(dir.scale(0.8)), 9, Shade.BLOOD).size(0.35, 0.05).alpha(1, 0).param(16).start();
 			for (int i = -8; i <= 8; i++) {
 				double u = i / 8.0;
 				float w = (float) (1 - Math.abs(u));
@@ -250,6 +272,7 @@ final class Cuts {
 			}
 			FxParticle g = crimson("glow", wound, Vec3.ZERO, 0.6f);
 			if (g != null) g.size(0.55f, 0f).fade(0.7f, 0f).life(6);
+			if (rnd().nextFloat() < 0.35f) Shade.pool(ground(level, e.position()), 0.55, 90);
 			FxParticle sm = crimson("smoke", wound, new Vec3(0, 0.015, 0), 0f);
 			if (sm != null) sm.size(0.2f, 0.6f).fade(0.35f, 0f).life(18).unlit();
 			if (isLocal(e)) ScreenFx.flash(0.18f);
@@ -259,9 +282,25 @@ final class Cuts {
 
 	// ------------------------------------------------------------------ 34: Vendetta wind-up
 
-	static final class Vendetta implements Effects.Effect {
+	static final class Vendetta implements Effects.Effect, Shade.Shaded {
 		final int id, ticks;
 		int age, nextBeat;
+
+		@Override
+		public void draw(Shade.Batch b, float pt, ClientLevel level) {
+			Entity e = level.getEntity(id);
+			if (e == null) return;
+			double t = age + pt;
+			double f = Math.min(1, t / 22.0);
+			double r1 = 2.4 - 1.3 * f;
+			Vec3 feet = Shade.pos(e, pt).add(0, 0.06, 0);
+			b.flat(Shade.Kind.SIGIL, feet, r1 * 1.08, t * 0.03, 0, Shade.argb(Shade.BLOOD, 0.45 + 0.55 * f));
+			b.flat(Shade.Kind.SIGIL, feet, r1 * 0.7, -t * 0.05, 1, Shade.argb(Shade.DARK_BLOOD, 0.4 + 0.5 * f));
+			Vec3 c = Shade.chest(e, pt);
+			b.billboard(Shade.Kind.GLOW, c, 1 + 2.4 * f, 0, 0, Shade.argb(Shade.BLOOD, 0.5 + 0.4 * f));
+			b.billboard(Shade.Kind.ORB, c, 0.25 + 0.55 * f, t * 0.05, id % 500, Shade.argb(Shade.BLOOD, 0.7 + 0.3 * f));
+			if (age >= 22) b.cylinder(Shade.Kind.AURA, Shade.pos(e, pt), r1, 1.2, 24, 9, Shade.argb(Shade.BLOOD, 0.45));
+		}
 
 		Vendetta(int id, int ticks) {
 			this.id = id;
@@ -336,11 +375,21 @@ final class Cuts {
 
 	// ------------------------------------------------------------------ 35: the Vendetta field
 
-	static final class Field implements Effects.Effect {
+	static final class Field implements Effects.Effect, Shade.Shaded {
 		final Vec3 c;
 		final double radius;
 		final int grow, ticks;
 		int age;
+
+		@Override
+		public void draw(Shade.Batch b, float pt, ClientLevel level) {
+			double t = age + pt;
+			double rad = age < grow ? radius * (0.2 + 0.8 * Math.sin(Math.PI / 2 * Math.min(1, t / grow))) : radius;
+			float fade = (float) Math.max(0, Math.min(1, (ticks - t) / 10));
+			b.flat(Shade.Kind.SIGIL, c, rad * 1.05, t * 0.02, 1, Shade.argb(Shade.BLOOD, 0.9 * fade));
+			b.flat(Shade.Kind.SIGIL, c, rad * 0.55, -t * 0.03, 0, Shade.argb(Shade.DARK_BLOOD, 0.7 * fade));
+			b.cylinder(Shade.Kind.AURA, c, rad, 1.9, 36, 21, Shade.argb(Shade.BLOOD, 0.55 * fade));
+		}
 
 		Field(Vec3 c, double radius, int grow, int ticks) {
 			this.c = c.add(0, 0.08, 0);
@@ -435,6 +484,9 @@ final class Cuts {
 				if (sm != null) sm.size(0.7f, 1.9f).fade(0.5f, 0f).life((int) r(30, 50)).unlit();
 			}
 			shakeNear(c, 1.4f, 14);
+			Shade.flash(at, 6, Shade.BLOOD, 10);
+			Shade.shock(c, radius * 2.2, 14, Shade.BLOOD, 60);
+			Shade.pool(c, 1.4, 160);
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.player != null && mc.player.position().distanceTo(c) < radius + 3) ScreenFx.flash(0.55f);
 		}
@@ -442,9 +494,19 @@ final class Cuts {
 
 	// ------------------------------------------------------------------ 36: a weapon sealed by Vendetta
 
-	static final class Sealed implements Effects.Effect {
+	static final class Sealed implements Effects.Effect, Shade.Shaded {
 		final int id, ticks;
 		int age;
+
+		@Override
+		public void draw(Shade.Batch b, float pt, ClientLevel level) {
+			Entity e = level.getEntity(id);
+			if (e == null || isLocal(e)) return;
+			double t = age + pt;
+			float fade = (float) Math.min(1, (ticks - t) / 15);
+			b.billboard(Shade.Kind.SIGIL, Shade.pos(e, pt).add(0, e.getBbHeight() + 0.45, 0), 1.0, 0, 2, Shade.argb(Shade.BLOOD, 0.95 * fade));
+			b.billboard(Shade.Kind.GLOW, Shade.pos(e, pt).add(0, e.getBbHeight() + 0.45, 0), 1.6, 0, 0, Shade.argb(Shade.BLOOD, 0.4 * fade));
+		}
 
 		Sealed(int id, int ticks) {
 			this.id = id;
@@ -518,9 +580,21 @@ final class Cuts {
 		return l;
 	}
 
-	static final class Lifeblood implements Effects.Effect {
+	static final class Lifeblood implements Effects.Effect, Shade.Shaded {
 		final int id;
 		int age, idle;
+
+		@Override
+		public void draw(Shade.Batch b, float pt, ClientLevel level) {
+			Entity e = level.getEntity(id);
+			if (e == null || done) return;
+			double t = age + pt;
+			int beat = (int) t % 20;
+			double pulse = beat < 3 ? 1 : beat < 6 ? 0.55 : Math.max(0, 0.35 - (beat - 6) * 0.03);
+			// the heart, and a red haze round the body that swells with each beat
+			if (!isLocal(e)) b.billboard(Shade.Kind.GLOW, Shade.chest(e, pt), 0.6 + 1.3 * pulse, 0, 0, Shade.argb(Shade.BLOOD, 0.5 + 0.4 * pulse));
+			b.cylinder(Shade.Kind.AURA, Shade.pos(e, pt), 0.55 + 0.08 * pulse, e.getBbHeight() * 1.05, 14, id % 400, Shade.argb(Shade.BLOOD, 0.16 + 0.2 * pulse));
+		}
 		boolean ending, done;
 
 		Lifeblood(int id) { this.id = id; }
@@ -593,6 +667,8 @@ final class Cuts {
 			}
 			bloodSplash(level, c, 24, 0.4);
 			ring(e.position().add(0, 0.1, 0), 0.4, 36, 0.4f, 1f, 0.05f, 0.08f, 9, 0.4);
+			Shade.flash(c, 3.5, Shade.BLOOD, 8);
+			Shade.shock(ground(level, e.position()), 2.6, 12, Shade.BLOOD, 70);
 			shakeNear(c, 0.6f, 8);
 			if (isLocal(e)) ScreenFx.flash(0.45f);
 		}
