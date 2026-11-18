@@ -307,7 +307,8 @@ public final class SkillTree implements Listener, PluginMessageListener {
             "4:2:33", 29,  // Briar Prison after Bloom Cycle
             "4:3:29", 33,  // Soul Chain after Persistence
             "4:2:13", 33,  // Coming Soon at the end of Verdancy
-            "4:3:13", 29); // Coming Soon at the end of Vitality
+            "4:3:13", 29,  // Coming Soon at the end of Vitality
+            "2:2:11", 15); // Coming Soon at the end of Flame (after Infernal Body, not Remote Detonation)
 
     /** every skill of each authority (to see what the menu hides behind its placeholders) */
     static final Map<Integer, List<String>> ALL_SKILLS = Map.of(

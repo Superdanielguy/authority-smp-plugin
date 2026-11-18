@@ -73,7 +73,7 @@ public final class SkillScreen extends Screen {
 
 	record Trunk(double x1, double y1, double x2, double y2, int rgb, boolean mine, boolean dashed) {}
 
-	record Label(String text, double x, double y, int rgb, boolean mine) {}
+	record Label(String text, double x, double y, int rgb, boolean mine, boolean big) {}
 
 	record Burst(double x, double y, int rgb, int[] age) {}
 
@@ -214,13 +214,12 @@ public final class SkillScreen extends Screen {
 		links.clear();
 		trunks.clear();
 		labels.clear();
-		int mineIdx = 0;
-		for (int i = 0; i < d.auths.size(); i++) if (d.auths.get(i).id == d.mine) mineIdx = i;
 		int na = Math.max(1, d.auths.size());
 		for (int i = 0; i < d.auths.size(); i++) {
 			TreeData.Auth a = d.auths.get(i);
 			boolean mine = a.id == d.mine;
-			double axis = Math.toRadians(-90 + (i - mineIdx) * 360.0 / na);
+			// every authority keeps its place whichever one you use (the camera goes to yours instead)
+			double axis = Math.toRadians(-90 + i * 360.0 / na);
 			double wedge = Math.toRadians(360.0 / na * 0.84);
 			layoutAuth(a, mine, axis, wedge);
 		}
@@ -498,7 +497,7 @@ public final class SkillScreen extends Screen {
 			links.add(new Link(p, c, litIn.getOrDefault(c, false), mine, c.rgb, (p.item.slot * 0.37 + c.item.slot * 0.11) % 1));
 		}
 		trunks.add(new Trunk(Math.cos(axis) * 48, Math.sin(axis) * 48, root.x - Math.cos(axis) * 17, root.y - Math.sin(axis) * 17, a.rgb, mine, false));
-		labels.add(new Label(a.name, Math.cos(axis) * 110, Math.sin(axis) * 110, a.rgb, mine));
+		labels.add(new Label(a.name, Math.cos(axis) * 110, Math.sin(axis) * 110, a.rgb, mine, true));
 		List<double[]> placed = new ArrayList<>();
 		for (Map.Entry<Node, String[]> e : pathLabel.entrySet()) {
 			Node r = e.getKey();
@@ -506,7 +505,7 @@ public final class SkillScreen extends Screen {
 			Node from = pathFrom.getOrDefault(r, root);
 			double[] at = labelSpot(e.getValue()[0], r, from, orbs, parent, placed);
 			labels.add(new Label(e.getValue()[0], at[0], at[1], Integer.parseInt(e.getValue()[1]),
-					mine && (r.page.open || !anyOpen(a))));
+					mine && (r.page.open || !anyOpen(a)), false));
 		}
 		if (mine) {
 			homeX = root.x + Math.cos(axis) * 170;
@@ -630,7 +629,7 @@ public final class SkillScreen extends Screen {
 
 	/** where a path's name fits best near its first stone: away from every stone, line and other name */
 	double[] labelSpot(String text, Node r, Node from, List<Node> orbs, Map<Node, Node> parent, List<double[]> placed) {
-		double hw = (font == null ? text.length() * 6 : font.width(text)) * 1.3 / 2 + 3, hh = 8;
+		double hw = textWidth(text, PATH_EM, PATH_TRACK) / 2 + 3, hh = 7;
 		double base = Math.atan2(r.y - from.y, r.x - from.x);
 		double best = -1e9, bx = r.x + Math.cos(base) * 34, by = r.y + Math.sin(base) * 34;
 		for (int k = 0; k < 16; k++) {
@@ -1076,6 +1075,93 @@ public final class SkillScreen extends Screen {
 		}
 	}
 
+	// ------------------------------------------------------------------ the title font
+
+	/** sizes (in map units) and letter spacing (in ems) of path and authority names */
+	static final double PATH_EM = 15, PATH_TRACK = 0.1, AUTH_EM = 25, AUTH_TRACK = 0.2;
+	static final String SMALL_CAPS = "ᴀʙᴄᴅᴇғɢʜɪᴊᴋʟᴍɴᴏᴘǫʀsᴛᴜᴠᴡxʏᴢ";
+
+	/** the server's names use small capitals; the font only has capitals */
+	static String norm(String s) {
+		StringBuilder b = new StringBuilder();
+		for (char c : s.toCharArray()) {
+			int k = SMALL_CAPS.indexOf(c);
+			char u = k >= 0 ? (char) ('A' + k) : Character.toUpperCase(c);
+			if (u == ' ' || TreeFont.GLYPHS.containsKey(u)) b.append(u);
+		}
+		return b.toString().trim();
+	}
+
+	static double textWidth(String text, double em, double track) {
+		String s = norm(text);
+		double k = em / TreeFont.SIZE, w = 0;
+		for (int i = 0; i < s.length(); i++) {
+			char c = s.charAt(i);
+			double[] gl = TreeFont.GLYPHS.get(c);
+			w += (gl == null ? TreeFont.SPACE : gl[4]) * k;
+			if (i < s.length() - 1) w += track * em;
+		}
+		return w;
+	}
+
+	/**
+	 * a name in the title font, centred on (cx, cy): a dark halo so it reads over light, a glow in its colour,
+	 * the letters themselves, and a glint that sweeps across them now and then
+	 */
+	void fancyText(GuiGraphicsExtractor g, String text, double cx, double cy, double em, int rgb, double a, double track, double glow, double t, boolean big) {
+		String s = norm(text);
+		if (s.isEmpty() || em < 2) return;
+		double w = textWidth(s, em, track);
+		if (cx + w < 0 || cx - w > width || cy + em < 0 || cy - em > height) return;
+		double k = em / TreeFont.SIZE, x0 = cx - w / 2;
+		double pulse = 0.85 + 0.15 * Math.sin(t * 0.06 + cx * 0.01);
+		// the glint: a band of light running left to right every few seconds
+		double sweep = ((t * 0.012 + (cx + cy) * 0.0007) % 1.6) - 0.3;
+		int fill = mix(rgb, 0xFFFFFF, big ? 0.5 : 0.4);
+		if (big) {
+			// a thin beam under authority names, with a spark at each end
+			double uy = cy + em * 0.52;
+			beam(g, x0 - em * 0.6, uy, x0 + w + em * 0.6, uy, em * 0.22, argb(rgb, 0.55 * a * pulse));
+			beam(g, x0 - em * 0.3, uy, x0 + w + em * 0.3, uy, em * 0.07, argb(mix(rgb, 0xFFFFFF, 0.7), 0.8 * a));
+			for (int e = 0; e < 2; e++) {
+				double ex = e == 0 ? x0 - em * 0.75 : x0 + w + em * 0.75;
+				litRot(g, "flare", ex, cy, em * 1.6, t * 0.01 * (e == 0 ? 1 : -1), argb(mix(rgb, 0xFFFFFF, 0.4), 0.7 * a * pulse));
+				lit(g, "bloom", ex, cy, em * 0.9, argb(rgb, 0.7 * a));
+			}
+		}
+		for (int pass = 0; pass < 4; pass++) {
+			double pen = x0;
+			for (int i = 0; i < s.length(); i++) {
+				char c = s.charAt(i);
+				double[] gl = TreeFont.GLYPHS.get(c);
+				if (gl == null) { pen += TreeFont.SPACE * k + track * em; continue; }
+				double f = (pen - x0) / Math.max(1, w);
+				int col;
+				com.mojang.blaze3d.pipeline.RenderPipeline pipe;
+				String tx;
+				switch (pass) {
+					case 0 -> { pipe = RenderPipelines.GUI_TEXTURED; tx = "font_glow"; col = argb(0x000000, 0.6 * a); }
+					case 1 -> { pipe = LIGHT; tx = "font_glow"; col = argb(rgb, glow * 0.95 * a * pulse); }
+					case 2 -> { pipe = RenderPipelines.GUI_TEXTURED; tx = "font"; col = argb(fill, a); }
+					default -> {
+						double gl2 = Math.max(0, 1 - Math.abs(f - sweep) * 6);
+						pipe = LIGHT; tx = "font"; col = argb(0xFFFFFF, gl2 * gl2 * 0.9 * a);
+					}
+				}
+				if ((col >>> 24) >= 2) {
+					Matrix3x2fStack m = g.pose();
+					m.pushMatrix();
+					m.translate((float) (pen - (TreeFont.PAD - gl[3]) * k), (float) (cy - (TreeFont.CELL_H / 2.0 - 2.5) * k));
+					m.scale((float) k, (float) k);
+					int cw = (int) gl[2];
+					g.blit(pipe, tex(tx), 0, 0, (float) gl[0], (float) gl[1], cw, TreeFont.CELL_H, cw, TreeFont.CELL_H, TreeFont.TEX_W, TreeFont.TEX_H, col);
+					m.popMatrix();
+				}
+				pen += gl[4] * k + track * em;
+			}
+		}
+	}
+
 	// ------------------------------------------------------------------ drawing
 
 	@Override
@@ -1167,17 +1253,11 @@ public final class SkillScreen extends Screen {
 		for (Trunk tr : trunks) drawLink(g, tr.x1(), tr.y1(), tr.x2(), tr.y2(), tr.rgb(), tr.mine() && !tr.dashed(), tr.mine(), 0.37, t);
 		for (Link l : links) drawLink(g, l.a().x, l.a().y, l.b().x, l.b().y, l.rgb(), l.lit(), l.mine(), l.phase(), t);
 
-		// branch names
-		float ls = (float) Math.max(0.35, Math.min(1.5, zoom * 1.3));
+		// branch and authority names
 		for (Label l : labels) {
-			int w = font.width(l.text());
-			Matrix3x2fStack m = g.pose();
-			m.pushMatrix();
-			m.translate((float) sx(l.x()), (float) sy(l.y()));
-			m.scale(ls, ls);
-			g.text(font, Component.literal(l.text()).withStyle(Style.EMPTY.withBold(true).withColor(TextColor.fromRgb(l.rgb()))), -w / 2, -4,
-					argb(0xFFFFFF, l.mine() || data.mine == 0 ? 1 : 0.6), true);
-			m.popMatrix();
+			double em = (l.big() ? AUTH_EM : PATH_EM) * Math.max(zoom, 0.45);
+			double al = l.mine() || data.mine == 0 ? 1 : 0.55;
+			fancyText(g, l.text(), sx(l.x()), sy(l.y()), em, l.rgb(), al, l.big() ? AUTH_TRACK : PATH_TRACK, l.big() ? 1 : 0.8, t, l.big());
 		}
 
 		// the stones
@@ -1214,9 +1294,9 @@ public final class SkillScreen extends Screen {
 		g.blit(RenderPipelines.GUI_TEXTURED, VIGNETTE, 0, 0, 0f, 0f, width, height, width, height, 0xC0000000);
 
 		// header and footer
-		g.centeredText(font, Component.literal(data.mine == 0 ? "C H O O S E   Y O U R   A U T H O R I T Y" : "S K I L L   T R E E").withStyle(Style.EMPTY.withBold(true)), width / 2, 10, 0xFFBFD8FF);
+		fancyText(g, data.mine == 0 ? "Choose your Authority" : "Skill Tree", width / 2.0, 17, data.mine == 0 ? 17 : 22, 0x8FC0FF, 1, 0.22, 1, t, true);
 		if (data.mine == 0)
-			g.centeredText(font, "Click an authority's star to choose it", width / 2, 22, 0xFF8FA3C0);
+			g.centeredText(font, "Click an authority's star to choose it", width / 2, 32, 0xFF8FA3C0);
 		g.fill(8, 8, 160, 34, 0x99000000);
 		g.text(font, "⌀ " + data.points + " Skill Points", 14, 12, 0xFFFFD34D, true);
 		for (TreeData.Auth a : data.auths) {
