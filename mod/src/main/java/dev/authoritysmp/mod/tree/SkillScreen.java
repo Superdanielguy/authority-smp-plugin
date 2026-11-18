@@ -30,7 +30,16 @@ import java.util.Random;
  */
 public final class SkillScreen extends Screen {
 	/** the high-detail stone textures are 256px, the rest 128px */
-	static int texSize(String name) { return name.equals("socket") || name.equals("gem") || name.equals("halo") ? 256 : 128; }
+	static int texSize(String name) {
+		return switch (name) {
+			case "socket", "gem", "halo", "bloom", "flare", "sphere", "ringline", "bead", "nebula" -> 256;
+			case "mote" -> 32;
+			default -> 128;
+		};
+	}
+
+	/** the pipeline light is drawn with (additive where the game has one, so glows add up like real light) */
+	static final com.mojang.blaze3d.pipeline.RenderPipeline LIGHT = Light.pipeline();
 
 	static Identifier tex(String name) { return Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/tree/" + name + ".png"); }
 
@@ -49,6 +58,8 @@ public final class SkillScreen extends Screen {
 		int rgb;
 		/** set when this orb is a boon */
 		TreeData.Boon boon;
+		/** a boon sitting in the chain itself (skill, boon, next skill) instead of off to the side */
+		boolean inline;
 
 		boolean isOrb() { return item.kind == 1 || item.kind == 2 || item.kind == 3 || item.kind == 6; }
 
@@ -425,9 +436,27 @@ public final class SkillScreen extends Screen {
 			parent.put(nd, anchor);
 			litIn.put(nd, b.state == 2);
 		}
+		// every other boon that hangs off a plain link in the chain goes into the chain itself; the rest stay beside it
+		int eligible = 0;
+		for (Node o : orbs) {
+			if (o.boon == null) continue;
+			Node an = parent.get(o);
+			Node only = null;
+			int count = 0, boonsHere = 0;
+			for (Map.Entry<Node, Node> e : parent.entrySet()) {
+				if (e.getValue() != an) continue;
+				if (e.getKey().boon != null) { boonsHere++; continue; }
+				count++;
+				only = e.getKey();
+			}
+			if (count != 1 || boonsHere != 1 || only.page != an.page) continue;
+			if (eligible++ % 2 != 0) continue;
+			o.inline = true;
+			parent.put(only, o);
+		}
 		Map<Node, List<Node>> kids = new HashMap<>();
 		for (Map.Entry<Node, Node> e : parent.entrySet()) {
-			if (e.getKey().boon != null) continue; // boons are placed beside their skill afterwards
+			if (e.getKey().boon != null && !e.getKey().inline) continue; // side boons are placed beside their skill afterwards
 			kids.computeIfAbsent(e.getValue(), k -> new ArrayList<>()).add(e.getKey());
 		}
 		Map<Node, Integer> depth = new HashMap<>();
@@ -450,7 +479,7 @@ public final class SkillScreen extends Screen {
 		// each boon sits just beside its skill, off to one side of the line into it
 		Map<Node, Integer> perAnchor = new HashMap<>();
 		for (Node o : orbs) {
-			if (o.boon == null) continue;
+			if (o.boon == null || o.inline) continue;
 			Node an = parent.get(o), ap = parent.get(an);
 			double dx = ap == null ? an.x : an.x - ap.x, dy = ap == null ? an.y : an.y - ap.y, len = Math.max(1, Math.hypot(dx, dy));
 			int k = perAnchor.merge(an, 1, Integer::sum);
@@ -558,7 +587,7 @@ public final class SkillScreen extends Screen {
 	 */
 	static void placeBoons(List<Node> orbs, Map<Node, Node> parent) {
 		for (Node o : orbs) {
-			if (o.boon == null) continue;
+			if (o.boon == null || o.inline) continue;
 			Node an = parent.get(o);
 			if (an == null) continue;
 			double best = -1e9, bx = o.x, by = o.y;
@@ -656,7 +685,7 @@ public final class SkillScreen extends Screen {
 				if (p == null || o == root) continue;
 				double dx = o.x - p.x, dy = o.y - p.y, dd = Math.hypot(dx, dy);
 				if (dd < 0.01) continue;
-				double want = o.boon != null ? STEP * 0.5 : STEP * 1.05, k = (dd - want) / dd * 0.15;
+				double want = o.inline || p.inline ? STEP * 0.72 : o.boon != null ? STEP * 0.5 : STEP * 1.05, k = (dd - want) / dd * 0.15;
 				o.x -= dx * k;
 				o.y -= dy * k;
 			}
@@ -839,24 +868,53 @@ public final class SkillScreen extends Screen {
 
 	static int argb(int rgb, double a) { return ((int) Math.max(0, Math.min(255, a * 255)) << 24) | (rgb & 0xFFFFFF); }
 
-	void img(GuiGraphicsExtractor g, String name, double cx, double cy, double size, int color) {
-		int s = (int) Math.round(size);
-		if (s < 1) return;
-		int x = (int) Math.round(cx - s / 2.0), y = (int) Math.round(cy - s / 2.0);
-		if (x > width || y > height || x + s < 0 || y + s < 0) return;
+	void img(GuiGraphicsExtractor g, String name, double cx, double cy, double size, int color) { img(g, RenderPipelines.GUI_TEXTURED, name, cx, cy, size, color); }
+
+	/** light: glows, blooms, flares, sparkles */
+	void lit(GuiGraphicsExtractor g, String name, double cx, double cy, double size, int color) { img(g, LIGHT, name, cx, cy, size, color); }
+
+	void img(GuiGraphicsExtractor g, com.mojang.blaze3d.pipeline.RenderPipeline pipe, String name, double cx, double cy, double size, int color) {
+		if ((color >>> 24) < 2) return;
+		// sub-pixel sizes: scale a fixed quad so small stones don't jitter
+		double s = size;
+		if (s < 0.6) return;
+		if (cx + s < 0 || cy + s < 0 || cx - s > width || cy - s > height) return;
+		Matrix3x2fStack m = g.pose();
+		m.pushMatrix();
+		m.translate((float) cx, (float) cy);
+		m.scale((float) (s / 64.0), (float) (s / 64.0));
 		int ts = texSize(name);
-		g.blit(RenderPipelines.GUI_TEXTURED, tex(name), x, y, 0f, 0f, s, s, ts, ts, ts, ts, color);
+		g.blit(pipe, tex(name), -32, -32, 0f, 0f, 64, 64, ts, ts, ts, ts, color);
+		m.popMatrix();
 	}
 
-	void imgRot(GuiGraphicsExtractor g, String name, double cx, double cy, double size, double rot, int color) {
-		int s = (int) Math.round(size);
-		if (s < 1) return;
+	void imgRot(GuiGraphicsExtractor g, String name, double cx, double cy, double size, double rot, int color) { imgRot(g, RenderPipelines.GUI_TEXTURED, name, cx, cy, size, rot, color); }
+
+	void litRot(GuiGraphicsExtractor g, String name, double cx, double cy, double size, double rot, int color) { imgRot(g, LIGHT, name, cx, cy, size, rot, color); }
+
+	void imgRot(GuiGraphicsExtractor g, com.mojang.blaze3d.pipeline.RenderPipeline pipe, String name, double cx, double cy, double size, double rot, int color) {
+		if ((color >>> 24) < 2 || size < 0.6) return;
+		if (cx + size < 0 || cy + size < 0 || cx - size > width || cy - size > height) return;
 		Matrix3x2fStack m = g.pose();
 		m.pushMatrix();
 		m.translate((float) cx, (float) cy);
 		m.rotate((float) rot);
+		m.scale((float) (size / 64.0), (float) (size / 64.0));
 		int ts = texSize(name);
-		g.blit(RenderPipelines.GUI_TEXTURED, tex(name), -s / 2, -s / 2, 0f, 0f, s, s, ts, ts, ts, ts, color);
+		g.blit(pipe, tex(name), -32, -32, 0f, 0f, 64, 64, ts, ts, ts, ts, color);
+		m.popMatrix();
+	}
+
+	/** a soft beam of light from one point to another */
+	void beam(GuiGraphicsExtractor g, double x1, double y1, double x2, double y2, double th, int color) {
+		double dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+		if (len < 0.5 || th < 0.3 || (color >>> 24) < 2) return;
+		Matrix3x2fStack m = g.pose();
+		m.pushMatrix();
+		m.translate((float) x1, (float) y1);
+		m.rotate((float) Math.atan2(dy, dx));
+		m.scale((float) (len / 64.0), (float) (th / 32.0));
+		g.blit(LIGHT, tex("beam"), 0, -16, 0f, 0f, 64, 32, 64, 32, 64, 32, color);
 		m.popMatrix();
 	}
 
@@ -892,76 +950,117 @@ public final class SkillScreen extends Screen {
 		m.popMatrix();
 	}
 
-	/** a link: burning bright with a spark running along it when unlocked, a dashed line in its colour when not */
+	/** a link: a beam of light with glitter and a spark running along it when unlocked, a dotted trail in its colour when not */
 	void drawLink(GuiGraphicsExtractor g, double wx1, double wy1, double wx2, double wy2, int rgb, boolean lit, boolean mine, double phase, double t) {
 		double x1 = sx(wx1), y1 = sy(wy1), x2 = sx(wx2), y2 = sy(wy2);
 		double a = mine ? 1 : 0.45, z = zoom;
+		double len = Math.hypot(x2 - x1, y2 - y1);
+		if (len < 1) return;
+		double ux = (x2 - x1) / len, uy = (y2 - y1) / len;
 		if (lit) {
-			line(g, x1, y1, x2, y2, 11 * z, argb(rgb, 0.16 * a));
-			line(g, x1, y1, x2, y2, 4.5 * z, argb(rgb, 0.55 * a));
-			line(g, x1, y1, x2, y2, 1.8 * z, argb(mix(rgb, 0xFFFFFF, 0.7), 0.95 * a));
+			double fl = 0.85 + 0.15 * Math.sin(t * 0.09 + phase * 6);
+			beam(g, x1, y1, x2, y2, 26 * z, argb(rgb, 0.22 * a * fl));
+			beam(g, x1, y1, x2, y2, 9 * z, argb(rgb, 0.75 * a));
+			beam(g, x1, y1, x2, y2, 3.6 * z, argb(mix(rgb, 0xFFFFFF, 0.8), a));
+			// glitter clinging to the beam
+			int n = (int) (len / (14 * z));
+			for (int i = 0; i < n; i++) {
+				double h = Math.sin(i * 12.9898 + phase * 78.233) * 43758.5453;
+				h -= Math.floor(h);
+				double tw = 0.5 + 0.5 * Math.sin(t * (0.08 + h * 0.1) + h * 40);
+				if (tw < 0.55) continue;
+				double d = (i + h) / Math.max(1, n) * len, off = (h - 0.5) * 16 * z;
+				lit(g, "mote", x1 + ux * d - uy * off, y1 + uy * d + ux * off, (2 + 3 * tw) * z, argb(mix(rgb, 0xFFFFFF, 0.6), (tw - 0.5) * 2 * a));
+			}
 			if (mine) {
-				double f = (t * 0.025 + phase) % 1;
-				imgRot(g, "sparkle", x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, 16 * z, t * 0.05, argb(0xFFFFFF, 0.9));
-				img(g, "glow", x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, 12 * z, argb(rgb, 0.8));
+				for (int k = 0; k < 2; k++) {
+					double f = (t * 0.02 + phase + k * 0.5) % 1;
+					double px = x1 + (x2 - x1) * f, py = y1 + (y2 - y1) * f;
+					lit(g, "bloom", px, py, 26 * z, argb(rgb, 0.8));
+					litRot(g, "flare", px, py, 30 * z, t * 0.03, argb(0xFFFFFF, 0.85));
+				}
 			}
 			return;
 		}
-		double len = Math.hypot(x2 - x1, y2 - y1), dash = 6 * z, gap = 6 * z;
-		if (len < 1) return;
-		double ux = (x2 - x1) / len, uy = (y2 - y1) / len, off = (t * 0.3 * z) % (dash + gap);
-		for (double d = off - dash; d < len; d += dash + gap) {
-			double d0 = Math.max(0, d), d1 = Math.min(len, d + dash);
-			if (d1 <= d0) continue;
-			line(g, x1 + ux * d0, y1 + uy * d0, x1 + ux * d1, y1 + uy * d1, 1.8 * z, argb(rgb, (mine ? 0.7 : 0.35)));
+		// dotted: little points of light in the path's colour drifting along
+		double step = 11 * z, off = (t * 0.25 * z) % step;
+		for (double d = off; d < len; d += step) {
+			double fade = Math.min(1, Math.min(d, len - d) / (14 * z));
+			lit(g, "mote", x1 + ux * d, y1 + uy * d, 5.5 * z, argb(rgb, (mine ? 0.85 : 0.4) * fade));
 		}
 	}
 
-	/** one stone: a socket with a gem (lit up and sparkling once unlocked), a nebula for ultimates, a sun for boons */
+	static double hash(double v) {
+		double h = Math.sin(v * 12.9898) * 43758.5453;
+		return h - Math.floor(h);
+	}
+
+	/** one stone: a glassy bead with a light inside it, burning white-hot with dust in the air once unlocked */
 	void drawStone(GuiGraphicsExtractor g, Node n, double x, double y, double s, int st, double a, double t) {
-		int c = n.rgb;
+		int c = n.rgb, hot = mix(c, 0xFFFFFF, 0.55);
 		boolean auth = n.item.plainName.contains("💹"), path = n.item.plainName.contains("‹ζ›");
 		boolean ult = !auth && (n.item.plainName.contains("‹※›") || n.item.plainName.contains("‹ɪ›"));
-		double p = 0.5 + 0.5 * Math.sin(t * 0.07 + n.x * 0.013 + n.y * 0.007);
-		if (n.boon != null) {
-			if (st == 2) img(g, "glow", x, y, s * 2.6, argb(c, (0.35 + 0.2 * p) * a));
-			imgRot(g, "boon", x, y, s * 1.1, t * 0.008, argb(st == 2 ? mix(c, 0xFFFFFF, 0.25) : st == 1 ? c : mix(c, 0x0A0C14, 0.6), (st == 0 ? 0.8 : 1) * a));
-			if (st == 2) img(g, "glow", x, y, s * 0.6, argb(0xFFFFFF, 0.7 * a));
-			return;
-		}
+		double seed = n.x * 0.013 + n.y * 0.007;
+		double p = 0.5 + 0.5 * Math.sin(t * 0.07 + seed);
 		if (ult) {
-			double us = s * 1.5;
+			double us = s * 1.7;
 			if (st == 2) {
-				img(g, "glow", x, y, us * 3.2, argb(c, (0.4 + 0.2 * p) * a));
-				img(g, "glow", x, y, us * 1.6, argb(mix(c, 0xFFFFFF, 0.3), 0.6 * a));
-			} else img(g, "glow", x, y, us * 2, argb(c, (st == 1 ? 0.2 : 0.08) * a));
-			imgRot(g, "ult", x, y, us * 1.25, t * 0.012, argb(st == 0 ? mix(c, 0x0A0C14, 0.65) : c, (st == 2 ? 1 : 0.75) * a));
-			imgRot(g, "ult", x, y, us * 0.8, -t * 0.02, argb(st == 2 ? mix(c, 0xFFFFFF, 0.5) : mix(c, 0x0A0C14, 0.4), (st == 2 ? 0.9 : 0.5) * a));
-			img(g, "halo", x, y, us * 1.3, argb(c, (st == 2 ? 0.8 : 0.35) * a));
-			if (st == 2) {
-				img(g, "core", x, y, us * 0.45, argb(0xFFFFFF, 0.9 * a));
-				sparkles(g, x, y, us * 0.75, c, a, t, 5);
+				lit(g, "bloom", x, y, us * 4.2, argb(c, (0.45 + 0.15 * p) * a));
+				litRot(g, "nebula", x, y, us * 1.9, t * 0.006, argb(c, 0.95 * a));
+				litRot(g, "nebula", x, y, us * 1.4, -t * 0.011 + 2, argb(hot, 0.8 * a));
+				litRot(g, "flare", x, y, us * 2.6, t * 0.002 + seed, argb(hot, 0.55 * a));
+				lit(g, "bloom", x, y, us * 0.9, argb(0xFFFFFF, 0.95 * a));
+				dust(g, x, y, us * 0.9, c, a, t, 10, seed);
+			} else {
+				lit(g, "bloom", x, y, us * 2.4, argb(c, (st == 1 ? 0.28 + 0.1 * p : 0.1) * a));
+				litRot(g, "nebula", x, y, us * 1.6, t * 0.004, argb(st == 1 ? mix(c, 0x0A0C14, 0.35) : mix(c, 0x0A0C14, 0.65), 0.8 * a));
+				img(g, "bead", x, y, us * 0.75, argb(0xFFFFFF, a));
+				lit(g, "bloom", x, y, us * 0.45, argb(c, (st == 1 ? 0.7 : 0.3) * a));
 			}
+			lit(g, "ringline", x, y, us * 1.15, argb(c, (st == 2 ? 0.75 : st == 1 ? 0.45 : 0.2) * a));
 			return;
 		}
-		// bloom behind the stone
+		double bs = n.boon != null ? s * 0.9 : s;
+		// light behind the stone
 		if (st == 2) {
-			img(g, "glow", x, y, s * (2.4 + 0.3 * p), argb(c, (0.42 + 0.18 * p) * a));
-			img(g, "glow", x, y, s * 1.35, argb(mix(c, 0xFFFFFF, 0.4), 0.55 * a));
-		} else if (st == 1) img(g, "glow", x, y, s * 1.7, argb(c, 0.14 * a));
-		if (auth || path) img(g, "halo", x, y, s * 1.42, argb(st == 0 ? mix(c, 0x3B414E, 0.6) : c, (st == 2 ? 0.9 : 0.45) * a));
-		img(g, "socket", x, y, s, argb(0xFFFFFF, a));
-		if (st == 2) {
-			// lit: the gem burns white-hot in its colour
-			img(g, "gem", x, y, s, argb(mix(c, 0xFFFFFF, 0.45), a));
-			img(g, "glow", x, y, s * 0.62, argb(0xFFFFFF, (0.65 + 0.25 * p) * a));
-			sparkles(g, x, y, s * 0.62, c, a, t, auth ? 4 : 2);
-		} else if (st == 1) {
-			img(g, "gem", x, y, s, argb(mix(c, 0x10131C, 0.2), 0.95 * a));
-		} else {
-			img(g, "gem", x, y, s, argb(mix(c, 0x0A0C14, 0.74), 0.95 * a));
+			lit(g, "bloom", x, y, bs * (4.8 + 0.5 * p), argb(c, (0.65 + 0.15 * p) * a));
+			lit(g, "bloom", x, y, bs * 2, argb(hot, 0.7 * a));
+		} else if (st == 1) lit(g, "bloom", x, y, bs * 2.2, argb(c, (0.18 + 0.12 * p) * a));
+		if (auth || path) {
+			lit(g, "ringline", x, y, bs * 1.55, argb(st == 0 ? mix(c, 0x3B414E, 0.6) : c, (st == 2 ? 0.85 : 0.4) * a));
+			litRot(g, "flare", x, y, bs * (st == 2 ? 3.6 : 2.2), Math.PI / 4 + t * 0.003, argb(st == 2 ? 0xFFFFFF : c, (st == 2 ? 0.55 : 0.2) * a));
 		}
-		if (auth) imgRot(g, "sparkle", x, y, s * 1.5, Math.PI / 4 + t * 0.004, argb(0xFFFFFF, (st == 2 ? 0.6 : 0.25) * a));
+		// the bead itself
+		img(g, "bead", x, y, bs, argb(0xFFFFFF, (st == 2 ? 0.5 : 1) * a));
+		if (n.boon != null) litRot(g, "boon", x, y, bs * 1.05, t * 0.008, argb(st == 2 ? hot : st == 1 ? c : mix(c, 0x0A0C14, 0.55), (st == 0 ? 0.6 : 0.9) * a));
+		// its rim catches the colour
+		lit(g, "ringline", x, y, bs * 0.98, argb(st == 0 ? mix(c, 0x0A0C14, 0.5) : c, (st == 2 ? 0.95 : st == 1 ? 0.55 + 0.25 * p : 0.3) * a));
+		// the light inside
+		if (st == 2) {
+			lit(g, "bloom", x, y, bs * 1.6, argb(c, a));
+			lit(g, "glow", x, y, bs * 0.9, argb(hot, a));
+			lit(g, "glow", x, y, bs * (0.5 + 0.08 * p), argb(0xFFFFFF, a));
+			litRot(g, "flare", x, y, bs * 2.6, t * 0.004 + seed, argb(hot, 0.7 * a));
+			dust(g, x, y, bs * 0.7, c, a, t, auth ? 9 : 6, seed);
+		} else if (st == 1) {
+			lit(g, "glow", x, y, bs * 0.6, argb(c, (0.55 + 0.3 * p) * a));
+		} else {
+			lit(g, "bloom", x, y, bs * 0.45, argb(c, 0.22 * a));
+		}
+	}
+
+	/** dust in the air round a lit stone: specks of light rising out of it, fading as they drift */
+	void dust(GuiGraphicsExtractor g, double x, double y, double r, int c, double a, double t, int n, double seed) {
+		for (int i = 0; i < n; i++) {
+			double h = hash(seed * 31 + i), cyc = 90 + 60 * h;
+			double f = ((t + h * cyc) % cyc) / cyc;
+			double ang = h * Math.PI * 2 + Math.sin(t * 0.02 + i) * 0.3;
+			double rr = r * (0.6 + 1.6 * f);
+			double px = x + Math.cos(ang) * rr, py = y + Math.sin(ang) * rr - f * r * 0.8;
+			double al = Math.sin(Math.PI * f) * a;
+			lit(g, "mote", px, py, r * (0.18 + 0.12 * h), argb(mix(c, 0xFFFFFF, 0.5), al));
+			if (i % 3 == 0) litRot(g, "sparkle", px, py, r * 0.55 * (1 - f), t * 0.03, argb(0xFFFFFF, al * 0.8));
+		}
 	}
 
 	/** little stars of light dancing around a stone */
@@ -970,7 +1069,7 @@ public final class SkillScreen extends Screen {
 			double ang = t * 0.03 + i * Math.PI * 2 / n + Math.sin(t * 0.05 + i) * 0.4;
 			double rr = r * (0.8 + 0.35 * Math.sin(t * 0.07 + i * 1.7));
 			double tw = 0.5 + 0.5 * Math.sin(t * 0.15 + i * 2.3);
-			imgRot(g, "sparkle", x + Math.cos(ang) * rr, y + Math.sin(ang) * rr, r * (0.35 + 0.3 * tw), t * 0.02, argb(mix(c, 0xFFFFFF, 0.6), tw * a));
+			litRot(g, "sparkle", x + Math.cos(ang) * rr, y + Math.sin(ang) * rr, r * (0.35 + 0.3 * tw), t * 0.02, argb(mix(c, 0xFFFFFF, 0.6), tw * a));
 		}
 	}
 
@@ -1001,37 +1100,65 @@ public final class SkillScreen extends Screen {
 			double py = height / 2.0 + (s[1] - camY * s[2]) * zoom * s[2];
 			if (px < -4 || py < -4 || px > width + 4 || py > height + 4) continue;
 			double tw = 0.45 + 0.55 * Math.sin(t * 0.05 + s[3]);
-			img(g, "twinkle", px, py, 2 + s[2] * 5, argb(0xCFE0FF, 0.25 + 0.6 * tw * s[2]));
+			lit(g, "twinkle", px, py, 2 + s[2] * 5, argb(0xCFE0FF, 0.25 + 0.6 * tw * s[2]));
 		}
-		// light rays fanning out from the core
-		double cx = sx(0), cy = sy(0);
-		for (int i = 0; i < 12; i++) {
-			double ang = i * Math.PI * 2 / 12 + t * 0.0012 + (i % 2) * 0.13;
-			double len = (i % 3 == 0 ? 2600 : 1700) * Math.max(0.6, zoom);
-			double th = (i % 2 == 0 ? 90 : 55) * Math.max(0.6, zoom);
+		double cx = sx(0), cy = sy(0), z = zoom;
+		// soft light rays fanning out from the core
+		for (int i = 0; i < 10; i++) {
+			double ang = i * Math.PI * 2 / 10 + t * 0.0012 + (i % 2) * 0.17;
+			double len = (i % 3 == 0 ? 2600 : 1700) * Math.max(0.6, z);
+			double th = (i % 2 == 0 ? 110 : 60) * Math.max(0.6, z);
 			Matrix3x2fStack m = g.pose();
 			m.pushMatrix();
 			m.translate((float) cx, (float) cy);
 			m.rotate((float) ang);
-			g.blit(RenderPipelines.GUI_TEXTURED, tex("ray"), 0, (int) (-th / 2), 0f, 0f, (int) len, (int) th, 256, 32, 256, 32,
-					argb(i % 3 == 1 ? 0x9FC8FF : 0xFFFFFF, 0.06 + 0.02 * Math.sin(t * 0.02 + i)));
+			m.scale((float) (len / 256.0), (float) (th / 32.0));
+			g.blit(LIGHT, tex("ray"), 0, -16, 0f, 0f, 256, 32, 256, 32, 256, 32,
+					argb(i % 3 == 1 ? 0x7FA8FF : 0xBFD8FF, 0.05 + 0.02 * Math.sin(t * 0.02 + i)));
 			m.popMatrix();
+		}
+		// long thin streaks of light cutting right across the map
+		for (int i = 0; i < 6; i++) {
+			double ang = i * Math.PI / 3 + 0.42 + Math.sin(t * 0.003 + i) * 0.015;
+			double len = 3200 * Math.max(0.7, z), fl = 0.6 + 0.4 * Math.sin(t * 0.03 + i * 1.3);
+			double ex = Math.cos(ang) * len, ey = Math.sin(ang) * len;
+			beam(g, cx - ex, cy - ey, cx + ex, cy + ey, 5 * Math.max(0.7, z), argb(0xBFDDFF, 0.16 * fl));
+			beam(g, cx - ex, cy - ey, cx + ex, cy + ey, 1.6 * Math.max(0.7, z), argb(0xFFFFFF, 0.35 * fl));
 		}
 		// a soft glow behind each authority's branch
 		for (Node n : nodes) {
 			if (!n.item.plainName.contains("💹")) continue;
-			img(g, "glow", sx(n.x * 1.6), sy(n.y * 1.6), 900 * zoom, argb(n.auth.rgb, n.mine ? 0.12 : 0.06));
+			lit(g, "bloom", sx(n.x * 1.6), sy(n.y * 1.6), 1100 * z, argb(n.auth.rgb, n.mine ? 0.16 : 0.08));
 		}
 
-		// the core: layers of light, two rings turning against each other, a cross of light
-		double pulse = 0.5 + 0.5 * Math.sin(t * 0.08);
-		img(g, "glow", cx, cy, (420 + 40 * pulse) * zoom, argb(0x3A7BFF, 0.35));
-		img(g, "glow", cx, cy, 220 * zoom, argb(0x8FC8FF, 0.75));
-		imgRot(g, "ornate", cx, cy, 150 * zoom, t * 0.006, argb(0xCFE6FF, 0.75));
-		imgRot(g, "ornate", cx, cy, 118 * zoom, -t * 0.01, argb(0xFFFFFF, 0.55));
-		imgRot(g, "ult", cx, cy, 120 * zoom, t * 0.004, argb(0xBFE0FF, 0.6));
-		img(g, "core", cx, cy, (100 + 8 * pulse) * zoom, argb(0xEAF6FF, 1));
-		imgRot(g, "sparkle", cx, cy, (190 + 20 * pulse) * zoom, Math.PI / 4 + t * 0.002, argb(0xFFFFFF, 0.8));
+		// the core: a sphere of white light inside layers of bloom, a starburst and rings of light turning round it
+		double pulse = 0.5 + 0.5 * Math.sin(t * 0.08), slow = 0.5 + 0.5 * Math.sin(t * 0.027);
+		lit(g, "bloom", cx, cy, (900 + 60 * slow) * z, argb(0x2A5CFF, 0.45));
+		lit(g, "bloom", cx, cy, (480 + 30 * pulse) * z, argb(0x6FA8FF, 0.6));
+		lit(g, "bloom", cx, cy, 260 * z, argb(0xBFE0FF, 0.75));
+		litRot(g, "flare", cx, cy, (640 + 40 * pulse) * z, t * 0.0015, argb(0xCFE4FF, 0.75));
+		litRot(g, "flare", cx, cy, (420 + 30 * slow) * z, -t * 0.0022 + 0.39, argb(0x8FBFFF, 0.55));
+		// rings of light: a crisp one hugging the sphere and fainter ones breathing out from it
+		lit(g, "ringline", cx, cy, 170 * z, argb(0xDDEEFF, 0.75));
+		for (int q = 0; q < 3; q++) {
+			double f = ((t * 0.006 + q / 3.0) % 1);
+			lit(g, "ringline", cx, cy, (170 + 260 * f) * z, argb(0x9FCBFF, 0.4 * (1 - f) * (1 - f)));
+		}
+		imgRot(g, "ornate", cx, cy, 205 * z, t * 0.004, argb(0xCFE6FF, 0.35));
+		litRot(g, "ornate", cx, cy, 230 * z, -t * 0.006, argb(0x9FC8FF, 0.3));
+		lit(g, "sphere", cx, cy, 150 * z, argb(0xEAF4FF, 1));
+		lit(g, "bloom", cx, cy, (120 + 14 * pulse) * z, argb(0xFFFFFF, 1));
+		lit(g, "bloom", cx, cy, 70 * z, argb(0xFFFFFF, 1));
+		litRot(g, "sparkle", cx, cy, (210 + 20 * pulse) * z, Math.PI / 4 + t * 0.002, argb(0xFFFFFF, 0.7));
+		// motes of light circling and falling into it
+		for (int i = 0; i < 28; i++) {
+			double h = hash(i * 7.31), cyc = 160 + 120 * h;
+			double f = ((t + h * cyc) % cyc) / cyc;
+			double ang = h * Math.PI * 2 + f * (1.5 + h);
+			double rr = (95 + 190 * h) * (1 - f * 0.75) * z;
+			double al = Math.sin(Math.PI * f);
+			lit(g, "mote", cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr, (4 + 5 * h) * z, argb(i % 3 == 0 ? 0xFFFFFF : 0xA8CCFF, 0.9 * al));
+		}
 
 		// links: unlocked ones burn bright and sparkle, the rest are dashed lines in their colour
 		for (Trunk tr : trunks) drawLink(g, tr.x1(), tr.y1(), tr.x2(), tr.y2(), tr.rgb(), tr.mine() && !tr.dashed(), tr.mine(), 0.37, t);
@@ -1064,16 +1191,20 @@ public final class SkillScreen extends Screen {
 			int st = kind == 2 || kind == 6 ? 2 : kind == 1 ? 1 : 0; // 2 unlocked, 1 can unlock, 0 locked
 			double a = n.mine || pick ? 1 : 0.6;
 			drawStone(g, n, x, y, s, st, a, t);
-			if (n == hovered) img(g, "halo", x, y, s * 1.65, argb(0xFFFFFF, 0.55 + 0.25 * Math.sin(t * 0.3)));
+			if (n == hovered) {
+				lit(g, "ringline", x, y, s * 1.5, argb(0xFFFFFF, 0.55 + 0.25 * Math.sin(t * 0.3)));
+				lit(g, "bloom", x, y, s * 2.4, argb(n.rgb, 0.25));
+			}
 		}
 
 		// unlock bursts
 		for (Burst b : bursts) {
 			double f = b.age()[0] / 24.0;
 			double x = sx(b.x()), y = sy(b.y());
-			imgRot(g, "ornate", x, y, (20 + 110 * f) * zoom, f * 2, argb(b.rgb(), 1 - f));
-			img(g, "glow", x, y, (70 + 80 * f) * zoom, argb(b.rgb(), 0.8 * (1 - f)));
-			imgRot(g, "sparkle", x, y, (80 + 60 * f) * zoom, f, argb(0xFFFFFF, 1 - f));
+			litRot(g, "ornate", x, y, (20 + 110 * f) * zoom, f * 2, argb(b.rgb(), 1 - f));
+			lit(g, "ringline", x, y, (20 + 160 * f) * zoom, argb(mix(b.rgb(), 0xFFFFFF, 0.5), (1 - f) * (1 - f)));
+			lit(g, "bloom", x, y, (90 + 120 * f) * zoom, argb(b.rgb(), 0.9 * (1 - f)));
+			litRot(g, "flare", x, y, (120 + 80 * f) * zoom, f, argb(0xFFFFFF, 1 - f));
 		}
 
 		// dark edges
