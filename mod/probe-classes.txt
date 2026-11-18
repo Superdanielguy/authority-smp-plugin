@@ -1,2 +1,1 @@
-net.minecraft.client.Minecraft
-net.minecraft.client.gui.Gui
+net.minecraft.client.renderer.RenderPipelines

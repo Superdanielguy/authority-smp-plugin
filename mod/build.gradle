@@ -44,6 +44,11 @@ tasks.register('probe') {
 				z.entries().each { e ->
 					def n = e.name
 					if (n.endsWith('.class') && !n.contains('$') && pat.any { p -> n.toLowerCase().contains(p.toLowerCase()) }) println "PROBE|FIND " + n
+					def res = (project.findProperty('probeRes') ?: '').split(',').findAll { it }
+					if (!n.endsWith('.class') && res.any { p -> n.contains(p) }) {
+						println "PROBE|RES " + n
+						if (n.endsWith('.vsh') || n.endsWith('.fsh') || n.endsWith('.glsl')) z.getInputStream(e).text.eachLine { println "PROBE|SRC " + it }
+					}
 				}
 			}
 		}
