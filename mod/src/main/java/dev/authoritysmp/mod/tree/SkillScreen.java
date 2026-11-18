@@ -426,7 +426,10 @@ public final class SkillScreen extends Screen {
 			litIn.put(nd, b.state == 2);
 		}
 		Map<Node, List<Node>> kids = new HashMap<>();
-		for (Map.Entry<Node, Node> e : parent.entrySet()) kids.computeIfAbsent(e.getValue(), k -> new ArrayList<>()).add(e.getKey());
+		for (Map.Entry<Node, Node> e : parent.entrySet()) {
+			if (e.getKey().boon != null) continue; // boons are placed beside their skill afterwards
+			kids.computeIfAbsent(e.getValue(), k -> new ArrayList<>()).add(e.getKey());
+		}
 		Map<Node, Integer> depth = new HashMap<>();
 		java.util.ArrayDeque<Node> bq = new java.util.ArrayDeque<>();
 		depth.put(root, 0);
@@ -444,6 +447,17 @@ public final class SkillScreen extends Screen {
 		Map<Node, Integer> leaves = new HashMap<>();
 		countLeaves(root, kids, leaves);
 		place(root, axis - wedge / 2, axis + wedge / 2, kids, leaves, depth);
+		// each boon sits just beside its skill, off to one side of the line into it
+		Map<Node, Integer> perAnchor = new HashMap<>();
+		for (Node o : orbs) {
+			if (o.boon == null) continue;
+			Node an = parent.get(o), ap = parent.get(an);
+			double dx = ap == null ? an.x : an.x - ap.x, dy = ap == null ? an.y : an.y - ap.y, len = Math.max(1, Math.hypot(dx, dy));
+			int k = perAnchor.merge(an, 1, Integer::sum);
+			double side = (o.boon.idx + k) % 2 == 0 ? 1 : -1, ang = Math.atan2(dy, dx) + side * Math.toRadians(80);
+			o.x = an.x + Math.cos(ang) * STEP * 0.5;
+			o.y = an.y + Math.sin(ang) * STEP * 0.5;
+		}
 		relax(orbs, parent, root);
 		nodes.addAll(orbs);
 		for (Map.Entry<Node, Node> e : parent.entrySet()) {
@@ -522,9 +536,10 @@ public final class SkillScreen extends Screen {
 				for (int j = i + 1; j < orbs.size(); j++) {
 					Node o = orbs.get(j);
 					double dx = o.x - p.x, dy = o.y - p.y, dd = Math.hypot(dx, dy);
-					if (dd >= MIN_GAP) continue;
+					double gap = p.boon != null || o.boon != null ? 30 : MIN_GAP;
+					if (dd >= gap) continue;
 					if (dd < 0.01) { dx = 1; dy = 0; dd = 1; }
-					double push = (MIN_GAP - dd) / 2 / dd;
+					double push = (gap - dd) / 2 / dd;
 					if (p != root) { p.x -= dx * push; p.y -= dy * push; }
 					if (o != root) { o.x += dx * push; o.y += dy * push; }
 				}
@@ -535,7 +550,7 @@ public final class SkillScreen extends Screen {
 				if (p == null || o == root) continue;
 				double dx = o.x - p.x, dy = o.y - p.y, dd = Math.hypot(dx, dy);
 				if (dd < 0.01) continue;
-				double want = STEP * 1.05, k = (dd - want) / dd * 0.15;
+				double want = o.boon != null ? STEP * 0.5 : STEP * 1.05, k = (dd - want) / dd * 0.15;
 				o.x -= dx * k;
 				o.y -= dy * k;
 			}
@@ -592,7 +607,7 @@ public final class SkillScreen extends Screen {
 		double bd = 1e9;
 		for (Node n : nodes) {
 			if (!n.isOrb()) continue;
-			double r = Math.max(n.size * zoom, n.size * 0.5) * 0.55 + 3;
+			double r = n.size * zoom * 1.4 * 0.55 + 3;
 			double d = Math.hypot(sx(n.x) - mx, sy(n.y) - my);
 			if (d < r && d < bd) {
 				bd = d;
@@ -760,7 +775,7 @@ public final class SkillScreen extends Screen {
 	/** a link: burning bright with a spark running along it when unlocked, a dashed line in its colour when not */
 	void drawLink(GuiGraphicsExtractor g, double wx1, double wy1, double wx2, double wy2, int rgb, boolean lit, boolean mine, double phase, double t) {
 		double x1 = sx(wx1), y1 = sy(wy1), x2 = sx(wx2), y2 = sy(wy2);
-		double a = mine ? 1 : 0.45, z = Math.max(0.45, zoom);
+		double a = mine ? 1 : 0.45, z = zoom;
 		if (lit) {
 			line(g, x1, y1, x2, y2, 11 * z, argb(rgb, 0.16 * a));
 			line(g, x1, y1, x2, y2, 4.5 * z, argb(rgb, 0.55 * a));
@@ -903,7 +918,7 @@ public final class SkillScreen extends Screen {
 		for (Link l : links) drawLink(g, l.a().x, l.a().y, l.b().x, l.b().y, l.rgb(), l.lit(), l.mine(), l.phase(), t);
 
 		// branch names
-		float ls = (float) Math.max(0.55, Math.min(1.5, zoom * 1.3));
+		float ls = (float) Math.max(0.35, Math.min(1.5, zoom * 1.3));
 		for (Label l : labels) {
 			int w = font.width(l.text());
 			Matrix3x2fStack m = g.pose();
@@ -920,7 +935,7 @@ public final class SkillScreen extends Screen {
 		for (Node n : nodes) {
 			if (!n.isOrb()) continue;
 			double x = sx(n.x), y = sy(n.y);
-			double s = Math.max(n.size * zoom, n.size * 0.55) * 1.4 * (n == hovered ? 1.12 : 1);
+			double s = Math.max(2, n.size * zoom * 1.4) * (n == hovered ? 1.12 : 1);
 			if (x < -s * 3 || y < -s * 3 || x > width + s * 3 || y > height + s * 3) continue;
 			boolean lockedPage = n.mine && !n.page.open;
 			int kind = lockedPage ? 3 : n.item.kind;

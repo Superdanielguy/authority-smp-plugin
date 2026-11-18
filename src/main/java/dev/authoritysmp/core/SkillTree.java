@@ -137,7 +137,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
             o.writeByte(has ? 2 : can ? 1 : 0);
             String rgb = String.format("%06X", a.rgb);
             writeText(o, Txt.c("&e&l‹&f✦&e&l› <##" + rgb + ">ʙᴏᴏɴ ᴏғ " + a.name.toLowerCase().chars()
-                    .mapToObj(c -> String.valueOf(smallCap((char) c))).reduce("", String::concat) + " " + ROMAN[Math.min(5, b.idx)]));
+                    .mapToObj(c -> String.valueOf(smallCap((char) c))).reduce("", String::concat)));
             List<String> lore = new ArrayList<>(List.of("&8&oA small blessing of your authority.", "",
                     "&7- &fAbility cooldowns &a-" + Txt.n(BOON_SECONDS) + "s",
                     "&7 (stacks with other boons, never below half)", ""));
@@ -286,7 +286,9 @@ public final class SkillTree implements Listener, PluginMessageListener {
     /** skills that come after another skill on the same page (authority:page:slot -> slot), for the map's lines */
     static final Map<String, Integer> AFTER = Map.of(
             "4:2:33", 29,  // Briar Prison after Bloom Cycle
-            "4:3:29", 33); // Soul Chain after Persistence
+            "4:3:29", 33,  // Soul Chain after Persistence
+            "4:2:13", 33,  // Coming Soon at the end of Verdancy
+            "4:3:13", 29); // Coming Soon at the end of Vitality
 
     /** every skill of each authority (to see what the menu hides behind its placeholders) */
     static final Map<Integer, List<String>> ALL_SKILLS = Map.of(
