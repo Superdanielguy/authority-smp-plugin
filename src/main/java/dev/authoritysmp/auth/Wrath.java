@@ -809,10 +809,20 @@ public final class Wrath implements Listener {
                 Vars.set(k, true);
                 Fx.sound("entity.evoker.cast_spell", p);
                 Fx.sound("block.respawn_anchor.set_spawn", 1, 1.2, p);
+                if (ModNet.visuals()) {
+                    // keeps the mod's aura alive while Lifeblood lasts, and ends it when it's gone
+                    Sched.repeat(Integer.MAX_VALUE, 20, i -> {
+                        if (!p.isOnline()) return false;
+                        if (!Vars.has(k) || !U.alive(p)) { ModNet.lifeblood(p, false); return false; }
+                        ModNet.lifeblood(p, true);
+                        return true;
+                    });
+                }
             }
         } else {
             Fx.draw(3, Particle.LARGE_SMOKE, p.getLocation(), null, 0.1, false);
             Vars.delete(k);
+            if (ModNet.visuals()) ModNet.lifeblood(p, false);
             Fx.sound("block.respawn_anchor.charge", 1, 0.6, p);
             setCd(p, 4, 45);
             Sched.later(1, () -> { if (D.elixirGt(p, 14)) D.takeElixir(p, 15); });
@@ -831,9 +841,12 @@ public final class Wrath implements Listener {
         Vector v = Vec.sph(1, 0, 0);
         Fx.sound("block.beacon.power_select", 1, 1.25, p);
         Color red = Fx.rgb(255, 0, 0), dark = Fx.rgb(50, 50, 50);
+        boolean mod = ModNet.visuals();
+        if (mod) ModNet.vendetta(p, 31);
         Sched.repeat(22, 1, i -> {
             double off = (23 - i) / 60.0;
             for (int k = 0; k < 20; k++) {
+                if (mod && k % 2 == 1) { Vec.addYaw(v, 18); continue; }
                 Vec.addYaw(v, 18);
                 Fx.dust(5, red, 0.9, Vec.add(p.getLocation(), v), U.vec(off, off, off), 0, true);
                 Fx.dust(1, dark, 0.9, Vec.add(p.getLocation(), v), U.vec(0.05, 0.05, 0.05), 0, true);
@@ -841,6 +854,7 @@ public final class Wrath implements Listener {
             return true;
         }, () -> Sched.repeat(5, 1, i -> {
             for (int k = 0; k < 20; k++) {
+                if (mod && k % 2 == 1) { Vec.addYaw(v, 18); continue; }
                 Vec.addYaw(v, 18);
                 Fx.dust(5, red, 0.9, Vec.add(p.getLocation(), v), U.vec(0.03, 0.03, 0.03), 0, true);
                 Fx.dust(1, dark, 0.9, Vec.add(p.getLocation(), v), U.vec(0.01, 0.01, 0.01), 0, true);
@@ -852,6 +866,8 @@ public final class Wrath implements Listener {
             Fx.sound("entity.experience_orb.pickup", p);
             Location loc = p.getLocation();
             Shapes.coloredRingSlow(loc, red, 1, 8, 20, 1);
+            if (mod) ModNet.vendettaField(loc, 3, 16, 56);
+            java.util.Set<java.util.UUID> marked = new java.util.HashSet<>();
             Sched.later(12, () -> {
                 Fx.sound("entity.evoker.prepare_attack", loc);
                 Sched.repeat(20, 2, i -> {
@@ -859,6 +875,7 @@ public final class Wrath implements Listener {
                         if (o == p || trusted(p, o)) continue;
                         if (!U.alive(o)) continue;
                         if (!Items.isAir(disable)) o.setCooldown(disable, 300);
+                        if (mod && marked.add(o.getUniqueId())) ModNet.sealed(o, 60);
                     }
                     return true;
                 }, () -> Fx.sound("entity.evoker.cast_spell", 1, 0.7, loc));
@@ -980,10 +997,12 @@ public final class Wrath implements Listener {
         Location to = Vec.add(Vec.above(p.getLocation(), 0.2), v);
         for (int i = 0; i < 5; i++) if (solid(to)) to = Vec.above(to, 1);
         final Location dest = to;
+        boolean mod = ModNet.visuals();
         Runnable dash = () -> Sched.repeat(15, 1, i -> {
             if (!U.alive(p)) return false;
+            if (mod && i == 0) ModNet.lacerate(p, 15, extra);
             Fx.dust(1, Fx.color("red"), 2, Vec.above(p.getLocation(), 1), null, 0, true);
-            Fx.dust(7, Fx.rgb(255, 0, 0), 1, Vec.above(p.getLocation(), 1), U.vec(0.3, 0.45, 0.3), 0, true);
+            Fx.dust(mod ? 3 : 7, Fx.rgb(255, 0, 0), 1, Vec.above(p.getLocation(), 1), U.vec(0.3, 0.45, 0.3), 0, true);
             Sched.later(1, () -> {
                 if (i % 3 != 0 || !p.isOnline()) return;
                 Fx.sound("entity.player.attack.sweep", 0.2, U.rnd(0.5, 1.2), p);
@@ -994,6 +1013,7 @@ public final class Wrath implements Listener {
                     if (en instanceof Item || en instanceof Display || en instanceof ExperienceOrb) continue;
                     U.damage(en, 3, p);
                     U.absoluteDamage(en, p, 0.3);
+                    if (mod) ModNet.cut(en, p, extra);
                     if (extra) bleed(en, 7, p, 0.75); else bleed(en, 4, p, 0.45);
                     if (en instanceof Player ep) ep.setSaturation(Math.max(0, ep.getSaturation() - 10));
                 }
@@ -1001,6 +1021,7 @@ public final class Wrath implements Listener {
             return true;
         });
         if (extra) {
+            if (mod) ModNet.blink(Vec.above(p.getLocation(), 1), Vec.above(dest, 1));
             p.teleport(dest);
             Sched.later(1, () -> {
                 Fx.sound("entity.ender_eye.death", 1.5, 1.15, p);
@@ -1018,7 +1039,9 @@ public final class Wrath implements Listener {
             U.damage(e, d / 1.5, DamageType.GENERIC);
             U.absoluteDamage(e, a, d / 7);
             U.setInvulnerable(e, 0);
-            Fx.dust(10, Fx.rgb(255, 0, 0), 1, Vec.above(e.getLocation(), 1), U.vec(0.3, 0.4, 0.3), 0, true);
+            boolean mod = ModNet.visuals();
+            if (mod) ModNet.bleed(e);
+            Fx.dust(mod ? 5 : 10, Fx.rgb(255, 0, 0), 1, Vec.above(e.getLocation(), 1), U.vec(0.3, 0.4, 0.3), 0, true);
             return true;
         });
     }

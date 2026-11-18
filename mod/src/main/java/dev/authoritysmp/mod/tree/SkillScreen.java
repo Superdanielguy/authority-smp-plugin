@@ -459,6 +459,7 @@ public final class SkillScreen extends Screen {
 			o.y = an.y + Math.sin(ang) * STEP * 0.5;
 		}
 		relax(orbs, parent, root);
+		placeBoons(orbs, parent);
 		nodes.addAll(orbs);
 		for (Map.Entry<Node, Node> e : parent.entrySet()) {
 			Node c = e.getKey(), p = e.getValue();
@@ -466,12 +467,13 @@ public final class SkillScreen extends Screen {
 		}
 		trunks.add(new Trunk(Math.cos(axis) * 48, Math.sin(axis) * 48, root.x - Math.cos(axis) * 17, root.y - Math.sin(axis) * 17, a.rgb, mine, false));
 		labels.add(new Label(a.name, Math.cos(axis) * 110, Math.sin(axis) * 110, a.rgb, mine));
+		List<double[]> placed = new ArrayList<>();
 		for (Map.Entry<Node, String[]> e : pathLabel.entrySet()) {
 			Node r = e.getKey();
 			if (r.auth != a) continue;
 			Node from = pathFrom.getOrDefault(r, root);
-			double ddx = r.x - from.x, ddy = r.y - from.y, len = Math.max(1, Math.hypot(ddx, ddy));
-			labels.add(new Label(e.getValue()[0], r.x + ddx / len * 34, r.y + ddy / len * 34 - 4, Integer.parseInt(e.getValue()[1]),
+			double[] at = labelSpot(e.getValue()[0], r, from, orbs, parent, placed);
+			labels.add(new Label(e.getValue()[0], at[0], at[1], Integer.parseInt(e.getValue()[1]),
 					mine && (r.page.open || !anyOpen(a))));
 		}
 		if (mine) {
@@ -530,6 +532,107 @@ public final class SkillScreen extends Screen {
 			place(k, cur, cur + span, kids, leaves, depth);
 			cur += span;
 		}
+	}
+
+	// ------------------------------------------------------------------ keeping boons and path names clear
+
+	/** how close a point comes to the segment a-b */
+	static double segDist(double px, double py, double ax, double ay, double bx, double by) {
+		double dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+		double t = l2 < 1e-6 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2));
+		return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
+	}
+
+	/** distance between two segments (0 when they cross) */
+	static double segSeg(double ax, double ay, double bx, double by, double cx, double cy, double dx, double dy) {
+		double d1 = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax), d2 = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax);
+		double d3 = (dx - cx) * (ay - cy) - (dy - cy) * (ax - cx), d4 = (dx - cx) * (by - cy) - (dy - cy) * (bx - cx);
+		if (d1 * d2 < 0 && d3 * d4 < 0) return 0;
+		return Math.min(Math.min(segDist(ax, ay, cx, cy, dx, dy), segDist(bx, by, cx, cy, dx, dy)),
+				Math.min(segDist(cx, cy, ax, ay, bx, by), segDist(dx, dy, ax, ay, bx, by)));
+	}
+
+	/**
+	 * each boon goes to whichever spot round its skill is furthest from the other stones and lines,
+	 * so it never sits right on top of a dashed link
+	 */
+	static void placeBoons(List<Node> orbs, Map<Node, Node> parent) {
+		for (Node o : orbs) {
+			if (o.boon == null) continue;
+			Node an = parent.get(o);
+			if (an == null) continue;
+			double best = -1e9, bx = o.x, by = o.y;
+			double base = Math.atan2(o.y - an.y, o.x - an.x);
+			for (int k = 0; k < 24; k++) {
+				double ang = base + Math.PI * 2 * k / 24;
+				for (double dist : new double[]{STEP * 0.5, STEP * 0.62}) {
+					double x = an.x + Math.cos(ang) * dist, y = an.y + Math.sin(ang) * dist;
+					double clear = 1e9;
+					for (Node q : orbs) {
+						if (q == o) continue;
+						clear = Math.min(clear, Math.hypot(q.x - x, q.y - y) - q.size * 0.75 - o.size * 0.75);
+						// the boon's own line shouldn't run over other stones either
+						if (q != an) clear = Math.min(clear, segDist(q.x, q.y, an.x, an.y, x, y) - q.size * 0.75);
+					}
+					for (Map.Entry<Node, Node> e : parent.entrySet()) {
+						Node c = e.getKey(), p = e.getValue();
+						if (c == o) continue;
+						// the stone against other lines
+						clear = Math.min(clear, segDist(x, y, p.x, p.y, c.x, c.y) - o.size * 0.75 - 4);
+						// its line against other lines (sharing the skill it hangs off is fine)
+						if (p != an && c != an) clear = Math.min(clear, segSeg(an.x, an.y, x, y, p.x, p.y, c.x, c.y) - 3);
+					}
+					// a slight preference for the shorter link and for where it was
+					double score = Math.min(clear, 40) - (dist > STEP * 0.55 ? 3 : 0) - Math.abs(Math.sin((ang - base) / 2)) * 2;
+					if (score > best) {
+						best = score;
+						bx = x;
+						by = y;
+					}
+				}
+			}
+			o.x = bx;
+			o.y = by;
+		}
+	}
+
+	/** where a path's name fits best near its first stone: away from every stone, line and other name */
+	double[] labelSpot(String text, Node r, Node from, List<Node> orbs, Map<Node, Node> parent, List<double[]> placed) {
+		double hw = (font == null ? text.length() * 6 : font.width(text)) * 1.3 / 2 + 3, hh = 8;
+		double base = Math.atan2(r.y - from.y, r.x - from.x);
+		double best = -1e9, bx = r.x + Math.cos(base) * 34, by = r.y + Math.sin(base) * 34;
+		for (int k = 0; k < 16; k++) {
+			double ang = base + Math.PI * 2 * k / 16;
+			for (double dist : new double[]{26, 34, 44, 56}) {
+				// the box's centre is pushed out further sideways, since names are wide
+				double x = r.x + Math.cos(ang) * (dist + Math.abs(Math.cos(ang)) * Math.max(0, hw - 12)), y = r.y + Math.sin(ang) * dist;
+				double clear = 1e9;
+				for (Node q : orbs) {
+					double dx = Math.max(0, Math.abs(q.x - x) - hw), dy = Math.max(0, Math.abs(q.y - y) - hh);
+					clear = Math.min(clear, Math.hypot(dx, dy) - q.size * 0.8);
+				}
+				for (Map.Entry<Node, Node> e : parent.entrySet()) {
+					Node c = e.getKey(), p = e.getValue();
+					for (int i = 0; i <= 8; i++) {
+						double px = p.x + (c.x - p.x) * i / 8, py = p.y + (c.y - p.y) * i / 8;
+						double dx = Math.max(0, Math.abs(px - x) - hw), dy = Math.max(0, Math.abs(py - y) - hh);
+						clear = Math.min(clear, Math.hypot(dx, dy) - 2);
+					}
+				}
+				for (double[] l : placed) {
+					double dx = Math.max(0, Math.abs(l[0] - x) - hw - l[2]), dy = Math.max(0, Math.abs(l[1] - y) - hh * 2);
+					clear = Math.min(clear, Math.hypot(dx, dy) - 4);
+				}
+				double score = Math.min(clear, 14) - dist * 0.08 - Math.abs(Math.sin((ang - base) / 2)) * 1.5;
+				if (score > best) {
+					best = score;
+					bx = x;
+					by = y;
+				}
+			}
+		}
+		placed.add(new double[]{bx, by, hw});
+		return new double[]{bx, by};
 	}
 
 	static void relax(List<Node> orbs, Map<Node, Node> parent, Node root) {

@@ -91,6 +91,13 @@ public final class Effects {
 				case 26 -> ACTIVE.add(new Blood.Burst(vec(b), b.getFloat()));
 				case 27 -> ACTIVE.add(new Blood.Bloodflow(vec(b), b.getFloat(), b.getInt(), b.getInt()));
 				case 28 -> ACTIVE.add(new Blood.Curse(b.getInt(), b.getInt()));
+				case 31 -> ACTIVE.add(new Cuts.Lacerate(b.getInt(), b.getInt(), b.get() != 0));
+				case 32 -> ACTIVE.add(new Cuts.Cut(b.getInt(), b.getInt(), b.get() != 0));
+				case 33 -> ACTIVE.add(new Cuts.Bleed(b.getInt()));
+				case 34 -> ACTIVE.add(new Cuts.Vendetta(b.getInt(), b.getInt()));
+				case 35 -> ACTIVE.add(new Cuts.Field(vec(b), b.getFloat(), b.getInt(), b.getInt()));
+				case 36 -> ACTIVE.add(new Cuts.Sealed(b.getInt(), b.getInt()));
+				case 37 -> { Effect e = Cuts.lifeblood(b.getInt(), b.get() != 0); if (e != null) ACTIVE.add(e); }
 				case 11 -> { Effect e = Fire.jets(b.getInt(), b.getInt()); if (e != null) ACTIVE.add(e); }
 				default -> {}
 			}
@@ -98,6 +105,9 @@ public final class Effects {
 			// a malformed or newer packet: just skip it
 		}
 	}
+
+	/** start an effect from inside another effect's tick (it runs from the next tick) */
+	static void later(Effect e) { ACTIVE_NEXT.add(e); }
 
 	static Vec3 vec(ByteBuffer b) { return new Vec3(b.getDouble(), b.getDouble(), b.getDouble()); }
 
@@ -109,6 +119,7 @@ public final class Effects {
 			Fire.clear();
 			SkyFx.clear();
 			Blood.clear();
+			Cuts.clear();
 			return;
 		}
 		if (mc.isPaused()) return;

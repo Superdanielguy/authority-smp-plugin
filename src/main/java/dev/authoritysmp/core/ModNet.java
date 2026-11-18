@@ -223,4 +223,41 @@ public final class ModNet implements Listener {
     public static void curse(org.bukkit.entity.Entity e, int ticks) {
         send(e.getLocation(), bytes(28, o -> { o.writeInt(e.getEntityId()); o.writeInt(ticks); }));
     }
+
+    // ------------------------------------------------------------------ Wrath skills: Lacerate, Vendetta, Lifeblood
+
+    /** Lacerate dash: blood blades whirl round the caster for `ticks` */
+    public static void lacerate(Player p, int ticks, boolean extra) {
+        send(p.getLocation(), bytes(31, o -> { o.writeInt(p.getEntityId()); o.writeInt(ticks); o.writeBoolean(extra); }));
+    }
+
+    /** a Lacerate cut across someone (from the caster's side) */
+    public static void cut(org.bukkit.entity.Entity e, org.bukkit.entity.Entity by, boolean extra) {
+        send(e.getLocation(), bytes(32, o -> { o.writeInt(e.getEntityId()); o.writeInt(by.getEntityId()); o.writeBoolean(extra); }));
+    }
+
+    /** one bleed tick on someone */
+    public static void bleed(org.bukkit.entity.Entity e) {
+        send(e.getLocation(), bytes(33, o -> o.writeInt(e.getEntityId())));
+    }
+
+    /** Vendetta wind-up round the caster for `ticks` */
+    public static void vendetta(Player p, int ticks) {
+        send(p.getLocation(), bytes(34, o -> { o.writeInt(p.getEntityId()); o.writeInt(ticks); }));
+    }
+
+    /** the Vendetta field at c: grows for `grow` ticks then stays `ticks` */
+    public static void vendettaField(Location c, double radius, int grow, int ticks) {
+        send(c, bytes(35, o -> { loc(o, c); o.writeFloat((float) radius); o.writeInt(grow); o.writeInt(ticks); }));
+    }
+
+    /** someone whose weapon Vendetta just sealed */
+    public static void sealed(org.bukkit.entity.Entity e, int ticks) {
+        send(e.getLocation(), bytes(36, o -> { o.writeInt(e.getEntityId()); o.writeInt(ticks); }));
+    }
+
+    /** Lifeblood on (refreshed every second while it lasts) or off */
+    public static void lifeblood(Player p, boolean on) {
+        send(p.getLocation(), bytes(37, o -> { o.writeInt(p.getEntityId()); o.writeBoolean(on); }));
+    }
 }
