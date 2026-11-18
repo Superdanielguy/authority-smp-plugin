@@ -629,7 +629,7 @@ public final class SkillScreen extends Screen {
 
 	/** where a path's name fits best near its first stone: away from every stone, line and other name */
 	double[] labelSpot(String text, Node r, Node from, List<Node> orbs, Map<Node, Node> parent, List<double[]> placed) {
-		double hw = textWidth(text, PATH_EM, PATH_TRACK) / 2 + 3, hh = 7;
+		double hw = textWidth(text, PATH_EM * 1.3, PATH_TRACK) / 2 + 3, hh = 7;
 		double base = Math.atan2(r.y - from.y, r.x - from.x);
 		double best = -1e9, bx = r.x + Math.cos(base) * 34, by = r.y + Math.sin(base) * 34;
 		for (int k = 0; k < 16; k++) {
@@ -800,11 +800,11 @@ public final class SkillScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent e) {
-		// R / space: back to your own branch
+		// R / space: back to the middle
 		if (e.key() == 82 || e.key() == 32) {
-			tCamX = homeX;
-			tCamY = homeY;
-			tZoom = 1;
+			tCamX = 0;
+			tCamY = 0;
+			tZoom = 0.6;
 			TreeSounds.play("block.amethyst_block.chime", 0.5f, 1.2f);
 			return true;
 		}
@@ -1078,7 +1078,7 @@ public final class SkillScreen extends Screen {
 	// ------------------------------------------------------------------ the title font
 
 	/** sizes (in map units) and letter spacing (in ems) of path and authority names */
-	static final double PATH_EM = 15, PATH_TRACK = 0.1, AUTH_EM = 25, AUTH_TRACK = 0.2;
+	static final double PATH_EM = 10, PATH_TRACK = 0.1, AUTH_EM = 12, AUTH_TRACK = 0.18;
 	static final String SMALL_CAPS = "ᴀʙᴄᴅᴇғɢʜɪᴊᴋʟᴍɴᴏᴘǫʀsᴛᴜᴠᴡxʏᴢ";
 
 	/** the server's names use small capitals; the font only has capitals */
@@ -1118,17 +1118,6 @@ public final class SkillScreen extends Screen {
 		// the glint: a band of light running left to right every few seconds
 		double sweep = ((t * 0.012 + (cx + cy) * 0.0007) % 1.6) - 0.3;
 		int fill = mix(rgb, 0xFFFFFF, big ? 0.5 : 0.4);
-		if (big) {
-			// a thin beam under authority names, with a spark at each end
-			double uy = cy + em * 0.52;
-			beam(g, x0 - em * 0.6, uy, x0 + w + em * 0.6, uy, em * 0.22, argb(rgb, 0.55 * a * pulse));
-			beam(g, x0 - em * 0.3, uy, x0 + w + em * 0.3, uy, em * 0.07, argb(mix(rgb, 0xFFFFFF, 0.7), 0.8 * a));
-			for (int e = 0; e < 2; e++) {
-				double ex = e == 0 ? x0 - em * 0.75 : x0 + w + em * 0.75;
-				litRot(g, "flare", ex, cy, em * 1.6, t * 0.01 * (e == 0 ? 1 : -1), argb(mix(rgb, 0xFFFFFF, 0.4), 0.7 * a * pulse));
-				lit(g, "bloom", ex, cy, em * 0.9, argb(rgb, 0.7 * a));
-			}
-		}
 		for (int pass = 0; pass < 4; pass++) {
 			double pen = x0;
 			for (int i = 0; i < s.length(); i++) {
@@ -1255,7 +1244,8 @@ public final class SkillScreen extends Screen {
 
 		// branch and authority names
 		for (Label l : labels) {
-			double em = (l.big() ? AUTH_EM : PATH_EM) * Math.max(zoom, 0.45);
+			// sized like the game font was: grows with zoom up to a point, never vanishes zoomed out
+			double em = (l.big() ? AUTH_EM : PATH_EM) * Math.max(0.35, Math.min(1.5, zoom * 1.3));
 			double al = l.mine() || data.mine == 0 ? 1 : 0.55;
 			fancyText(g, l.text(), sx(l.x()), sy(l.y()), em, l.rgb(), al, l.big() ? AUTH_TRACK : PATH_TRACK, l.big() ? 1 : 0.8, t, l.big());
 		}
@@ -1294,7 +1284,7 @@ public final class SkillScreen extends Screen {
 		g.blit(RenderPipelines.GUI_TEXTURED, VIGNETTE, 0, 0, 0f, 0f, width, height, width, height, 0xC0000000);
 
 		// header and footer
-		fancyText(g, data.mine == 0 ? "Choose your Authority" : "Skill Tree", width / 2.0, 17, data.mine == 0 ? 17 : 22, 0x8FC0FF, 1, 0.22, 1, t, true);
+		fancyText(g, data.mine == 0 ? "Choose your Authority" : "Skill Tree", width / 2.0, 15, 15, 0x8FC0FF, 1, 0.22, 1, t, true);
 		if (data.mine == 0)
 			g.centeredText(font, "Click an authority's star to choose it", width / 2, 32, 0xFF8FA3C0);
 		g.fill(8, 8, 160, 34, 0x99000000);
