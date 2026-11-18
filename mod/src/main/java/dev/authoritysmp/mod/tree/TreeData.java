@@ -22,6 +22,15 @@ public final class TreeData {
 		public int id, rgb;
 		public String name;
 		public final List<Page> pages = new ArrayList<>();
+		public final List<Boon> boons = new ArrayList<>();
+	}
+
+	/** a boon: hangs off the orb whose name contains `anchor`; state 0 = needs that skill, 1 = can buy, 2 = owned */
+	public static final class Boon {
+		public int idx, state;
+		public String anchor;
+		public Component name;
+		public final List<Component> lore = new ArrayList<>();
 	}
 
 	public static final class Page {
@@ -97,6 +106,17 @@ public final class TreeData {
 					pg.items.add(it);
 				}
 				au.pages.add(pg);
+			}
+			int nb = in.readByte();
+			for (int b = 0; b < nb; b++) {
+				Boon bo = new Boon();
+				bo.idx = in.readByte();
+				bo.anchor = in.readUTF();
+				bo.state = in.readByte();
+				bo.name = text(in, 0xFFFFFF, null);
+				int nl = in.readShort();
+				for (int l = 0; l < nl; l++) bo.lore.add(text(in, 0xAAAAAA, null));
+				au.boons.add(bo);
 			}
 			d.auths.add(au);
 		}

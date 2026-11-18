@@ -49,6 +49,11 @@ Every push builds the plugin on GitHub Actions.
   locked). It shows the same pages as the old menu and clicks run the same code, so costs, requirements,
   paths, toggles and ability slots are unchanged; only your own authority can be unlocked. `/skilltree old` opens the
   old chest menu.
+- **Choosing an authority**: players without one get the star map with every authority's star glowing and click the one
+  they want (same as the old chest menu). `/patron [player] old` uses the old chest menu (players without the mod
+  always get the chest menu).
+- **Boons**: small star orbs on each tree, hanging off a skill. Each takes 2s off your ability cooldowns (stacking,
+  never below half the cooldown), costs 10 skill points and needs the skill it hangs off. Each path has its own.
 
 Players need Fabric Loader for 26.2, Fabric API and `AuthorityMod-<version>.jar` (from the **AuthorityMod**
 artifact) in their `mods` folder.

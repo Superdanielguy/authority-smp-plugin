@@ -64,6 +64,114 @@ public final class SkillTree implements Listener, PluginMessageListener {
     /** other menus that are part of the tree (Sky's ultimate pages), refreshed instead of opened */
     static final Set<String> TREE_MENUS = Set.of("<##FFE02E>Storm Sovereign", "<##BFE8FF>Seraphic Descent");
 
+    // ------------------------------------------------------------------ boons
+
+    /** a boon: needs `need` (a skill), sits next to the orb whose name has `anchor`; each one takes 2s off ability cooldowns */
+    record Boon(int auth, int idx, String need, String anchor, String path) {}
+
+    static final int BOON_COST = 10;
+    static final double BOON_SECONDS = 2;
+
+    static final List<Boon> BOONS = List.of(
+            new Boon(1, 1, "wrath.skill.offensiveengagement", "ᴏғғᴇɴsɪᴠᴇ ᴇɴɢᴀɢᴇᴍᴇɴᴛ", ""),
+            new Boon(1, 2, "wrath.skill.lacerate", "ʟᴀᴄᴇʀᴀᴛᴇ", "Passion"),
+            new Boon(1, 3, "wrath.skill.vendetta", "ᴠᴇɴᴅᴇᴛᴛᴀ", "Passion"),
+            new Boon(1, 4, "wrath.skill.miserymirror", "ᴍɪʀʀᴏʀ ᴏғ ᴍɪsᴇʀʏ", "Indignation"),
+            new Boon(1, 5, "wrath.skill.lethalspite", "ʟᴇᴛʜᴀʟ sᴘɪᴛᴇ", "Indignation"),
+            new Boon(2, 1, "heat.skill.temperate", "ᴛᴇᴍᴘᴇʀᴀᴛᴇ", ""),
+            new Boon(2, 2, "heat.skill.flamepiercer", "ғʟᴀᴍᴇ ᴘɪᴇʀᴄᴇʀ", "Flame"),
+            new Boon(2, 3, "heat.skill.infernalbody", "ɪɴғᴇʀɴᴀʟ ʙᴏᴅʏ", "Flame"),
+            new Boon(2, 4, "heat.skill.frostpiercer", "ғʀᴏsᴛ ᴘɪᴇʀᴄᴇʀ", "Frost"),
+            new Boon(2, 5, "heat.skill.frostring", "ғʀᴏsᴛ ʀɪɴɢ", "Frost"),
+            new Boon(3, 1, "sky.skill.billow", "ʙɪʟʟᴏᴡ", ""),
+            new Boon(3, 2, "sky.skill.strafe", "sᴛʀᴀғᴇ", ""),
+            new Boon(3, 3, "sky.skill.aspirus", "ᴀsᴘɪʀᴜs", ""),
+            new Boon(4, 1, "life.skill.germination", "ɢᴇʀᴍɪɴᴀᴛɪᴏɴ", ""),
+            new Boon(4, 2, "life.skill.vinegrasp", "ᴠɪɴᴇ ɢʀᴀsᴘ", "Verdancy"),
+            new Boon(4, 3, "life.skill.briarprison", "ʙʀɪᴀʀ ᴘʀɪsᴏɴ", "Verdancy"),
+            new Boon(4, 4, "life.skill.lifechain", "sᴏᴜʟ ᴄʜᴀɪɴ", "Vitality"),
+            new Boon(4, 5, "life.skill.lifedrainer", "ʟɪғᴇ ᴅʀᴀɪɴᴇʀ", "Vitality"),
+            new Boon(5, 1, "corruption.skill.corrosion", "ᴄᴏʀʀᴏsɪᴏɴ", ""),
+            new Boon(5, 2, "corruption.skill.subversion", "sᴜʙᴠᴇʀsɪᴏɴ", ""),
+            new Boon(5, 3, "corruption.skill.unveiled", "ᴜɴᴠᴇɪʟᴇᴅ", ""));
+
+    static String boonKey(Boon b) { return "boon." + b.auth + "." + b.idx; }
+
+    static final String[] ROMAN = {"", "ɪ", "ɪɪ", "ɪɪɪ", "ɪᴠ", "ᴠ"};
+
+    /** seconds taken off a new ability cooldown by the boons this player has for their authority */
+    public static double boonReduction(Player p, Integer auth) {
+        if (auth == null) return 0;
+        int n = 0;
+        for (Boon b : BOONS) if (b.auth == auth && D.skill(p, boonKey(b))) n++;
+        return n * BOON_SECONDS;
+    }
+
+    static void buyBoon(Player p, int auth, int idx) {
+        if (auth != myAuth(p)) return;
+        Boon b = BOONS.stream().filter(x -> x.auth == auth && x.idx == idx).findFirst().orElse(null);
+        if (b == null || D.skill(p, boonKey(b))) return;
+        if (!D.skill(p, b.need)) {
+            Txt.send(p, "<##FF0000>Unlock the skill before this boon first!");
+            Fx.soundTo("block.anvil.land", 0.3, 1, p);
+            return;
+        }
+        if (!Vars.gt("points::" + D.u(p), BOON_COST - 1)) {
+            Txt.send(p, "<##FF0000>You do not have the required &e⌀ Skill Points");
+            Fx.soundTo("block.anvil.land", 0.3, 1, p);
+            return;
+        }
+        Vars.sub("points::" + D.u(p), BOON_COST);
+        Vars.listAdd("skills::" + D.u(p), boonKey(b));
+        Txt.send(p, "<##A1FFFF>You have unlocked a &eBoon <##A1FFFF>for &e" + BOON_COST + "⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
+        Fx.sound("entity.player.levelup", 1, 1.3, p);
+    }
+
+    static void writeBoons(DataOutputStream o, Player p, Auth a, boolean mine) throws IOException {
+        List<Boon> bs = BOONS.stream().filter(b -> b.auth == a.id).toList();
+        o.writeByte(bs.size());
+        for (Boon b : bs) {
+            boolean has = mine && D.skill(p, boonKey(b)), can = mine && D.skill(p, b.need);
+            o.writeByte(b.idx);
+            o.writeUTF(b.anchor);
+            o.writeByte(has ? 2 : can ? 1 : 0);
+            String rgb = String.format("%06X", a.rgb);
+            writeText(o, Txt.c("&e&l‹&f✦&e&l› <##" + rgb + ">ʙᴏᴏɴ ᴏғ " + a.name.toLowerCase().chars()
+                    .mapToObj(c -> String.valueOf(smallCap((char) c))).reduce("", String::concat) + " " + ROMAN[Math.min(5, b.idx)]));
+            List<String> lore = new ArrayList<>(List.of("&8&oA small blessing of your authority.", "",
+                    "&7- &fAbility cooldowns &a-" + Txt.n(BOON_SECONDS) + "s",
+                    "&7 (stacks with other boons, never below half)", ""));
+            if (!b.path.isEmpty()) lore.add("&7Path: &f" + b.path);
+            if (has) lore.add("&a✔ Unlocked");
+            else {
+                lore.add("&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ");
+                lore.add("&8Cost: &e⌀ " + BOON_COST);
+            }
+            o.writeShort(lore.size());
+            for (String l : lore) writeText(o, Txt.c(l));
+        }
+    }
+
+    static char smallCap(char c) {
+        String from = "abcdefghijklmnopqrstuvwxyz", to = "ᴀʙᴄᴅᴇғɢʜɪᴊᴋʟᴍɴᴏᴘǫʀsᴛᴜᴠᴡxʏᴢ";
+        int i = from.indexOf(c);
+        return i < 0 ? c : to.charAt(i);
+    }
+
+    // ------------------------------------------------------------------ choosing an authority (instead of the /patron chest menu)
+
+    /** opens the star map so a player without an authority picks one by clicking its star */
+    public static void openChoose(Player p) {
+        OPEN.add(p.getUniqueId());
+        send(p, true);
+    }
+
+    static void choose(Player p, int auth) {
+        if (myAuth(p) != 0 || auth < 1 || auth > 5) return;
+        dev.authoritysmp.Core.choosePatron(p, auth);
+        send(p, false);
+    }
+
     record Auth(int id, String name, int rgb, String menuId, BiConsumer<Player, Integer> menu) {}
 
     static final List<Auth> AUTHS = List.of(
@@ -251,6 +359,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
                         for (int l = 0; l < nl; l++) writeText(o, lore.get(l));
                     }
                 }
+                writeBoons(o, p, a, a.id == mine);
             }
             p.sendPluginMessage(AuthorityPlugin.get(), ModNet.CHANNEL, b.toByteArray());
         } catch (IOException ignored) {}
@@ -302,12 +411,22 @@ public final class SkillTree implements Listener, PluginMessageListener {
             int action = in.readByte();
             int[] v = new int[4];
             if (action == 1) for (int i = 0; i < 4; i++) v[i] = in.readByte();
+            if (action == 4) v[0] = in.readByte();
+            if (action == 5) { v[0] = in.readByte(); v[1] = in.readByte(); }
             // run it on the main thread, like a normal menu click
             Bukkit.getScheduler().runTask(AuthorityPlugin.get(), () -> {
                 if (!p.isOnline()) return;
                 switch (action) {
                     case 1 -> click(p, v[0], v[1], v[2], v[3]);
-                    case 2 -> OPEN.remove(p.getUniqueId());
+                    case 2 -> {
+                        OPEN.remove(p.getUniqueId());
+                        // closed without picking an authority: ask again, like the old chest menu did
+                        if (myAuth(p) == 0) Sched.later(20, () -> {
+                            if (p.isOnline() && myAuth(p) == 0 && !OPEN.contains(p.getUniqueId())) dev.authoritysmp.Core.selectPatron(p);
+                        });
+                    }
+                    case 4 -> choose(p, v[0]);
+                    case 5 -> { buyBoon(p, v[0], v[1]); send(p, false); }
                     case 3 -> { if (OPEN.contains(p.getUniqueId())) send(p, false); }
                     default -> {}
                 }

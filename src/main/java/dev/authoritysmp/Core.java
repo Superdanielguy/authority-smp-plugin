@@ -281,7 +281,9 @@ public final class Core implements Listener {
         String u = D.u(p);
         if (!isWhole(Vars.get("elixir.max::" + u))) Vars.set("elixir.max::" + u, 100);
         if (!isWhole(Vars.get("elixir::" + u))) Vars.set("elixir::" + u, 100);
-        if (!Vars.has("authority::" + u) && Vars.isTrue("prog1")) selectPatron(p);
+        // a moment after joining, so the mod has said hello and the star map can be used
+        if (!Vars.has("authority::" + u) && Vars.isTrue("prog1"))
+            Sched.later(40, () -> { if (p.isOnline() && !Vars.has("authority::" + D.u(p))) selectPatron(p); });
         if (!isWhole(Vars.get("points::" + u))) Vars.set("points::" + u, 0);
         if (!Vars.has("bloodtype::" + u)) resetBloodtype(p);
         for (int i = 1; i <= 5; i++) {
@@ -445,10 +447,20 @@ public final class Core implements Listener {
         if (armor != null && armor.getValue() < 0 && Vars.eq(D.fxKey(p, "ichor"), 0)) armor.setBaseValue(0);
 
         String ak = a == null ? "<none>" : String.valueOf(a);
+        double boon = SkillTree.boonReduction(p, a);
         for (int i = 1; i <= 16; i++) {
-            if (a != null && a == 3 && (i == 1 || i == 2)) continue; // Sky counts Billow/Strafe itself
             String k = "-cooldown::" + u + "::" + ak + "::" + i;
-            if (Vars.gt(k, 0)) Vars.sub(k, 1);
+            // boons: a cooldown that just started is cut by the player's boons (never below half)
+            double cur = Vars.num(k, 0);
+            Double last = CD_LAST.get(k);
+            if (boon > 0 && last != null && cur > last + 0.5) {
+                double nv = Math.max(Math.ceil(cur / 2), cur - boon);
+                Vars.set(k, nv);
+            }
+            if (!(a != null && a == 3 && (i == 1 || i == 2))) { // Sky counts Billow/Strafe itself
+                if (Vars.gt(k, 0)) Vars.sub(k, 1);
+            }
+            CD_LAST.put(k, Vars.num(k, 0));
         }
         if (Vars.gt(D.ultCdKey(p), 0)) Vars.sub(D.ultCdKey(p), 1);
     }
@@ -528,10 +540,20 @@ public final class Core implements Listener {
 
     // ================================================================== patron menu
 
-    public static void selectPatron(Player p) {
+    /** each cooldown's value at the last tick, to see when a new one starts (for boons) */
+    static final Map<String, Double> CD_LAST = new HashMap<>();
+
+    public static void selectPatron(Player p) { selectPatron(p, false); }
+
+    /** resets the player and lets them pick an authority: on the mod's star map, or the chest menu (old / no mod) */
+    public static void selectPatron(Player p, boolean old) {
         resetAttributes(p);
         Vars.deleteList("skills::" + D.u(p));
         Vars.deleteList("enabled::" + D.u(p));
+        if (!old && SkillTree.canOpen(p)) {
+            SkillTree.openChoose(p);
+            return;
+        }
         Inventory gui = Gui.create("patron", 5, "&eSelect Your Patron");
         Gui.set(gui, 11, patronItem("<##FAE9C4>ᴀᴜᴛʜᴏʀɪᴛʏ ᴏғ <##FF0000>&lᴡʀᴀᴛʜ", 1, "&7&oAllows the user to manipulate rage and", "&7&ocause bursts of adrenaline."));
         Gui.set(gui, 13, patronItem("<##FAE9C4>ᴀᴜᴛʜᴏʀɪᴛʏ ᴏғ <##FFB42B>&lʜᴇᴀᴛ", 2, "&7&oAllows the user to control the temperature,", "&7&ocreating effects either hot or cold."));
@@ -562,6 +584,18 @@ public final class Core implements Listener {
             Fx.sound("entity.player.levelup", p);
             Vars.deleteList("technique::" + D.u(p));
         }
+        initCooldowns(p);
+    }
+
+    static final String[] PATRON_NAMES = {"", "<##FAE9C4>ᴀᴜᴛʜᴏʀɪᴛʏ ᴏғ <##FF0000>&lᴡʀᴀᴛʜ", "<##FAE9C4>ᴀᴜᴛʜᴏʀɪᴛʏ ᴏғ <##FFB42B>&lʜᴇᴀᴛ",
+            "<##FAE9C4>ᴀᴜᴛʜᴏʀɪᴛʏ ᴏғ <##F8F6F0>&lsᴋʏ", "<##FAE9C4>ᴀᴜᴛʜᴏʀɪᴛʏ ᴏғ <##50FF2B>&lʟɪғᴇ", "<##FAE9C4>ᴀᴜᴛʜᴏʀɪᴛʏ ᴏғ <##513080>&lᴄᴏʀʀᴜᴘᴛɪᴏɴ"};
+
+    /** the same as clicking that authority in the patron chest menu (used by the mod's star map) */
+    public static void choosePatron(Player p, int a) {
+        Txt.send(p, "<##A1FFFF>You have chosen the " + PATRON_NAMES[a]);
+        Vars.set("authority::" + D.u(p), a);
+        Fx.sound("entity.player.levelup", p);
+        Vars.deleteList("technique::" + D.u(p));
         initCooldowns(p);
     }
 
@@ -864,12 +898,15 @@ public final class Core implements Listener {
         }, null);
 
         Cmd.register("patron", List.of(), true, (s, a) -> {
-            Player t = a.length > 0 ? Cmd.player(a[0]) : (s instanceof Player p ? p : null);
+            // /patron [player] [old]: "old" uses the chest menu instead of the mod's star map
+            boolean old = a.length > 0 && a[a.length - 1].equalsIgnoreCase("old");
+            String who = a.length > 0 && !a[0].equalsIgnoreCase("old") ? a[0] : null;
+            Player t = who != null ? Cmd.player(who) : (s instanceof Player p ? p : null);
             if (t == null) return;
-            selectPatron(t);
+            selectPatron(t, old);
             Vars.delete("authority::" + D.u(t));
             Fx.soundTo("block.ender_chest.open", t);
-        }, (s, a) -> a.length <= 1 ? Cmd.players(a.length == 0 ? "" : a[0]) : List.of());
+        }, (s, a) -> a.length <= 1 ? Cmd.players(a.length == 0 ? "" : a[0]) : a.length == 2 ? Cmd.opts(a[1], "old") : List.of());
 
         Cmd.register("ability", List.of(), false, (s, a) -> {
             if (!(s instanceof Player p) || a.length == 0) return;

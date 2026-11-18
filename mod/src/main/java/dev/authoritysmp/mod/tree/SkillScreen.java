@@ -44,6 +44,8 @@ public final class SkillScreen extends Screen {
 		boolean mine, special;
 		/** its colour: the authority's, or its path's */
 		int rgb;
+		/** set when this orb is a boon */
+		TreeData.Boon boon;
 
 		boolean isOrb() { return item.kind == 1 || item.kind == 2 || item.kind == 3 || item.kind == 6; }
 
@@ -158,7 +160,7 @@ public final class SkillScreen extends Screen {
 	/** an edge of an authority's tree: which orb needs which (read from the menu's link panes) */
 	record Edge(Node a, Node b, boolean lit) {}
 
-	static final double R0 = 175, STEP = 74, MIN_GAP = 46;
+	static final double R0 = 175, STEP = 80, MIN_GAP = 50;
 
 	/** true when this authority already has one of its later pages open (a path picked) */
 	static boolean anyOpen(TreeData.Auth a) {
@@ -193,6 +195,7 @@ public final class SkillScreen extends Screen {
 		data = d;
 		pathLabel.clear();
 		pathFrom.clear();
+		authStar.clear();
 		nodes.clear();
 		links.clear();
 		trunks.clear();
@@ -214,14 +217,21 @@ public final class SkillScreen extends Screen {
 			tCamX = homeX;
 			tCamY = homeY;
 			tZoom = 0.85;
+			if (d.mine == 0) {
+				// picking an authority: show the whole map
+				tCamX = tCamY = 0;
+				tZoom = 0.42;
+			}
 		}
 	}
 
 	void layoutAuth(TreeData.Auth a, boolean mine, double axis, double wedge) {
 		List<Node> orbs = new ArrayList<>();
-		List<Edge> edges = new ArrayList<>();
+		Map<Node, Node> parent = new HashMap<>();
+		Map<Node, Boolean> litIn = new HashMap<>();
 		Map<TreeData.Page, List<Node>> pageOrbs = new HashMap<>();
-		// path pages take their path's colour (the colour of the path's name on its orb)
+		Map<TreeData.Page, Map<Integer, TreeData.Item>> grids = new HashMap<>();
+		Map<TreeData.Page, Map<Integer, Node>> orbAts = new HashMap<>();
 		Map<Integer, Node> pathOrb = new HashMap<>();
 		TreeData.Page pathPage = null;
 		for (TreeData.Page pg : a.pages) {
@@ -231,7 +241,7 @@ public final class SkillScreen extends Screen {
 		for (TreeData.Page pg : a.pages) {
 			Map<Integer, TreeData.Item> grid = new HashMap<>();
 			Map<Integer, Node> orbAt = new HashMap<>();
-			List<Node> mineOrbs = new ArrayList<>();
+			List<Node> po = new ArrayList<>();
 			for (TreeData.Item it : pg.items) {
 				grid.put(it.slot, it);
 				if (it.kind == 4 || it.kind == 5) continue;
@@ -249,43 +259,15 @@ public final class SkillScreen extends Screen {
 					nd.size = 19;
 				}
 				orbAt.put(it.slot, nd);
-				mineOrbs.add(nd);
+				po.add(nd);
 				orbs.add(nd);
 			}
-			pageOrbs.put(pg, mineOrbs);
-			if (hopper(pg)) {
-				for (int c = 0; c < 8; c++) {
-					Node p = orbAt.get(c), q = orbAt.get(c + 1);
-					if (p != null && q != null) edges.add(new Edge(p, q, pg.open || !mine));
-				}
-				continue;
-			}
-			// two orbs are linked when a run of link panes joins them (lime panes = unlocked link)
-			for (Node o : mineOrbs) {
-				int s0 = o.item.slot;
-				java.util.ArrayDeque<int[]> q = new java.util.ArrayDeque<>();
-				java.util.Set<Integer> seen = new java.util.HashSet<>();
-				seen.add(s0);
-				for (int nb : neighbours(s0)) q.add(new int[]{nb, 1});
-				while (!q.isEmpty()) {
-					int[] cur = q.poll();
-					int s = cur[0];
-					if (!seen.add(s)) continue;
-					TreeData.Item it = grid.get(s);
-					if (it == null) continue;
-					boolean pane = it.kind == 4 || it.kind == 5;
-					if (!pane) {
-						Node other = orbAt.get(s);
-						if (other != null && s > s0) edges.add(new Edge(o, other, cur[1] == 1 && (pg.open || !mine)));
-						continue;
-					}
-					int lit = cur[1] == 1 && it.kind == 4 ? 1 : 0;
-					for (int nb : neighbours(s)) q.add(new int[]{nb, lit});
-				}
-			}
+			pageOrbs.put(pg, po);
+			grids.put(pg, grid);
+			orbAts.put(pg, orbAt);
 			if (pg == pathPage) {
 				int minC = 99, maxC = -1;
-				for (Node o : mineOrbs) {
+				for (Node o : po) {
 					if (!o.item.plainName.contains("‹ζ›")) continue;
 					int c = o.item.slot % 9;
 					if (c < minC) { minC = c; pathOrb.put(-1, o); }
@@ -293,9 +275,10 @@ public final class SkillScreen extends Screen {
 				}
 			}
 		}
-		// how pages hang together: the next straight page from the top of the one before, a path's pages from its path orb
-		Node prevTop = null;
-		Node root = null;
+		// where each page starts, and what it hangs off: the next straight page off the top of the one before,
+		// a path's pages off its path orb
+		Map<TreeData.Page, Node> pageRoot = new HashMap<>();
+		Node prevTop = null, root = null;
 		for (TreeData.Page pg : a.pages) {
 			if (pg.side != 0) continue;
 			List<Node> po = pageOrbs.get(pg);
@@ -303,8 +286,12 @@ public final class SkillScreen extends Screen {
 			Node r = null;
 			for (Node o : po) if (o.item.plainName.contains("💹")) r = o;
 			if (r == null) r = rootOf(po);
+			pageRoot.put(pg, r);
 			if (root == null) root = r;
-			else if (prevTop != null) edges.add(new Edge(prevTop, r, mine && pg.open));
+			else if (prevTop != null) {
+				parent.put(r, prevTop);
+				litIn.put(r, mine && pg.open);
+			}
 			prevTop = topOf(po);
 		}
 		if (root == null) return;
@@ -315,95 +302,165 @@ public final class SkillScreen extends Screen {
 			Node from = pathOrb.getOrDefault(pg.side, prevTop);
 			if (from == null) from = root;
 			Node r = rootOf(po);
-			edges.add(new Edge(from, r, mine && pg.open));
-			// the path's colour for its pages and its path orb
-			Node po0 = pathOrb.get(pg.side);
-			int col = bright(po0 != null && po0.item.rgb >= 0 ? po0.item.rgb : a.rgb);
+			pageRoot.put(pg, r);
+			parent.put(r, from);
+			litIn.put(r, mine && pg.open);
+			Node p0 = pathOrb.get(pg.side);
+			int col = bright(p0 != null && p0.item.rgb >= 0 ? p0.item.rgb : a.rgb);
 			for (Node o : po) o.rgb = col;
-			if (po0 != null) po0.rgb = col;
-			if (po0 != null && !po0.item.plainName.isEmpty()) {
-				pathLabel.put(r, new String[]{po0.item.plainName.replace("‹ζ›", "").trim(), String.valueOf(col)});
-				pathFrom.put(r, po0);
+			if (p0 != null) {
+				p0.rgb = col;
+				pathLabel.put(r, new String[]{p0.item.plainName.replace("‹ζ›", "").trim(), String.valueOf(col)});
+				pathFrom.put(r, p0);
 			}
 		}
-		// a spanning tree from the authority orb outwards (orbs nothing links to hang off their nearest neighbour)
-		Map<Node, List<Node>> adj = new HashMap<>();
-		for (Edge e : edges) {
-			adj.computeIfAbsent(e.a(), k -> new ArrayList<>()).add(e.b());
-			adj.computeIfAbsent(e.b(), k -> new ArrayList<>()).add(e.a());
-		}
-		Map<Node, Node> parent = new HashMap<>();
-		Map<Node, List<Node>> kids = new HashMap<>();
-		Map<Node, Integer> depth = new HashMap<>();
-		java.util.ArrayDeque<Node> q = new java.util.ArrayDeque<>();
-		q.add(root);
-		depth.put(root, 0);
-		while (true) {
+		// inside a page: follow the link panes out from where the page starts, one step at a time, so each orb hangs off
+		// the orb its link actually comes from (a chain, not one orb fanning out to everything the link touches)
+		for (TreeData.Page pg : a.pages) {
+			Node pr = pageRoot.get(pg);
+			if (pr == null) continue;
+			Map<Integer, TreeData.Item> grid = grids.get(pg);
+			Map<Integer, Node> orbAt = orbAts.get(pg);
+			boolean usable = pg.open || !mine;
+			if (hopper(pg)) {
+				for (int c = 0; c < 8; c++) {
+					Node p = orbAt.get(c), q = orbAt.get(c + 1);
+					if (p != null && q != null && q != pr && !parent.containsKey(q)) {
+						parent.put(q, p);
+						litIn.put(q, usable);
+					}
+				}
+				continue;
+			}
+			java.util.ArrayDeque<Object[]> q = new java.util.ArrayDeque<>();
+			java.util.Set<Integer> seen = new java.util.HashSet<>();
+			seen.add(pr.item.slot);
+			q.add(new Object[]{pr.item.slot, pr, true});
 			while (!q.isEmpty()) {
-				Node n = q.poll();
-				for (Node m : adj.getOrDefault(n, List.of())) {
-					if (depth.containsKey(m)) continue;
-					depth.put(m, depth.get(n) + 1);
-					parent.put(m, n);
-					kids.computeIfAbsent(n, k -> new ArrayList<>()).add(m);
-					q.add(m);
+				Object[] cur = q.poll();
+				int s = (Integer) cur[0];
+				Node last = (Node) cur[1];
+				boolean lit = (Boolean) cur[2];
+				for (int nb : neighbours(s)) {
+					if (seen.contains(nb)) continue;
+					TreeData.Item it = grid.get(nb);
+					if (it == null) continue;
+					seen.add(nb);
+					if (it.kind == 4 || it.kind == 5) {
+						q.add(new Object[]{nb, last, lit && it.kind == 4});
+						continue;
+					}
+					Node o = orbAt.get(nb);
+					if (o == null) continue;
+					if (o != pr && !parent.containsKey(o)) {
+						parent.put(o, last);
+						litIn.put(o, lit && usable);
+					}
+					q.add(new Object[]{nb, o, true});
+				}
+			}
+		}
+		// orbs no link reaches hang off the nearest orb on their page that is already in the tree
+		java.util.Set<Node> inTree = new java.util.HashSet<>();
+		while (true) {
+			inTree.clear();
+			inTree.add(root);
+			boolean grew = true;
+			while (grew) {
+				grew = false;
+				for (Node o : orbs) {
+					if (inTree.contains(o)) continue;
+					Node p = parent.get(o);
+					if (p != null && inTree.contains(p)) { inTree.add(o); grew = true; }
 				}
 			}
 			Node lone = null, near = null;
-			double best = 1e9;
+			int best = 1 << 20;
 			for (Node o : orbs) {
-				if (depth.containsKey(o)) continue;
+				if (inTree.contains(o)) continue;
 				for (Node p : orbs) {
-					if (!depth.containsKey(p) || p.page != o.page) continue;
+					if (!inTree.contains(p) || p.page != o.page) continue;
 					int ds = Math.abs(o.item.slot / 9 - p.item.slot / 9) + Math.abs(o.item.slot % 9 - p.item.slot % 9);
 					if (ds < best) { best = ds; lone = o; near = p; }
 				}
 				if (lone == null) { lone = o; near = root; }
 			}
 			if (lone == null) break;
-			edges.add(new Edge(near, lone, false));
-			depth.put(lone, depth.get(near) + 1);
 			parent.put(lone, near);
-			kids.computeIfAbsent(near, k -> new ArrayList<>()).add(lone);
-			q.add(lone);
+			litIn.put(lone, false);
 		}
-		// children run left to right the way they sat in the menu (a left path stays on the left)
-		for (List<Node> ks : kids.values())
-			ks.sort((x, y) -> Double.compare(order(x), order(y)));
+		// boons: small orbs hanging off the skill they need
+		TreeData.Page boonPage = new TreeData.Page();
+		boonPage.number = 120;
+		boonPage.open = true;
+		for (TreeData.Boon b : a.boons) {
+			Node anchor = null;
+			for (Node o : orbs) if (o.item.plainName.contains(b.anchor) && o.item.kind != 3) { anchor = o; break; }
+			if (anchor == null) for (Node o : orbs) if (o.item.plainName.contains(b.anchor)) { anchor = o; break; }
+			if (anchor == null) continue;
+			TreeData.Item it = new TreeData.Item();
+			it.slot = 200 + b.idx;
+			it.kind = b.state == 2 ? 2 : b.state == 1 ? 1 : 3;
+			it.name = b.name;
+			it.plainName = "boon";
+			it.lore.addAll(b.lore);
+			Node nd = new Node();
+			nd.auth = a;
+			nd.page = boonPage;
+			nd.item = it;
+			nd.mine = mine;
+			nd.rgb = anchor.rgb;
+			nd.shape = "star";
+			nd.size = 13;
+			nd.boon = b;
+			orbs.add(nd);
+			parent.put(nd, anchor);
+			litIn.put(nd, b.state == 2);
+		}
+		Map<Node, List<Node>> kids = new HashMap<>();
+		for (Map.Entry<Node, Node> e : parent.entrySet()) kids.computeIfAbsent(e.getValue(), k -> new ArrayList<>()).add(e.getKey());
+		Map<Node, Integer> depth = new HashMap<>();
+		java.util.ArrayDeque<Node> bq = new java.util.ArrayDeque<>();
+		depth.put(root, 0);
+		bq.add(root);
+		while (!bq.isEmpty()) {
+			Node n = bq.poll();
+			for (Node k : kids.getOrDefault(n, List.of())) {
+				if (depth.containsKey(k)) continue;
+				depth.put(k, depth.get(n) + 1);
+				bq.add(k);
+			}
+		}
+		// children run left to right the way they sat in the menu (a left path stays on the left), boons last
+		for (List<Node> ks : kids.values()) ks.sort((x, y) -> Double.compare(order(x), order(y)));
 		Map<Node, Integer> leaves = new HashMap<>();
 		countLeaves(root, kids, leaves);
-		// fan the tree out inside this authority's slice of the circle: deeper = further out
 		place(root, axis - wedge / 2, axis + wedge / 2, kids, leaves, depth);
-		// push apart anything that still overlaps, keeping the links about the same length
 		relax(orbs, parent, root);
-		for (Node o : orbs) nodes.add(o);
-		// one line into each orb (from the orb it branches off), so no orb has two lines coming in
-		Map<Node, Map<Node, Boolean>> litOf = new HashMap<>();
-		for (Edge e : edges) {
-			litOf.computeIfAbsent(e.a(), k -> new HashMap<>()).merge(e.b(), e.lit(), Boolean::logicalOr);
-			litOf.computeIfAbsent(e.b(), k -> new HashMap<>()).merge(e.a(), e.lit(), Boolean::logicalOr);
-		}
+		nodes.addAll(orbs);
 		for (Map.Entry<Node, Node> e : parent.entrySet()) {
 			Node c = e.getKey(), p = e.getValue();
-			boolean lit = litOf.getOrDefault(p, Map.of()).getOrDefault(c, false);
-			links.add(new Link(p, c, lit, mine, c.rgb, (p.item.slot * 0.37 + c.item.slot * 0.11) % 1));
+			links.add(new Link(p, c, litIn.getOrDefault(c, false), mine, c.rgb, (p.item.slot * 0.37 + c.item.slot * 0.11) % 1));
 		}
 		trunks.add(new Trunk(Math.cos(axis) * 48, Math.sin(axis) * 48, root.x - Math.cos(axis) * 17, root.y - Math.sin(axis) * 17, a.rgb, mine, false));
-		labels.add(new Label(a.name, Math.cos(axis) * 92, Math.sin(axis) * 92, a.rgb, mine));
+		labels.add(new Label(a.name, Math.cos(axis) * 110, Math.sin(axis) * 110, a.rgb, mine));
 		for (Map.Entry<Node, String[]> e : pathLabel.entrySet()) {
 			Node r = e.getKey();
 			if (r.auth != a) continue;
-			// the path's name just past where its branch starts, along the branch
 			Node from = pathFrom.getOrDefault(r, root);
 			double ddx = r.x - from.x, ddy = r.y - from.y, len = Math.max(1, Math.hypot(ddx, ddy));
 			labels.add(new Label(e.getValue()[0], r.x + ddx / len * 34, r.y + ddy / len * 34 - 4, Integer.parseInt(e.getValue()[1]),
 					mine && (r.page.open || !anyOpen(a))));
 		}
 		if (mine) {
-			homeX = root.x + Math.cos(axis) * 150;
-			homeY = root.y + Math.sin(axis) * 150;
+			homeX = root.x + Math.cos(axis) * 170;
+			homeY = root.y + Math.sin(axis) * 170;
 		}
+		if (authStar.get(a.id) == null) authStar.put(a.id, root);
 	}
+
+	/** each authority's star (clicked to choose an authority) */
+	final Map<Integer, Node> authStar = new HashMap<>();
 
 	final Map<Node, String[]> pathLabel = new HashMap<>();
 	final Map<Node, Node> pathFrom = new HashMap<>();
@@ -419,7 +476,10 @@ public final class SkillScreen extends Screen {
 		return r;
 	}
 
-	static double order(Node n) { return n.page.side * 100 + (n.item.slot % 9) - (n.item.slot / 9) * 0.01; }
+	static double order(Node n) {
+		if (n.boon != null) return 1000 + n.boon.idx;
+		return n.page.side * 100 + (n.item.slot % 9) - (n.item.slot / 9) * 0.01;
+	}
 
 	static int countLeaves(Node n, Map<Node, List<Node>> kids, Map<Node, Integer> out) {
 		List<Node> ks = kids.get(n);
@@ -524,7 +584,7 @@ public final class SkillScreen extends Screen {
 		double bd = 1e9;
 		for (Node n : nodes) {
 			if (!n.isOrb()) continue;
-			double r = n.size * zoom * 0.55 + 3;
+			double r = Math.max(n.size * zoom, n.size * 0.5) * 0.55 + 3;
 			double d = Math.hypot(sx(n.x) - mx, sy(n.y) - my);
 			if (d < r && d < bd) {
 				bd = d;
@@ -592,6 +652,27 @@ public final class SkillScreen extends Screen {
 	}
 
 	void click(Node n, int button, boolean shift) {
+		// no authority yet: clicking an authority's star picks it
+		if (data.mine == 0) {
+			if (!n.item.plainName.contains("💹")) {
+				TreeSounds.play("block.note_block.bass", 0.6f, 0.6f);
+				return;
+			}
+			send(new byte[]{4, (byte) n.auth.id});
+			TreeSounds.play("block.beacon.power_select", 0.8f, 1.2f);
+			TreeSounds.play("block.amethyst_cluster.break", 0.8f, 1.1f);
+			bursts.add(new Burst(n.x, n.y, n.rgb, new int[]{0}));
+			return;
+		}
+		if (n.boon != null) {
+			if (!n.mine || n.boon.state != 1) {
+				TreeSounds.play("block.note_block.bass", 0.6f, 0.6f);
+				return;
+			}
+			send(new byte[]{5, (byte) n.auth.id, (byte) n.boon.idx});
+			TreeSounds.play("block.amethyst_block.place", 0.6f, 1.5f);
+			return;
+		}
 		if (!n.mine || !n.page.open) {
 			TreeSounds.play("block.note_block.bass", 0.6f, 0.6f);
 			return;
@@ -706,12 +787,19 @@ public final class SkillScreen extends Screen {
 				img(g, "glow", sx(tr.x1() + (tr.x2() - tr.x1()) * f), sy(tr.y1() + (tr.y2() - tr.y1()) * f), 14 * zoom, argb(0xFFFFFF, 0.8));
 			}
 		}
+		// names grow and shrink with the zoom, so they never pile up when zoomed out
+		float ls = (float) Math.max(0.5, Math.min(1.4, zoom * 1.25));
 		for (Label l : labels) {
 			int w = font.width(l.text());
-			int lx = (int) (sx(l.x()) - w / 2.0), ly = (int) (sy(l.y()) - 4);
-			g.fill(lx - 4, ly - 3, lx + w + 4, ly + 11, l.mine() ? 0xC0060A16 : 0x90060A16);
+			Matrix3x2fStack m = g.pose();
+			m.pushMatrix();
+			m.translate((float) sx(l.x()), (float) sy(l.y()));
+			m.scale(ls, ls);
+			int lx = -w / 2, ly = -4;
+			g.fill(lx - 4, ly - 3, lx + w + 4, ly + 11, l.mine() || data.mine == 0 ? 0xC0060A16 : 0x90060A16);
 			g.text(font, Component.literal(l.text()).withStyle(Style.EMPTY.withBold(true).withColor(TextColor.fromRgb(l.rgb()))), lx, ly,
-					argb(0xFFFFFF, l.mine() ? 1 : 0.55), true);
+					argb(0xFFFFFF, l.mine() || data.mine == 0 ? 1 : 0.55), true);
+			m.popMatrix();
 		}
 
 		// links between orbs
@@ -733,11 +821,18 @@ public final class SkillScreen extends Screen {
 		for (Node n : nodes) {
 			if (!n.isOrb()) continue;
 			double x = sx(n.x), y = sy(n.y);
-			double s = n.size * zoom * (n == hovered ? 1.18 : 1);
+			double s = Math.max(n.size * zoom, n.size * 0.5) * (n == hovered ? 1.18 : 1);
 			if (x < -s * 2 || y < -s * 2 || x > width + s * 2 || y > height + s * 2) continue;
 			boolean lockedPage = n.mine && !n.page.open;
 			double a = n.mine ? (lockedPage ? 0.7 : 1) : 0.42;
 			int kind = lockedPage ? 3 : n.item.kind;
+			boolean pick = data.mine == 0 && n.item.plainName.contains("💹");
+			if (pick) {
+				// picking an authority: every authority's star glows, waiting to be chosen
+				a = 1;
+				kind = 2;
+				img(g, "glow", x, y, s * (3.4 + 0.6 * Math.sin(t * 0.12 + n.auth.id)), argb(n.rgb, 0.55));
+			}
 			double spin = n.shape.equals("star") || n.special ? t * 0.01 : 0;
 			if (kind == 2 || kind == 6) {
 				double p = 0.5 + 0.5 * Math.sin(t * 0.07 + n.x * 0.01);
@@ -773,7 +868,9 @@ public final class SkillScreen extends Screen {
 		g.blit(RenderPipelines.GUI_TEXTURED, VIGNETTE, 0, 0, 0f, 0f, width, height, width, height, 0xC0000000);
 
 		// header and footer
-		g.centeredText(font, Component.literal("S K I L L   T R E E").withStyle(Style.EMPTY.withBold(true)), width / 2, 10, 0xFFBFD8FF);
+		g.centeredText(font, Component.literal(data.mine == 0 ? "C H O O S E   Y O U R   A U T H O R I T Y" : "S K I L L   T R E E").withStyle(Style.EMPTY.withBold(true)), width / 2, 10, 0xFFBFD8FF);
+		if (data.mine == 0)
+			g.centeredText(font, "Click an authority's star to choose it", width / 2, 22, 0xFF8FA3C0);
 		g.fill(8, 8, 160, 34, 0x99000000);
 		g.text(font, "⌀ " + data.points + " Skill Points", 14, 12, 0xFFFFD34D, true);
 		for (TreeData.Auth a : data.auths) {
@@ -787,7 +884,17 @@ public final class SkillScreen extends Screen {
 			List<Component> lines = new ArrayList<>();
 			lines.add(hovered.item.name);
 			lines.addAll(hovered.item.lore);
-			if (!hovered.mine) {
+			if (data.mine == 0) {
+				if (hovered.item.plainName.contains("💹")) {
+					lines.add(Component.empty());
+					lines.add(Component.literal("Click to choose " + hovered.auth.name + ".").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(hovered.rgb)).withBold(true)));
+				}
+			} else if (hovered.boon != null) {
+				if (hovered.mine && hovered.boon.state == 0) {
+					lines.add(Component.empty());
+					lines.add(Component.literal("Unlock the skill it hangs off first.").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x888888)).withItalic(true)));
+				}
+			} else if (!hovered.mine) {
 				lines.add(Component.empty());
 				lines.add(Component.literal("Only users of " + hovered.auth.name + " can unlock this.").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x888888)).withItalic(true)));
 			} else if (!hovered.page.open) {
