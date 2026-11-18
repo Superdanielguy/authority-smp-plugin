@@ -916,21 +916,6 @@ public final class SkillScreen extends Screen {
 			double a = n.mine || pick ? 1 : 0.6;
 			drawStone(g, n, x, y, s, st, a, t);
 			if (n == hovered) imgRot(g, "ornate", x, y, s * 1.7, t * 0.03, argb(0xFFFFFF, 0.45 + 0.25 * Math.sin(t * 0.3)));
-			// its name underneath, once zoomed in enough to read
-			if (zoom > 0.5 || n == hovered) {
-				String nm = n.boon != null ? "Boon" : n.item.kind == 3 ? "" : n.item.plainName.replaceAll("‹[^›]*›", "").replace("💹", "").trim();
-				if (!nm.isEmpty()) {
-					float ts = (float) Math.max(0.5, Math.min(1.0, zoom * 0.85));
-					int w = font.width(nm);
-					Matrix3x2fStack m = g.pose();
-					m.pushMatrix();
-					m.translate((float) x, (float) (y + s * 0.62 + 2));
-					m.scale(ts, ts);
-					int c = st == 0 ? mix(n.rgb, 0x6B7282, 0.55) : n.rgb;
-					g.text(font, nm, -w / 2, 0, argb(c, (st == 2 ? 1 : 0.8) * a), true);
-					m.popMatrix();
-				}
-			}
 		}
 
 		// unlock bursts
