@@ -246,9 +246,10 @@ public final class SkillScreen extends Screen {
 			camX = 0;
 			camY = 0;
 			zoom = 0.1;
-			tCamX = homeX;
-			tCamY = homeY;
-			tZoom = 0.85;
+			// fly in onto the core in the middle
+			tCamX = 0;
+			tCamY = 0;
+			tZoom = 0.6;
 			if (d.mine == 0) {
 				// picking an authority: show the whole map
 				tCamX = tCamY = 0;
