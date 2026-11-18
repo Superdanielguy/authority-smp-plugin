@@ -1,1 +1,2 @@
-xx_none
+shaders/include/fog.glsl
+shaders/core/rendertype_lightning.fsh
