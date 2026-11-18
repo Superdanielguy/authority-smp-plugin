@@ -42,6 +42,8 @@ public final class TreeData {
 
 	public static final class Item {
 		public int slot, kind;
+		/** the slot of the skill this one comes after (same page), or -1 to follow the menu's link lines */
+		public int after = -1;
 		public Component name;
 		public String plainName = "";
 		/** colour of the longest piece of its name (a path's own colour), -1 if none */
@@ -97,6 +99,7 @@ public final class TreeData {
 					Item it = new Item();
 					it.slot = in.readByte() & 0xFF;
 					it.kind = in.readByte();
+					it.after = in.readByte();
 					StringBuilder plain = new StringBuilder();
 					it.name = text(in, 0xFFFFFF, plain);
 					it.plainName = plain.toString();

@@ -332,6 +332,14 @@ public final class SkillScreen extends Screen {
 				}
 				continue;
 			}
+			// skills the server says come after another one hang off that one
+			for (Node o : orbAt.values()) {
+				if (o.item.after < 0 || o == pr) continue;
+				Node from = orbAt.get(o.item.after);
+				if (from == null) continue;
+				parent.put(o, from);
+				litIn.put(o, usable && (from.item.kind == 2 || from.item.kind == 6) && (o.item.kind == 2 || o.item.kind == 6));
+			}
 			java.util.ArrayDeque<Object[]> q = new java.util.ArrayDeque<>();
 			java.util.Set<Integer> seen = new java.util.HashSet<>();
 			seen.add(pr.item.slot);

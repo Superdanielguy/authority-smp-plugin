@@ -67,7 +67,7 @@ public final class LifeMenu implements Listener {
             Gui.set(gui, 29, Items.named(Material.BARRIER, "<##FF0000>❌ ᴘʀᴇᴠɪᴏᴜs ᴍᴜsᴛ ʙᴇ ᴜɴʟᴏᴄᴋᴇᴅ ғɪʀsᴛ!"));
             Gui.set(gui, 30, Items.named(Material.RED_STAINED_GLASS_PANE, "<##FF0000>❌ Not Unlocked"));
             Gui.set(gui, 31, Items.named(Material.BOOK, "&b&l‹&fᴛ&b&l› <##118823>ᴠɪɴᴇ ɢʀᴀsᴘ", "&8&oControlled vines follow the user's will.", "", "&7- &fBase Technique", "&7 Summon multiple vines infront of you&7", "&7 that restrict movement if touched.", "&7 Far range vines only work on natural", "&7 materials, such as dirt or grass.", "&8Cooldown: &a⌛ 25s", "&8Cost: <##2BBBE0>🧪 30", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 30", ""));
-            Gui.set(gui, 33, Items.named(Material.BOOK, "&b&l‹&fᴛ&b&l› <##D6264F>ʙʀɪᴀʀ ᴘʀɪsᴏɴ", "&8&oA wall of thorned vines and roses rises around the user.", "&8&oAnyone who touches it is wrapped in vines and roses", "&8&owhile the thorns poison them.", "", "&7- &fBase Technique", "&7 Raises a ring of twisting vines {@briarradius} blocks wide", "&7 that stands for {@briarringtime}s. Anyone who touches it", "&7 is wrapped in vines and roses until they wither: they cannot", "&7 move, attack or use abilities, and are poisoned the whole time.", "&8Cooldown: &a⌛ {@briarcooldown}s", "&8Cost: <##2BBBE0>🧪 {@briarcost}", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 40", ""));
+            Gui.set(gui, 33, Items.named(Material.BARRIER, "<##FF0000>❌ ᴘʀᴇᴠɪᴏᴜs ᴍᴜsᴛ ʙᴇ ᴜɴʟᴏᴄᴋᴇᴅ ғɪʀsᴛ!"));
             Gui.set(gui, 40, Items.named(Material.RED_STAINED_GLASS_PANE, "<##FF0000>❌ Not Unlocked"));
             Gui.set(gui, 42, Items.named(Material.RED_STAINED_GLASS_PANE, "<##FF0000>❌ Not Unlocked"));
             if (D.skill(p, "life.skill.briarprison")) {
@@ -80,6 +80,8 @@ public final class LifeMenu implements Listener {
                 Gui.set(gui, 29, Items.named(Material.BOOK, "&b&l‹&fᴛ&b&l› <##6A8F00>ʙʟᴏᴏᴍ ᴄʏᴄʟᴇ", "&8&oAllows the user to dig up fruits from the", "&8&onearby land, with the ability to cycle seasons.", "", "&7- &fBase Technique", "&7 Dig and eat a fruit from the ground, which&7", "&7 has various effects depending on the biome.", "&7- &fTechnique Reroll <##2BBBE0>🧪 10", "&7 Randomizes the fruit you have.", "&7 Rerolls do not depend on biome.", "&8Cooldown: &a⌛ 50s", "&8Cost: <##2BBBE0>🧪 20", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 30", ""));
                 Gui.set(gui, 13, Items.named(Material.BOOK, "&cComing Soon..."));
                 if (D.skill(p, "life.skill.bloomcycle")) {
+                    // Briar Prison comes after Bloom Cycle
+                    if (!D.skill(p, "life.skill.briarprison")) Gui.set(gui, 33, Items.named(Material.BOOK, "&b&l‹&fᴛ&b&l› <##D6264F>ʙʀɪᴀʀ ᴘʀɪsᴏɴ", "&8&oA wall of thorned vines and roses rises around the user.", "&8&oAnyone who touches it is wrapped in vines and roses", "&8&owhile the thorns poison them.", "", "&7- &fBase Technique", "&7 Raises a ring of twisting vines {@briarradius} blocks wide", "&7 that stands for {@briarringtime}s. Anyone who touches it", "&7 is wrapped in vines and roses until they wither: they cannot", "&7 move, attack or use abilities, and are poisoned the whole time.", "&8Cooldown: &a⌛ {@briarcooldown}s", "&8Cost: <##2BBBE0>🧪 {@briarcost}", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 40", ""));
                     Gui.set(gui, 30, Items.named(Material.LIME_STAINED_GLASS_PANE, "&a✔ Unlocked"));
                     Gui.set(gui, 29, Items.named(Material.ENCHANTED_BOOK, "&b&l‹&fᴛ&b&l› <##6A8F00>ʙʟᴏᴏᴍ ᴄʏᴄʟᴇ", "&8&oAllows the user to dig up fruits from the", "&8&onearby land, with the ability to cycle seasons.", "", "&7- &fBase Technique", "&7 Dig and eat a fruit from the ground, which&7", "&7 has various effects depending on the biome.", "&7- &fTechnique Reroll <##2BBBE0>🧪 10", "&7 Randomizes the fruit you have.", "&7 Rerolls do not depend on biome.", "&8Cooldown: &a⌛ 50s", "&8Cost: <##2BBBE0>🧪 20", "", "&fLMB &7to select as &fAbility 1", "&fRMB &7to select as &fAbility 2", ""));
                 }
@@ -88,7 +90,7 @@ public final class LifeMenu implements Listener {
         if (i == 3) {
             Gui.set(gui, 13, Items.named(Material.BARRIER, "<##FF0000>❌ ᴘʀᴇᴠɪᴏᴜs ᴍᴜsᴛ ʙᴇ ᴜɴʟᴏᴄᴋᴇᴅ ғɪʀsᴛ!"));
             Gui.set(gui, 22, Items.named(Material.RED_STAINED_GLASS_PANE, "<##FF0000>❌ Not Unlocked"));
-            Gui.set(gui, 29, Items.named(Material.BOOK, "&b&l‹&fᴛ&b&l› <##FF5C8A>sᴏᴜʟ ᴄʜᴀɪɴ", "&8&oA chain of living blood shoots from the user's chest,", "&8&obinding the user to whoever it catches.", "", "&7- &fBase Technique", "&7 Fires a heart-tipped chain out of the user's chest.", "&7 If it hits another player, the two instantly swap", "&7 places and health.", "&7 It winds up for a moment before it fires. You cannot move", "&7 from the moment you use it until it hits someone or", "&7 reels back into you.", "&8Cooldown: &a⌛ 2m 30s", "&8Cost: <##2BBBE0>🧪 {@chaincost}", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 40", ""));
+            Gui.set(gui, 29, Items.named(Material.BARRIER, "<##FF0000>❌ ᴘʀᴇᴠɪᴏᴜs ᴍᴜsᴛ ʙᴇ ᴜɴʟᴏᴄᴋᴇᴅ ғɪʀsᴛ!"));
             Gui.set(gui, 31, Items.named(Material.BOOK, "&b&l‹&fᴛ&b&l› <##BEA6C1>ʟɪғᴇ ᴅʀᴀɪɴᴇʀ", "&8&oRemoves life itself from the nearby environment,", "&8&ocausing loss in elixir to all nearby.", "", "&7- &fBase Technique", "&7 Creates an area of life drainage.&7", "&7 All nearby players lose their elixir,", "&7 and once it is low enough, lose life aswell.", "&7 All living entities lose life inside the area.", "&7 You and your teammates armor is healed in the area.", "&8Cooldown: &a⌛ 1m 30s", "&8Cost: <##2BBBE0>🧪 50", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 35", ""));
             Gui.set(gui, 32, Items.named(Material.RED_STAINED_GLASS_PANE, "<##FF0000>❌ Not Unlocked"));
             Gui.set(gui, 33, Items.named(Material.BARRIER, "<##FF0000>❌ ᴘʀᴇᴠɪᴏᴜs ᴍᴜsᴛ ʙᴇ ᴜɴʟᴏᴄᴋᴇᴅ ғɪʀsᴛ!"));
@@ -104,6 +106,8 @@ public final class LifeMenu implements Listener {
                 Gui.set(gui, 13, Items.named(Material.BOOK, "&cComing Soon..."));
                 Gui.set(gui, 33, Items.named(Material.BOOK, "&b&l‹&fᴛ&b&l› <##E47EF1>ᴘᴇʀsɪsᴛᴇɴᴄᴇ", "&8&oThe user's life chooses to keep going.", "", "&7- &fBase Technique", "&7 All taken damage within the next &f10s&7", "&7 uses up elixir. Once the effect ends,", "&7 all enemies who damaged you during the effect", "&7 take &f60%&7 of the damage you absorbed.", "&8Cooldown: &a⌛ 1m", "&8Cost: <##2BBBE0>🧪 6", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 35", ""));
                 if (D.skill(p, "life.skill.persistence")) {
+                    // Soul Chain comes after Persistence
+                    if (!D.skill(p, "life.skill.lifechain")) Gui.set(gui, 29, Items.named(Material.BOOK, "&b&l‹&fᴛ&b&l› <##FF5C8A>sᴏᴜʟ ᴄʜᴀɪɴ", "&8&oA chain of living blood shoots from the user's chest,", "&8&obinding the user to whoever it catches.", "", "&7- &fBase Technique", "&7 Fires a heart-tipped chain out of the user's chest.", "&7 If it hits another player, the two instantly swap", "&7 places and health.", "&7 It winds up for a moment before it fires. You cannot move", "&7 from the moment you use it until it hits someone or", "&7 reels back into you.", "&8Cooldown: &a⌛ 2m 30s", "&8Cost: <##2BBBE0>🧪 {@chaincost}", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 40", ""));
                     Gui.set(gui, 32, Items.named(Material.LIME_STAINED_GLASS_PANE, "&a✔ Unlocked"));
                     Gui.set(gui, 33, Items.named(Material.ENCHANTED_BOOK, "&b&l‹&fᴛ&b&l› <##E47EF1>ᴘᴇʀsɪsᴛᴇɴᴄᴇ", "&8&oThe user's life chooses to keep going.", "", "&7- &fBase Technique", "&7 All taken damage within the next &f10s&7", "&7 uses up elixir. Once the effect ends,", "&7 all enemies who damaged you during the effect", "&7 take &f60%&7 of the damage you absorbed.", "&8Cooldown: &a⌛ 1m", "&8Cost: <##2BBBE0>🧪 8", "", "&fLMB &7to select as &fAbility 1", "&fRMB &7to select as &fAbility 2", ""));
                 }
@@ -219,7 +223,7 @@ public final class LifeMenu implements Listener {
             }
         }
         if (slot == 29) {
-            if (D.skill(p, "life.path.vitality")) {
+            if (D.skill(p, "life.skill.persistence")) {
                 if (Wm.nameIs(e.getCurrentItem(), "&b&l‹&fᴛ&b&l› <##FF5C8A>sᴏᴜʟ ᴄʜᴀɪɴ")) {
                     if (!D.skill(p, "life.skill.lifechain")) {
                         if (Vars.gt("points::" + D.u(p), 39)) {
@@ -252,7 +256,7 @@ public final class LifeMenu implements Listener {
             }
         }
         if (slot == 33) {
-            if (D.skill(p, "life.path.verdancy")) {
+            if (D.skill(p, "life.skill.bloomcycle")) {
                 if (Wm.nameIs(e.getCurrentItem(), "&b&l‹&fᴛ&b&l› <##D6264F>ʙʀɪᴀʀ ᴘʀɪsᴏɴ")) {
                     if (!D.skill(p, "life.skill.briarprison")) {
                         if (Vars.gt("points::" + D.u(p), 39)) {

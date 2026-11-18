@@ -283,6 +283,11 @@ public final class SkillTree implements Listener, PluginMessageListener {
         };
     }
 
+    /** skills that come after another skill on the same page (authority:page:slot -> slot), for the map's lines */
+    static final Map<String, Integer> AFTER = Map.of(
+            "4:2:33", 29,  // Briar Prison after Bloom Cycle
+            "4:3:29", 33); // Soul Chain after Persistence
+
     /** every skill of each authority (to see what the menu hides behind its placeholders) */
     static final Map<Integer, List<String>> ALL_SKILLS = Map.of(
             1, List.of("wrath.path.indignation", "wrath.path.passion", "wrath.skill.bloodmanipulation", "wrath.skill.crimsoncells", "wrath.skill.crimsonscale",
@@ -399,6 +404,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
                         boolean hidden = kind(inv.getItem(s)) == 3;
                         o.writeByte(s);
                         o.writeByte(hidden ? 3 : kind(it));
+                        o.writeByte(AFTER.getOrDefault(a.id + ":" + nums.get(k) + ":" + s, -1));
                         ItemMeta m = it.getItemMeta();
                         writeText(o, m == null ? null : m.displayName());
                         List<Component> lore = m == null ? null : m.lore();
