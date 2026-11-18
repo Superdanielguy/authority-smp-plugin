@@ -377,9 +377,16 @@ public final class SkillScreen extends Screen {
 		// push apart anything that still overlaps, keeping the links about the same length
 		relax(orbs, parent, root);
 		for (Node o : orbs) nodes.add(o);
+		// one line into each orb (from the orb it branches off), so no orb has two lines coming in
+		Map<Node, Map<Node, Boolean>> litOf = new HashMap<>();
 		for (Edge e : edges) {
-			Node c = depth.getOrDefault(e.b(), 0) >= depth.getOrDefault(e.a(), 0) ? e.b() : e.a();
-			links.add(new Link(e.a(), e.b(), e.lit(), mine, c.rgb, (e.a().item.slot * 0.37 + e.b().item.slot * 0.11) % 1));
+			litOf.computeIfAbsent(e.a(), k -> new HashMap<>()).merge(e.b(), e.lit(), Boolean::logicalOr);
+			litOf.computeIfAbsent(e.b(), k -> new HashMap<>()).merge(e.a(), e.lit(), Boolean::logicalOr);
+		}
+		for (Map.Entry<Node, Node> e : parent.entrySet()) {
+			Node c = e.getKey(), p = e.getValue();
+			boolean lit = litOf.getOrDefault(p, Map.of()).getOrDefault(c, false);
+			links.add(new Link(p, c, lit, mine, c.rgb, (p.item.slot * 0.37 + c.item.slot * 0.11) % 1));
 		}
 		trunks.add(new Trunk(Math.cos(axis) * 48, Math.sin(axis) * 48, root.x - Math.cos(axis) * 17, root.y - Math.sin(axis) * 17, a.rgb, mine, false));
 		labels.add(new Label(a.name, Math.cos(axis) * 92, Math.sin(axis) * 92, a.rgb, mine));
