@@ -10,3 +10,5 @@ mod-link: ""
 # Use the mod's visuals for the abilities that have them (Crimson Ray, Blood Clots).
 # false = the old particles for everyone.
 mod-visuals: true
+# skill points it costs to switch to another authority from the skill tree (your skills are reset, like /patron)
+authority-switch-cost: 50

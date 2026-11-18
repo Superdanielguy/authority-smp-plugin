@@ -16,6 +16,8 @@ public final class TreeData {
 	public boolean opening;
 	public int mine;
 	public String points;
+	/** skill points it costs to switch authorities */
+	public int switchCost;
 	public final List<Auth> auths = new ArrayList<>();
 
 	public static final class Auth {
@@ -82,6 +84,7 @@ public final class TreeData {
 		d.opening = in.readBoolean();
 		d.mine = in.readByte();
 		d.points = in.readUTF();
+		d.switchCost = in.readShort();
 		int na = in.readByte();
 		for (int a = 0; a < na; a++) {
 			Auth au = new Auth();

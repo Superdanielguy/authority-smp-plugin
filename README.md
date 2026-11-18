@@ -52,6 +52,8 @@ Every push builds the plugin on GitHub Actions.
 - **Choosing an authority**: players without one get the star map with every authority's star glowing and click the one
   they want (same as the old chest menu). `/patron [player] old` uses the old chest menu (players without the mod
   always get the chest menu).
+- **Switching authority**: click another authority's star twice on the star map. It costs `authority-switch-cost`
+  skill points (config, default 50) and resets your skills like /patron.
 - **Boons**: small star orbs on each tree, hanging off a skill. Each takes 2s off your ability cooldowns (stacking,
   never below half the cooldown), costs 10 skill points and needs the skill it hangs off. Each path has its own.
 

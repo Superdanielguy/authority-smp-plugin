@@ -97,7 +97,6 @@ public final class SkillTree implements Listener, PluginMessageListener {
 
     static String boonKey(Boon b) { return "boon." + b.auth + "." + b.idx; }
 
-    static final String[] ROMAN = {"", "ɪ", "ɪɪ", "ɪɪɪ", "ɪᴠ", "ᴠ"};
 
     /** seconds taken off a new ability cooldown by the boons this player has for their authority */
     public static double boonReduction(Player p, Integer auth) {
@@ -164,6 +163,26 @@ public final class SkillTree implements Listener, PluginMessageListener {
     public static void openChoose(Player p) {
         OPEN.add(p.getUniqueId());
         send(p, true);
+    }
+
+    static int switchCost() { return Math.max(0, AuthorityPlugin.get().getConfig().getInt("authority-switch-cost", 50)); }
+
+    /** switching to another authority from the star map: costs skill points and resets the player's skills, like /patron */
+    static void switchTo(Player p, int auth) {
+        int cur = myAuth(p);
+        if (cur == 0 || auth == cur || auth < 1 || auth > 5) return;
+        int cost = switchCost();
+        if (!Vars.gt("points::" + D.u(p), cost - 1)) {
+            Txt.send(p, "<##FF0000>You need &e" + cost + "⌀ Skill Points <##FF0000>to switch authorities.");
+            Fx.soundTo("block.anvil.land", 0.3, 1, p);
+            return;
+        }
+        Vars.sub("points::" + D.u(p), cost);
+        dev.authoritysmp.Core.resetAttributes(p);
+        Vars.deleteList("skills::" + D.u(p));
+        Vars.deleteList("enabled::" + D.u(p));
+        dev.authoritysmp.Core.choosePatron(p, auth);
+        Txt.send(p, "<##A1FFFF>Switching cost &e" + cost + "⌀<##A1FFFF>, you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
     }
 
     static void choose(Player p, int auth) {
@@ -363,6 +382,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
             int mine = myAuth(p);
             o.writeByte(mine);
             o.writeUTF(Txt.of(Vars.get("points::" + D.u(p))));
+            o.writeShort(switchCost());
             o.writeByte(AUTHS.size());
             for (Auth a : AUTHS) {
                 o.writeByte(a.id);
@@ -475,7 +495,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
             int action = in.readByte();
             int[] v = new int[4];
             if (action == 1) for (int i = 0; i < 4; i++) v[i] = in.readByte();
-            if (action == 4) v[0] = in.readByte();
+            if (action == 4 || action == 6) v[0] = in.readByte();
             if (action == 5) { v[0] = in.readByte(); v[1] = in.readByte(); }
             // run it on the main thread, like a normal menu click
             Bukkit.getScheduler().runTask(AuthorityPlugin.get(), () -> {
@@ -490,6 +510,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
                         });
                     }
                     case 4 -> choose(p, v[0]);
+                    case 6 -> { switchTo(p, v[0]); send(p, false); }
                     case 5 -> { buyBoon(p, v[0], v[1]); send(p, false); }
                     case 3 -> { if (OPEN.contains(p.getUniqueId())) send(p, false); }
                     default -> {}

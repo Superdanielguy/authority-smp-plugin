@@ -481,6 +481,9 @@ public final class SkillScreen extends Screen {
 		if (authStar.get(a.id) == null) authStar.put(a.id, root);
 	}
 
+	/** a switch waiting for its second click */
+	int pendingSwitch = -1, pendingAt;
+
 	/** each authority's star (clicked to choose an authority) */
 	final Map<Integer, Node> authStar = new HashMap<>();
 
@@ -685,6 +688,20 @@ public final class SkillScreen extends Screen {
 			TreeSounds.play("block.beacon.power_select", 0.8f, 1.2f);
 			TreeSounds.play("block.amethyst_cluster.break", 0.8f, 1.1f);
 			bursts.add(new Burst(n.x, n.y, n.rgb, new int[]{0}));
+			return;
+		}
+		// another authority's star: click it twice to switch to it (costs points and resets your skills)
+		if (!n.mine && n.item.plainName.contains("💹")) {
+			if (pendingSwitch == n.auth.id && age - pendingAt < 80) {
+				send(new byte[]{6, (byte) n.auth.id});
+				TreeSounds.play("block.beacon.power_select", 0.8f, 0.9f);
+				bursts.add(new Burst(n.x, n.y, n.rgb, new int[]{0}));
+				pendingSwitch = -1;
+			} else {
+				pendingSwitch = n.auth.id;
+				pendingAt = age;
+				TreeSounds.play("block.note_block.pling", 0.6f, 0.8f);
+			}
 			return;
 		}
 		if (n.boon != null) {
@@ -986,6 +1003,12 @@ public final class SkillScreen extends Screen {
 					lines.add(Component.empty());
 					lines.add(Component.literal("Unlock the skill it hangs off first.").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x888888)).withItalic(true)));
 				}
+			} else if (!hovered.mine && hovered.item.plainName.contains("💹")) {
+				lines.add(Component.empty());
+				boolean armed = pendingSwitch == hovered.auth.id && age - pendingAt < 80;
+				lines.add(Component.literal(armed ? "Click again to switch to " + hovered.auth.name + "!" : "Click twice to switch to " + hovered.auth.name + ".")
+						.withStyle(Style.EMPTY.withColor(TextColor.fromRgb(hovered.rgb)).withBold(true)));
+				lines.add(Component.literal("Costs " + data.switchCost + "⌀ and resets your skills.").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0xFFD34D))));
 			} else if (!hovered.mine) {
 				lines.add(Component.empty());
 				lines.add(Component.literal("Only users of " + hovered.auth.name + " can unlock this.").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x888888)).withItalic(true)));
