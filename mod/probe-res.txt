@@ -1,1 +1,3 @@
-shaders/core/rendertype_lightning
+shaders/core/particle
+shaders/core/rendertype_beacon_beam
+shaders/include/fog
