@@ -1,11 +1,14 @@
 #version 330
 
+#moj_import <minecraft:fog.glsl>
 #moj_import <minecraft:globals.glsl>
 #moj_import <minecraft:dynamictransforms.glsl>
 
 in vec2 uv;
 in vec4 col;
 in float param;
+in float sphericalVertexDistance;
+in float cylindricalVertexDistance;
 
 out vec4 fragColor;
 
@@ -61,6 +64,8 @@ vec4 fx(vec2 uv, vec4 col, float param, float t) {
 
 void main() {
     vec4 c = fx(uv, col, param, GameTime * 24000.0);
+    // fades into the fog like everything else far away
+    c.a *= 1.0 - total_fog_value(sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd);
     if (c.a < 0.002) discard;
     fragColor = c * ColorModulator;
 }

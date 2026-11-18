@@ -9,6 +9,7 @@ lib = open(os.path.join(HERE, 'lib.glsl')).read()
 
 VSH = """#version 330
 
+#moj_import <minecraft:fog.glsl>
 #moj_import <minecraft:dynamictransforms.glsl>
 #moj_import <minecraft:projection.glsl>
 
@@ -19,9 +20,13 @@ in vec4 Color;
 out vec2 uv;
 out vec4 col;
 out float param;
+out float sphericalVertexDistance;
+out float cylindricalVertexDistance;
 
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
+    sphericalVertexDistance = fog_spherical_distance(Position);
+    cylindricalVertexDistance = fog_cylindrical_distance(Position);
     // the effect's parameter rides in the whole part of u (u = local u + 2 * param)
     float id = floor(UV0.x * 0.5);
     uv = vec2(UV0.x - id * 2.0, UV0.y);
@@ -32,12 +37,15 @@ void main() {
 
 FSH = """#version 330
 
+#moj_import <minecraft:fog.glsl>
 #moj_import <minecraft:globals.glsl>
 #moj_import <minecraft:dynamictransforms.glsl>
 
 in vec2 uv;
 in vec4 col;
 in float param;
+in float sphericalVertexDistance;
+in float cylindricalVertexDistance;
 
 out vec4 fragColor;
 
@@ -45,6 +53,8 @@ out vec4 fragColor;
 {body}
 void main() {{
     vec4 c = fx(uv, col, param, GameTime * 24000.0);
+    // fades into the fog like everything else far away
+    c.a *= 1.0 - total_fog_value(sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd);
     if (c.a < 0.002) discard;
     fragColor = c * ColorModulator;
 }}
