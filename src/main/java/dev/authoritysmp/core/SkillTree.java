@@ -330,11 +330,34 @@ public final class SkillTree implements Listener, PluginMessageListener {
      * builds the page as if the player had every skill of the authority, to read the real skill behind each
      * "previous must be unlocked first" placeholder; the player's skill list is put back exactly as it was
      */
-    static Inventory buildReveal(Player p, Auth a, int n) {
+    /** the two paths of each authority: a menu only shows one path's skills at a time */
+    static final Map<Integer, String[]> PATHS = Map.of(
+            1, new String[]{"wrath.path.passion", "wrath.path.indignation"},
+            2, new String[]{"heat.path.flame", "heat.path.frost"},
+            3, new String[]{"sky.path.wind", "sky.path.lightning"},
+            4, new String[]{"life.path.verdancy", "life.path.vitality"});
+
+    /** the page with everything unlocked: once down each path */
+    static List<Inventory> reveals(Player p, Auth a, int n) {
+        List<Inventory> l = new ArrayList<>();
+        String[] pair = PATHS.get(a.id);
+        if (pair == null) {
+            Inventory r = buildReveal(p, a, n, null);
+            if (r != null) l.add(r);
+        } else for (String skip : pair) {
+            Inventory r = buildReveal(p, a, n, skip);
+            if (r != null) l.add(r);
+        }
+        return l;
+    }
+
+    /** builds page n as if every skill but `skip` were unlocked, then puts the player's skills back */
+    static Inventory buildReveal(Player p, Auth a, int n, String skip) {
         String key = "skills::" + D.u(p);
         java.util.LinkedHashMap<String, Object> saved = Vars.entries(key);
         try {
-            for (String sk : ALL_SKILLS.getOrDefault(a.id, List.of())) if (!Vars.contains(key, sk)) Vars.listAdd(key, sk);
+            if (skip != null && Vars.contains(key, skip)) Vars.listRemove(key, skip);
+            for (String sk : ALL_SKILLS.getOrDefault(a.id, List.of())) if (!sk.equals(skip) && !Vars.contains(key, sk)) Vars.listAdd(key, sk);
             return build(p, a, n);
         } finally {
             Vars.deleteList(key);
@@ -404,29 +427,42 @@ public final class SkillTree implements Listener, PluginMessageListener {
                     o.writeByte(nums.get(k));
                     o.writeByte(side(a.id, nums.get(k)));
                     o.writeBoolean(a.id == mine && open.contains(nums.get(k)));
-                    // "previous must be unlocked first" placeholders show the real skill behind them, locked
-                    Inventory reveal = null;
-                    for (int s = 0; s < inv.getSize(); s++) if (kind(inv.getItem(s)) == 3) { reveal = buildReveal(p, a, nums.get(k)); break; }
+                    // "previous must be unlocked first" placeholders show the real skill behind them, locked; and
+                    // whatever the page shows once everything (down either path) is unlocked is always on the map,
+                    // so the tree keeps the same shape whatever you've unlocked
+                    List<Inventory> reveals = reveals(p, a, nums.get(k));
                     List<Integer> slots = new ArrayList<>();
                     Map<Integer, ItemStack> shown = new HashMap<>();
+                    Map<Integer, Integer> forced = new HashMap<>();
                     for (int s = 0; s < inv.getSize(); s++) {
                         ItemStack it = inv.getItem(s);
-                        if (kind(it) == 3) {
-                            ItemStack real = reveal == null ? null : reveal.getItem(s);
-                            int rk = kind(real);
-                            if (rk != 1 && rk != 2) continue;
-                            it = real;
+                        int ck = kind(it);
+                        if (ck == 3 || ck == 0) {
+                            ItemStack real = null;
+                            boolean link = false;
+                            for (Inventory r : reveals) {
+                                ItemStack ri = r.getItem(s);
+                                int rk = kind(ri);
+                                if (rk == 1 || rk == 2) { real = ri; break; }
+                                if ((rk == 4 || rk == 5) && ck == 0) link = true;
+                            }
+                            if (real != null) {
+                                it = real;
+                                forced.put(s, 3);
+                            } else if (link) {
+                                it = new ItemStack(Material.RED_STAINED_GLASS_PANE);
+                                forced.put(s, 5);
+                            } else continue;
                         }
-                        if (kind(it) == 0) continue;
                         slots.add(s);
                         shown.put(s, it);
                     }
                     o.writeShort(slots.size());
                     for (int s : slots) {
                         ItemStack it = shown.get(s);
-                        boolean hidden = kind(inv.getItem(s)) == 3;
+                        boolean hidden = forced.getOrDefault(s, -1) == 3;
                         o.writeByte(s);
-                        o.writeByte(hidden ? 3 : kind(it));
+                        o.writeByte(forced.containsKey(s) ? forced.get(s) : kind(it));
                         o.writeByte(AFTER.getOrDefault(a.id + ":" + nums.get(k) + ":" + s, -1));
                         ItemMeta m = it.getItemMeta();
                         writeText(o, m == null ? null : m.displayName());

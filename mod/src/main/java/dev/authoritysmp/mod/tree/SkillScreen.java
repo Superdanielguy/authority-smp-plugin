@@ -89,6 +89,25 @@ public final class SkillScreen extends Screen {
 	double homeX, homeY;
 	int age;
 	boolean started, dragging;
+	/** ticks since the exit began (-1 = not leaving) */
+	int closing = -1;
+	/** the warp in before the tree appears, the flash after it, and the warp out */
+	static final int ENTER_T = 9, FLASH_T = 18, EXIT_ZOOM_T = 10, EXIT_T = 22;
+
+	/** no clicking while warping in or out */
+	boolean busy() { return age < ENTER_T || closing >= 0; }
+
+	@Override
+	public void onClose() {
+		if (closing >= 0) return;
+		closing = 0;
+		tCamX = 0;
+		tCamY = 0;
+		tZoom = 4.5;
+		TreeSounds.play("block.beacon.deactivate", 0.6f, 1.3f);
+		TreeSounds.play("block.respawn_anchor.deplete", 0.5f, 1.4f);
+		TreeSounds.play("item.trident.riptide_1", 0.35f, 1.6f);
+	}
 	double pressX, pressY;
 	int pressButton = -1;
 	Node hovered, lastHovered;
@@ -226,7 +245,7 @@ public final class SkillScreen extends Screen {
 		if (first) {
 			camX = 0;
 			camY = 0;
-			zoom = 0.22;
+			zoom = 0.1;
 			tCamX = homeX;
 			tCamY = homeY;
 			tZoom = 0.85;
@@ -702,14 +721,15 @@ public final class SkillScreen extends Screen {
 		if (started) return;
 		started = true;
 		TreeSounds.muteWorld();
-		TreeSounds.play("block.beacon.activate", 0.6f, 1.4f);
+		TreeSounds.play("block.respawn_anchor.charge", 0.5f, 1.5f);
+		TreeSounds.play("item.trident.riptide_1", 0.35f, 1.3f);
 		TreeSounds.play("block.amethyst_block.resonate", 0.8f, 0.8f);
 	}
 
 	@Override
 	public void removed() {
 		TreeSounds.restoreWorld();
-		TreeSounds.play("block.beacon.deactivate", 0.5f, 1.6f);
+		if (closing < 0) TreeSounds.play("block.beacon.deactivate", 0.5f, 1.6f);
 		send(new byte[]{2});
 	}
 
@@ -719,6 +739,15 @@ public final class SkillScreen extends Screen {
 	@Override
 	public void tick() {
 		age++;
+		// the moment the warp breaks through into the tree
+		if (age == ENTER_T) {
+			TreeSounds.play("block.beacon.activate", 0.6f, 1.4f);
+			TreeSounds.play("block.amethyst_cluster.break", 0.7f, 0.9f);
+		}
+		if (closing >= 0 && ++closing >= EXIT_T) {
+			super.onClose();
+			return;
+		}
 		TreeSounds.ambience(age);
 		bursts.removeIf(b -> ++b.age()[0] > 24);
 		if (hovered != lastHovered) {
@@ -756,6 +785,7 @@ public final class SkillScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent e, boolean doubleClick) {
+		if (busy()) { pressButton = -1; return true; }
 		pressX = e.x();
 		pressY = e.y();
 		pressButton = e.button();
@@ -800,6 +830,7 @@ public final class SkillScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent e) {
+		if (closing >= 0) return true;
 		// R / space: back to the middle
 		if (e.key() == 82 || e.key() == 32) {
 			tCamX = 0;
@@ -1158,9 +1189,70 @@ public final class SkillScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float pt) {
+		double in = age + pt, out = closing < 0 ? -1 : closing + pt;
+		double diag = Math.hypot(width, height);
+		if (out < 0 && in < ENTER_T) {
+			// warping in: the world sinks into deep blue, light rushes past and a star swells in the middle
+			double p = in / ENTER_T;
+			g.fill(0, 0, width, height, argb(0x050913, Math.pow(p, 1.4) * 0.92));
+			g.blit(RenderPipelines.GUI_TEXTURED, VIGNETTE, 0, 0, 0f, 0f, width, height, width, height, argb(0x0B1631, Math.min(1, p * 1.6)));
+			warp(g, in, p, false);
+			lit(g, "ringline", width / 2.0, height / 2.0, diag * 1.1 * (1 - p) + 20, argb(0x9FCBFF, p * 0.8));
+			lit(g, "ringline", width / 2.0, height / 2.0, diag * 0.7 * (1 - p * p) + 10, argb(0xFFFFFF, p * 0.5));
+			lit(g, "bloom", width / 2.0, height / 2.0, 30 + diag * 0.9 * p * p * p, argb(0x8FC0FF, 0.4 + 0.6 * p));
+			lit(g, "bloom", width / 2.0, height / 2.0, 12 + diag * 0.35 * p * p, argb(0xFFFFFF, 0.5 + 0.5 * p));
+			litRot(g, "flare", width / 2.0, height / 2.0, 60 + diag * 0.8 * p * p, in * 0.02, argb(0xFFFFFF, 0.3 + 0.7 * p));
+			return;
+		}
+		if (out >= EXIT_ZOOM_T) {
+			// warping out: the flash fades and the world comes back through the blue
+			double p = Math.min(1, (out - EXIT_ZOOM_T) / (EXIT_T - EXIT_ZOOM_T));
+			g.fill(0, 0, width, height, argb(0x050913, (1 - p) * 0.92));
+			g.blit(RenderPipelines.GUI_TEXTURED, VIGNETTE, 0, 0, 0f, 0f, width, height, width, height, argb(0x0B1631, 1 - p));
+			warp(g, out, 1 - p, true);
+			g.fill(0, 0, width, height, argb(0xEAF4FF, Math.pow(1 - p, 2.5)));
+			lit(g, "bloom", width / 2.0, height / 2.0, diag * (0.4 + 0.8 * p), argb(0x8FC0FF, (1 - p) * 0.8));
+			return;
+		}
+		drawTree(g, mx, my, pt);
+		if (out < 0 && in < ENTER_T + FLASH_T) {
+			// the flash as the tree appears
+			double f = 1 - (in - ENTER_T) / FLASH_T;
+			warp(g, in, f, false);
+			g.fill(0, 0, width, height, argb(0xEAF4FF, Math.pow(f, 2.2) * 0.95));
+			lit(g, "bloom", width / 2.0, height / 2.0, diag * (1.2 - 0.6 * f), argb(0x8FC0FF, f * 0.7));
+		}
+		if (out >= 0) {
+			// diving into the core: light rushes past and turns white
+			double p = out / EXIT_ZOOM_T;
+			warp(g, out, p, true);
+			lit(g, "bloom", width / 2.0, height / 2.0, 40 + diag * 1.2 * p * p, argb(0xFFFFFF, p));
+			g.fill(0, 0, width, height, argb(0xEAF4FF, Math.pow(p, 2.2) * 0.95));
+		}
+	}
+
+	/** streaks of light rushing out from the middle of the screen (faster and longer the stronger it is) */
+	void warp(GuiGraphicsExtractor g, double t, double strength, boolean outward) {
+		if (strength <= 0.01) return;
+		double cx = width / 2.0, cy = height / 2.0, diag = Math.hypot(width, height) * 0.6;
+		for (int i = 0; i < 110; i++) {
+			double h = hash(i * 3.17 + 0.5), h2 = hash(i * 7.71 + 1.3);
+			double ang = h * Math.PI * 2;
+			double f = (h2 + t * (0.035 + 0.04 * h) * (0.6 + strength)) % 1;
+			double r0 = diag * Math.pow(f, 1.8), len = diag * (0.05 + 0.35 * strength) * f;
+			double r1 = r0 + len;
+			double x0 = cx + Math.cos(ang) * r0, y0 = cy + Math.sin(ang) * r0;
+			double x1 = cx + Math.cos(ang) * r1, y1 = cy + Math.sin(ang) * r1;
+			int c = i % 4 == 0 ? 0xFFFFFF : i % 4 == 1 ? 0xBFDDFF : i % 4 == 2 ? 0x8FB8FF : 0xC9A8FF;
+			double a = strength * Math.min(1, f * 3) * (0.5 + 0.5 * h2);
+			beam(g, x0, y0, x1, y1, (1.5 + 3 * h) * (0.6 + strength), argb(c, a));
+		}
+	}
+
+	void drawTree(GuiGraphicsExtractor g, int mx, int my, float pt) {
 		double t = age + pt;
-		// glide the camera
-		double k = age < 30 ? 0.06 : 0.18;
+		// glide the camera (quickly when diving out, slowly while flying in)
+		double k = closing >= 0 ? 0.22 : age < 30 ? 0.06 : 0.18;
 		camX += (tCamX - camX) * k;
 		camY += (tCamY - camY) * k;
 		zoom += (tZoom - zoom) * k;
