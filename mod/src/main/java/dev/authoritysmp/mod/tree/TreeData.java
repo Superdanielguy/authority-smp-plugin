@@ -35,16 +35,26 @@ public final class TreeData {
 		public int slot, kind;
 		public Component name;
 		public String plainName = "";
+		/** colour of the longest piece of its name (a path's own colour), -1 if none */
+		public int rgb = -1;
 		public final List<Component> lore = new ArrayList<>();
 	}
 
+	static int lastMainRgb;
+
 	static Component text(DataInputStream in, int defaultRgb, StringBuilder plain) throws IOException {
 		int n = in.readShort();
+		int longest = -1;
+		lastMainRgb = -1;
 		MutableComponent c = Component.empty();
 		for (int i = 0; i < n; i++) {
 			String t = in.readUTF();
 			int rgb = in.readInt(), f = in.readByte();
 			if (plain != null) plain.append(t);
+			if (rgb >= 0 && t.trim().length() > longest && t.trim().length() > 2) {
+				longest = t.trim().length();
+				lastMainRgb = rgb;
+			}
 			Style s = Style.EMPTY.withColor(TextColor.fromRgb(rgb < 0 ? defaultRgb : rgb)).withItalic((f & 2) != 0);
 			if ((f & 1) != 0) s = s.withBold(true);
 			if ((f & 4) != 0) s = s.withUnderlined(true);
@@ -81,6 +91,7 @@ public final class TreeData {
 					StringBuilder plain = new StringBuilder();
 					it.name = text(in, 0xFFFFFF, plain);
 					it.plainName = plain.toString();
+					it.rgb = lastMainRgb;
 					int nl = in.readShort();
 					for (int l = 0; l < nl; l++) it.lore.add(text(in, 0xAAAAAA, null));
 					pg.items.add(it);
