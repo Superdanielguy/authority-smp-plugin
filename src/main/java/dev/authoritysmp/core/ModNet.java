@@ -326,4 +326,21 @@ public final class ModNet implements Listener {
     public static void onslaught(org.bukkit.entity.Entity target) {
         send(target.getLocation(), bytes(51, o -> o.writeInt(target.getEntityId())));
     }
+
+    // ------------------------------------------------------------------ Corruption: Corrosion
+
+    /** where acid ball `shot` is this tick (sent every tick it flies) */
+    public static void acid(int shot, Location at) {
+        send(at, bytes(52, o -> { o.writeInt(shot); loc(o, at); }));
+    }
+
+    /** the acid pool it bursts into: radius in blocks, lasting `ticks` */
+    public static void acidPool(Location at, double radius, int ticks) {
+        send(at, bytes(53, o -> { loc(o, at); o.writeFloat((float) radius); o.writeInt(ticks); }));
+    }
+
+    /** someone caught in the acid */
+    public static void corrode(org.bukkit.entity.Entity e, int ticks) {
+        send(e.getLocation(), bytes(54, o -> { o.writeInt(e.getEntityId()); o.writeInt(ticks); }));
+    }
 }

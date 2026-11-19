@@ -112,6 +112,9 @@ public final class Effects {
 				case 49 -> ACTIVE.add(new WrathFx.River(vec(b), b.get(), b.getInt()));
 				case 50 -> ACTIVE.add(new WrathFx.RiverMark(b.getInt(), b.get(), b.getInt()));
 				case 51 -> { if (Minecraft.getInstance().level != null) WrathFx.onslaught(Minecraft.getInstance().level, b.getInt()); }
+				case 52 -> { Effect e = CorruptFx.shot(b.getInt(), vec(b)); if (e != null) ACTIVE.add(e); }
+				case 53 -> { if (Minecraft.getInstance().level != null) ACTIVE.add(new CorruptFx.Pool(Minecraft.getInstance().level, vec(b), b.getFloat(), b.getInt())); }
+				case 54 -> ACTIVE.add(new CorruptFx.Corrode(b.getInt(), b.getInt()));
 				case 11 -> { Effect e = Fire.jets(b.getInt(), b.getInt()); if (e != null) ACTIVE.add(e); }
 				default -> {}
 			}
@@ -156,6 +159,7 @@ public final class Effects {
 			Blood.clear();
 			Cuts.clear();
 			WrathFx.clear();
+			CorruptFx.clear();
 			return;
 		}
 		if (mc.isPaused()) return;

@@ -714,6 +714,8 @@ public final class Corruption implements Listener {
         Fx.sound("entity.generic.extinguish_fire", 1, 1.3, p);
         Location[] stand = {null};
         var tr = Fx.dustT(Fx.rgb(135, 90, 175), Fx.rgb(155, 0, 205), 1.7);
+        boolean mod = ModNet.visuals();
+        int shot = java.util.concurrent.ThreadLocalRandom.current().nextInt(1 << 30);
         Sched.repeat(40, 1, i -> {
             int lv = i + 1;
             Vec.setLength(v, lv);
@@ -721,8 +723,9 @@ public final class Corruption implements Listener {
             stand[0] = Vec.add(loc[0], v);
             if (lv > 4) loc[0] = Vec.above(loc[0], -lv / 100.0);
             if (Wrath.solid(stand[0])) return false;
-            Fx.draw(3, Particle.DUST_COLOR_TRANSITION, stand[0], null, 0.01, tr, true);
-            Fx.draw(3, Particle.DUST_COLOR_TRANSITION, stand[0], null, 0.01, tr, true);
+            if (mod) ModNet.acid(shot, stand[0]);
+            Fx.draw(mod ? 1 : 3, Particle.DUST_COLOR_TRANSITION, stand[0], null, 0.01, tr, true);
+            if (!mod) Fx.draw(3, Particle.DUST_COLOR_TRANSITION, stand[0], null, 0.01, tr, true);
             return true;
         }, () -> impact(p, stand[0], radius0));
     }
@@ -734,8 +737,11 @@ public final class Corruption implements Listener {
         Fx.sound("block.slime_block.break", 1, 0.7, loc);
         Fx.sound("entity.slime.hurt", 1, 0.7, loc);
         double radius = radius0 * 0.65;
+        boolean mod = ModNet.visuals();
+        if (mod) ModNet.acidPool(st, radius + 1, 120);
         int counter = 0;
-        for (Block b : Life.sphere(loc, radius + 1)) {
+        // (with the mod, the pool is drawn by the mod instead of the blocks of purple wool)
+        if (!mod) for (Block b : Life.sphere(loc, radius + 1)) {
             if (!b.getType().isSolid()) continue;
             if (!(b.getY() - 1 < st.getY())) continue;
             counter++;
@@ -749,7 +755,10 @@ public final class Corruption implements Listener {
             int lv = i + 1;
             for (Entity en : U.near(loc, radius + 1)) {
                 if (en == p || D.trusted(p, en)) continue;
-                if (used.add(en.getUniqueId())) U.absoluteDamage(en, p, 1.3);
+                if (used.add(en.getUniqueId())) {
+                    U.absoluteDamage(en, p, 1.3);
+                    if (mod) ModNet.corrode(en, 100);
+                }
                 U.potion(en, PotionEffectType.WITHER, 2, 100);
                 U.push(en, U.down(), 0.4);
                 U.potion(en, PotionEffectType.SLOWNESS, 5, 5);
@@ -759,8 +768,8 @@ public final class Corruption implements Listener {
                 }
                 if (radius > 1 && (lv - 1) % 4 == 0) U.setInvulnerable(en, 0);
             }
-            Fx.draw(7, Particle.DUST_COLOR_TRANSITION, loc, U.vec(radius, 0.15, radius), 0, t1, true);
-            Fx.draw(7, Particle.DUST_COLOR_TRANSITION, loc, U.vec(radius, 0.15, radius), 0, t2, true);
+            Fx.draw(mod ? 3 : 7, Particle.DUST_COLOR_TRANSITION, loc, U.vec(radius, 0.15, radius), 0, t1, true);
+            Fx.draw(mod ? 3 : 7, Particle.DUST_COLOR_TRANSITION, loc, U.vec(radius, 0.15, radius), 0, t2, true);
             return true;
         });
     }

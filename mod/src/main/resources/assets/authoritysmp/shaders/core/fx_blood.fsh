@@ -61,7 +61,7 @@ vec4 fx(vec2 uv, vec4 col, float param, float t) {
     }
     float shade = fbm(p * 3.5 + param);
     vec3 c = col.rgb * (0.16 + 0.34 * shade);
-    c += vec3(1.0, 0.55, 0.5) * pow(max(0.0, 1.0 - length(p - vec2(-0.18, 0.22)) * 2.6), 3.0) * 0.3 * m;
+    c += hotOf(col.rgb, 0.6) * pow(max(0.0, 1.0 - length(p - vec2(-0.18, 0.22)) * 2.6), 3.0) * 0.3 * m;
     return vec4(c, m * col.a * smoothstep(1.0, 0.9, r));
 }
 

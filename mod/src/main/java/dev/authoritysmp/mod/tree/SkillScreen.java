@@ -460,6 +460,14 @@ public final class SkillScreen extends Screen {
 			parent.put(nd, anchor);
 			litIn.put(nd, b.state == 2);
 		}
+		// anything that comes after a path's orb (even on page 1, like Frost Piercer) takes that path's colour
+		for (Node o : orbs) {
+			if (o.item.plainName.contains("‹ζ›")) continue;
+			Node q = parent.get(o);
+			for (int guard = 0; q != null && guard < 64; guard++, q = parent.get(q)) {
+				if (q.item.plainName.contains("‹ζ›")) { o.rgb = q.rgb; break; }
+			}
+		}
 		// every other boon that hangs off a plain link in the chain goes into the chain itself; the rest stay beside it
 		int eligible = 0;
 		for (Node o : orbs) {
