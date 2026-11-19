@@ -24,7 +24,7 @@ public final class AuthorityModClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) ->
 				dispatcher.register(net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal("fxtest").executes(ctx -> {
 					dev.authoritysmp.mod.fx.Shade.test();
-					ctx.getSource().sendFeedback(net.minecraft.network.chat.Component.literal("§7Shader test: orb, glow, beam, ring, runes, slash, aura, blood (left to right), 15s"));
+					ctx.getSource().sendFeedback(net.minecraft.network.chat.Component.literal("§7Effect test: orb, glow, beam, ring, runes, slash, aura, blood (left to right), 15s"));
 					return 1;
 				})));
 		// /modupdate: check for a new build of the mod right now

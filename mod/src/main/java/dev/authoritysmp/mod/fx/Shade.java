@@ -50,31 +50,24 @@ public final class Shade {
 		void draw(Batch b, float pt, ClientLevel level);
 	}
 
+	/**
+	 * The effects used to be drawn as shader quads in the world; that didn't look right in game, so the same effect
+	 * shapes are now drawn with the mod's glowing particles instead (like Crimson Ray and Clot Burst). Nothing to set up.
+	 */
 	public static void init() {
+		ready = false;
+	}
+
+	/** every client tick: each running effect's shapes become particles that live a couple of ticks */
+	static void particles(Minecraft mc) {
+		if (mc.level == null) return;
 		try {
-			for (Kind k : Kind.values()) {
-				String n = k.name().toLowerCase();
-				// (MATRICES_FOG already includes the Globals block.) Not registered on purpose: the game treats registered
-				// pipelines as required and won't finish loading if one fails; these compile the first time they're used
-				RenderPipeline pl = (RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-						.withLocation(Identifier.fromNamespaceAndPath("authoritysmp", "pipeline/fx_" + n))
-						.withVertexShader(Identifier.fromNamespaceAndPath("authoritysmp", "core/fx"))
-						.withFragmentShader(Identifier.fromNamespaceAndPath("authoritysmp", "core/fx_" + n))
-						.withColorTargetState(new ColorTargetState(k.add ? BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA : BlendFunction.TRANSLUCENT))
-						.withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false, -1f, -4f))
-						.withCull(false)
-						.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
-						.withPrimitiveTopology(PrimitiveTopology.QUADS)
-						.build());
-				k.type = RenderType.create("authoritysmp_fx_" + n, RenderSetup.builder(pl).sortOnUpload().createRenderSetup());
-			}
-			LevelRenderEvents.COLLECT_SUBMITS.register(Shade::render);
-			ready = true;
-			System.out.println("[AuthoritySMP] effect shaders set up (" + Kind.values().length + " kinds)");
+			Camera cam = mc.gameRenderer.mainCamera();
+			Batch b = new Batch(cam.position(), cam.yRot(), cam.xRot());
+			b.particles = true;
+			Effects.drawShaded(b, 0f, mc.level);
 		} catch (Throwable t) {
-			System.out.println("[AuthoritySMP] effect shaders could not be set up: " + t);
-			// no shaders then: the particle effects still play
-			ready = false;
+			if (LOGGED.add(t.getClass().getName() + t.getMessage())) System.out.println("[AuthoritySMP] effect particles failed: " + t);
 		}
 	}
 
@@ -195,6 +188,67 @@ public final class Shade {
 		final Vec3 cam;
 		final Vec3 up, right;
 		final Map<Kind, Buf> bufs = new EnumMap<>(Kind.class);
+		/** draw with particles instead of shader quads */
+		boolean particles;
+
+		// ---------------------------------------------------------- particle versions of the shapes
+
+		static float ch(int argb, int shift) { return ((argb >> shift) & 255) / 255f; }
+
+		static float al(int argb) { return (argb >>> 24) / 255f; }
+
+		static FxParticle part(String sprite, Vec3 at, Vec3 v, int argb, double size, double sizeTo, float alpha, int life) {
+			FxParticle q = Effects.p(sprite, at, v);
+			if (q == null) return null;
+			return q.color(ch(argb, 16), ch(argb, 8), ch(argb, 0)).size((float) size, (float) sizeTo).fade(alpha, 0f).life(life);
+		}
+
+		static int hot(int argb, double f) {
+			int r = (int) Math.min(255, ((argb >> 16) & 255) + (255 - ((argb >> 16) & 255)) * f);
+			int g = (int) Math.min(255, ((argb >> 8) & 255) + (255 - ((argb >> 8) & 255)) * f);
+			int b = (int) Math.min(255, (argb & 255) + (255 - (argb & 255)) * f);
+			return (argb & 0xFF000000) | (r << 16) | (g << 8) | b;
+		}
+
+		static int dark(int argb, double f) {
+			int r = (int) (((argb >> 16) & 255) * f), g = (int) (((argb >> 8) & 255) * f), b = (int) ((argb & 255) * f);
+			return (argb & 0xFF000000) | (r << 16) | (g << 8) | b;
+		}
+
+		/** an orb: a white-hot heart inside red light inside a darker haze, sparks crackling off it */
+		void pOrb(Vec3 c, double r, int argb) {
+			float a = al(argb);
+			part("core", c, Vec3.ZERO, hot(argb, 0.8), r * 0.9, r * 0.7, Math.min(1, a * 1.2f), 2);
+			part("glow", c, Vec3.ZERO, argb, r * 2.4, r * 2, 0.75f * a, 3);
+			part("glow", c, Vec3.ZERO, dark(argb, 0.45), r * 3.6, r * 3, 0.35f * a, 4);
+			if (Effects.rnd().nextFloat() < 0.6f) {
+				Vec3 o = new Vec3(Effects.r(-1, 1), Effects.r(-1, 1), Effects.r(-1, 1)).normalize().scale(r * 1.6);
+				part("spark", c.add(o), o.scale(-0.15), hot(argb, 0.3), 0.1, 0.02, a, 5);
+			}
+		}
+
+		/** n points of light round a circle in the plane of ex/ey */
+		void pRing(Vec3 c, Vec3 ex, Vec3 ey, double radius, double turn, int n, int argb, double size, boolean sparks) {
+			float a = al(argb);
+			for (int i = 0; i < n; i++) {
+				double an = Math.PI * 2 * i / n + turn;
+				Vec3 at = c.add(ex.scale(Math.cos(an) * radius)).add(ey.scale(Math.sin(an) * radius));
+				part("glow", at, Vec3.ZERO, argb, size, size * 0.7, 0.85f * a, 2);
+				if (sparks && i % 4 == 0) part("spark", at, Vec3.ZERO, hot(argb, 0.5), size * 0.45, 0, a, 2);
+			}
+		}
+
+		void pLine(Vec3 a, Vec3 b, double step, int argb, double size, boolean core) {
+			double len = a.distanceTo(b);
+			int n = Math.max(1, (int) (len / step));
+			float al = al(argb);
+			for (int i = 0; i <= n; i++) {
+				Vec3 at = a.lerp(b, (double) i / n);
+				part("glow", at, Vec3.ZERO, argb, size, size * 0.8, 0.7f * al, 2);
+				if (core) part("core", at, Vec3.ZERO, hot(argb, 0.85), size * 0.3, size * 0.2, al, 2);
+			}
+		}
+
 
 		/** the camera's right and up worked out from where it looks (its own up/left vectors aren't usable here) */
 		Batch(Vec3 cam, float yaw, float pitch) {
@@ -223,6 +277,7 @@ public final class Shade {
 		/** a real sphere (uv = longitude, latitude), like VowMOD's orbs */
 		void sphere(Kind k, Vec3 c, double radius, double spin, int param, int argb) {
 			if (argb >>> 24 == 0 || radius <= 0) return;
+			if (particles) { pOrb(c, radius, argb); return; }
 			int lons = 18, lats = 12;
 			for (int j = 0; j < lats; j++) {
 				double v0 = (double) j / lats, v1 = (double) (j + 1) / lats;
@@ -246,6 +301,29 @@ public final class Shade {
 		void billboard(Kind k, Vec3 c, double size, double rot, int param, int argb) {
 			if (argb >>> 24 == 0 || size <= 0) return;
 			if (k == Kind.ORB) { sphere(k, c, size * 0.3, 0, param, argb); return; }
+			if (particles) {
+				float a = al(argb);
+				switch (k) {
+					case GLOW -> {
+						if (param == 2) pRing(c, right, up, size * 0.37, rot, 18, argb, size * 0.08, false);
+						else {
+							part("glow", c, Vec3.ZERO, argb, size * 0.4, size * 0.3, 0.8f * a, 2);
+							if (param == 1) part("core", c, Vec3.ZERO, hot(argb, 0.85), size * 0.12, size * 0.08, a, 2);
+						}
+					}
+					case RING -> pRing(c, right, up, size * 0.45, rot, (int) Math.max(12, Math.min(60, size * 9)), argb, Math.max(0.15, size * 0.06), true);
+					case SIGIL -> {
+						pRing(c, right, up, size * 0.42, rot, 16, argb, size * 0.09, false);
+						for (int d = 0; d < 2; d++) {
+							double an = rot + Math.PI / 4 + d * Math.PI / 2;
+							Vec3 dir = right.scale(Math.cos(an)).add(up.scale(Math.sin(an)));
+							pLine(c.subtract(dir.scale(size * 0.3)), c.add(dir.scale(size * 0.3)), size * 0.1, argb, size * 0.07, false);
+						}
+					}
+					default -> part("glow", c, Vec3.ZERO, argb, size * 0.4, size * 0.3, 0.8f * a, 2);
+				}
+				return;
+			}
 			double h = size / 2, cs = Math.cos(rot) * h, sn = Math.sin(rot) * h;
 			Vec3 ax = right.scale(cs).add(up.scale(sn)), ay = right.scale(-sn).add(up.scale(cs));
 			quad(k, c.subtract(ax).subtract(ay), c.add(ax).subtract(ay), c.add(ax).add(ay), c.subtract(ax).add(ay), param, argb);
@@ -254,6 +332,41 @@ public final class Shade {
 		/** a square lying flat (on the ground), turned by yaw */
 		void flat(Kind k, Vec3 c, double radius, double yaw, int param, int argb) {
 			if (argb >>> 24 == 0 || radius <= 0) return;
+			if (particles) {
+				Vec3 ex = new Vec3(1, 0, 0), ez = new Vec3(0, 0, 1), g = c.add(0, 0.08, 0);
+				float a = al(argb);
+				switch (k) {
+					case RING -> pRing(g, ex, ez, radius * 0.92, yaw, (int) Math.max(16, Math.min(120, radius * 14)), argb, 0.28, true);
+					case SIGIL -> {
+						// a circle of runes: an outer ring, an inner ring, and six spokes between them, all turning
+						pRing(g, ex, ez, radius * 0.93, yaw, (int) Math.max(16, Math.min(90, radius * 12)), argb, 0.2, false);
+						pRing(g, ex, ez, radius * 0.42, -yaw * 1.5, (int) Math.max(8, Math.min(40, radius * 6)), argb, 0.17, false);
+						for (int s6 = 0; s6 < 6; s6++) {
+							double an = yaw + s6 * Math.PI / 3;
+							Vec3 dir = new Vec3(Math.cos(an), 0, Math.sin(an));
+							pLine(g.add(dir.scale(radius * 0.45)), g.add(dir.scale(radius * 0.9)), Math.max(0.25, radius * 0.12), argb, 0.15, false);
+							part("spark", g.add(dir.scale(radius * 0.93)), Vec3.ZERO, hot(argb, 0.6), 0.16, 0.05, a, 2);
+						}
+					}
+					case BLOOD -> {
+						// a dark pool: a few patches of liquid across it, renewed every tick
+						int n = (int) Math.max(2, Math.min(14, radius * radius * 1.5));
+						for (int i = 0; i < n; i++) {
+							double an = Effects.r(0, Math.PI * 2), d = Math.sqrt(Effects.rnd().nextDouble()) * radius * 0.65;
+							FxParticle q = part("smoke", g.add(Math.cos(an) * d, -0.04, Math.sin(an) * d), Vec3.ZERO, dark(argb, 0.7), 0.6, 0.6, 0.55f * a, 3);
+							if (q != null) q.unlit();
+						}
+					}
+					default -> {
+						int n = (int) Math.max(2, Math.min(10, radius * 3));
+						for (int i = 0; i < n; i++) {
+							double an = Effects.r(0, Math.PI * 2), d = Math.sqrt(Effects.rnd().nextDouble()) * radius * 0.8;
+							part("glow", g.add(Math.cos(an) * d, 0, Math.sin(an) * d), Vec3.ZERO, argb, 0.5, 0.3, 0.5f * a, 3);
+						}
+					}
+				}
+				return;
+			}
 			double cs = Math.cos(yaw) * radius, sn = Math.sin(yaw) * radius;
 			Vec3 ax = new Vec3(cs, 0, sn), ay = new Vec3(-sn, 0, cs);
 			quad(k, c.subtract(ax).subtract(ay), c.add(ax).subtract(ay), c.add(ax).add(ay), c.subtract(ax).add(ay), param, argb);
@@ -262,6 +375,7 @@ public final class Shade {
 		/** a square in the plane of ex/ey (both unit, at right angles) */
 		void plane(Kind k, Vec3 c, Vec3 ex, Vec3 ey, double radius, int param, int argb) {
 			if (argb >>> 24 == 0 || radius <= 0) return;
+			if (particles) { pRing(c, ex, ey, radius * 0.9, 0, 20, argb, 0.2, false); return; }
 			Vec3 ax = ex.scale(radius), ay = ey.scale(radius);
 			quad(k, c.subtract(ax).subtract(ay), c.add(ax).subtract(ay), c.add(ax).add(ay), c.subtract(ax).add(ay), param, argb);
 		}
@@ -269,6 +383,10 @@ public final class Shade {
 		/** a strip from a to b turned to face the camera (uv.x along it) */
 		void beam(Kind k, Vec3 a, Vec3 b, double width, int param, int argb) {
 			if (argb >>> 24 == 0 || width <= 0) return;
+			if (particles) {
+				pLine(a, b, Math.max(0.18, Math.min(0.4, width * 0.6)), argb, width * 1.1, k == Kind.BEAM || k == Kind.SLASH);
+				return;
+			}
 			Vec3 d = b.subtract(a);
 			if (d.lengthSqr() < 1e-8) return;
 			Vec3 mid = a.lerp(b, 0.5), toCam = cam.subtract(mid);
@@ -281,6 +399,20 @@ public final class Shade {
 		/** a curved band: the points c + (ex cos a + ey sin a) * r for r from r0 (uv.y 0) to r1 (uv.y 1) */
 		void arc(Kind k, Vec3 c, Vec3 ex, Vec3 ey, double r0, double r1, double a0, double a1, int segs, int param, int argb) {
 			if (argb >>> 24 == 0) return;
+			if (particles) {
+				// a blade of light: a white-hot edge on the outside, red light inside it, burning away at the end
+				float fade = (float) Math.max(0, 1 - param / 1000.0), a = al(argb) * fade;
+				if (a <= 0.02f) return;
+				int n = Math.max(4, segs * 2);
+				double w = r1 - r0;
+				for (int i = 0; i <= n; i++) {
+					double u = (double) i / n, an = a0 + (a1 - a0) * u, thick = Math.sin(Math.PI * u);
+					Vec3 d = ex.scale(Math.cos(an)).add(ey.scale(Math.sin(an)));
+					part("spark", c.add(d.scale(r1 - w * 0.1)), Vec3.ZERO, hot(argb, 0.75), 0.06 + w * 0.35 * thick, 0.02, a, 2);
+					part("glow", c.add(d.scale(r0 + w * 0.55)), Vec3.ZERO, argb, 0.12 + w * 0.9 * thick, 0.05, 0.8f * a, 3);
+				}
+				return;
+			}
 			segs = Math.max(1, segs);
 			for (int i = 0; i < segs; i++) {
 				double f0 = (double) i / segs, f1 = (double) (i + 1) / segs;
@@ -296,6 +428,17 @@ public final class Shade {
 		/** the side of an upright cylinder (uv.x around, uv.y up) */
 		void cylinder(Kind k, Vec3 base, double radius, double height, int segs, int param, int argb) {
 			if (argb >>> 24 == 0) return;
+			if (particles) {
+				// a wall of light rising off the circle: a few motes a tick drifting up
+				float a = al(argb);
+				int n = Math.max(1, segs / 5);
+				for (int i = 0; i < n; i++) {
+					double an = Effects.r(0, Math.PI * 2);
+					Vec3 at = base.add(Math.cos(an) * radius, Effects.r(0, height * 0.35), Math.sin(an) * radius);
+					part("glow", at, new Vec3(0, Effects.r(0.03, 0.07) * Math.max(0.5, height / 2), 0), argb, 0.32, 0, 0.75f * Math.min(1, a * 1.6f), 14);
+				}
+				return;
+			}
 			for (int i = 0; i < segs; i++) {
 				double f0 = (double) i / segs, f1 = (double) (i + 1) / segs;
 				double b0 = f0 * Math.PI * 2, b1 = f1 * Math.PI * 2;
