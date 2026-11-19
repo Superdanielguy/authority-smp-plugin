@@ -79,6 +79,22 @@ public final class Shade {
 	}
 
 	static final java.util.Set<String> LOGGED = new java.util.HashSet<>();
+	static int dumpFrames;
+
+	/** writes what one frame of shader quads looked like to the log (for /fxtest) */
+	static void dump(Batch b, Camera cam, LevelRenderContext ctx) {
+		StringBuilder sb = new StringBuilder("[AuthoritySMP] fx dump: cam=" + cam.position() + " yRot=" + cam.yRot() + " xRot=" + cam.xRot()
+				+ " detached=" + cam.isDetached() + " right=" + b.right + " up=" + b.up + "\n  pose=" + ctx.poseStack().last().pose());
+		for (Map.Entry<Kind, Buf> e : b.bufs.entrySet()) {
+			Buf f = e.getValue();
+			sb.append("\n  ").append(e.getKey()).append(": ").append(f.n).append(" verts");
+			for (int i = 0; i < Math.min(4, f.n); i++) {
+				int o = i * 6;
+				sb.append(String.format(" [%.2f %.2f %.2f uv %.2f %.2f c=%08x]", f.v[o], f.v[o + 1], f.v[o + 2], f.v[o + 3], f.v[o + 4], Float.floatToRawIntBits(f.v[o + 5])));
+			}
+		}
+		System.out.println(sb);
+	}
 
 	static void tick() { lastTick = System.nanoTime(); }
 
@@ -106,6 +122,7 @@ public final class Shade {
 			}
 		}
 		System.out.println("[AuthoritySMP] /fxtest: ready=" + ready);
+		dumpFrames = 3;
 	}
 
 	static final class TestAura implements Effects.Effect, Shaded {
@@ -133,6 +150,7 @@ public final class Shade {
 			Camera cam = mc.gameRenderer.mainCamera();
 			Batch b = new Batch(cam.position(), cam.yRot(), cam.xRot());
 			Effects.drawShaded(b, partial(), mc.level);
+			if (dumpFrames > 0 && --dumpFrames == 0) dump(b, cam, ctx);
 			for (Map.Entry<Kind, Buf> e : b.bufs.entrySet()) {
 				Buf buf = e.getValue();
 				if (buf.n == 0 || e.getKey().type == null) continue;
