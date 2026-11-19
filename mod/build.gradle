@@ -4,6 +4,9 @@ plugins {
 
 base { archivesName = 'AuthorityMod' }
 
+// 1.0.N, where N is the GitHub Actions build it came from (the mod's auto-updater compares these)
+version = '1.0.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
