@@ -92,7 +92,7 @@ public final class Shade {
 		int life = 300;
 		Kind[] row = {Kind.ORB, Kind.GLOW, Kind.BEAM, Kind.RING, Kind.SIGIL, Kind.SLASH, Kind.AURA, Kind.BLOOD};
 		for (int i = 0; i < row.length; i++) {
-			Vec3 at = g.add(side.scale((i - 3.5) * 2.4));
+			Vec3 at = Effects.ground(mc.level, base.add(side.scale((i - 3.5) * 2.4)).add(0, 1, 0));
 			Vec3 up = at.add(0, 1.4, 0);
 			switch (row[i]) {
 				case ORB -> bill(Kind.ORB, up, life, BLOOD).size(1.2, 1.2).alpha(1, 1).param(7).start();
