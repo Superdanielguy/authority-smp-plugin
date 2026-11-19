@@ -89,6 +89,8 @@ public final class SkillScreen extends Screen {
 	double homeX, homeY;
 	int age;
 	boolean started, dragging;
+	/** 1 normally; drops to 0 as the tree fades out on exit */
+	double fadeAll = 1;
 	/** ticks since the exit began (-1 = not leaving) */
 	int closing = -1;
 	/** the warp in before the tree appears, the flash after it, and the warp out */
@@ -987,7 +989,7 @@ public final class SkillScreen extends Screen {
 	/** a link: a beam of light with glitter and a spark running along it when unlocked, a dotted trail in its colour when not */
 	void drawLink(GuiGraphicsExtractor g, double wx1, double wy1, double wx2, double wy2, int rgb, boolean lit, boolean mine, double phase, double t) {
 		double x1 = sx(wx1), y1 = sy(wy1), x2 = sx(wx2), y2 = sy(wy2);
-		double a = mine ? 1 : 0.45, z = zoom;
+		double a = (mine ? 1 : 0.45) * fadeAll, z = zoom;
 		double len = Math.hypot(x2 - x1, y2 - y1);
 		if (len < 1) return;
 		double ux = (x2 - x1) / len, uy = (y2 - y1) / len;
@@ -1020,7 +1022,7 @@ public final class SkillScreen extends Screen {
 		double step = 11 * z, off = (t * 0.25 * z) % step;
 		for (double d = off; d < len; d += step) {
 			double fade = Math.min(1, Math.min(d, len - d) / (14 * z));
-			lit(g, "mote", x1 + ux * d, y1 + uy * d, 5.5 * z, argb(rgb, (mine ? 0.85 : 0.4) * fade));
+			lit(g, "mote", x1 + ux * d, y1 + uy * d, 5.5 * z, argb(rgb, (mine ? 0.85 : 0.4) * fade * fadeAll));
 		}
 	}
 
@@ -1257,6 +1259,8 @@ public final class SkillScreen extends Screen {
 		double t = age + pt;
 		// glide the camera (quickly when diving out, slowly while flying in)
 		double k = closing >= 0 ? 0.3 : age < 30 ? 0.06 : 0.18;
+		// leaving: the whole tree fades as it pulls away, so only the core is left as the last star
+		fadeAll = closing < 0 ? 1 : Math.max(0, 1 - (closing + pt) / 5.0);
 		camX += (tCamX - camX) * k;
 		camY += (tCamY - camY) * k;
 		zoom += (tZoom - zoom) * k;
@@ -1302,7 +1306,7 @@ public final class SkillScreen extends Screen {
 		// a soft glow behind each authority's branch
 		for (Node n : nodes) {
 			if (!n.item.plainName.contains("💹")) continue;
-			lit(g, "bloom", sx(n.x * 1.6), sy(n.y * 1.6), 1100 * z, argb(n.auth.rgb, n.mine ? 0.16 : 0.08));
+			lit(g, "bloom", sx(n.x * 1.6), sy(n.y * 1.6), 1100 * z, argb(n.auth.rgb, (n.mine ? 0.16 : 0.08) * fadeAll));
 		}
 
 		// the core: a sphere of white light inside layers of bloom, a starburst and rings of light turning round it
@@ -1352,14 +1356,15 @@ public final class SkillScreen extends Screen {
 		for (Node n : nodes) {
 			if (!n.isOrb()) continue;
 			double x = sx(n.x), y = sy(n.y);
-			double s = Math.max(2, n.size * zoom * 1.4) * (n == hovered ? 1.12 : 1);
+			if (fadeAll <= 0.01) continue;
+			double s = Math.max(closing >= 0 ? 0 : 2, n.size * zoom * 1.4) * (n == hovered ? 1.12 : 1);
 			if (x < -s * 3 || y < -s * 3 || x > width + s * 3 || y > height + s * 3) continue;
 			boolean lockedPage = n.mine && !n.page.open;
 			int kind = lockedPage ? 3 : n.item.kind;
 			boolean pick = data.mine == 0 && n.item.plainName.contains("💹");
 			if (pick) kind = 2;
 			int st = kind == 2 || kind == 6 ? 2 : kind == 1 ? 1 : 0; // 2 unlocked, 1 can unlock, 0 locked
-			double a = n.mine || pick ? 1 : 0.6;
+			double a = (n.mine || pick ? 1 : 0.6) * fadeAll;
 			drawStone(g, n, x, y, s, st, a, t);
 			if (n == hovered) {
 				lit(g, "ringline", x, y, s * 1.5, argb(0xFFFFFF, 0.55 + 0.25 * Math.sin(t * 0.3)));
