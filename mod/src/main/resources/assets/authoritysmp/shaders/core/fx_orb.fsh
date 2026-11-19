@@ -82,5 +82,6 @@ void main() {
     // fades into the fog like everything else far away
     c.a *= 1.0 - total_fog_value(sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd);
     if (c.a < 0.002) discard;
-    fragColor = c * ColorModulator;
+    c *= ColorModulator;
+    fragColor = c;
 }

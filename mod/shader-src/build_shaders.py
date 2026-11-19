@@ -5,6 +5,10 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'src', 'main', 'resources', 'assets', 'authoritysmp', 'shaders', 'core')
 KINDS = ['orb', 'glow', 'beam', 'ring', 'sigil', 'slash', 'aura', 'blood']
+# light: drawn premultiplied, so it adds its colour but also dims what's behind it a little (OCCLUDE), which keeps
+# red looking red over bright grass and sky instead of washing out to orange / white
+LIGHT = {'glow', 'beam', 'ring', 'sigil', 'slash', 'aura'}
+OCCLUDE = '0.75'
 lib = open(os.path.join(HERE, 'lib.glsl')).read()
 
 VSH = """#version 330
@@ -56,22 +60,27 @@ void main() {{
     // fades into the fog like everything else far away
     c.a *= 1.0 - total_fog_value(sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd);
     if (c.a < 0.002) discard;
-    fragColor = c * ColorModulator;
+    c *= ColorModulator;
+{finish}
 }}
 """
+
+def finish(k):
+    if k in LIGHT: return "    fragColor = vec4(c.rgb * c.a, c.a * " + OCCLUDE + ");"
+    return "    fragColor = c;"
 
 def main():
     os.makedirs(OUT, exist_ok=True)
     open(os.path.join(OUT, 'fx.vsh'), 'w').write(VSH)
     for k in KINDS:
         body = open(os.path.join(HERE, k + '.glsl')).read()
-        open(os.path.join(OUT, 'fx_' + k + '.fsh'), 'w').write(FSH.format(lib=lib, body=body))
+        open(os.path.join(OUT, 'fx_' + k + '.fsh'), 'w').write(FSH.format(lib=lib, body=body, finish=finish(k)))
     if '--webgl' in sys.argv:
         out = sys.argv[sys.argv.index('--webgl') + 1]
         import json
         srcs = {k: "#version 300 es\nprecision highp float;\nuniform float T;\nin vec2 uv; in vec4 col; in float param;\nout vec4 fragColor;\n"
                 + lib + open(os.path.join(HERE, k + '.glsl')).read()
-                + "\nvoid main(){ vec4 c = fx(uv, col, param, T); if (c.a < 0.002) discard; fragColor = c; }" for k in KINDS}
+                + "\nvoid main(){ vec4 c = fx(uv, col, param, T); if (c.a < 0.002) discard;\n" + finish(k) + " }" for k in KINDS}
         open(out, 'w').write('<script>window.SRC=' + json.dumps(srcs) + '</script>')
 
 main()

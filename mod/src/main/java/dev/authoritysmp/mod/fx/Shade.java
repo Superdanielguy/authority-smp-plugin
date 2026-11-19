@@ -60,7 +60,7 @@ public final class Shade {
 						.withLocation(Identifier.fromNamespaceAndPath("authoritysmp", "pipeline/fx_" + n))
 						.withVertexShader(Identifier.fromNamespaceAndPath("authoritysmp", "core/fx"))
 						.withFragmentShader(Identifier.fromNamespaceAndPath("authoritysmp", "core/fx_" + n))
-						.withColorTargetState(new ColorTargetState(k.add ? BlendFunction.LIGHTNING : BlendFunction.TRANSLUCENT))
+						.withColorTargetState(new ColorTargetState(k.add ? BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA : BlendFunction.TRANSLUCENT))
 						.withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false, -1f, -4f))
 						.withCull(false)
 						.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
