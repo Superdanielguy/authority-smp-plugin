@@ -1,2 +1,1 @@
-com.mojang.blaze3d.pipeline.BlendFunction
-net.minecraft.client.renderer.fog.FogData
+com.mojang.blaze3d.platform.BlendFactor
