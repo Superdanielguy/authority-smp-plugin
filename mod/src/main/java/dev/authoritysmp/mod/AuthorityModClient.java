@@ -22,7 +22,7 @@ public final class AuthorityModClient implements ClientModInitializer {
 		ModUpdater.start();
 		// /modupdate: check for a new build of the mod right now
 		net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) ->
-				dispatcher.register(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("modupdate").executes(ctx -> {
+				dispatcher.register(net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal("modupdate").executes(ctx -> {
 					var src = ctx.getSource();
 					src.sendFeedback(net.minecraft.network.chat.Component.literal("§7Checking for a new Authority SMP mod build..."));
 					ModUpdater.checkNow(msg -> src.getClient().execute(() ->
