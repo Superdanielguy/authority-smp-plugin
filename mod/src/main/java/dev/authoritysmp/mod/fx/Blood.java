@@ -278,6 +278,7 @@ final class Blood {
 			// shader: the streak lingers and burns out, a flash where they land
 			Shade.beam(Shade.Kind.BEAM, a, b, 10, Shade.BLOOD).size(0.6, 0.15).alpha(1, 0).param((int) Math.min(4000, len * 10)).start();
 			Shade.flash(b, 2.6, Shade.BLOOD, 7);
+			WStyle.bloom(b, 0.6);
 			Shade.bill(Shade.Kind.GLOW, a, 12, Shade.BLOOD).size(1.6, 0.4).alpha(0.7f, 0).start();
 			// arrival burst
 			bloodSplash(level, b, 16, 0.35);
@@ -354,6 +355,8 @@ final class Blood {
 				debris(level, c.add(0, 0.2, 0), 14);
 				Shade.flash(c.add(0, 1, 0), 6, Shade.BLOOD, 10);
 				Shade.pool(c, Math.min(radius, 3.5), 200);
+				WStyle.bloom(c.add(0, 1, 0), 1.3);
+				WStyle.slam(c, Math.min(radius, 4));
 				shakeNear(c, 1f, 16);
 				Minecraft mc = Minecraft.getInstance();
 				if (mc.player != null && mc.player.position().distanceTo(c) < 3) ScreenFx.flash(0.5f);
@@ -381,6 +384,7 @@ final class Blood {
 					// the reversal: the ring snaps shut and the blood starts falling upwards
 					ring(c.add(0, 0.2, 0), radius, 80, 0.55f, 1f, 0.1f, 0.12f, 10, -0.05);
 					Shade.shock(c, radius * 1.1, 12, Shade.BLOOD, 50);
+					WStyle.slam(c, radius);
 					FxParticle f = crimson("glow", c.add(0, 1, 0), Vec3.ZERO, 1f);
 					if (f != null) f.size(radius * 2.2f, 2f).fade(0.35f, 0f).life(10);
 					shakeNear(c, 1.4f, 16);

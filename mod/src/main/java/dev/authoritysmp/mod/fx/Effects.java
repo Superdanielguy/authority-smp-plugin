@@ -46,6 +46,7 @@ public final class Effects {
 		try {
 			ByteBuffer b = ByteBuffer.wrap(data);
 			int id = b.get();
+			WrathSky.onPacket(id, data);
 			switch (id) {
 				case 1 -> {
 					int caster = b.getInt();
@@ -163,8 +164,10 @@ public final class Effects {
 			Cuts.clear();
 			WrathFx.clear();
 			CorruptFx.clear();
+			WrathSky.clear();
 			return;
 		}
+		WrathSky.tick();
 		if (mc.isPaused()) return;
 		Shade.tick();
 		ACTIVE.addAll(ACTIVE_NEXT);
@@ -472,6 +475,8 @@ public final class Effects {
 				Shade.shock(gr, 4 + 6 * power, 14, Shade.BLOOD, 70);
 				Shade.shock(gr, 2.5 + 4 * power, 20, 0xFF6050, 30);
 				Shade.pool(gr, 1.6 + 1.6 * power, 160);
+				WStyle.bloom(at, 1 + power);
+				if (gr.distanceTo(at) < 4) WStyle.slam(gr, 2.5 + 3 * power);
 			}
 			// the shockwave ripples out over 10 ticks
 			if (age < 10) {
@@ -577,7 +582,9 @@ public final class Effects {
 			if (gr.distanceTo(at) < 4) {
 				Shade.shock(gr, 4.5, 12, Shade.BLOOD, 60);
 				Shade.pool(gr, 1.8, 140);
+				WStyle.slam(gr, 3);
 			}
+			WStyle.bloom(at, 1.2);
 		}
 	}
 }

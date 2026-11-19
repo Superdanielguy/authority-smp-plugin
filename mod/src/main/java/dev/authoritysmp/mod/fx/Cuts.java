@@ -112,6 +112,7 @@ final class Cuts {
 			shakeNear(pos, extra ? 0.7f : 0.45f, 10);
 			Shade.shock(ground(level, pos), extra ? 3.5 : 2.6, 10, Shade.BLOOD, 70);
 			Shade.flash(pos.add(0, 0.9, 0), extra ? 3.5 : 2.5, Shade.BLOOD, 6);
+			WStyle.bloom(pos.add(0, 0.9, 0), extra ? 0.8 : 0.55);
 			if (isLocal(e)) ScreenFx.flash(extra ? 0.45f : 0.3f);
 		}
 
@@ -487,6 +488,8 @@ final class Cuts {
 			Shade.flash(at, 6, Shade.BLOOD, 10);
 			Shade.shock(c, radius * 2.2, 14, Shade.BLOOD, 60);
 			Shade.pool(c, 1.4, 160);
+			WStyle.slam(c, radius * 1.4);
+			WStyle.bloom(at, 1);
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.player != null && mc.player.position().distanceTo(c) < radius + 3) ScreenFx.flash(0.55f);
 		}
@@ -669,6 +672,7 @@ final class Cuts {
 			ring(e.position().add(0, 0.1, 0), 0.4, 36, 0.4f, 1f, 0.05f, 0.08f, 9, 0.4);
 			Shade.flash(c, 3.5, Shade.BLOOD, 8);
 			Shade.shock(ground(level, e.position()), 2.6, 12, Shade.BLOOD, 70);
+			WStyle.bloom(c, 0.7);
 			shakeNear(c, 0.6f, 8);
 			if (isLocal(e)) ScreenFx.flash(0.45f);
 		}

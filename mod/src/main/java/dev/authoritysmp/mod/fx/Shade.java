@@ -223,7 +223,15 @@ public final class Shade {
 			part("glow", c, Vec3.ZERO, dark(argb, 0.45), r * 3.6, r * 3, 0.35f * a, 4);
 			if (Effects.rnd().nextFloat() < 0.6f) {
 				Vec3 o = new Vec3(Effects.r(-1, 1), Effects.r(-1, 1), Effects.r(-1, 1)).normalize().scale(r * 1.6);
-				part("spark", c.add(o), o.scale(-0.15), hot(argb, 0.3), 0.1, 0.02, a, 5);
+				part("mote", c.add(o), o.scale(-0.12), hot(argb, 0.4), 0.11, 0.05, a, 6);
+			}
+			if (Effects.rnd().nextFloat() < 0.3f) {
+				FxParticle m = part("mist", c, new Vec3(Effects.r(-0.01, 0.01), 0.01, Effects.r(-0.01, 0.01)), dark(argb, 0.7), r * 3.2, r * 4.2, 0.4f * a, 12);
+				if (m != null) m.spin((float) Effects.r(-0.08, 0.08)).fadeIn(3);
+			}
+			if (Effects.rnd().nextFloat() < 0.1f) {
+				FxParticle st = part("star", c, Vec3.ZERO, hot(argb, 0.7), r * 2.6, r * 0.6, a, 5);
+				if (st != null) st.spin(0.05f);
 			}
 		}
 
@@ -234,7 +242,8 @@ public final class Shade {
 				double an = Math.PI * 2 * i / n + turn;
 				Vec3 at = c.add(ex.scale(Math.cos(an) * radius)).add(ey.scale(Math.sin(an) * radius));
 				part("glow", at, Vec3.ZERO, argb, size, size * 0.7, 0.85f * a, 2);
-				if (sparks && i % 4 == 0) part("spark", at, Vec3.ZERO, hot(argb, 0.5), size * 0.45, 0, a, 2);
+				if (sparks && i % 4 == 0) part("mote", at, Vec3.ZERO, hot(argb, 0.55), Math.max(0.1, size * 0.5), 0.04, a, 3);
+				if (sparks && i % 9 == 0 && Effects.rnd().nextFloat() < 0.3f) part("star", at, Vec3.ZERO, hot(argb, 0.7), size * 1.6, 0, a, 4);
 			}
 		}
 
@@ -246,6 +255,11 @@ public final class Shade {
 				Vec3 at = a.lerp(b, (double) i / n);
 				part("glow", at, Vec3.ZERO, argb, size, size * 0.8, 0.7f * al, 2);
 				if (core) part("core", at, Vec3.ZERO, hot(argb, 0.85), size * 0.3, size * 0.2, al, 2);
+				// embers peeling off it
+				if (Effects.rnd().nextFloat() < 0.06f) {
+					FxParticle e = part("ember", at, new Vec3(Effects.r(-0.03, 0.03), Effects.r(0.02, 0.06), Effects.r(-0.03, 0.03)), hot(argb, 0.3), size * 0.9, size * 0.2, al, 14);
+					if (e != null) e.spin((float) Effects.r(-0.2, 0.2));
+				}
 			}
 		}
 
@@ -339,13 +353,14 @@ public final class Shade {
 					case RING -> pRing(g, ex, ez, radius * 0.92, yaw, (int) Math.max(16, Math.min(120, radius * 14)), argb, 0.28, true);
 					case SIGIL -> {
 						// a circle of runes: an outer ring, an inner ring, and six spokes between them, all turning
-						pRing(g, ex, ez, radius * 0.93, yaw, (int) Math.max(16, Math.min(90, radius * 12)), argb, 0.2, false);
-						pRing(g, ex, ez, radius * 0.42, -yaw * 1.5, (int) Math.max(8, Math.min(40, radius * 6)), argb, 0.17, false);
+						FxParticle rn = part("rune", c.add(0, 0.03, 0), Vec3.ZERO, argb, radius * 2, radius * 2, Math.min(1, 0.95f * a), 2);
+						if (rn != null) rn.flat((float) yaw, 0);
+						FxParticle hz = part("glow", c.add(0, 0.05, 0), Vec3.ZERO, argb, radius * 1.4, radius * 1.4, 0.18f * a, 2);
+						if (hz != null) hz.flat(0, 0);
 						for (int s6 = 0; s6 < 6; s6++) {
 							double an = yaw + s6 * Math.PI / 3;
 							Vec3 dir = new Vec3(Math.cos(an), 0, Math.sin(an));
-							pLine(g.add(dir.scale(radius * 0.45)), g.add(dir.scale(radius * 0.9)), Math.max(0.25, radius * 0.12), argb, 0.15, false);
-							part("spark", g.add(dir.scale(radius * 0.93)), Vec3.ZERO, hot(argb, 0.6), 0.16, 0.05, a, 2);
+							if (Effects.rnd().nextFloat() < 0.15f) part("mote", g.add(dir.scale(radius * 0.88)), new Vec3(0, Effects.r(0.02, 0.05), 0), hot(argb, 0.6), 0.12, 0.04, a, 12);
 						}
 					}
 					case BLOOD -> {
@@ -353,8 +368,8 @@ public final class Shade {
 						int n = (int) Math.max(2, Math.min(14, radius * radius * 1.5));
 						for (int i = 0; i < n; i++) {
 							double an = Effects.r(0, Math.PI * 2), d = Math.sqrt(Effects.rnd().nextDouble()) * radius * 0.65;
-							FxParticle q = part("smoke", g.add(Math.cos(an) * d, -0.04, Math.sin(an) * d), Vec3.ZERO, dark(argb, 0.7), 0.6, 0.6, 0.55f * a, 3);
-							if (q != null) q.unlit();
+							FxParticle q = part("mist", g.add(Math.cos(an) * d, -0.04, Math.sin(an) * d), Vec3.ZERO, dark(argb, 0.6), 0.7, 0.75, 0.65f * a, 3);
+							if (q != null) q.unlit().flat((float) Effects.r(0, 6.3), 0);
 						}
 					}
 					default -> {
@@ -410,6 +425,15 @@ public final class Shade {
 					Vec3 d = ex.scale(Math.cos(an)).add(ey.scale(Math.sin(an)));
 					part("spark", c.add(d.scale(r1 - w * 0.1)), Vec3.ZERO, hot(argb, 0.75), 0.06 + w * 0.35 * thick, 0.02, a, 2);
 					part("glow", c.add(d.scale(r0 + w * 0.55)), Vec3.ZERO, argb, 0.12 + w * 0.9 * thick, 0.05, 0.8f * a, 3);
+					if (i % 3 == 0 && Effects.rnd().nextFloat() < 0.5f * fade) part("mote", c.add(d.scale(r1)), d.scale(0.08), hot(argb, 0.6), 0.1, 0.03, a, 8);
+					if (i % 5 == 0 && Effects.rnd().nextFloat() < 0.3f * fade) {
+						FxParticle e = part("ember", c.add(d.scale(r0 + w * 0.5)), d.scale(0.04).add(0, 0.03, 0), hot(argb, 0.3), 0.18 + w * 0.4, 0.05, a, 12);
+						if (e != null) e.spin((float) Effects.r(-0.3, 0.3));
+					}
+				}
+				if (fade > 0.6f && Effects.rnd().nextFloat() < 0.35f) {
+					Vec3 tip = c.add(ex.scale(Math.cos(a1)).add(ey.scale(Math.sin(a1))).scale(r1));
+					part("star", tip, Vec3.ZERO, hot(argb, 0.8), 0.5 + w, 0.1, a, 3);
 				}
 				return;
 			}
@@ -435,7 +459,14 @@ public final class Shade {
 				for (int i = 0; i < n; i++) {
 					double an = Effects.r(0, Math.PI * 2);
 					Vec3 at = base.add(Math.cos(an) * radius, Effects.r(0, height * 0.35), Math.sin(an) * radius);
-					part("glow", at, new Vec3(0, Effects.r(0.03, 0.07) * Math.max(0.5, height / 2), 0), argb, 0.32, 0, 0.75f * Math.min(1, a * 1.6f), 14);
+					Vec3 up = new Vec3(0, Effects.r(0.03, 0.07) * Math.max(0.5, height / 2), 0);
+					float aa = 0.8f * Math.min(1, a * 1.6f);
+					double pick = Effects.rnd().nextDouble();
+					if (pick < 0.45) {
+						FxParticle e = part("ember", at, up, hot(argb, 0.25), 0.34, 0.05, aa, 16);
+						if (e != null) e.spin((float) Effects.r(-0.2, 0.2));
+					} else if (pick < 0.75) part("mote", at, up, hot(argb, 0.5), 0.13, 0.05, aa, 16);
+					else part("glow", at, up, argb, 0.32, 0, aa, 14);
 				}
 				return;
 			}

@@ -118,25 +118,58 @@ final class WrathFx {
 
 	// ------------------------------------------------------------------ 40: Mirror of Misery (follows its two orbs)
 
+	/**
+	 * The two orbs are worked out here on the same orbit the server uses (1 block above you, 10° a tick, the radius
+	 * shrinking from 1.5), so both stay exactly opposite each other and smooth; nothing follows the server's lagging
+	 * display entities any more.
+	 */
 	static final class Mirror implements Effects.Effect, Shade.Shaded {
-		final int owner, o1, o2, ticks;
+		final int owner, ticks;
 		int age;
+		boolean done;
+		Entity who;
 
 		Mirror(int owner, int o1, int o2, int ticks) {
 			this.owner = owner;
-			this.o1 = o1;
-			this.o2 = o2;
 			this.ticks = Math.max(1, ticks);
+		}
+
+		/** where orb k (0 or 1) is right now */
+		Vec3 orb(int k) {
+			if (done || who == null || who.isRemoved()) return null;
+			double yaw = Math.toRadians(age * 10.0 + k * 180), rad = Math.max(0.3, 1.5 - age / 200.0);
+			return who.position().add(-Math.sin(yaw) * rad, 1, Math.cos(yaw) * rad);
 		}
 
 		@Override
 		public boolean tick(ClientLevel level) {
-			if (age >= ticks || level.getEntity(owner) == null) return false;
-			if (age % 3 == 0) for (int id : new int[]{o1, o2}) {
-				Entity o = level.getEntity(id);
+			who = level.getEntity(owner);
+			if (age >= ticks || who == null) {
+				if (!done && who != null) for (int k = 0; k < 2; k++) { Vec3 o = orb(k); if (o != null) WStyle.bloom(o, 0.5); }
+				done = true;
+				return false;
+			}
+			if (age == 0) for (int k = 0; k < 2; k++) {
+				final int kk = k;
+				// the orb itself: a white-hot heart, red light round it, a dark haze and a turning star glint, all
+				// riding the orbit together
+				FxParticle c = WStyle.piece("core", orb(k), Vec3.ZERO, WStyle.HOT, 0.32, 0.32, 1f, ticks + 2);
+				if (c != null) c.fade(1f, 1f).follow(() -> orb(kk)).fadeIn(4);
+				FxParticle g = WStyle.piece("glow", orb(k), Vec3.ZERO, WStyle.RED, 0.9, 0.9, 0.85f, ticks + 2);
+				if (g != null) g.fade(0.85f, 0.85f).follow(() -> orb(kk)).fadeIn(4);
+				FxParticle h = WStyle.piece("glow", orb(k), Vec3.ZERO, WStyle.DEEP, 1.6, 1.6, 0.4f, ticks + 2);
+				if (h != null) h.fade(0.4f, 0.4f).follow(() -> orb(kk)).fadeIn(6);
+				FxParticle s = WStyle.piece("star", orb(k), Vec3.ZERO, WStyle.mix(WStyle.HOT, WStyle.RED, 0.3), 0.8, 0.8, 0.9f, ticks + 2);
+				if (s != null) s.fade(0.9f, 0.9f).follow(() -> orb(kk)).spin(0.12f).fadeIn(4);
+				WStyle.bloom(orb(k), 0.4);
+			}
+			// the same trail off both: motes, embers and a little blood mist left hanging behind
+			for (int k = 0; k < 2; k++) {
+				Vec3 o = orb(k);
 				if (o == null) continue;
-				FxParticle q = crimson("glow", o.position(), Vec3.ZERO, 0.6f);
-				if (q != null) q.size(0.35f, 0f).fade(0.7f, 0f).life(10);
+				WStyle.mote(o, WStyle.rndDir().scale(0.02), WStyle.mix(WStyle.RED, WStyle.HOT, r(0, 0.5)), r(0.08, 0.13), (int) r(8, 14));
+				if (age % 2 == k) WStyle.ember(o, new Vec3(0, 0.02, 0), r(0.18, 0.28), (int) r(8, 12));
+				if (age % 4 == k * 2) WStyle.mist(o, Vec3.ZERO, WStyle.DEEP, 0.6, 0.35f, 10);
 			}
 			age++;
 			return true;
@@ -148,13 +181,6 @@ final class WrathFx {
 			if (p == null) return;
 			double t = age + pt;
 			float fade = (float) Math.min(1, Math.min(t / 6, (ticks - t) / 10));
-			for (int id : new int[]{o1, o2}) {
-				Entity o = level.getEntity(id);
-				if (o == null) continue;
-				Vec3 c = o.getPosition(pt);
-				b.billboard(Shade.Kind.GLOW, c, 1.4, 0, 0, Shade.argb(Shade.BLOOD, 0.7 * fade));
-				b.billboard(Shade.Kind.ORB, c, 0.55, t * 0.06, id % 500, Shade.argb(Shade.BLOOD, fade));
-			}
 			// a mirror of runes turning at their feet while it lasts
 			b.flat(Shade.Kind.SIGIL, Shade.pos(p, pt).add(0, 0.05, 0), 1.6, -t * 0.02, 1, Shade.argb(Shade.BLOOD, 0.45 * fade));
 		}
@@ -168,6 +194,7 @@ final class WrathFx {
 		Shade.beam(Shade.Kind.BEAM, from, to, 8, Shade.BLOOD).size(0.45, 0.1).alpha(1, 0).param((int) Math.min(4000, from.distanceTo(to) * 10)).start();
 		Shade.flash(to, 2.8, Shade.BLOOD, 7);
 		Shade.bill(Shade.Kind.RING, to, 8, Shade.BLOOD).size(0.3, 2.2).alpha(1, 0).param(120).start();
+		WStyle.fan(to, to.subtract(from), 0.5, 0.7);
 		bloodSplash(level, to, 14, 0.3);
 		if (isLocal(a)) {
 			ScreenFx.flash(0.4f);
@@ -225,12 +252,15 @@ final class WrathFx {
 			Shade.beam(Shade.Kind.BEAM, at, end, 9, Shade.BLOOD).size(0.55, 0.1).alpha(1, 0).param((int) (at.distanceTo(end) * 10)).start();
 			Shade.flash(at, 2.2, Shade.BLOOD, 6);
 			Shade.bill(Shade.Kind.RING, end, 8, Shade.BLOOD).size(0.3, 1.8).alpha(1, 0).param(120).start();
+			WStyle.fan(at, end.subtract(at), 0.25, 0.8);
+			WStyle.bloom(end, 0.5);
 		}
 
 		void pop() {
 			done = true;
 			Shade.flash(at, 2.5, Shade.BLOOD, 8);
 			Shade.bill(Shade.Kind.RING, at, 8, Shade.BLOOD).size(0.3, 2).alpha(1, 0).param(120).start();
+			WStyle.bloom(at, 0.6);
 		}
 	}
 
@@ -268,6 +298,7 @@ final class WrathFx {
 			if (e == null || age >= ticks) return false;
 			if (age == 0 && mark) {
 				Shade.flash(Blood.chest(e), 2.5, 0x8A0010, 8);
+				WStyle.bloom(Blood.chest(e), 0.6);
 				if (isLocal(e)) {
 					ScreenFx.flash(0.6f, 0x300006);
 					ScreenFx.addShake(1f);
@@ -409,6 +440,7 @@ final class WrathFx {
 			if (age % 17 == 0) {
 				// each surge: a wave rolls out over the ground
 				Shade.shock(c, 7, 16, rgb, 60);
+				if (rgb == Shade.BLOOD) WStyle.slam(c, 5);
 				shakeNear(c, 0.8f, 12);
 				Minecraft mc = Minecraft.getInstance();
 				if (mc.player != null && mc.player.position().distanceTo(c) < 7) ScreenFx.flash(0.3f, rgb);
@@ -465,6 +497,7 @@ final class WrathFx {
 		Vec3 c = Blood.chest(e);
 		Shade.flash(c, 3.2, Shade.BLOOD, 8);
 		Shade.bill(Shade.Kind.RING, c, 9, Shade.BLOOD).size(0.4, 3).alpha(1, 0).param(90).start();
+		WStyle.bloom(c, 0.9);
 		bloodSplash(level, c, 16, 0.35);
 		shakeNear(c, 0.6f, 8);
 	}

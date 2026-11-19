@@ -19,6 +19,7 @@ public final class AuthorityModClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		dev.authoritysmp.mod.tree.SkillScreen.warm();
 		dev.authoritysmp.mod.fx.Shade.init();
+		dev.authoritysmp.mod.fx.WrathSky.warm();
 		ModUpdater.start();
 		// /fxtest: shows every effect shader in front of you
 		net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) ->
@@ -53,6 +54,7 @@ public final class AuthorityModClient implements ClientModInitializer {
 			Effects.tick(client);
 			ScreenFx.tick();
 		});
+		HudElementRegistry.addFirst(Identifier.fromNamespaceAndPath(AuthorityMod.ID, "wrath_grade"), dev.authoritysmp.mod.fx.WrathSky::render);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(AuthorityMod.ID, "screen_fx"), ScreenFx::render);
 	}
 }
