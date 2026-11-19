@@ -136,6 +136,9 @@ public final class Effects {
 	/** the top of the ground under a point (looks a few blocks down), or the point itself */
 	static Vec3 ground(ClientLevel level, Vec3 at) {
 		BlockPos p = BlockPos.containing(at.x, at.y + 0.5, at.z);
+		// starting inside a block (a shot that hit the ground): climb out of it first, so this finds its top
+		for (int i = 0; i < 3 && !level.getBlockState(p).getCollisionShape(level, p).isEmpty()
+				&& !level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty(); i++) p = p.above();
 		for (int i = 0; i < 8; i++) {
 			BlockState st = level.getBlockState(p);
 			if (!st.getCollisionShape(level, p).isEmpty()) return new Vec3(at.x, p.getY() + st.getCollisionShape(level, p).max(net.minecraft.core.Direction.Axis.Y), at.z);
