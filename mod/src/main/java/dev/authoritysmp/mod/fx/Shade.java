@@ -61,7 +61,7 @@ public final class Shade {
 						.withVertexShader(Identifier.fromNamespaceAndPath("authoritysmp", "core/fx"))
 						.withFragmentShader(Identifier.fromNamespaceAndPath("authoritysmp", "core/fx_" + n))
 						.withColorTargetState(new ColorTargetState(k.add ? BlendFunction.LIGHTNING : BlendFunction.TRANSLUCENT))
-						.withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+						.withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false, -1f, -4f))
 						.withCull(false)
 						.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
 						.withPrimitiveTopology(PrimitiveTopology.QUADS)
@@ -70,13 +70,59 @@ public final class Shade {
 			}
 			LevelRenderEvents.COLLECT_SUBMITS.register(Shade::render);
 			ready = true;
+			System.out.println("[AuthoritySMP] effect shaders set up (" + Kind.values().length + " kinds)");
 		} catch (Throwable t) {
+			System.out.println("[AuthoritySMP] effect shaders could not be set up: " + t);
 			// no shaders then: the particle effects still play
 			ready = false;
 		}
 	}
 
+	static final java.util.Set<String> LOGGED = new java.util.HashSet<>();
+
 	static void tick() { lastTick = System.nanoTime(); }
+
+	/** /fxtest: every shader kind in a row in front of you for 15 seconds, to see how they look in your game */
+	public static void test() {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || mc.level == null) return;
+		Vec3 f = mc.player.getLookAngle().multiply(1, 0, 1).normalize(), side = new Vec3(-f.z, 0, f.x);
+		Vec3 base = mc.player.position().add(f.scale(6));
+		Vec3 g = Effects.ground(mc.level, base);
+		int life = 300;
+		Kind[] row = {Kind.ORB, Kind.GLOW, Kind.BEAM, Kind.RING, Kind.SIGIL, Kind.SLASH, Kind.AURA, Kind.BLOOD};
+		for (int i = 0; i < row.length; i++) {
+			Vec3 at = g.add(side.scale((i - 3.5) * 2.4));
+			Vec3 up = at.add(0, 1.4, 0);
+			switch (row[i]) {
+				case ORB -> bill(Kind.ORB, up, life, BLOOD).size(1.2, 1.2).alpha(1, 1).param(7).start();
+				case GLOW -> bill(Kind.GLOW, up, life, BLOOD).size(2.2, 2.2).alpha(1, 1).param(1).start();
+				case BEAM -> beam(Kind.BEAM, at.add(0, 0.3, 0), at.add(0, 2.6, 0), life, BLOOD).size(0.6, 0.6).alpha(1, 1).param(23).start();
+				case RING -> flat(Kind.RING, at.add(0, 0.06, 0), life, BLOOD).size(1.1, 1.1).alpha(1, 1).param(80).start();
+				case SIGIL -> flat(Kind.SIGIL, at.add(0, 0.06, 0), life, BLOOD).size(1.1, 1.1).alpha(1, 1).start();
+				case SLASH -> bill(Kind.SLASH, up, life, BLOOD).size(2, 2).alpha(1, 1).param(80).start();
+				case AURA -> new TestAura(at, life).start();
+				case BLOOD -> flat(Kind.BLOOD, at.add(0, 0.06, 0), life, 0x9A0410).size(1.1, 1.1).alpha(1, 1).param(5).start();
+			}
+		}
+		System.out.println("[AuthoritySMP] /fxtest: ready=" + ready);
+	}
+
+	static final class TestAura implements Effects.Effect, Shaded {
+		final Vec3 at;
+		final int life;
+		int age;
+
+		TestAura(Vec3 at, int life) { this.at = at; this.life = life; }
+
+		void start() { Effects.later(this); }
+
+		@Override
+		public boolean tick(ClientLevel level) { return ++age < life; }
+
+		@Override
+		public void draw(Batch b, float pt, ClientLevel level) { b.cylinder(Kind.AURA, at, 0.8, 1.8, 16, 3, argb(BLOOD, 0.8)); }
+	}
 
 	static float partial() { return (float) Math.max(0, Math.min(1, (System.nanoTime() - lastTick) / 50_000_000.0)); }
 
@@ -100,8 +146,12 @@ public final class Shade {
 					}
 				});
 			}
-		} catch (Throwable ignored) {
-			// never break the frame over an effect
+		} catch (Throwable t) {
+			// never break the frame over an effect, but say what went wrong (once per kind of error)
+			if (LOGGED.add(t.getClass().getName() + t.getMessage())) {
+				System.out.println("[AuthoritySMP] effect shader draw failed: " + t);
+				t.printStackTrace(System.out);
+			}
 		}
 	}
 
