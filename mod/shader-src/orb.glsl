@@ -1,30 +1,23 @@
-// a sphere of swirling blood: dark body, glowing veins, a burning rim and a flickering corona
-// param = seed; col.a = how lit it is
+// a real sphere of liquid blood (drawn as a sphere mesh: uv = longitude, latitude): a dark body cracked with
+// glowing veins that slowly turn, lit up at the edge like VowMOD's orbs. param = seed; col.a = how lit it is
 vec4 fx(vec2 uv, vec4 col, float param, float t) {
-    vec2 p = uv * 2.0 - 1.0;
-    float r = length(p);
-    if (r > 1.0) return vec4(0.0);
-    float R = 0.6;
-    float body = smoothstep(R + 0.02, R - 0.02, r);
-    float rr = clamp(r / R, 0.0, 1.0);
-    float z = sqrt(max(0.0, 1.0 - rr * rr));
-    float ang = atan(p.y, p.x);
-    vec2 sp = p / R;
-    // the surface turns: noise sampled on the sphere, drifting sideways like it's spinning
-    vec2 q = vec2(sp.x / (z + 0.35) + t * 0.035 + param, sp.y / (z + 0.35) - t * 0.012);
-    float n = fbm(q * 1.6 + fbm(q * 2.4 - t * 0.02) * 1.2);
-    float fres = pow(1.0 - z, 2.2);
-    vec3 dark = col.rgb * 0.08, mid = col.rgb * 0.55, hot = hotOf(col.rgb, 0.75);
-    vec3 c = mix(dark, mid, smoothstep(0.3, 0.72, n));
-    c += hot * smoothstep(0.6, 0.78, n) * 0.9 * col.a;
-    c += hotOf(col.rgb, 0.3) * fres * 1.4;
-    c += vec3(1.0, 0.85, 0.8) * pow(z, 8.0) * 0.6 * col.a;
-    // the corona: tongues of light flickering off the edge
-    float fl = pnoise(ang, r - t * 0.04, 9.0, param);
-    float corona = smoothstep(1.0, R, r) * (1.0 - body);
-    corona *= corona * (0.4 + 1.2 * fl);
-    vec3 cc = hotOf(col.rgb, 0.2) * (0.7 + fl);
-    vec3 rgb = mix(cc, c, body);
-    float a = max(body, clamp(corona, 0.0, 1.0) * 0.85);
-    return vec4(rgb, a * clamp(col.a * 1.5, 0.0, 1.0));
+    float lon = uv.x * 6.2831853, lat = (uv.y - 0.5) * 3.14159265;
+    vec3 n = vec3(cos(lat) * cos(lon), sin(lat), cos(lat) * sin(lon));
+    float facing = clamp(dot(n, normalize(-viewPos)), 0.0, 1.0);
+    float rim = 1.0 - facing;
+    float a = t * 0.05;
+    vec3 q = vec3(n.x * cos(a) - n.z * sin(a), n.y, n.x * sin(a) + n.z * cos(a)) + vec3(param * 0.37);
+    vec2 w = worley(q * 3.2 + vec3(0.0, t * 0.02, 0.0));
+    float crack = 1.0 - smoothstep(0.0, 0.08, w.y - w.x);
+    vec2 w2 = worley(q * 6.5 + vec3(t * 0.015, 0.0, 2.0));
+    float crack2 = (1.0 - smoothstep(0.0, 0.06, w2.y - w2.x)) * 0.5;
+    float cracks = clamp(crack + crack2, 0.0, 1.0);
+    float ch = fbm3(q * 2.2 + vec3(0.0, t * 0.03, 0.0));
+    vec3 core = col.rgb * 0.05, body = col.rgb * 0.28, seam = hotOf(col.rgb, 0.35);
+    vec3 c = mix(core, body, smoothstep(0.3, 0.85, ch));
+    float pulse = 0.6 + 0.4 * sin(t * 0.25 + ch * 6.28);
+    c += seam * cracks * (0.5 + 0.6 * pulse) * (0.6 + 0.4 * col.a);
+    c += hotOf(col.rgb, 0.8) * pow(cracks, 3.0) * 0.5 * col.a;
+    c += hotOf(col.rgb, 0.25) * pow(rim, 2.2) * 1.3;
+    return vec4(c, 1.0);
 }

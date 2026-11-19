@@ -24,11 +24,13 @@ in vec4 Color;
 out vec2 uv;
 out vec4 col;
 out float param;
+out vec3 viewPos;
 out float sphericalVertexDistance;
 out float cylindricalVertexDistance;
 
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
+    viewPos = Position;
     sphericalVertexDistance = fog_spherical_distance(Position);
     cylindricalVertexDistance = fog_cylindrical_distance(Position);
     // the effect's parameter rides in the whole part of u (u = local u + 2 * param)
@@ -48,6 +50,7 @@ FSH = """#version 330
 in vec2 uv;
 in vec4 col;
 in float param;
+in vec3 viewPos;
 in float sphericalVertexDistance;
 in float cylindricalVertexDistance;
 
@@ -65,8 +68,10 @@ void main() {{
 }}
 """
 
+SOLID = {'beam', 'slash', 'ring', 'sigil'}
+
 def finish(k):
-    if k in LIGHT: return "    fragColor = vec4(c.rgb * c.a, c.a * " + OCCLUDE + ");"
+    if k in LIGHT: return "    fragColor = vec4(c.rgb * c.a, c.a * " + ('0.92' if k in SOLID else OCCLUDE) + ");"
     return "    fragColor = c;"
 
 def main():
@@ -78,7 +83,7 @@ def main():
     if '--webgl' in sys.argv:
         out = sys.argv[sys.argv.index('--webgl') + 1]
         import json
-        srcs = {k: "#version 300 es\nprecision highp float;\nuniform float T;\nin vec2 uv; in vec4 col; in float param;\nout vec4 fragColor;\n"
+        srcs = {k: "#version 300 es\nprecision highp float;\nuniform float T;\nin vec2 uv; in vec4 col; in float param;\nconst vec3 viewPos = vec3(0.0, 0.0, -5.0);\nout vec4 fragColor;\n"
                 + lib + open(os.path.join(HERE, k + '.glsl')).read()
                 + "\nvoid main(){ vec4 c = fx(uv, col, param, T); if (c.a < 0.002) discard;\n" + finish(k) + " }" for k in KINDS}
         open(out, 'w').write('<script>window.SRC=' + json.dumps(srcs) + '</script>')

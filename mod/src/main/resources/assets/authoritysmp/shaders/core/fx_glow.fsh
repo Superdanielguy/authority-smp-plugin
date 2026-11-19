@@ -7,6 +7,7 @@
 in vec2 uv;
 in vec4 col;
 in float param;
+in vec3 viewPos;
 in float sphericalVertexDistance;
 in float cylindricalVertexDistance;
 
@@ -44,6 +45,42 @@ vec4 addOut(vec3 c, float a) {
     float m = max(max(c.r, c.g), max(c.b, 1e-4));
     float k = clamp(m, 0.0, 1.0);
     return vec4(c / m, k * a);
+}
+
+// 3D noise (for the orbs, which are real spheres)
+float h31(vec3 p) {
+    p = fract(p * 0.3183099 + 0.1);
+    p *= 17.0;
+    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+vec3 h33(vec3 p) {
+    p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6)));
+    return fract(sin(p) * 43758.5453);
+}
+float vnoise3(vec3 x) {
+    vec3 i = floor(x), f = fract(x);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(h31(i), h31(i + vec3(1, 0, 0)), f.x), mix(h31(i + vec3(0, 1, 0)), h31(i + vec3(1, 1, 0)), f.x), f.y),
+               mix(mix(h31(i + vec3(0, 0, 1)), h31(i + vec3(1, 0, 1)), f.x), mix(h31(i + vec3(0, 1, 1)), h31(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+float fbm3(vec3 p) {
+    float v = 0.0, a = 0.5;
+    for (int i = 0; i < 4; i++) { v += a * vnoise3(p); p = p * 2.03 + vec3(7.7); a *= 0.5; }
+    return v;
+}
+// distance to the nearest and second nearest cell point: their difference is ~0 along the cracks between cells
+vec2 worley(vec3 p) {
+    vec3 i = floor(p), f = fract(p);
+    float d1 = 1e9, d2 = 1e9;
+    for (int x = -1; x <= 1; x++)
+    for (int y = -1; y <= 1; y++)
+    for (int z = -1; z <= 1; z++) {
+        vec3 g = vec3(float(x), float(y), float(z));
+        vec3 r = g + h33(i + g) - f;
+        float d = dot(r, r);
+        if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) { d2 = d; }
+    }
+    return vec2(sqrt(d1), sqrt(d2));
 }
 
 // light: a soft glow (param 0), a starburst flare (param 1) or a halo ring (param 2)

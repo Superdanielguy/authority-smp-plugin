@@ -202,9 +202,32 @@ public final class Shade {
 			vert(k, d, 0, 1, param, argb);
 		}
 
-		/** a square facing the camera, turned by rot */
+		/** a real sphere (uv = longitude, latitude), like VowMOD's orbs */
+		void sphere(Kind k, Vec3 c, double radius, double spin, int param, int argb) {
+			if (argb >>> 24 == 0 || radius <= 0) return;
+			int lons = 18, lats = 12;
+			for (int j = 0; j < lats; j++) {
+				double v0 = (double) j / lats, v1 = (double) (j + 1) / lats;
+				double la0 = (v0 - 0.5) * Math.PI, la1 = (v1 - 0.5) * Math.PI;
+				for (int i = 0; i < lons; i++) {
+					double u0 = (double) i / lons, u1 = (double) (i + 1) / lons;
+					double lo0 = u0 * Math.PI * 2 + spin, lo1 = u1 * Math.PI * 2 + spin;
+					vert(k, c.add(pt(la0, lo0, radius)), u0, v0, param, argb);
+					vert(k, c.add(pt(la0, lo1, radius)), u1, v0, param, argb);
+					vert(k, c.add(pt(la1, lo1, radius)), u1, v1, param, argb);
+					vert(k, c.add(pt(la1, lo0, radius)), u0, v1, param, argb);
+				}
+			}
+		}
+
+		static Vec3 pt(double lat, double lon, double r) {
+			return new Vec3(Math.cos(lat) * Math.cos(lon) * r, Math.sin(lat) * r, Math.cos(lat) * Math.sin(lon) * r);
+		}
+
+		/** a square facing the camera, turned by rot (orbs are drawn as real spheres instead) */
 		void billboard(Kind k, Vec3 c, double size, double rot, int param, int argb) {
 			if (argb >>> 24 == 0 || size <= 0) return;
+			if (k == Kind.ORB) { sphere(k, c, size * 0.3, 0, param, argb); return; }
 			double h = size / 2, cs = Math.cos(rot) * h, sn = Math.sin(rot) * h;
 			Vec3 ax = right.scale(cs).add(up.scale(sn)), ay = right.scale(-sn).add(up.scale(cs));
 			quad(k, c.subtract(ax).subtract(ay), c.add(ax).subtract(ay), c.add(ax).add(ay), c.subtract(ax).add(ay), param, argb);
