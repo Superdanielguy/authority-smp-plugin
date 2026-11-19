@@ -119,71 +119,59 @@ final class WrathFx {
 	// ------------------------------------------------------------------ 40: Mirror of Misery (follows its two orbs)
 
 	/**
-	 * The two orbs are worked out here on the same orbit the server uses (1 block above you, 10° a tick, the radius
-	 * shrinking from 1.5), so both stay exactly opposite each other and smooth; nothing follows the server's lagging
-	 * display entities any more.
+	 * Drawn with the world shaders (the look from when every effect used them): two cracked, glowing blood orbs in red
+	 * light, and a mirror of runes turning at your feet. The orbs are worked out here on the same orbit the server uses
+	 * (1 block above you, 10 degrees a tick, the radius shrinking from 1.5), so they stay exactly opposite each other
+	 * and smooth. If the shaders can't run, the same shapes are drawn with particles instead.
 	 */
-	static final class Mirror implements Effects.Effect, Shade.Shaded {
+	static final class Mirror implements Effects.Effect, Shade.Glsl, Shade.Shaded {
 		final int owner, ticks;
 		int age;
-		boolean done;
-		Entity who;
 
 		Mirror(int owner, int o1, int o2, int ticks) {
 			this.owner = owner;
 			this.ticks = Math.max(1, ticks);
 		}
 
-		/** where orb k (0 or 1) is right now */
-		Vec3 orb(int k) {
-			if (done || who == null || who.isRemoved()) return null;
-			double yaw = Math.toRadians(age * 10.0 + k * 180), rad = Math.max(0.3, 1.5 - age / 200.0);
-			return who.position().add(-Math.sin(yaw) * rad, 1, Math.cos(yaw) * rad);
+		/** where orb k (0 or 1) is at time t (ticks since it started), around `centre` */
+		static Vec3 orb(Vec3 centre, double t, int k) {
+			double yaw = Math.toRadians(t * 10.0 + k * 180), rad = Math.max(0.3, 1.5 - t / 200.0);
+			return centre.add(-Math.sin(yaw) * rad, 1, Math.cos(yaw) * rad);
 		}
 
 		@Override
 		public boolean tick(ClientLevel level) {
-			who = level.getEntity(owner);
-			if (age >= ticks || who == null) {
-				if (!done && who != null) for (int k = 0; k < 2; k++) { Vec3 o = orb(k); if (o != null) WStyle.bloom(o, 0.5); }
-				done = true;
-				return false;
-			}
-			if (age == 0) for (int k = 0; k < 2; k++) {
-				final int kk = k;
-				// the orb itself: a white-hot heart, red light round it, a dark haze and a turning star glint, all
-				// riding the orbit together
-				FxParticle c = WStyle.piece("core", orb(k), Vec3.ZERO, WStyle.HOT, 0.32, 0.32, 1f, ticks + 2);
-				if (c != null) c.fade(1f, 1f).follow(() -> orb(kk)).fadeIn(4);
-				FxParticle g = WStyle.piece("glow", orb(k), Vec3.ZERO, WStyle.RED, 0.9, 0.9, 0.85f, ticks + 2);
-				if (g != null) g.fade(0.85f, 0.85f).follow(() -> orb(kk)).fadeIn(4);
-				FxParticle h = WStyle.piece("glow", orb(k), Vec3.ZERO, WStyle.DEEP, 1.6, 1.6, 0.4f, ticks + 2);
-				if (h != null) h.fade(0.4f, 0.4f).follow(() -> orb(kk)).fadeIn(6);
-				FxParticle s = WStyle.piece("star", orb(k), Vec3.ZERO, WStyle.mix(WStyle.HOT, WStyle.RED, 0.3), 0.8, 0.8, 0.9f, ticks + 2);
-				if (s != null) s.fade(0.9f, 0.9f).follow(() -> orb(kk)).spin(0.12f).fadeIn(4);
-				WStyle.bloom(orb(k), 0.4);
-			}
-			// the same trail off both: motes, embers and a little blood mist left hanging behind
-			for (int k = 0; k < 2; k++) {
-				Vec3 o = orb(k);
-				if (o == null) continue;
-				WStyle.mote(o, WStyle.rndDir().scale(0.02), WStyle.mix(WStyle.RED, WStyle.HOT, r(0, 0.5)), r(0.08, 0.13), (int) r(8, 14));
-				if (age % 2 == k) WStyle.ember(o, new Vec3(0, 0.02, 0), r(0.18, 0.28), (int) r(8, 12));
-				if (age % 4 == k * 2) WStyle.mist(o, Vec3.ZERO, WStyle.DEEP, 0.6, 0.35f, 10);
+			Entity p = level.getEntity(owner);
+			if (age >= ticks || p == null) return false;
+			if (age % 3 == 0) for (int k = 0; k < 2; k++) {
+				FxParticle q = crimson("glow", orb(p.position(), age, k), Vec3.ZERO, 0.6f);
+				if (q != null) q.size(0.35f, 0f).fade(0.7f, 0f).life(10);
 			}
 			age++;
 			return true;
 		}
 
-		@Override
-		public void draw(Shade.Batch b, float pt, ClientLevel level) {
+		void shapes(Shade.Batch b, float pt, ClientLevel level) {
 			Entity p = level.getEntity(owner);
 			if (p == null) return;
 			double t = age + pt;
 			float fade = (float) Math.min(1, Math.min(t / 6, (ticks - t) / 10));
+			Vec3 centre = Shade.pos(p, pt);
+			for (int k = 0; k < 2; k++) {
+				Vec3 c = orb(centre, Math.max(0, t - 1), k);
+				b.billboard(Shade.Kind.GLOW, c, 1.4, 0, 0, Shade.argb(Shade.BLOOD, 0.7 * fade));
+				b.billboard(Shade.Kind.ORB, c, 0.55, t * 0.06, (owner + k * 97) % 500, Shade.argb(Shade.BLOOD, fade));
+			}
 			// a mirror of runes turning at their feet while it lasts
-			b.flat(Shade.Kind.SIGIL, Shade.pos(p, pt).add(0, 0.05, 0), 1.6, -t * 0.02, 1, Shade.argb(Shade.BLOOD, 0.45 * fade));
+			b.flat(Shade.Kind.SIGIL, centre.add(0, 0.05, 0), 1.6, -t * 0.02, 1, Shade.argb(Shade.BLOOD, 0.45 * fade));
 		}
+
+		@Override
+		public void drawGlsl(Shade.Batch b, float pt, ClientLevel level) { shapes(b, pt, level); }
+
+		/** the particle version, only when the shaders aren't running */
+		@Override
+		public void draw(Shade.Batch b, float pt, ClientLevel level) { if (!Shade.ready) shapes(b, pt, level); }
 	}
 
 	/** 41: pain thrown back at the attacker */

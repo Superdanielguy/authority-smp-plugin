@@ -45,17 +45,46 @@ public final class Shade {
 	static long lastTick = System.nanoTime();
 	static boolean ready;
 
-	/** effects that draw with shaders implement this as well as {@link Effects.Effect} */
+	/** effects whose shapes are drawn as particles implement this as well as {@link Effects.Effect} */
 	interface Shaded {
 		void draw(Batch b, float pt, ClientLevel level);
 	}
 
+	/** the few effects still drawn with the world shaders (Mirror of Misery) implement this */
+	interface Glsl {
+		void drawGlsl(Batch b, float pt, ClientLevel level);
+	}
+
 	/**
-	 * The effects used to be drawn as shader quads in the world; that didn't look right in game, so the same effect
-	 * shapes are now drawn with the mod's glowing particles instead (like Crimson Ray and Clot Burst). Nothing to set up.
+	 * Almost every effect is drawn with the mod's glowing particles. The world shaders are kept only for the effects
+	 * that implement {@link Glsl} (Mirror of Misery's orbs and runes). If the shaders can't be set up, those effects
+	 * fall back to particles.
 	 */
 	public static void init() {
-		ready = false;
+		try {
+			for (Kind k : Kind.values()) {
+				String n = k.name().toLowerCase();
+				// (MATRICES_FOG already includes the Globals block.) Not registered on purpose: the game treats registered
+				// pipelines as required and won't finish loading if one fails; these compile the first time they're used
+				RenderPipeline pl = (RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+						.withLocation(Identifier.fromNamespaceAndPath("authoritysmp", "pipeline/fx_" + n))
+						.withVertexShader(Identifier.fromNamespaceAndPath("authoritysmp", "core/fx"))
+						.withFragmentShader(Identifier.fromNamespaceAndPath("authoritysmp", "core/fx_" + n))
+						.withColorTargetState(new ColorTargetState(k.add ? BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA : BlendFunction.TRANSLUCENT))
+						.withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false, -1f, -4f))
+						.withCull(false)
+						.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+						.withPrimitiveTopology(PrimitiveTopology.QUADS)
+						.build());
+				k.type = RenderType.create("authoritysmp_fx_" + n, RenderSetup.builder(pl).sortOnUpload().createRenderSetup());
+			}
+			LevelRenderEvents.COLLECT_SUBMITS.register(Shade::render);
+			ready = true;
+			System.out.println("[AuthoritySMP] effect shaders set up for Mirror of Misery");
+		} catch (Throwable t) {
+			System.out.println("[AuthoritySMP] effect shaders could not be set up (using particles): " + t);
+			ready = false;
+		}
 	}
 
 	/** every client tick: each running effect's shapes become particles that live a couple of ticks */
@@ -142,7 +171,7 @@ public final class Shade {
 		try {
 			Camera cam = mc.gameRenderer.mainCamera();
 			Batch b = new Batch(cam.position(), cam.yRot(), cam.xRot());
-			Effects.drawShaded(b, partial(), mc.level);
+			Effects.drawGlsl(b, partial(), mc.level);
 			if (dumpFrames > 0 && --dumpFrames == 0) dump(b, cam, ctx);
 			for (Map.Entry<Kind, Buf> e : b.bufs.entrySet()) {
 				Buf buf = e.getValue();

@@ -880,9 +880,9 @@ public final class Core implements Listener {
             if (!(s instanceof Player p)) return;
             Integer au = D.auth(p);
             if (au == null) return;
-            // the mod's star map, unless they ask for the old chest menu with "/skilltree old"
-            boolean old = a.length > 0 && a[0].equalsIgnoreCase("old");
-            if (!old && SkillTree.canOpen(p)) {
+            // the mod's star map (the mod is required to play; the chest menu is only left for when mod visuals are
+            // switched off in the config)
+            if (SkillTree.canOpen(p)) {
                 SkillTree.open(p);
                 return;
             }

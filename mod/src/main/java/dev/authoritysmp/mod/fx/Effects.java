@@ -125,6 +125,15 @@ public final class Effects {
 	}
 
 	/** draws every running effect that has a shader part (called each frame by {@link Shade}) */
+	static void drawGlsl(Shade.Batch b, float pt, ClientLevel level) {
+		for (Effect e : ACTIVE) {
+			if (!(e instanceof Shade.Glsl s)) continue;
+			try {
+				s.drawGlsl(b, pt, level);
+			} catch (RuntimeException ignored) {}
+		}
+	}
+
 	static void drawShaded(Shade.Batch b, float pt, ClientLevel level) {
 		for (Effect e : ACTIVE) {
 			if (!(e instanceof Shade.Shaded s)) continue;
