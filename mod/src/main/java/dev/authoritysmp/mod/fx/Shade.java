@@ -131,7 +131,7 @@ public final class Shade {
 		if (!ready || mc.level == null) return;
 		try {
 			Camera cam = mc.gameRenderer.mainCamera();
-			Batch b = new Batch(cam.position(), cam.upVector(), cam.leftVector());
+			Batch b = new Batch(cam.position(), cam.yRot(), cam.xRot());
 			Effects.drawShaded(b, partial(), mc.level);
 			for (Map.Entry<Kind, Buf> e : b.bufs.entrySet()) {
 				Buf buf = e.getValue();
@@ -178,10 +178,15 @@ public final class Shade {
 		final Vec3 up, right;
 		final Map<Kind, Buf> bufs = new EnumMap<>(Kind.class);
 
-		Batch(Vec3 cam, Vector3fc up, Vector3fc left) {
+		/** the camera's right and up worked out from where it looks (its own up/left vectors aren't usable here) */
+		Batch(Vec3 cam, float yaw, float pitch) {
 			this.cam = cam;
-			this.up = new Vec3(up.x(), up.y(), up.z());
-			this.right = new Vec3(-left.x(), -left.y(), -left.z());
+			double y = Math.toRadians(yaw), p = Math.toRadians(pitch);
+			Vec3 f = new Vec3(-Math.sin(y) * Math.cos(p), -Math.sin(p), Math.cos(y) * Math.cos(p));
+			Vec3 r = f.cross(new Vec3(0, 1, 0));
+			if (r.lengthSqr() < 1e-6) r = new Vec3(-Math.cos(y), 0, -Math.sin(y));
+			this.right = r.normalize();
+			this.up = this.right.cross(f).normalize();
 		}
 
 		Buf buf(Kind k) { return bufs.computeIfAbsent(k, x -> new Buf()); }
