@@ -31,31 +31,41 @@ final class ModUpdater {
 			.followRedirects(HttpClient.Redirect.NEVER).build();
 
 	static void start() {
-		Thread t = new Thread(ModUpdater::run, "AuthoritySMP updater");
+		Thread t = new Thread(() -> log(check()), "AuthoritySMP updater");
+		t.setDaemon(true);
+		t.start();
+	}
+
+	/** checks now, off the game thread, and tells the player in chat (the /modupdate command) */
+	static void checkNow(java.util.function.Consumer<String> reply) {
+		Thread t = new Thread(() -> {
+			String r = check();
+			log(r);
+			reply.accept(r);
+		}, "AuthoritySMP updater");
 		t.setDaemon(true);
 		t.start();
 	}
 
 	static void log(String s) { System.out.println("[AuthoritySMP updater] " + s); }
 
-	static void run() {
+	/** looks for a newer build and downloads it; returns what happened */
+	static synchronized String check() {
 		try {
 			Optional<ModContainer> me = FabricLoader.getInstance().getModContainer(AuthorityMod.ID);
-			if (me.isEmpty()) return;
+			if (me.isEmpty()) return "the mod isn't loaded?";
 			List<Path> paths = me.get().getOrigin().getPaths();
-			if (paths.isEmpty()) return;
+			if (paths.isEmpty()) return "can't find the mod's jar";
 			Path jar = paths.get(0);
 			// only a real jar in a mods folder (not when running from the dev environment)
-			if (!Files.isRegularFile(jar) || !jar.getFileName().toString().endsWith(".jar")) return;
+			if (!Files.isRegularFile(jar) || !jar.getFileName().toString().endsWith(".jar")) return "not running from a mods folder";
 			Path mods = jar.getParent();
 			int mine = build(me.get().getMetadata().getVersion().getFriendlyString());
 
 			// a build downloaded last time that didn't get swapped in yet (the game crashed or was killed)
 			Path pending = newestPending(mods);
-			if (pending != null && build(pending.getFileName().toString()) > mine) {
-				swapOnExit(jar, pending);
-				return;
-			}
+			int waiting = pending == null ? 0 : build(pending.getFileName().toString());
+			if (waiting > mine) swapOnExit(jar, pending);
 
 			Path cfgFile = FabricLoader.getInstance().getConfigDir().resolve("authoritysmp-updater.properties");
 			java.util.Properties cfg = new java.util.Properties();
@@ -68,28 +78,32 @@ final class ModUpdater {
 						repo=Superdanielguy/authority-smp-plugin
 						token=
 						""", StandardCharsets.UTF_8);
-				return;
+				return "no token yet: put one in config/authoritysmp-updater.properties";
 			}
 			String token = cfg.getProperty("token", "").trim(), repo = cfg.getProperty("repo", "Superdanielguy/authority-smp-plugin").trim();
-			if (token.isEmpty()) return;
+			if (token.isEmpty()) return "no token yet: put one in config/authoritysmp-updater.properties";
 
 			HttpResponse<String> res = HTTP.send(api("https://api.github.com/repos/" + repo + "/releases/latest", token)
 					.header("Accept", "application/vnd.github+json").build(), HttpResponse.BodyHandlers.ofString());
-			if (res.statusCode() != 200) { log("GitHub said " + res.statusCode() + " (check the token)"); return; }
+			if (res.statusCode() != 200) return "GitHub said " + res.statusCode() + " (check the token)";
 			String body = res.body();
 			Matcher tag = Pattern.compile("\"tag_name\"\\s*:\\s*\"build-(\\d+)\"").matcher(body);
-			if (!tag.find()) return;
+			if (!tag.find()) return "no build release found";
 			int latest = Integer.parseInt(tag.group(1));
-			if (latest <= mine) { log("up to date (build " + mine + ")"); return; }
+			if (latest <= mine) return "up to date (build " + mine + ")";
+			if (latest <= waiting) return "build " + waiting + " is downloaded already: relaunch the game to use it";
 			Matcher asset = Pattern.compile("\"url\"\\s*:\\s*\"(https://api\\.github\\.com/repos/[^\"]+/releases/assets/\\d+)\"[^{}]*?\"name\"\\s*:\\s*\"(AuthorityMod-[^\"]+\\.jar)\"").matcher(body);
-			if (!asset.find()) { log("build " + latest + " has no mod jar"); return; }
+			if (!asset.find()) return "build " + latest + " has no mod jar";
 			Path part = mods.resolve(asset.group(2) + ".part"), ready = mods.resolve(asset.group(2) + ".pending");
-			if (!download(asset.group(1), token, part)) { Files.deleteIfExists(part); log("download failed"); return; }
+			if (!download(asset.group(1), token, part)) { Files.deleteIfExists(part); return "downloading build " + latest + " failed"; }
 			Files.move(part, ready, StandardCopyOption.REPLACE_EXISTING);
-			log("build " + latest + " downloaded; it will be used the next time the game starts");
+			// an older download that never got used isn't needed any more
+			if (pending != null && !pending.equals(ready)) Files.deleteIfExists(pending);
+			pendingSwap = ready;
 			swapOnExit(jar, ready);
+			return "build " + latest + " downloaded (you're on " + mine + "): relaunch the game to use it";
 		} catch (Exception e) {
-			log("couldn't check for updates: " + e);
+			return "couldn't check for updates: " + e;
 		}
 	}
 
@@ -138,12 +152,17 @@ final class ModUpdater {
 	 * When the game closes: remove the running jar and rename the pending one to a .jar. Windows keeps the running
 	 * jar locked until the game has fully exited, so there a small hidden PowerShell waits for that first.
 	 */
-	static synchronized void swapOnExit(Path old, Path pending) {
+	/** the download that gets swapped in when the game closes (the newest one) */
+	static volatile Path pendingSwap;
+
+	static synchronized void swapOnExit(Path old, Path first) {
+		if (pendingSwap == null) pendingSwap = first;
 		if (hooked) return;
 		hooked = true;
-		String name = pending.getFileName().toString();
-		Path fresh = pending.resolveSibling(name.substring(0, name.length() - ".pending".length()));
 		Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+			Path pending = pendingSwap;
+			String name = pending.getFileName().toString();
+			Path fresh = pending.resolveSibling(name.substring(0, name.length() - ".pending".length()));
 			try {
 				if (System.getProperty("os.name", "").toLowerCase().contains("win")) {
 					String ps = "$o='" + q(old) + "';$p='" + q(pending) + "';$n='" + q(fresh) + "';"
