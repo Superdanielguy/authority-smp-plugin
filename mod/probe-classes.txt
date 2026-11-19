@@ -1,1 +1,9 @@
-net.minecraft.client.Minecraft
+net.minecraft.client.particle.SingleQuadParticle
+net.minecraft.client.particle.Particle
+net.minecraft.client.renderer.GameRenderer
+net.minecraft.client.renderer.fog.FogRenderer
+net.minecraft.client.renderer.fog.environment.AtmosphericFogEnvironment
+net.minecraft.client.renderer.fog.environment.FogEnvironment
+net.minecraft.client.renderer.PostChain
+net.minecraft.client.renderer.ShaderManager
+net.minecraft.client.renderer.SkyRenderer

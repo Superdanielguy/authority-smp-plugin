@@ -1,1 +1,4 @@
-xx_none
+post_effect/
+shaders/post/blit
+shaders/post/color_convolve
+shaders/core/screenquad
