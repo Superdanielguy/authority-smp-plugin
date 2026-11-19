@@ -54,7 +54,9 @@ public final class Shade {
 		try {
 			for (Kind k : Kind.values()) {
 				String n = k.name().toLowerCase();
-				RenderPipeline pl = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
+				// (MATRICES_FOG already includes the Globals block.) Not registered on purpose: the game treats registered
+				// pipelines as required and won't finish loading if one fails; these compile the first time they're used
+				RenderPipeline pl = (RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
 						.withLocation(Identifier.fromNamespaceAndPath("authoritysmp", "pipeline/fx_" + n))
 						.withVertexShader(Identifier.fromNamespaceAndPath("authoritysmp", "core/fx"))
 						.withFragmentShader(Identifier.fromNamespaceAndPath("authoritysmp", "core/fx_" + n))
