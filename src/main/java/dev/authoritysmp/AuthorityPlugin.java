@@ -37,6 +37,7 @@ public final class AuthorityPlugin extends JavaPlugin {
                 new dev.authoritysmp.auth.SkyUlt(), new dev.authoritysmp.auth.SkyMenu(),
                 new dev.authoritysmp.auth.LifeBriar(), new dev.authoritysmp.auth.LifeMenu(),
                 new dev.authoritysmp.auth.CorruptionMenu()}) pm.registerEvents(l, this);
+        dev.authoritysmp.core.Updater.enable(this);
         getLogger().info("AuthoritySMP enabled");
     }
 
@@ -47,4 +48,7 @@ public final class AuthorityPlugin extends JavaPlugin {
         dev.authoritysmp.auth.Corruption.disable();
         Vars.save(varsFile());
     }
+
+    /** this plugin's jar (the updater drops new builds into the update folder under the same name) */
+    public java.io.File jarFile() { return getFile(); }
 }

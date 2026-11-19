@@ -44,3 +44,25 @@ jobs:
         with:
           name: AuthorityMod
           path: mod/build/libs/AuthorityMod-*.jar
+
+  # every build on main becomes a release the server's auto-updater can download
+  release:
+    needs: [plugin, mod]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          NOTES: ${{ github.event.head_commit.message }}
+        run: |
+          gh release create "build-${{ github.run_number }}" out/AuthoritySMP/AuthoritySMP.jar out/AuthorityMod/*.jar \
+            --title "Build ${{ github.run_number }}" --notes "$NOTES" --latest
+          # keep only the newest 15 releases
+          gh release list --limit 100 --json tagName --jq '.[15:][].tagName' | while read t; do gh release delete "$t" --yes --cleanup-tag; done
