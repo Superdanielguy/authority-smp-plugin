@@ -24,13 +24,20 @@ public final class Displays {
         final Vector3f scale;
         final Quaternionf rot;
         final boolean centred;
+        /** turned before it's scaled (a spike: a cube stood on its corner, then stretched into a point) or null */
+        final Quaternionf right;
 
-        Piece(BlockDisplay d, Vector3f scale, Quaternionf rot, boolean centred) {
+        Piece(BlockDisplay d, Vector3f scale, Quaternionf rot, boolean centred) { this(d, scale, rot, centred, null); }
+
+        Piece(BlockDisplay d, Vector3f scale, Quaternionf rot, boolean centred, Quaternionf right) {
             this.d = d;
             this.scale = scale;
             this.rot = rot;
             this.centred = centred;
+            this.right = right;
         }
+
+        Transformation at(Vector3f sc) { return right != null ? spikeTransform(sc, rot, right) : transform(sc, rot, centred); }
     }
 
     /** a group of pieces that belong to one ability, removed together */
@@ -54,6 +61,49 @@ public final class Displays {
         Vector3f pivot = new Vector3f(scale.x / 2f, centred ? scale.y / 2f : 0f, scale.z / 2f);
         Vector3f t = rot.transform(new Vector3f(pivot)).negate();
         return new Transformation(t, new Quaternionf(rot), new Vector3f(scale), new Quaternionf());
+    }
+
+    /** a cube turned by `right`, scaled, then turned by `left`, with its middle on the entity */
+    static Transformation spikeTransform(Vector3f scale, Quaternionf left, Quaternionf right) {
+        Vector3f c = right.transform(new Vector3f(0.5f, 0.5f, 0.5f)).mul(scale);
+        left.transform(c);
+        return new Transformation(c.negate(), new Quaternionf(left), new Vector3f(scale), new Quaternionf(right));
+    }
+
+    /** turns the cube's corner-to-corner line (1,1,1) to point straight up */
+    static final Quaternionf CORNER_UP = new Quaternionf().rotationTo(new Vector3f(1, 1, 1).normalize(), new Vector3f(0, 1, 0));
+
+    /**
+     * a real pointed ice spike: a cube stood on its corner and stretched along that line into a long faceted crystal
+     * with a sharp point at each end. Its middle sits at `mid` (put that at the ground so only the top half shows),
+     * it points along `dir`, `half` = middle-to-tip length, `width` = thickness at the middle. Grows out of its middle.
+     */
+    public static Piece spike(Group g, Location mid, Vector3f dir, float half, float width, BlockData block, int growTicks, int brightness, double spin) {
+        if (half < 0.02f || dir.lengthSquared() < 1e-6f) return null;
+        Quaternionf left = new Quaternionf().rotationTo(new Vector3f(0, 1, 0), new Vector3f(dir).normalize());
+        Quaternionf right = new Quaternionf().rotationY((float) Math.toRadians(spin)).mul(CORNER_UP);
+        float k = (float) (2 * half / Math.sqrt(3));
+        Vector3f scale = new Vector3f(width, k, width);
+        Location l = mid.clone();
+        l.setYaw(0);
+        l.setPitch(0);
+        Vector3f tiny = new Vector3f(scale).mul(0.03f);
+        BlockDisplay d = l.getWorld().spawn(l, BlockDisplay.class, e -> {
+            e.setBlock(block);
+            e.setTransformation(spikeTransform(tiny, left, right));
+            e.setPersistent(false);
+            e.setViewRange(2f);
+            if (brightness >= 0) e.setBrightness(new Display.Brightness(brightness, brightness));
+        });
+        Piece p = new Piece(d, scale, left, true, right);
+        if (g != null) g.pieces.add(p);
+        Sched.later(2, () -> {
+            if (!d.isValid()) return;
+            d.setInterpolationDelay(0);
+            d.setInterpolationDuration(Math.max(1, growTicks));
+            d.setTransformation(spikeTransform(p.scale, p.rot, p.right));
+        });
+        return p;
     }
 
     /**
@@ -90,7 +140,7 @@ public final class Displays {
         if (!d.isValid()) return;
         d.setInterpolationDelay(0);
         d.setInterpolationDuration(Math.max(1, ticks));
-        d.setTransformation(transform(new Vector3f(p.scale.x * 0.6f, 0.01f, p.scale.z * 0.6f), p.rot, false));
+        d.setTransformation(p.right != null ? p.at(new Vector3f(p.scale).mul(0.02f)) : transform(new Vector3f(p.scale.x * 0.6f, 0.01f, p.scale.z * 0.6f), p.rot, false));
         Sched.later(ticks + 1, () -> { if (d.isValid()) d.remove(); });
     }
 
@@ -98,7 +148,7 @@ public final class Displays {
     public static void burst(Piece p, int ticks, float push) {
         BlockDisplay d = p.d;
         if (!d.isValid()) return;
-        Transformation t = transform(new Vector3f(p.scale).mul(0.05f), p.rot, p.centred);
+        Transformation t = p.at(new Vector3f(p.scale).mul(0.05f));
         Vector3f out = p.rot.transform(new Vector3f(0, p.scale.y * push, 0));
         d.setInterpolationDelay(0);
         d.setInterpolationDuration(Math.max(1, ticks));

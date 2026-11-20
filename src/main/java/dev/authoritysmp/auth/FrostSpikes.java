@@ -46,21 +46,13 @@ final class FrostSpikes {
     }
 
     /**
-     * one crystal: nested rods, each further along, thinner and turned 45 degrees from the last, so it tapers to a
-     * faceted point; thick at the ground like the ice is bursting up out of it
+     * one crystal: a long pointed spike (Displays.spike) with its wide middle just under the ground, so a faceted
+     * point bursts up out of it
      */
     void crystal(Location base, Vector3f d, float len, float thick, int grow) {
-        Location b0 = base.clone().add(-d.x * 0.35, -0.35, -d.z * 0.35);
-        float full = len + 0.35f;
-        int n = len > 1.6f ? 4 : 3;
-        for (int i = 0; i < n; i++) {
-            float f = (float) i / n;
-            Location at = b0.clone().add(d.x * full * f * 0.9, d.y * full * f * 0.9, d.z * full * f * 0.9);
-            float l = full * (1 - f * 0.9f);
-            float th = thick * (1 - f * 0.8f);
-            BlockData bd = i == n - 1 ? (U.chance(50) ? ICE[0] : ICE[2]) : (i == 0 ? ICE[1] : ice());
-            Displays.rod(g, at, d, l, th, bd, grow + i, 13, 45 * i + U.rnd(-8, 8));
-        }
+        Location mid = base.clone().add(-d.x * 0.15, -0.15, -d.z * 0.15);
+        BlockData bd = U.chance(70) ? ICE[1] : ICE[2];
+        Displays.spike(g, mid, d, len + 0.2f, thick * 1.5f, bd, grow, 13, U.rnd(0, 120));
     }
 
     /** a big spike leaning out of the ring, with a smaller one or two splitting off its foot */
