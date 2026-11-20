@@ -91,30 +91,6 @@ public final class Effects {
 				case 26 -> ACTIVE.add(new Blood.Burst(vec(b), b.getFloat()));
 				case 27 -> ACTIVE.add(new Blood.Bloodflow(vec(b), b.getFloat(), b.getInt(), b.getInt()));
 				case 28 -> ACTIVE.add(new Blood.Curse(b.getInt(), b.getInt()));
-				case 31 -> ACTIVE.add(new Cuts.Lacerate(b.getInt(), b.getInt(), b.get() != 0));
-				case 32 -> ACTIVE.add(new Cuts.Cut(b.getInt(), b.getInt(), b.get() != 0));
-				case 33 -> ACTIVE.add(new Cuts.Bleed(b.getInt()));
-				case 34 -> ACTIVE.add(new Cuts.Vendetta(b.getInt(), b.getInt()));
-				case 35 -> ACTIVE.add(new Cuts.Field(vec(b), b.getFloat(), b.getInt(), b.getInt()));
-				case 36 -> ACTIVE.add(new Cuts.Sealed(b.getInt(), b.getInt()));
-				case 37 -> { Effect e = Cuts.lifeblood(b.getInt(), b.get() != 0); if (e != null) ACTIVE.add(e); }
-				case 38 -> ACTIVE.add(new WrathFx.Spin(b.getInt(), b.getInt()));
-				case 39 -> ACTIVE.add(new WrathFx.Strike(vec(b), b.getFloat(), b.getFloat(), b.getFloat(), b.get()));
-				case 40 -> ACTIVE.add(new WrathFx.Mirror(b.getInt(), b.getInt(), b.getInt(), b.getInt()));
-				case 41 -> { if (Minecraft.getInstance().level != null) WrathFx.reflect(Minecraft.getInstance().level, b.getInt(), b.getInt()); }
-				case 42 -> { WrathFx.Scale sc = new WrathFx.Scale(b.getInt(), vec(b), b.getFloat(), b.getFloat()); WrathFx.SCALES.add(sc); ACTIVE.add(sc); }
-				case 43 -> { if (Minecraft.getInstance().level != null) WrathFx.scaleFire(Minecraft.getInstance().level, b.getInt(), vec(b)); }
-				case 44 -> WrathFx.scaleClear(b.getInt());
-				case 45 -> ACTIVE.add(new WrathFx.Spite(b.getInt(), b.getInt(), false));
-				case 46 -> ACTIVE.add(new WrathFx.Spite(b.getInt(), b.getInt(), true));
-				case 47 -> ACTIVE.add(new WrathFx.Ichor(b.getInt(), vec(b), vec(b), vec(b)));
-				case 48 -> ACTIVE.add(new WrathFx.IchorMark(b.getInt(), b.getInt()));
-				case 49 -> ACTIVE.add(new WrathFx.River(vec(b), b.get(), b.getInt()));
-				case 50 -> ACTIVE.add(new WrathFx.RiverMark(b.getInt(), b.get(), b.getInt()));
-				case 51 -> { if (Minecraft.getInstance().level != null) WrathFx.onslaught(Minecraft.getInstance().level, b.getInt()); }
-				case 52 -> { Effect e = CorruptFx.shot(b.getInt(), vec(b)); if (e != null) ACTIVE.add(e); }
-				case 53 -> { if (Minecraft.getInstance().level != null) ACTIVE.add(new CorruptFx.Pool(Minecraft.getInstance().level, vec(b), b.getFloat(), b.getInt())); }
-				case 54 -> ACTIVE.add(new CorruptFx.Corrode(b.getInt(), b.getInt()));
 				case 11 -> { Effect e = Fire.jets(b.getInt(), b.getInt()); if (e != null) ACTIVE.add(e); }
 				default -> {}
 			}
@@ -122,42 +98,6 @@ public final class Effects {
 			// a malformed or newer packet: just skip it
 		}
 	}
-
-	/** draws every running effect that has a shader part (called each frame by {@link Shade}) */
-	static void drawGlsl(Shade.Batch b, float pt, ClientLevel level) {
-		for (Effect e : ACTIVE) {
-			if (!(e instanceof Shade.Glsl s)) continue;
-			try {
-				s.drawGlsl(b, pt, level);
-			} catch (RuntimeException ignored) {}
-		}
-	}
-
-	static void drawShaded(Shade.Batch b, float pt, ClientLevel level) {
-		for (Effect e : ACTIVE) {
-			if (!(e instanceof Shade.Shaded s)) continue;
-			try {
-				s.draw(b, pt, level);
-			} catch (RuntimeException ignored) {}
-		}
-	}
-
-	/** the top of the ground under a point (looks a few blocks down), or the point itself */
-	static Vec3 ground(ClientLevel level, Vec3 at) {
-		BlockPos p = BlockPos.containing(at.x, at.y + 0.5, at.z);
-		// starting inside a block (a shot that hit the ground): climb out of it first, so this finds its top
-		for (int i = 0; i < 3 && !level.getBlockState(p).getCollisionShape(level, p).isEmpty()
-				&& !level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty(); i++) p = p.above();
-		for (int i = 0; i < 8; i++) {
-			BlockState st = level.getBlockState(p);
-			if (!st.getCollisionShape(level, p).isEmpty()) return new Vec3(at.x, p.getY() + st.getCollisionShape(level, p).max(net.minecraft.core.Direction.Axis.Y), at.z);
-			p = p.below();
-		}
-		return at;
-	}
-
-	/** start an effect from inside another effect's tick (it runs from the next tick) */
-	static void later(Effect e) { ACTIVE_NEXT.add(e); }
 
 	static Vec3 vec(ByteBuffer b) { return new Vec3(b.getDouble(), b.getDouble(), b.getDouble()); }
 
@@ -169,17 +109,10 @@ public final class Effects {
 			Fire.clear();
 			SkyFx.clear();
 			Blood.clear();
-			Cuts.clear();
-			WrathFx.clear();
-			CorruptFx.clear();
-			WrathSky.clear();
 			return;
 		}
-		WrathSky.tick();
 		if (mc.isPaused()) return;
-		Shade.tick();
 		ACTIVE.addAll(ACTIVE_NEXT);
-		Shade.particles(mc);
 		ACTIVE_NEXT.clear();
 		ACTIVE.removeIf(e -> {
 			try {
@@ -253,8 +186,6 @@ public final class Effects {
 	static final class Charge implements Effect {
 		final int caster, ticks;
 		float power;
-		/** how charged and how big the orb is this tick (for the shader orb) */
-		float curF, curS;
 		int age, nextBeat;
 		/** hold = the clicking phase: follows pct and ends when the clicks stop */
 		boolean hold, done, ready;
@@ -311,8 +242,6 @@ public final class Effects {
 
 			// the orb: a white-hot heart inside layers of red glow, growing with the charge
 			float s = 0.25f + 0.55f * f * (0.6f + power);
-			curF = f;
-			curS = s;
 			FxParticle c = p("core", orb);
 			if (c != null) c.color(1f, 0.9f, 0.9f).size(s, s * 0.8f).life(2);
 			FxParticle g = p("glow", orb);
@@ -357,8 +286,6 @@ public final class Effects {
 			age++;
 			return true;
 		}
-
-
 	}
 
 	// ------------------------------------------------------------------ 2: Crimson Ray beam
@@ -395,8 +322,6 @@ public final class Effects {
 			float fade = Math.min(1f, (ticks - age) / 8f);
 			float w = (0.6f + 0.9f * power) * fade;
 			Vec3 side = side(dir), up = dir.cross(side).normalize();
-			curW = w;
-			curReach = reach;
 			for (double t = 0; t <= reach; t += 0.32) {
 				Vec3 at = start.add(dir.scale(t));
 				FxParticle core = p("core", at);
@@ -429,11 +354,6 @@ public final class Effects {
 			age++;
 			return true;
 		}
-
-		float curW;
-		double curReach;
-
-
 
 		/** the moment it fires: a blinding flash at the hand, recoil, red edges for everyone near */
 		void open(ClientLevel level) {
@@ -541,8 +461,6 @@ public final class Effects {
 			burst(level, b);
 			return false;
 		}
-
-
 
 		void burst(ClientLevel level, Vec3 at) {
 			FxParticle f = p("core", at);
