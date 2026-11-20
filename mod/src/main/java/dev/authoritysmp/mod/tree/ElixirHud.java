@@ -185,6 +185,52 @@ public final class ElixirHud {
 		g.text(mc.font, num, (int) Math.round(ix + icon + gap), (int) Math.round(iy + icon / 2 - 4), argb(mix(c, 0xFFFFFF, 0.65), a), true);
 	}
 
+	static final Identifier WHITE = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/white.png");
+	static com.mojang.blaze3d.pipeline.RenderPipeline liquidPipe;
+	static boolean triedPipe;
+
+	/** the liquid shader (built the first time it's needed; not registered, so a problem with it can't stop the game) */
+	static com.mojang.blaze3d.pipeline.RenderPipeline pipeline() {
+		if (triedPipe) return liquidPipe;
+		triedPipe = true;
+		try {
+			liquidPipe = com.mojang.blaze3d.pipeline.RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
+					.withLocation(Identifier.fromNamespaceAndPath("authoritysmp", "pipeline/elixir"))
+					.withFragmentShader(Identifier.fromNamespaceAndPath("authoritysmp", "core/elixir"))
+					.build();
+			// compile it now and check: if the graphics driver rejects it, fall back to the plain cells
+			if (!com.mojang.blaze3d.systems.RenderSystem.getDevice().precompilePipeline(liquidPipe).isValid()) {
+				System.out.println("[AuthoritySMP] elixir shader didn't compile on this graphics card, using plain cells");
+				liquidPipe = null;
+			}
+		} catch (Throwable e) {
+			System.out.println("[AuthoritySMP] elixir shader unavailable, using plain cells: " + e);
+			liquidPipe = null;
+		}
+		return liquidPipe;
+	}
+
+	/** the shader's data in a vertex colour: fill, trail, flash, and the mode with the low pulse */
+	static int packed(double fill, double trail, double flash, int mode, double low) {
+		int r = (int) Math.round(Math.max(0, Math.min(1, fill)) * 255), gg = (int) Math.round(Math.max(0, Math.min(1, trail)) * 255);
+		int b = (int) Math.round(Math.max(0, Math.min(1, flash)) * 255);
+		int al = 64 + mode * 32 + (int) Math.round(Math.max(0, Math.min(1, low)) * 31);
+		return (al << 24) | (r << 16) | (gg << 8) | b;
+	}
+
+	static void blitShader(GuiGraphicsExtractor g, com.mojang.blaze3d.pipeline.RenderPipeline pipe, double x, double y, double w, double h, int data) {
+		Matrix3x2fStack m = g.pose();
+		m.pushMatrix();
+		m.translate((float) x, (float) y);
+		m.scale((float) (w / 64.0), (float) (h / 64.0));
+		try {
+			g.blit(pipe, WHITE, 0, 0, 0f, 0f, 64, 64, 4, 4, 4, 4, data);
+		} catch (Throwable e) {
+			liquidPipe = null;
+		}
+		m.popMatrix();
+	}
+
 	/** one glass capsule, `frac` of it filled from the left */
 	static void cell(GuiGraphicsExtractor g, int x, int y, int w, int h, double frac, int color) {
 		if (frac <= 0 || w <= 0 || h <= 0) return;
