@@ -107,15 +107,20 @@ public final class ElixirHud {
 		// a faint glow of the elixir's colour behind the bar
 		lit(g, "bloom", x + W / 2, y + H * 0.6, W * 0.7, argb(c, (0.07 + 0.08 * flash + 0.06 * low) * a));
 
-		// the frame (its windows are dark glass)
-		g.blit(RenderPipelines.GUI_TEXTURED, FRAME, (int) Math.round(x), (int) Math.round(y), 0f, 0f, (int) Math.round(W), (int) Math.round(H),
-				TEX_W, TEX_H, TEX_W, TEX_H, argb(0xFFFFFF, a));
-
-		// ---- the main track: flowing liquid (shader), or glass capsules if the shader isn't available
+		// the whole bar drawn live by one shader (frame, gems, glass and elixir); the picture frame and cells below are
+		// only used if that shader can't run
+		var barPipe = barPipeline();
+		boolean full = barPipe != null && a > 0.5;
 		double mx0 = x + MX0 * W, mx1 = x + MX1 * W, my0 = y + MY0 * H, my1 = y + MY1 * H;
 		double cw = (mx1 - mx0) / CELLS;
 		int ch = (int) Math.round(my1 - my0);
 		var liquid = pipeline();
+		if (full) blitShader(g, barPipe, x, y, W, H, packed(fill, trail, flash, mode, low));
+		else {
+		g.blit(RenderPipelines.GUI_TEXTURED, FRAME, (int) Math.round(x), (int) Math.round(y), 0f, 0f, (int) Math.round(W), (int) Math.round(H),
+				TEX_W, TEX_H, TEX_W, TEX_H, argb(0xFFFFFF, a));
+
+		// ---- the main track: flowing liquid (shader), or glass capsules if the shader isn't available
 		if (liquid != null && a > 0.5) {
 			int data = packed(fill, trail, flash, mode, low);
 			blitShader(g, liquid, mx0, my0, mx1 - mx0, my1 - my0, data);
@@ -144,6 +149,15 @@ public final class ElixirHud {
 			lit(g, "bloom", gx, gy, r * 5 * pulse, argb(c, 0.55 * a));
 			lit(g, "sphere", gx, gy, r * 2.1, argb(mix(c, 0xFFFFFF, 0.15), a));
 			lit(g, "bloom", gx - r * 0.3, gy - r * 0.35, r * 1.1, argb(0xFFFFFF, 0.9 * a));
+		}
+		}
+		if (full) {
+			// a soft glow round the gems
+			double pulse = 0.8 + 0.2 * Math.sin(t * 0.08) + low * 0.6;
+			for (int s = 0; s < 2; s++) {
+				double gx = x + (s == 0 ? 1 - GEM_X : GEM_X) * W, gy = y + GEM_Y * H;
+				lit(g, "bloom", gx, gy, H * 0.5 * pulse, argb(c, 0.35 * a));
+			}
 		}
 
 		// light running along the fill, and a bright edge where it ends
@@ -208,6 +222,29 @@ public final class ElixirHud {
 			liquidPipe = null;
 		}
 		return liquidPipe;
+	}
+
+	static com.mojang.blaze3d.pipeline.RenderPipeline barPipe;
+	static boolean triedBar;
+
+	/** the whole-bar shader (frame and all); null if it can't run, then the picture frame is used */
+	static com.mojang.blaze3d.pipeline.RenderPipeline barPipeline() {
+		if (triedBar) return barPipe;
+		triedBar = true;
+		try {
+			barPipe = com.mojang.blaze3d.pipeline.RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
+					.withLocation(Identifier.fromNamespaceAndPath("authoritysmp", "pipeline/elixir_bar"))
+					.withFragmentShader(Identifier.fromNamespaceAndPath("authoritysmp", "core/elixir_bar"))
+					.build();
+			if (!com.mojang.blaze3d.systems.RenderSystem.getDevice().precompilePipeline(barPipe).isValid()) {
+				System.out.println("[AuthoritySMP] elixir bar shader didn't compile on this graphics card, using the picture frame");
+				barPipe = null;
+			}
+		} catch (Throwable e) {
+			System.out.println("[AuthoritySMP] elixir bar shader unavailable, using the picture frame: " + e);
+			barPipe = null;
+		}
+		return barPipe;
 	}
 
 	/** the shader's data in a vertex colour: fill, trail, flash, and the mode with the low pulse */
