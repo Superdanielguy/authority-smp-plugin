@@ -61,43 +61,8 @@ public final class Shade {
 	 * fall back to particles.
 	 */
 	public static void init() {
-		try {
-			for (Kind k : Kind.values()) {
-				String n = k.name().toLowerCase();
-				// (MATRICES_FOG already includes the Globals block.) Not registered on purpose: the game treats registered
-				// pipelines as required and won't finish loading if one fails; these compile the first time they're used
-				RenderPipeline pl = (RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-						.withLocation(Identifier.fromNamespaceAndPath("authoritysmp", "pipeline/fx_" + n))
-						.withVertexShader(Identifier.fromNamespaceAndPath("authoritysmp", "core/fx"))
-						.withFragmentShader(Identifier.fromNamespaceAndPath("authoritysmp", "core/fx_" + n))
-						.withColorTargetState(new ColorTargetState(k.add ? BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA : BlendFunction.TRANSLUCENT))
-						.withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false, -1f, -4f))
-						.withCull(false)
-						.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
-						.withPrimitiveTopology(PrimitiveTopology.QUADS)
-						.build());
-				k.type = RenderType.create("authoritysmp_fx_" + n, RenderSetup.builder(pl).sortOnUpload().createRenderSetup());
-			}
-			LevelRenderEvents.COLLECT_SUBMITS.register(Shade::render);
-			ready = true;
-			System.out.println("[AuthoritySMP] effect shaders set up for Mirror of Misery");
-		} catch (Throwable t) {
-			System.out.println("[AuthoritySMP] effect shaders could not be set up (using particles): " + t);
-			ready = false;
-		}
-	}
-
-	/** every client tick: each running effect's shapes become particles that live a couple of ticks */
-	static void particles(Minecraft mc) {
-		if (mc.level == null) return;
-		try {
-			Camera cam = mc.gameRenderer.mainCamera();
-			Batch b = new Batch(cam.position(), cam.yRot(), cam.xRot());
-			b.particles = true;
-			Effects.drawShaded(b, 0f, mc.level);
-		} catch (Throwable t) {
-			if (LOGGED.add(t.getClass().getName() + t.getMessage())) System.out.println("[AuthoritySMP] effect particles failed: " + t);
-		}
+		// world shaders are off: every effect, Mirror of Misery included, is drawn with particles
+		ready = false;
 	}
 
 	static final java.util.Set<String> LOGGED = new java.util.HashSet<>();
