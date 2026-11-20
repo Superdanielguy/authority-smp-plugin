@@ -32,7 +32,8 @@ public final class SkillScreen extends Screen {
 	/** the high-detail stone textures are 256px, the rest 128px */
 	static int texSize(String name) {
 		return switch (name) {
-			case "socket", "gem", "halo", "bloom", "flare", "sphere", "ringline", "bead", "nebula" -> 256;
+			case "socket", "gem", "halo", "bloom", "flare", "sphere", "ringline", "bead", "nebula",
+					"emblem_wrath", "emblem_heat", "emblem_sky", "emblem_life", "emblem_corruption" -> 256;
 			case "mote" -> 32;
 			default -> 128;
 		};
@@ -114,6 +115,25 @@ public final class SkillScreen extends Screen {
 	int pressButton = -1;
 	Node hovered, lastHovered;
 
+	/** only used to borrow the title-font drawing (the patron screen) */
+	SkillScreen() {
+		super(Component.literal("Skill Tree"));
+	}
+
+	/** opened straight out of the patron screen's white flash: skip the warp in and start at the flash */
+	public SkillScreen(TreeData d, boolean fromPatron) {
+		this(d);
+		if (fromPatron) {
+			age = ENTER_T;
+			camX = 0;
+			camY = 0;
+			zoom = 0.45;
+			tCamX = 0;
+			tCamY = 0;
+			tZoom = 0.6;
+		}
+	}
+
 	public SkillScreen(TreeData d) {
 		super(Component.literal("Skill Tree"));
 		Random r = new Random(1337);
@@ -136,8 +156,12 @@ public final class SkillScreen extends Screen {
 			return;
 		}
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.gui.screen() instanceof SkillScreen s) s.update(d);
-		else if (d.opening) mc.gui.setScreen(new SkillScreen(d));
+		if (mc.gui.screen() instanceof PatronScreen ps) ps.update(d);
+		else if (mc.gui.screen() instanceof SkillScreen s) {
+			// no authority any more (/patron): the patron screen takes over
+			if (d.mine == 0 && d.opening) mc.gui.setScreen(new PatronScreen(d));
+			else s.update(d);
+		} else if (d.opening) mc.gui.setScreen(d.mine == 0 ? new PatronScreen(d) : new SkillScreen(d));
 	}
 
 	void update(TreeData d) {
