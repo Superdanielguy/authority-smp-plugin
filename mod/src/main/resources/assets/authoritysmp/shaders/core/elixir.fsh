@@ -69,7 +69,7 @@ void main() {
     else if (mode == 5) { base = vec3(0.95, 0.62, 0.12); hi = vec3(1.0, 0.92, 0.55); }
     else { base = vec3(0.08, 0.50, 1.00); hi = vec3(0.60, 0.95, 1.0); }
 
-    float aspect = mode == 5 ? 48.0 : 14.0;
+    float aspect = mode == 5 ? 42.0 : 13.2;
     vec2 uv = texCoord0;
     vec2 p = vec2(uv.x * aspect, uv.y);
 

@@ -25,10 +25,10 @@ public final class ElixirHud {
 	static final Identifier OVER = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/tree/elixir_over.png");
 	static final Identifier RIB = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/tree/elixir_rib.png");
 	/** the gems set in each end (fractions of the frame) */
-	static final double GEM_DX = 16.0 / 1024, GEM_Y = 0.5394;
+	static final double GEM_X = 0.8703, GEM_Y = 0.595, GEM_R = 0.075;
 	/** the frame's windows as fractions of it (from the texture generator) */
-	static final double MX0 = 0.175 + 0.012, MX1 = 0.825 - 0.012, MY0 = 0.47, MY1 = 0.75;
-	static final double TX0 = 0.175 + 0.06, TX1 = 0.825 - 0.06, TY0 = 0.335, TY1 = 0.405;
+	static final double MX0 = 0.16, MX1 = 0.84, MY0 = 0.43, MY1 = 0.76;
+	static final double TX0 = 0.27, TX1 = 0.73, TY0 = 0.285, TY1 = 0.355;
 	static final int CELLS = 14, TEX_W = 1024, TEX_H = 160;
 
 	static final String[] NAME = {"Elixir", "Elixir", "Lifeblood", "Frozen Serum", "Seraph"};
@@ -110,7 +110,7 @@ public final class ElixirHud {
 				TEX_W, TEX_H, TEX_W, TEX_H, argb(0xFFFFFF, a));
 
 		// ---- the main track: flowing liquid (shader), or glass capsules if the shader isn't available
-		double mx0 = x + MX0 * W + 1.5, mx1 = x + MX1 * W - 1.5, my0 = y + MY0 * H + 1.2, my1 = y + MY1 * H - 1.2;
+		double mx0 = x + MX0 * W, mx1 = x + MX1 * W, my0 = y + MY0 * H, my1 = y + MY1 * H;
 		double cw = (mx1 - mx0) / CELLS;
 		int ch = (int) Math.round(my1 - my0);
 		var liquid = pipeline();
@@ -137,8 +137,8 @@ public final class ElixirHud {
 		// the gems at the ends, glowing in the elixir's colour
 		double pulse = 0.8 + 0.2 * Math.sin(t * 0.08) + low * 0.6;
 		for (int s = 0; s < 2; s++) {
-			double gx = s == 0 ? x + (0.175 - GEM_DX) * W : x + (0.825 + GEM_DX) * W, gy = y + GEM_Y * H;
-			double r = H * 0.09;
+			double gx = x + (s == 0 ? 1 - GEM_X : GEM_X) * W, gy = y + GEM_Y * H;
+			double r = H * GEM_R;
 			lit(g, "bloom", gx, gy, r * 5 * pulse, argb(c, 0.55 * a));
 			lit(g, "sphere", gx, gy, r * 2.1, argb(mix(c, 0xFFFFFF, 0.15), a));
 			lit(g, "bloom", gx - r * 0.3, gy - r * 0.35, r * 1.1, argb(0xFFFFFF, 0.9 * a));
@@ -158,7 +158,7 @@ public final class ElixirHud {
 		}
 
 		// ---- the thin gold track: the terminal (fills as the cooldown runs down; full and shimmering when ready)
-		double tx0 = x + TX0 * W + 1, tx1 = x + TX1 * W - 1, ty0 = y + TY0 * H + 0.5, ty1 = y + TY1 * H - 0.5;
+		double tx0 = x + TX0 * W, tx1 = x + TX1 * W, ty0 = y + TY0 * H, ty1 = y + TY1 * H;
 		if (liquid != null && a > 0.5) {
 			blitShader(g, liquid, tx0, ty0, tx1 - tx0, ty1 - ty0, packed(Math.min(1, gl), Math.min(1, gl), ultCd <= 0 ? 0.15 + 0.15 * Math.sin(t * 0.15) : 0, 5, 0));
 		} else if (gl > 0.002) {
@@ -175,9 +175,10 @@ public final class ElixirHud {
 		String num = Math.round(cur) + " / " + Math.round(max);
 		Matrix3x2fStack m = g.pose();
 		m.pushMatrix();
-		m.translate((float) (x + MX1 * W - 2), (float) (y + TY0 * H - 8.5));
+		// the numbers sit just right of the thin gold track
+		m.translate((float) (x + TX1 * W + 7), (float) (y + (TY0 + TY1) / 2 * H - 3));
 		m.scale(0.75f, 0.75f);
-		g.text(mc.font, num, -mc.font.width(num), 0, argb(mix(c, 0xFFFFFF, 0.6), 0.95 * a), true);
+		g.text(mc.font, num, 0, 0, argb(mix(c, 0xFFFFFF, 0.6), 0.95 * a), true);
 		m.popMatrix();
 	}
 
