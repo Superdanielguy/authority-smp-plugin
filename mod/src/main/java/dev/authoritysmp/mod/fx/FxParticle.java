@@ -1,6 +1,13 @@
 package dev.authoritysmp.mod.fx;
 
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.CompareOp;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -57,8 +64,29 @@ public class FxParticle extends SingleQuadParticle {
 		setAlpha(alpha0 + (alpha1 - alpha0) * f);
 	}
 
+	/**
+	 * Translucent like vanilla's, but the particles don't write depth: with vanilla's layer a faint particle in front
+	 * (a clot's trail, when the clot flies away from you) hid the bright ones behind it, so whole clots looked
+	 * see-through until they burst. Still hidden by blocks as before.
+	 */
+	static Layer LAYER = Layer.TRANSLUCENT;
+
+	public static void init() {
+		try {
+			RenderPipeline pipe = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
+					.withLocation(Identifier.fromNamespaceAndPath("authoritysmp", "pipeline/fx_particle"))
+					.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+					.withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+					.build());
+			LAYER = new Layer(true, Layer.TRANSLUCENT.textureAtlasLocation(), pipe);
+		} catch (Throwable t) {
+			System.out.println("[AuthoritySMP] fx particle layer failed, using vanilla's: " + t);
+			LAYER = Layer.TRANSLUCENT;
+		}
+	}
+
 	@Override
-	protected Layer getLayer() { return Layer.TRANSLUCENT; }
+	protected Layer getLayer() { return LAYER; }
 
 	@Override
 	protected int getLightCoords(float partialTick) { return glow ? 0xF000F0 : super.getLightCoords(partialTick); }
