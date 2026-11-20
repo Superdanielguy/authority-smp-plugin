@@ -94,6 +94,7 @@ public final class Effects {
 				case 26 -> ACTIVE.add(new Blood.Burst(vec(b), b.getFloat()));
 				case 27 -> ACTIVE.add(new Blood.Bloodflow(vec(b), b.getFloat(), b.getInt(), b.getInt()));
 				case 28 -> ACTIVE.add(new Blood.Curse(b.getInt(), b.getInt()));
+				case 29 -> ACTIVE.add(new Nature.Spike(vec(b), new Vec3(b.getFloat(), b.getFloat(), b.getFloat()), b.getFloat(), b.getFloat(), b.getInt()));
 				case 11 -> { Effect e = Fire.jets(b.getInt(), b.getInt()); if (e != null) ACTIVE.add(e); }
 				default -> {}
 			}

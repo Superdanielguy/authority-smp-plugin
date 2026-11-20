@@ -366,6 +366,118 @@ final class Nature {
 		}
 	}
 
+	// ------------------------------------------------------------------ 29: one Frost Ring ice spike
+
+	/**
+	 * One of the ice spikes the plugin grows round Frost Ring (block displays everyone sees). The mod adds the rest:
+	 * it bursts out of the ground in a spray of ice and frost with a flash of cold light running up it to the tip,
+	 * glints and breathes cold mist while it stands, and blows apart into shards at the thaw.
+	 */
+	static final class Spike implements Effects.Effect {
+		final Vec3 base, dir, tip;
+		final float len, thick;
+		final int life;
+		final int seed = rnd().nextInt(1000);
+		int age;
+
+		Spike(Vec3 base, Vec3 dir, float len, float thick, int life) {
+			this.base = base;
+			this.dir = dir.lengthSqr() < 1e-6 ? new Vec3(0, 1, 0) : dir.normalize();
+			this.len = len;
+			this.thick = thick;
+			this.life = Math.max(1, life);
+			this.tip = base.add(this.dir.scale(len));
+		}
+
+		Vec3 along(double f) { return base.add(dir.scale(len * f)); }
+
+		@Override
+		public boolean tick(ClientLevel level) {
+			Vec3 out = new Vec3(dir.x, 0, dir.z);
+			out = out.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : out.normalize();
+			boolean big = len > 2.2f;
+			if (age == 0) {
+				// the burst out of the ground: chunks of ice and snow, frost blown out, a flash at its foot
+				BlockParticleOption ice = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState());
+				BlockParticleOption snow = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState());
+				int chunks = big ? 18 : 8;
+				for (int i = 0; i < chunks; i++) {
+					Vec3 v = out.scale(r(0.05, 0.35)).add(r(-0.15, 0.15), r(0.15, 0.5), r(-0.15, 0.15));
+					level.addParticle(i % 3 == 0 ? snow : ice, base.x + r(-0.4, 0.4), base.y + 0.1, base.z + r(-0.4, 0.4), v.x, v.y, v.z);
+				}
+				for (int i = 0; i < (big ? 18 : 8); i++) {
+					Vec3 at = along(r(0, 0.8));
+					Vec3 v = out.scale(r(0.1, 0.45)).add(dir.scale(r(0.05, 0.3))).add(r(-0.1, 0.1), r(0, 0.15), r(-0.1, 0.1));
+					FxParticle q = p("spark", at, v);
+					if (q != null) q.color(0.8f, 0.95f, 1f).size((float) r(0.1, 0.22), 0f).fade(1f, 0.3f).life((int) r(12, 24)).gravity(0.55f).drag(0.93f).physics(true);
+				}
+				for (int i = 0; i < (big ? 6 : 3); i++) {
+					FxParticle q = p("smoke", base.add(r(-0.4, 0.4), r(0, 0.3), r(-0.4, 0.4)), out.scale(r(0.02, 0.07)).add(0, r(0.01, 0.04), 0));
+					if (q != null) q.color(0.82f, 0.92f, 1f).size((float) r(0.6, 1.0), (float) r(1.8, 2.6)).fade(0.35f, 0f).life((int) r(25, 40)).unlit();
+				}
+				FxParticle f = p("glow", base.add(0, 0.3, 0));
+				if (f != null) f.color(0.5f, 0.85f, 1f).size(big ? 2.6f : 1.4f, 0.4f).fade(0.75f, 0f).life(7);
+				FxParticle rg = p("ring", base.add(0, 0.1, 0));
+				if (rg != null) rg.color(0.7f, 0.93f, 1f).size(0.3f, big ? 2.4f : 1.4f).fade(0.7f, 0f).life(8);
+			}
+			if (age < life) {
+				// cold light running up it as it forms
+				if (age < 5) {
+					Vec3 at = along((age + 1) / 5.0);
+					FxParticle q = p("core", at);
+					if (q != null) q.color(0.85f, 0.98f, 1f).size(big ? 0.7f : 0.45f, 0.1f).fade(1f, 0f).life(4);
+					FxParticle g = p("glow", at);
+					if (g != null) g.color(0.45f, 0.82f, 1f).size(big ? 1.4f : 0.9f, 0.2f).fade(0.6f, 0f).life(5);
+				}
+				// a cold spark living at the tip, twinkling
+				double tw = 0.5 + 0.5 * Math.sin((age + seed) * 0.35);
+				if (age % 2 == 0) {
+					FxParticle q = p("core", tip);
+					if (q != null) q.color(0.8f, 0.96f, 1f).size((float) (0.12 + 0.16 * tw) * (big ? 1.2f : 0.8f), 0.05f).fade((float) (0.5 + 0.5 * tw), 0f).life(3);
+				}
+				if ((age + seed) % 6 == 0) {
+					FxParticle g = p("glow", tip);
+					if (g != null) g.color(0.5f, 0.85f, 1f).size(big ? 0.9f : 0.55f, 0.3f).fade(0.35f, 0f).life(8);
+				}
+				// a glint catching somewhere on the ice now and then
+				if ((age + seed) % 13 == 0) {
+					FxParticle q = p("spark", along(r(0.25, 0.95)).add(r(-0.1, 0.1), r(-0.05, 0.05), r(-0.1, 0.1)));
+					if (q != null) q.color(1f, 1f, 1f).size(big ? 0.4f : 0.28f, 0f).fade(1f, 0f).life(7);
+				}
+				// cold mist breathing off it and sliding down to the ground
+				if ((age + seed) % 9 == 0) {
+					FxParticle m = p("smoke", along(r(0.4, 1.0)), new Vec3(r(-0.01, 0.01), -r(0.01, 0.025), r(-0.01, 0.01)));
+					if (m != null) m.color(0.85f, 0.93f, 1f).size(0.35f, 1.2f).fade(0.16f, 0f).life((int) r(30, 45)).unlit();
+				}
+				// tiny frost motes drifting off the tip
+				if ((age + seed) % 4 == 0) {
+					FxParticle q = p("glow", tip.add(r(-0.2, 0.2), r(-0.1, 0.2), r(-0.2, 0.2)), new Vec3(r(-0.01, 0.01), r(0.005, 0.02), r(-0.01, 0.01)));
+					if (q != null) q.color(0.92f, 0.98f, 1f).size(0.07f, 0f).fade(0.9f, 0f).life((int) r(18, 30));
+				}
+			}
+			if (age == life) {
+				// the thaw: it blows apart into shards along its whole length
+				BlockParticleOption ice = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ICE.defaultBlockState());
+				int n = big ? 22 : 10;
+				for (int i = 0; i < n; i++) {
+					Vec3 at = along(r(0, 1));
+					Vec3 v = out.scale(r(0.05, 0.3)).add(r(-0.15, 0.15), r(0.05, 0.35), r(-0.15, 0.15));
+					level.addParticle(ice, at.x, at.y, at.z, v.x, v.y, v.z);
+				}
+				for (int i = 0; i < (big ? 12 : 5); i++) {
+					Vec3 at = along(r(0.1, 1));
+					FxParticle q = p("spark", at, out.scale(r(0.1, 0.35)).add(r(-0.1, 0.1), r(0.05, 0.25), r(-0.1, 0.1)));
+					if (q != null) q.color(0.8f, 0.95f, 1f).size((float) r(0.12, 0.22), 0f).fade(1f, 0.2f).life((int) r(12, 22)).gravity(0.7f).drag(0.94f).physics(true);
+				}
+				FxParticle g = p("glow", along(0.5));
+				if (g != null) g.color(0.6f, 0.9f, 1f).size(big ? 2.2f : 1.2f, 0.3f).fade(0.5f, 0f).life(6);
+				return false;
+			}
+			age++;
+			return true;
+		}
+	}
+
 	// ------------------------------------------------------------------ 12: chilled by Frost Ring
 
 	/** frost creeping over an entity: ice crystals clinging to it and its breath fogging */

@@ -138,6 +138,14 @@ public final class ModNet implements Listener {
         }
     }
 
+    /** 29: one of Frost Ring's ice spikes bursting out at base along dir (unit); it shatters after `life` ticks */
+    public static void frostSpike(Location base, org.joml.Vector3f dir, float len, float thick, int life) {
+        send(base, bytes(29, o -> {
+            loc(o, base); o.writeFloat(dir.x); o.writeFloat(dir.y); o.writeFloat(dir.z);
+            o.writeFloat(len); o.writeFloat(thick); o.writeInt(life);
+        }));
+    }
+
     /** Infernal Body on this player: heat = how close it is to burning out (0..1); below 0 = it ended */
     public static void infernal(Player p, float heat) {
         send(p.getLocation(), bytes(9, o -> { o.writeInt(p.getEntityId()); o.writeFloat(heat); }));

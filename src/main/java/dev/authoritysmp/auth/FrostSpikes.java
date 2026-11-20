@@ -2,6 +2,7 @@ package dev.authoritysmp.auth;
 
 import dev.authoritysmp.core.Displays;
 import dev.authoritysmp.core.Fx;
+import dev.authoritysmp.core.ModNet;
 import dev.authoritysmp.core.Sched;
 import dev.authoritysmp.core.U;
 import org.bukkit.Location;
@@ -40,43 +41,76 @@ final class FrostSpikes {
 
     static BlockData ice() { return ICE[(int) Math.floor(U.rnd(0, 2.999))]; }
 
-    /** one spike: a tall crystal leaning `tilt` degrees towards angle `dir`, plus a smaller one beside it */
-    void spike(Location base, double dir, double tilt, float len, float thick, boolean side) {
-        Vector3f d = new Vector3f((float) (cos(dir) * sin(tilt)), (float) cos(tilt), (float) (sin(dir) * sin(tilt)));
-        Displays.rod(g, base.clone().add(0, -0.25, 0), d, len + 0.25f, thick, ice(), 4, 12, 45);
-        if (side) {
-            double sd = dir + U.rnd(-50, 50), st = tilt + U.rnd(15, 30);
-            Vector3f d2 = new Vector3f((float) (cos(sd) * sin(st)), (float) cos(st), (float) (sin(sd) * sin(st)));
-            Displays.rod(g, base.clone().add(cos(sd) * 0.15, -0.2, sin(sd) * 0.15), d2, len * 0.5f, thick * 0.7f, ice(), 4, 12, 45);
+    static Vector3f dirOf(double dir, double tilt) {
+        return new Vector3f((float) (cos(dir) * sin(tilt)), (float) cos(tilt), (float) (sin(dir) * sin(tilt)));
+    }
+
+    /**
+     * one crystal: nested rods, each further along, thinner and turned 45 degrees from the last, so it tapers to a
+     * faceted point; thick at the ground like the ice is bursting up out of it
+     */
+    void crystal(Location base, Vector3f d, float len, float thick, int grow) {
+        Location b0 = base.clone().add(-d.x * 0.35, -0.35, -d.z * 0.35);
+        float full = len + 0.35f;
+        int n = len > 1.6f ? 4 : 3;
+        for (int i = 0; i < n; i++) {
+            float f = (float) i / n;
+            Location at = b0.clone().add(d.x * full * f * 0.9, d.y * full * f * 0.9, d.z * full * f * 0.9);
+            float l = full * (1 - f * 0.9f);
+            float th = thick * (1 - f * 0.8f);
+            BlockData bd = i == n - 1 ? (U.chance(50) ? ICE[0] : ICE[2]) : (i == 0 ? ICE[1] : ice());
+            Displays.rod(g, at, d, l, th, bd, grow + i, 13, 45 * i + U.rnd(-8, 8));
+        }
+    }
+
+    /** a big spike leaning out of the ring, with a smaller one or two splitting off its foot */
+    void spike(Location base, double dir, double tilt, float len, float thick, int sides, int delay) {
+        Vector3f d = dirOf(dir, tilt);
+        crystal(base, d, len, thick, 3);
+        // the mod bursts it out of the ground, makes it glint and shatters it at the thaw (tick 200 of the ring)
+        if (ModNet.visuals()) ModNet.frostSpike(base, d, len, thick, Math.max(1, 200 - delay));
+        for (int k = 0; k < sides; k++) {
+            double sd = dir + (k == 0 ? -1 : 1) * U.rnd(20, 45), st = tilt + U.rnd(-10, 15);
+            Location sb = base.clone().add(cos(sd) * 0.35, 0, sin(sd) * 0.35);
+            crystal(sb, dirOf(sd, st), len * (float) U.rnd(0.4, 0.6), thick * 0.62f, 3);
         }
     }
 
     static FrostSpikes spawn(Location c) {
         FrostSpikes f = new FrostSpikes();
-        int n = 22;
-        for (int i = 0; i < n; i++) {
-            double a = i * 360.0 / n + U.rnd(-5, 5), r = U.rnd(6.6, 7.1);
-            int delay = 6 + (i % 7);
-            Sched.later(delay, () -> {
-                if (f.over) return;
-                Location b = ground(c, cos(a) * r, sin(a) * r);
-                if (b == null) return;
-                f.spike(b, a, U.rnd(14, 30), (float) U.rnd(1.3, 2.4), (float) U.rnd(0.36, 0.48), true);
-                Fx.sound("block.amethyst_cluster.place", 0.5, 0.6 + U.rnd(0, 0.4), b);
-                if (delay % 3 == 0) Fx.sound("block.glass.break", 0.3, 1.8, b);
-            });
+        // a wave out from the middle: small shards first, then the inner crown, then the big outer crown
+        for (int i = 0; i < 10; i++) {
+            double a = U.rnd(0, 360), r = U.rnd(1.8, 4.6);
+            int delay = 2 + (int) (r * 0.9);
+            f.later(c, a, r, delay, b -> f.spike(b, a + U.rnd(-30, 30), U.rnd(25, 50), (float) U.rnd(0.6, 1.1), (float) U.rnd(0.22, 0.32), 0, delay));
         }
-        for (int i = 0; i < 12; i++) {
-            double a = U.rnd(0, 360), r = U.rnd(1.6, 5.8);
-            int delay = 3 + (int) (r * 1.2);
-            Sched.later(delay, () -> {
-                if (f.over) return;
-                Location b = ground(c, cos(a) * r, sin(a) * r);
-                if (b == null) return;
-                f.spike(b, U.rnd(0, 360), U.rnd(8, 35), (float) U.rnd(0.45, 0.95), (float) U.rnd(0.22, 0.32), U.chance(40));
+        int inner = 16;
+        for (int i = 0; i < inner; i++) {
+            double a = i * 360.0 / inner + U.rnd(-6, 6), r = U.rnd(5.1, 5.7);
+            int delay = 6 + (i % 3);
+            f.later(c, a, r, delay, b -> f.spike(b, a, U.rnd(22, 38), (float) U.rnd(1.5, 2.4), (float) U.rnd(0.4, 0.55), U.chance(50) ? 1 : 0, delay));
+        }
+        int outer = 24;
+        for (int i = 0; i < outer; i++) {
+            double a = i * 360.0 / outer + 7 + U.rnd(-5, 5), r = U.rnd(6.4, 7.1);
+            int delay = 9 + (i % 3);
+            f.later(c, a, r, delay, b -> {
+                f.spike(b, a, U.rnd(38, 58), (float) U.rnd(2.6, 3.8), (float) U.rnd(0.6, 0.82), 1 + (U.chance(40) ? 1 : 0), delay);
+                Fx.sound("block.amethyst_cluster.place", 0.5, 0.5 + U.rnd(0, 0.4), b);
+                if (U.chance(35)) Fx.sound("block.glass.break", 0.35, 1.5 + U.rnd(0, 0.4), b);
             });
         }
         return f;
+    }
+
+    interface At { void run(Location b); }
+
+    void later(Location c, double a, double r, int delay, At run) {
+        Sched.later(delay, () -> {
+            if (over) return;
+            Location b = ground(c, cos(a) * r, sin(a) * r);
+            if (b != null) run.run(b);
+        });
     }
 
     /** the ice shatters outwards, piece by piece */
