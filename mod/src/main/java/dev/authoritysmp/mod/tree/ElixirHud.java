@@ -22,6 +22,8 @@ public final class ElixirHud {
 
 	static final Identifier FRAME = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/tree/elixir_frame.png");
 	static final Identifier CELL = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/tree/elixir_cell.png");
+	static final Identifier BOTTLE_GLASS = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/tree/bottle_glass.png");
+	static final Identifier BOTTLE_LIQUID = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/tree/bottle_liquid.png");
 	static final Identifier OVER = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/tree/elixir_over.png");
 	static final Identifier RIB = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/tree/elixir_rib.png");
 	/** the gems set in each end (fractions of the frame) */
@@ -167,65 +169,20 @@ public final class ElixirHud {
 		}
 		if (ultCd <= 0) lit(g, "bloom", tx1, (ty0 + ty1) / 2, (ty1 - ty0) * 5, argb(0xFFD070, (0.35 + 0.25 * Math.sin(t * 0.12)) * a));
 
-		// ---- names above: the authority small, the bar's name big; the numbers at the right
-		if (font2 == null) font2 = new SkillScreen();
-		font2.width = gw;
-		font2.height = g.guiHeight();
-		font2.fancyText(g, NAME[mode], x + W / 2, y - 1, 10, mix(c, 0x000000, 0.1), a, 0.16, 0.35, t, false);
+		// above the bar: a little bottle of elixir in its colour, and how much there is
 		String num = Math.round(cur) + " / " + Math.round(max);
-		Matrix3x2fStack m = g.pose();
-		m.pushMatrix();
-		// the numbers sit just right of the thin gold track
-		m.translate((float) (x + TX1 * W + 7), (float) (y + (TY0 + TY1) / 2 * H - 3));
-		m.scale(0.75f, 0.75f);
-		g.text(mc.font, num, 0, 0, argb(mix(c, 0xFFFFFF, 0.6), 0.95 * a), true);
-		m.popMatrix();
-	}
-
-	static final Identifier WHITE = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/white.png");
-	static com.mojang.blaze3d.pipeline.RenderPipeline liquidPipe;
-	static boolean triedPipe;
-
-	/** the liquid shader (built the first time it's needed; not registered, so a problem with it can't stop the game) */
-	static com.mojang.blaze3d.pipeline.RenderPipeline pipeline() {
-		if (triedPipe) return liquidPipe;
-		triedPipe = true;
-		try {
-			liquidPipe = com.mojang.blaze3d.pipeline.RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
-					.withLocation(Identifier.fromNamespaceAndPath("authoritysmp", "pipeline/elixir"))
-					.withFragmentShader(Identifier.fromNamespaceAndPath("authoritysmp", "core/elixir"))
-					.build();
-			// compile it now and check: if the graphics driver rejects it, fall back to the plain cells
-			if (!com.mojang.blaze3d.systems.RenderSystem.getDevice().precompilePipeline(liquidPipe).isValid()) {
-				System.out.println("[AuthoritySMP] elixir shader didn't compile on this graphics card, using plain cells");
-				liquidPipe = null;
-			}
-		} catch (Throwable e) {
-			System.out.println("[AuthoritySMP] elixir shader unavailable, using plain cells: " + e);
-			liquidPipe = null;
-		}
-		return liquidPipe;
-	}
-
-	/** the shader's data in a vertex colour: fill, trail, flash, and the mode with the low pulse */
-	static int packed(double fill, double trail, double flash, int mode, double low) {
-		int r = (int) Math.round(Math.max(0, Math.min(1, fill)) * 255), gg = (int) Math.round(Math.max(0, Math.min(1, trail)) * 255);
-		int b = (int) Math.round(Math.max(0, Math.min(1, flash)) * 255);
-		int al = 64 + mode * 32 + (int) Math.round(Math.max(0, Math.min(1, low)) * 31);
-		return (al << 24) | (r << 16) | (gg << 8) | b;
-	}
-
-	static void blitShader(GuiGraphicsExtractor g, com.mojang.blaze3d.pipeline.RenderPipeline pipe, double x, double y, double w, double h, int data) {
-		Matrix3x2fStack m = g.pose();
-		m.pushMatrix();
-		m.translate((float) x, (float) y);
-		m.scale((float) (w / 64.0), (float) (h / 64.0));
-		try {
-			g.blit(pipe, WHITE, 0, 0, 0f, 0f, 64, 64, 4, 4, 4, 4, data);
-		} catch (Throwable e) {
-			liquidPipe = null;
-		}
-		m.popMatrix();
+		int tw = mc.font.width(num);
+		double icon = 12, gap = 3, total = icon + gap + tw;
+		double ix = x + W / 2 - total / 2, iy = y - 13;
+		lit(g, "bloom", ix + icon / 2, iy + icon * 0.62, icon * 2.2, argb(c, (0.35 + 0.25 * flash) * a));
+		Matrix3x2fStack bm = g.pose();
+		bm.pushMatrix();
+		bm.translate((float) ix, (float) iy);
+		bm.scale((float) (icon / 64.0), (float) (icon / 64.0));
+		g.blit(RenderPipelines.GUI_TEXTURED, BOTTLE_LIQUID, 0, 0, 0f, 0f, 64, 64, 64, 64, 64, 64, argb(mix(c, 0xFFFFFF, 0.1 + 0.4 * flash), a));
+		g.blit(RenderPipelines.GUI_TEXTURED, BOTTLE_GLASS, 0, 0, 0f, 0f, 64, 64, 64, 64, 64, 64, argb(0xFFFFFF, a));
+		bm.popMatrix();
+		g.text(mc.font, num, (int) Math.round(ix + icon + gap), (int) Math.round(iy + icon / 2 - 4), argb(mix(c, 0xFFFFFF, 0.65), a), true);
 	}
 
 	/** one glass capsule, `frac` of it filled from the left */
