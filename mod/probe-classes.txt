@@ -1,2 +1,1 @@
-com.mojang.blaze3d.systems.GpuDevice
-com.mojang.blaze3d.pipeline.CompiledRenderPipeline
+xx_none

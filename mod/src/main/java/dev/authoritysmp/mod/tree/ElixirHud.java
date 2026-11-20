@@ -171,17 +171,7 @@ public final class ElixirHud {
 		if (font2 == null) font2 = new SkillScreen();
 		font2.width = gw;
 		font2.height = g.guiHeight();
-		String sub = mode == 1 ? "Lucky" : AUTH[auth];
-		if (!sub.isEmpty()) {
-			Matrix3x2fStack m = g.pose();
-			m.pushMatrix();
-			m.translate((float) (x + W / 2), (float) (y - 13));
-			m.scale(0.75f, 0.75f);
-			int sw = mc.font.width(sub);
-			g.text(mc.font, sub, -sw / 2, 0, argb(mode == 1 ? 0x9CFF9C : mix(AUTH_RGB[auth], 0xFFFFFF, 0.45), 0.9 * a), true);
-			m.popMatrix();
-		}
-		font2.fancyText(g, NAME[mode], x + W / 2, y - 1, 10, mix(c, 0xFFFFFF, 0.3), a, 0.16, 0.9, t, true);
+		font2.fancyText(g, NAME[mode], x + W / 2, y - 1, 10, mix(c, 0x000000, 0.1), a, 0.16, 0.35, t, false);
 		String num = Math.round(cur) + " / " + Math.round(max);
 		Matrix3x2fStack m = g.pose();
 		m.pushMatrix();
@@ -200,7 +190,7 @@ public final class ElixirHud {
 		if (triedPipe) return liquidPipe;
 		triedPipe = true;
 		try {
-			liquidPipe = com.mojang.blaze3d.pipeline.RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
+			liquidPipe = com.mojang.blaze3d.pipeline.RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
 					.withLocation(Identifier.fromNamespaceAndPath("authoritysmp", "pipeline/elixir"))
 					.withFragmentShader(Identifier.fromNamespaceAndPath("authoritysmp", "core/elixir"))
 					.build();
