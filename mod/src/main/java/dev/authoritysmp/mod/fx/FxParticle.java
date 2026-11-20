@@ -76,7 +76,7 @@ public class FxParticle extends SingleQuadParticle {
 			RenderPipeline pipe = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
 					.withLocation(Identifier.fromNamespaceAndPath("authoritysmp", "pipeline/fx_particle"))
 					.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-					.withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+					.withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
 					.build());
 			LAYER = new Layer(true, Layer.TRANSLUCENT.textureAtlasLocation(), pipe);
 		} catch (Throwable t) {
@@ -86,7 +86,7 @@ public class FxParticle extends SingleQuadParticle {
 	}
 
 	@Override
-	protected Layer getLayer() { return Layer.TRANSLUCENT; }
+	protected Layer getLayer() { return LAYER; }
 
 	@Override
 	protected int getLightCoords(float partialTick) { return glow ? 0xF000F0 : super.getLightCoords(partialTick); }
