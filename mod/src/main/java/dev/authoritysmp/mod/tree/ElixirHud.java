@@ -29,8 +29,8 @@ public final class ElixirHud {
 	/** the gems set in each end (fractions of the frame) */
 	static final double GEM_X = 0.8703, GEM_Y = 0.595, GEM_R = 0.075;
 	/** the frame's windows as fractions of it (from the texture generator) */
-	static final double MX0 = 0.16, MX1 = 0.84, MY0 = 0.43, MY1 = 0.76;
-	static final double TX0 = 0.27, TX1 = 0.73, TY0 = 0.285, TY1 = 0.355;
+	static final double MX0 = 0.175, MX1 = 0.825, MY0 = 0.47, MY1 = 0.75;
+	static final double TX0 = 0.235, TX1 = 0.765, TY0 = 0.335, TY1 = 0.405;
 	static final int CELLS = 14, TEX_W = 1024, TEX_H = 160;
 
 	static final String[] NAME = {"Elixir", "Elixir", "Lifeblood", "Frozen Serum", "Seraph"};
@@ -90,7 +90,7 @@ public final class ElixirHud {
 	}
 
 	/** room above the frame for the names */
-	static final int TOP = 14;
+	static final int TOP = 3;
 
 	public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
 		float pt = delta.getGameTimeDeltaPartialTick(false);
@@ -151,14 +151,6 @@ public final class ElixirHud {
 			lit(g, "bloom", gx - r * 0.3, gy - r * 0.35, r * 1.1, argb(0xFFFFFF, 0.9 * a));
 		}
 		}
-		if (full) {
-			// a soft glow round the gems
-			double pulse = 0.8 + 0.2 * Math.sin(t * 0.08) + low * 0.6;
-			for (int s = 0; s < 2; s++) {
-				double gx = x + (s == 0 ? 1 - GEM_X : GEM_X) * W, gy = y + GEM_Y * H;
-				lit(g, "bloom", gx, gy, H * 0.5 * pulse, argb(c, 0.35 * a));
-			}
-		}
 
 		// light running along the fill, and a bright edge where it ends
 		double fx = mx0 + (mx1 - mx0) * fill, fy = (my0 + my1) / 2;
@@ -186,8 +178,8 @@ public final class ElixirHud {
 		// above the bar: a little bottle of elixir in its colour, and how much there is
 		String num = Math.round(cur) + " / " + Math.round(max);
 		int tw = mc.font.width(num);
-		double icon = 12, gap = 3, total = icon + gap + tw;
-		double ix = x + W / 2 - total / 2, iy = y - 13;
+		double ts = 0.75, icon = 9, gap = 2, total = icon + gap + tw * ts;
+		double ix = x + W / 2 - total / 2, iy = y + 0.285 * H - icon - 1;
 		lit(g, "bloom", ix + icon / 2, iy + icon * 0.62, icon * 2.2, argb(c, (0.35 + 0.25 * flash) * a));
 		Matrix3x2fStack bm = g.pose();
 		bm.pushMatrix();
@@ -196,7 +188,12 @@ public final class ElixirHud {
 		g.blit(RenderPipelines.GUI_TEXTURED, BOTTLE_LIQUID, 0, 0, 0f, 0f, 64, 64, 64, 64, 64, 64, argb(mix(c, 0xFFFFFF, 0.1 + 0.4 * flash), a));
 		g.blit(RenderPipelines.GUI_TEXTURED, BOTTLE_GLASS, 0, 0, 0f, 0f, 64, 64, 64, 64, 64, 64, argb(0xFFFFFF, a));
 		bm.popMatrix();
-		g.text(mc.font, num, (int) Math.round(ix + icon + gap), (int) Math.round(iy + icon / 2 - 4), argb(mix(c, 0xFFFFFF, 0.65), a), true);
+		Matrix3x2fStack tm = g.pose();
+		tm.pushMatrix();
+		tm.translate((float) (ix + icon + gap), (float) (iy + icon / 2 - 3));
+		tm.scale((float) ts, (float) ts);
+		g.text(mc.font, num, 0, 0, argb(mix(c, 0xFFFFFF, 0.7), a), true);
+		tm.popMatrix();
 	}
 
 	static final Identifier WHITE = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/white.png");
