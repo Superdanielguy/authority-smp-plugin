@@ -137,9 +137,9 @@ public final class Core implements Listener {
                 }
             }
         });
-        // the mana bar is refreshed every 2 ticks
-        Sched.timer(1, 2, () -> {
-            barTicks += 2;
+        // the mana bar is refreshed every tick (so the mod's bar follows the elixir closely)
+        Sched.timer(1, 1, () -> {
+            barTicks += 1;
             for (Player p : Bukkit.getOnlinePlayers()) updateManaBar(p);
         });
         // movement tracker for the elixir regen

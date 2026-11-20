@@ -50,7 +50,7 @@ public final class ElixirHud {
 		progress = Math.max(0, Math.min(1, progress));
 		if (idle > 60) shown = prevShown = trail = progress;
 		if (progress > target + 0.02) flash = 1;
-		if (progress < target - 0.001) trailWait = 10;
+		if (progress < target - 0.001) trailWait = 5;
 		target = progress;
 		cur = c;
 		max = m;
@@ -68,10 +68,10 @@ public final class ElixirHud {
 		prevFade = fade;
 		prevGold = gold;
 		fade += ((idle < 60 ? 1 : 0) - fade) * 0.2;
-		shown += (target - shown) * 0.35;
+		shown += (target - shown) * 0.55;
 		if (Math.abs(target - shown) < 0.0005) shown = target;
 		if (trailWait > 0) trailWait--;
-		else trail += (shown - trail) * 0.12;
+		else trail += (shown - trail) * 0.25;
 		if (trail < shown) trail = shown;
 		flash *= 0.85;
 		colour = mix(colour, COLOUR[mode], 0.2);
@@ -109,34 +109,28 @@ public final class ElixirHud {
 		g.blit(RenderPipelines.GUI_TEXTURED, FRAME, (int) Math.round(x), (int) Math.round(y), 0f, 0f, (int) Math.round(W), (int) Math.round(H),
 				TEX_W, TEX_H, TEX_W, TEX_H, argb(0xFFFFFF, a));
 
-		// ---- the main track: glass capsules
+		// ---- the main track: flowing liquid (shader), or glass capsules if the shader isn't available
 		double mx0 = x + MX0 * W + 1.5, mx1 = x + MX1 * W - 1.5, my0 = y + MY0 * H + 1.2, my1 = y + MY1 * H - 1.2;
 		double cw = (mx1 - mx0) / CELLS;
 		int ch = (int) Math.round(my1 - my0);
-		for (int i = 0; i < CELLS; i++) {
-			double c0 = mx0 + i * cw + 0.6;
-			int w = (int) Math.round(cw - 1.2), cx = (int) Math.round(c0), cy = (int) Math.round(my0);
-			double s0 = (double) i / CELLS;
-			double fillHere = Math.max(0, Math.min(1, (fill - s0) * CELLS));
-			double trailHere = Math.max(0, Math.min(1, (trail - s0) * CELLS));
-			// empty glass
-			cell(g, cx, cy, w, ch, 1, argb(0x3A4458, 0.55 * a));
-			// spent elixir, pale and draining
-			if (trailHere > fillHere) cell(g, cx, cy, w, ch, trailHere, argb(mix(c, 0xFFFFFF, 0.75), 0.7 * a));
-			if (fillHere <= 0) continue;
-			int col = mix(c, 0xFFFFFF, 0.08 + 0.25 * low + 0.6 * flash);
-			cell(g, cx, cy, w, ch, fillHere, argb(col, a));
+		var liquid = pipeline();
+		if (liquid != null && a > 0.5) {
+			int data = packed(fill, trail, flash, mode, low);
+			blitShader(g, liquid, mx0, my0, mx1 - mx0, my1 - my0, data);
+		} else {
+			for (int i = 0; i < CELLS; i++) {
+				double c0 = mx0 + i * cw + 0.6;
+				int w = (int) Math.round(cw - 1.2), cx = (int) Math.round(c0), cy = (int) Math.round(my0);
+				double s0 = (double) i / CELLS;
+				double fillHere = Math.max(0, Math.min(1, (fill - s0) * CELLS));
+				double trailHere = Math.max(0, Math.min(1, (trail - s0) * CELLS));
+				cell(g, cx, cy, w, ch, 1, argb(0x3A4458, 0.55 * a));
+				if (trailHere > fillHere) cell(g, cx, cy, w, ch, trailHere, argb(mix(c, 0xFFFFFF, 0.75), 0.7 * a));
+				if (fillHere <= 0) continue;
+				cell(g, cx, cy, w, ch, fillHere, argb(mix(c, 0xFFFFFF, 0.08 + 0.25 * low + 0.6 * flash), a));
+			}
 		}
-		// metal dividers between the capsules, then the glass reflection and inner rim over the whole track
-		for (int i = 1; i < CELLS; i++) {
-			double rx = mx0 + i * cw;
-			Matrix3x2fStack rm = g.pose();
-			rm.pushMatrix();
-			rm.translate((float) (rx - 1.2), (float) (my0 - 0.8));
-			rm.scale(2.4f / 16f, (float) ((ch + 1.6) / 64.0));
-			g.blit(RenderPipelines.GUI_TEXTURED, RIB, 0, 0, 0f, 0f, 16, 64, 16, 64, 16, 64, argb(0xFFFFFF, a));
-			rm.popMatrix();
-		}
+		// the glass reflection and inner rim over the track
 		g.blit(RenderPipelines.GUI_TEXTURED, OVER, (int) Math.round(x), (int) Math.round(y), 0f, 0f, (int) Math.round(W), (int) Math.round(H),
 				TEX_W, TEX_H, TEX_W, TEX_H, argb(0xFFFFFF, a));
 
@@ -163,22 +157,15 @@ public final class ElixirHud {
 			litRot(g, "sparkle", fx, fy, ch * 2.2, t * 0.04, argb(mix(c, 0xFFFFFF, 0.6), 0.55 * a));
 		}
 
-		// ---- the thin gold track: the terminal (full and shimmering when it's ready)
+		// ---- the thin gold track: the terminal (fills as the cooldown runs down; full and shimmering when ready)
 		double tx0 = x + TX0 * W + 1, tx1 = x + TX1 * W - 1, ty0 = y + TY0 * H + 0.5, ty1 = y + TY1 * H - 0.5;
-		if (gl > 0.002) {
+		if (liquid != null && a > 0.5) {
+			blitShader(g, liquid, tx0, ty0, tx1 - tx0, ty1 - ty0, packed(Math.min(1, gl), Math.min(1, gl), ultCd <= 0 ? 0.15 + 0.15 * Math.sin(t * 0.15) : 0, 5, 0));
+		} else if (gl > 0.002) {
 			int gx1 = (int) Math.round(tx0 + (tx1 - tx0) * Math.min(1, gl));
-			boolean ready = ultCd <= 0;
-			int top = ready ? 0xFFE69A : 0xE8B850, bot = ready ? 0xC88A20 : 0x9A6A18;
-			g.fillGradient((int) Math.round(tx0), (int) Math.round(ty0), gx1, (int) Math.round(ty1), argb(top, a), argb(bot, a));
-			g.fill((int) Math.round(tx0), (int) Math.round(ty0), gx1, (int) Math.round(ty0) + 1, argb(0xFFF6D0, 0.6 * a));
-			if (ready) {
-				double sh = (t * 0.015) % 1.4 - 0.2;
-				if (sh > 0 && sh < 1) lit(g, "bloom", tx0 + (tx1 - tx0) * sh, (ty0 + ty1) / 2, (ty1 - ty0) * 6, argb(0xFFF2C0, 0.55 * a));
-				lit(g, "bloom", tx1, (ty0 + ty1) / 2, (ty1 - ty0) * 5, argb(0xFFD070, (0.35 + 0.25 * Math.sin(t * 0.12)) * a));
-			} else {
-				lit(g, "bloom", gx1, (ty0 + ty1) / 2, (ty1 - ty0) * 4, argb(0xFFD070, 0.6 * a));
-			}
+			g.fillGradient((int) Math.round(tx0), (int) Math.round(ty0), gx1, (int) Math.round(ty1), argb(0xFFE69A, a), argb(0xC88A20, a));
 		}
+		if (ultCd <= 0) lit(g, "bloom", tx1, (ty0 + ty1) / 2, (ty1 - ty0) * 5, argb(0xFFD070, (0.35 + 0.25 * Math.sin(t * 0.12)) * a));
 
 		// ---- names above: the authority small, the bar's name big; the numbers at the right
 		if (font2 == null) font2 = new SkillScreen();
@@ -201,6 +188,47 @@ public final class ElixirHud {
 		m.translate((float) (x + MX1 * W - 2), (float) (y + TY0 * H - 8.5));
 		m.scale(0.75f, 0.75f);
 		g.text(mc.font, num, -mc.font.width(num), 0, argb(mix(c, 0xFFFFFF, 0.6), 0.95 * a), true);
+		m.popMatrix();
+	}
+
+	static final Identifier WHITE = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/white.png");
+	static com.mojang.blaze3d.pipeline.RenderPipeline liquidPipe;
+	static boolean triedPipe;
+
+	/** the liquid shader (built the first time it's needed; not registered, so a problem with it can't stop the game) */
+	static com.mojang.blaze3d.pipeline.RenderPipeline pipeline() {
+		if (triedPipe) return liquidPipe;
+		triedPipe = true;
+		try {
+			liquidPipe = com.mojang.blaze3d.pipeline.RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
+					.withLocation(Identifier.fromNamespaceAndPath("authoritysmp", "pipeline/elixir"))
+					.withFragmentShader(Identifier.fromNamespaceAndPath("authoritysmp", "core/elixir"))
+					.build();
+		} catch (Throwable e) {
+			System.out.println("[AuthoritySMP] elixir shader unavailable, using plain cells: " + e);
+			liquidPipe = null;
+		}
+		return liquidPipe;
+	}
+
+	/** the shader's data in a vertex colour: fill, trail, flash, and the mode with the low pulse */
+	static int packed(double fill, double trail, double flash, int mode, double low) {
+		int r = (int) Math.round(Math.max(0, Math.min(1, fill)) * 255), gg = (int) Math.round(Math.max(0, Math.min(1, trail)) * 255);
+		int b = (int) Math.round(Math.max(0, Math.min(1, flash)) * 255);
+		int al = 64 + mode * 32 + (int) Math.round(Math.max(0, Math.min(1, low)) * 31);
+		return (al << 24) | (r << 16) | (gg << 8) | b;
+	}
+
+	static void blitShader(GuiGraphicsExtractor g, com.mojang.blaze3d.pipeline.RenderPipeline pipe, double x, double y, double w, double h, int data) {
+		Matrix3x2fStack m = g.pose();
+		m.pushMatrix();
+		m.translate((float) x, (float) y);
+		m.scale((float) (w / 64.0), (float) (h / 64.0));
+		try {
+			g.blit(pipe, WHITE, 0, 0, 0f, 0f, 64, 64, 4, 4, 4, 4, data);
+		} catch (Throwable e) {
+			liquidPipe = null;
+		}
 		m.popMatrix();
 	}
 
