@@ -1,1 +1,4 @@
-xx_none
+DepthStencil
+BlendFunction
+ColorTargetState
+DepthTest
