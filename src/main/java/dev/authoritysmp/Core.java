@@ -550,6 +550,8 @@ public final class Core implements Listener {
         Vars.deleteList("skills::" + D.u(p));
         Vars.deleteList("enabled::" + D.u(p));
         if (!old && SkillTree.canOpen(p)) {
+            // the mod's patron picker only shows for someone with no authority
+            Vars.delete("authority::" + D.u(p));
             SkillTree.openChoose(p);
             return;
         }
@@ -902,8 +904,9 @@ public final class Core implements Listener {
             String who = a.length > 0 && !a[0].equalsIgnoreCase("old") ? a[0] : null;
             Player t = who != null ? Cmd.player(who) : (s instanceof Player p ? p : null);
             if (t == null) return;
-            selectPatron(t, old);
+            // clear the authority first, so the screen that opens knows they have none and shows the patron picker
             Vars.delete("authority::" + D.u(t));
+            selectPatron(t, old);
             Fx.soundTo("block.ender_chest.open", t);
         }, (s, a) -> a.length <= 1 ? Cmd.players(a.length == 0 ? "" : a[0]) : a.length == 2 ? Cmd.opts(a[1], "old") : List.of());
 

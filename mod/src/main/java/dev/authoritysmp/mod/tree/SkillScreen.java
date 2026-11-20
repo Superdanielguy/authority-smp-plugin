@@ -159,7 +159,7 @@ public final class SkillScreen extends Screen {
 		if (mc.gui.screen() instanceof PatronScreen ps) ps.update(d);
 		else if (mc.gui.screen() instanceof SkillScreen s) {
 			// no authority any more (/patron): the patron screen takes over
-			if (d.mine == 0 && d.opening) mc.gui.setScreen(new PatronScreen(d));
+			if (d.mine == 0) mc.gui.setScreen(new PatronScreen(d));
 			else s.update(d);
 		} else if (d.opening) mc.gui.setScreen(d.mine == 0 ? new PatronScreen(d) : new SkillScreen(d));
 	}
