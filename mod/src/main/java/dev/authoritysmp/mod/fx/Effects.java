@@ -37,6 +37,8 @@ public final class Effects {
 		boolean tick(ClientLevel level);
 	}
 
+	static final java.util.Set<String> LOGGED = new java.util.HashSet<>();
+
 	public static void handle(byte[] data) {
 		// 30 = the skill tree (its own reader)
 		if (data.length > 0 && data[0] == 30) {
@@ -95,8 +97,12 @@ public final class Effects {
 				case 11 -> { Effect e = Fire.jets(b.getInt(), b.getInt()); if (e != null) ACTIVE.add(e); }
 				default -> {}
 			}
-		} catch (RuntimeException ignored) {
-			// a malformed or newer packet: just skip it
+		} catch (RuntimeException ex) {
+			// a malformed or newer packet: skip it, but say so in the log (once per packet id)
+			if (data.length > 0 && LOGGED.add("packet " + data[0])) {
+				System.out.println("[AuthoritySMP] effect packet " + data[0] + " failed: " + ex);
+				ex.printStackTrace(System.out);
+			}
 		}
 	}
 
@@ -119,6 +125,10 @@ public final class Effects {
 			try {
 				return !e.tick(mc.level);
 			} catch (RuntimeException ex) {
+				if (LOGGED.add(e.getClass().getName())) {
+					System.out.println("[AuthoritySMP] effect " + e.getClass().getSimpleName() + " failed: " + ex);
+					ex.printStackTrace(System.out);
+				}
 				return true;
 			}
 		});

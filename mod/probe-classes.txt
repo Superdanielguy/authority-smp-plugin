@@ -1,3 +1,1 @@
-net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement
-net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
-net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
+xx_none
