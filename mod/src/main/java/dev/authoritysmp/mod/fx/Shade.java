@@ -65,6 +65,19 @@ public final class Shade {
 		ready = false;
 	}
 
+	/** every client tick: each running effect's shapes become particles that live a couple of ticks */
+	static void particles(Minecraft mc) {
+		if (mc.level == null) return;
+		try {
+			Camera cam = mc.gameRenderer.mainCamera();
+			Batch b = new Batch(cam.position(), cam.yRot(), cam.xRot());
+			b.particles = true;
+			Effects.drawShaded(b, 0f, mc.level);
+		} catch (Throwable t) {
+			if (LOGGED.add(t.getClass().getName() + t.getMessage())) System.out.println("[AuthoritySMP] effect particles failed: " + t);
+		}
+	}
+
 	static final java.util.Set<String> LOGGED = new java.util.HashSet<>();
 	static int dumpFrames;
 
