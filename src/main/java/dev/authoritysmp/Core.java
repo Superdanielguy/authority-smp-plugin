@@ -139,6 +139,7 @@ public final class Core implements Listener {
         });
         // the mana bar is refreshed every 2 ticks
         Sched.timer(1, 2, () -> {
+            barTicks += 2;
             for (Player p : Bukkit.getOnlinePlayers()) updateManaBar(p);
         });
         // movement tracker for the elixir regen
@@ -181,6 +182,11 @@ public final class Core implements Listener {
         p.showBossBar(bar);
     }
 
+    /** players whose elixir bar the mod draws (their boss bar is hidden), and what they were last sent */
+    static final java.util.Set<UUID> MOD_BAR = new java.util.HashSet<>();
+    static final Map<UUID, String> LAST_SENT = new HashMap<>();
+    static int barTicks;
+
     static void updateManaBar(Player p) {
         BossBar bar = BARS.get(p.getUniqueId());
         if (bar == null) return;
@@ -188,32 +194,53 @@ public final class Core implements Listener {
         float progress = (float) manaFraction(p);
         String title = manaTitle(p, "<##2BBBE0>");
         BossBar.Color color = BossBar.Color.BLUE;
+        int mode = 0;
+        double cur = Vars.num("elixir::" + u, 0), max = Vars.num("elixir.max::" + u, 100);
         if (elixirLuck(p)) {
             title = manaTitle(p, "&a");
             color = BossBar.Color.GREEN;
+            mode = 1;
         }
         if (Vars.isTrue("-ability..lifeblood::" + u)) {
             double v = Math.floor((U.health(p) / 10) * 100);
             progress = (float) U.clamp(v / 100, 0, 1);
             title = "<##FF0048>🧪 " + Txt.n(v) + "/100";
             color = BossBar.Color.RED;
+            mode = 2;
+            cur = v;
+            max = 100;
         }
         if (Vars.isTrue("-ability..frozenserum::" + u)) {
             progress = (float) manaFraction(p);
             title = manaTitle(p, "<##CDF3FF>");
             color = BossBar.Color.WHITE;
+            mode = 3;
         }
         if (Vars.has("-sky..seraph::" + u)) {
             progress = (float) manaFraction(p);
             title = manaTitle(p, "<##FFF6D6>");
             color = BossBar.Color.WHITE;
+            mode = 4;
         }
+        // with the mod: hide the boss bar and let the mod draw its own (sent when it changes, and now and then anyway)
+        if (dev.authoritysmp.core.ModNet.visuals() && dev.authoritysmp.core.ModNet.hasMod(p)) {
+            if (MOD_BAR.add(p.getUniqueId())) p.hideBossBar(bar);
+            String key = progress + "|" + cur + "|" + max + "|" + mode;
+            if (!key.equals(LAST_SENT.get(p.getUniqueId())) || barTicks % 20 == 0) {
+                LAST_SENT.put(p.getUniqueId(), key);
+                dev.authoritysmp.core.ModNet.elixir(p, progress, (float) cur, (float) max, mode);
+            }
+            return;
+        }
+        if (MOD_BAR.remove(p.getUniqueId())) p.showBossBar(bar);
         bar.progress(progress);
         bar.name(Txt.c(title));
         bar.color(color);
     }
 
     public static void deleteManaBar(Player p) {
+        MOD_BAR.remove(p.getUniqueId());
+        LAST_SENT.remove(p.getUniqueId());
         BossBar bar = BARS.remove(p.getUniqueId());
         if (bar != null) p.hideBossBar(bar);
     }

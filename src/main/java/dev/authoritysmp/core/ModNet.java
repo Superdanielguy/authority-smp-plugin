@@ -63,6 +63,16 @@ public final class ModNet implements Listener {
 
     interface Writer { void write(DataOutputStream o) throws IOException; }
 
+    /**
+     * 60: this player's elixir bar, drawn by the mod instead of the boss bar: how full (0..1), the numbers shown,
+     * and the look (0 elixir, 1 lucky, 2 lifeblood, 3 frozen serum, 4 seraph)
+     */
+    public static void elixir(Player p, float progress, float cur, float max, int mode) {
+        p.sendPluginMessage(AuthorityPlugin.get(), CHANNEL, bytes(60, o -> {
+            o.writeFloat(progress); o.writeFloat(cur); o.writeFloat(max); o.writeByte(mode);
+        }));
+    }
+
     static byte[] bytes(int id, Writer w) {
         try {
             ByteArrayOutputStream b = new ByteArrayOutputStream();

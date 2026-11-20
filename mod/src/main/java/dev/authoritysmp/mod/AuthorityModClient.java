@@ -44,6 +44,17 @@ public final class AuthorityModClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			Effects.tick(client);
 			ScreenFx.tick();
+			dev.authoritysmp.mod.tree.ElixirHud.tick();
+		});
+		// the elixir bar sits at the top where the boss bar was; any real boss bars move down below it
+		HudElementRegistry.attachElementBefore(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.BOSS_BAR,
+				Identifier.fromNamespaceAndPath(AuthorityMod.ID, "elixir"), dev.authoritysmp.mod.tree.ElixirHud::render);
+		HudElementRegistry.replaceElement(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.BOSS_BAR, vanilla -> (g, delta) -> {
+			int h = dev.authoritysmp.mod.tree.ElixirHud.height(g.guiWidth());
+			g.pose().pushMatrix();
+			g.pose().translate(0, h);
+			vanilla.extractRenderState(g, delta);
+			g.pose().popMatrix();
 		});
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(AuthorityMod.ID, "screen_fx"), ScreenFx::render);
 	}
