@@ -32,8 +32,8 @@ public final class SkillScreen extends Screen {
 	/** the high-detail stone textures are 256px, the rest 128px */
 	static int texSize(String name) {
 		return switch (name) {
-			case "socket", "gem", "halo", "bloom", "flare", "sphere", "ringline", "bead", "nebula",
-					"emblem_wrath", "emblem_heat", "emblem_sky", "emblem_life", "emblem_corruption" -> 256;
+			case "socket", "gem", "halo", "bloom", "flare", "sphere", "ringline", "bead", "nebula" -> 256;
+			case "emblem_wrath", "emblem_heat", "emblem_sky", "emblem_life", "emblem_corruption" -> 512;
 			case "mote" -> 32;
 			default -> 128;
 		};
