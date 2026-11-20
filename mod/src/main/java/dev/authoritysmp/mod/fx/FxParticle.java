@@ -86,7 +86,7 @@ public class FxParticle extends SingleQuadParticle {
 	}
 
 	@Override
-	protected Layer getLayer() { return LAYER; }
+	protected Layer getLayer() { return Layer.TRANSLUCENT; }
 
 	@Override
 	protected int getLightCoords(float partialTick) { return glow ? 0xF000F0 : super.getLightCoords(partialTick); }
