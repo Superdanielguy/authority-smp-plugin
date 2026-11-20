@@ -345,7 +345,6 @@ public final class PatronScreen extends Screen {
 		y += (1 - in) * 30;
 		boolean me = chosen == i;
 		if (chosen < 0) {
-			y += Math.sin(t * 0.05 + i * 1.3) * 2.5;
 			if (age >= INTRO - 6) hovered = pick(mx, my);
 			scale *= 1 + 0.07 * hoverAmt[i];
 			y -= 6 * hoverAmt[i];

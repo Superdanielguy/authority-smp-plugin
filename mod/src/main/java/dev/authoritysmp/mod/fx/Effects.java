@@ -46,7 +46,6 @@ public final class Effects {
 		try {
 			ByteBuffer b = ByteBuffer.wrap(data);
 			int id = b.get();
-			WrathSky.onPacket(id, data);
 			switch (id) {
 				case 1 -> {
 					int caster = b.getInt();
@@ -478,14 +477,6 @@ public final class Effects {
 				}
 				shakeNear(at, 1.2f + 1.6f * power, 30);
 				sound(level, at, SoundEvents.DRAGON_FIREBALL_EXPLODE, 0.6f + 0.4f * power, 0.6f);
-				// shader: a blinding flash, a shockwave over the ground and a pool of blood left behind
-				Vec3 gr = ground(level, at);
-				Shade.flash(at, 5 + 5 * power, Shade.BLOOD, 10);
-				Shade.shock(gr, 4 + 6 * power, 14, Shade.BLOOD, 70);
-				Shade.shock(gr, 2.5 + 4 * power, 20, 0xFF6050, 30);
-				Shade.pool(gr, 1.6 + 1.6 * power, 160);
-				WStyle.bloom(at, 1 + power);
-				if (gr.distanceTo(at) < 4) WStyle.slam(gr, 2.5 + 3 * power);
 			}
 			// the shockwave ripples out over 10 ticks
 			if (age < 10) {
@@ -584,16 +575,6 @@ public final class Effects {
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.player != null && mc.player.position().distanceTo(at) < 6) ScreenFx.flash(0.35f);
 			sound(level, at, SoundEvents.WARDEN_ATTACK_IMPACT, 0.9f, 0.7f);
-			// shader: a shell of light bursting outwards, a flash, and blood on the ground
-			Shade.bill(Shade.Kind.RING, at, 10, Shade.BLOOD).size(0.6, 6.5).alpha(1, 0).param(90).start();
-			Shade.flash(at, 4.5, Shade.BLOOD, 8);
-			Vec3 gr = ground(level, at);
-			if (gr.distanceTo(at) < 4) {
-				Shade.shock(gr, 4.5, 12, Shade.BLOOD, 60);
-				Shade.pool(gr, 1.8, 140);
-				WStyle.slam(gr, 3);
-			}
-			WStyle.bloom(at, 1.2);
 		}
 	}
 }
