@@ -31,6 +31,9 @@ public final class ElixirHud {
 	/** the frame's windows as fractions of it (from the texture generator) */
 	static final double MX0 = 0.175, MX1 = 0.825, MY0 = 0.47, MY1 = 0.75;
 	static final double TX0 = 0.235, TX1 = 0.765, TY0 = 0.335, TY1 = 0.405;
+	// the shader bar's layout (elixir_bar.fsh, 6.4 : 1)
+	static final double SMX0 = 0.1445, SMX1 = 0.8555, SMY0 = 0.49, SMY1 = 0.70;
+	static final double STX0 = 1.65 / 6.4, STX1 = 4.75 / 6.4, STY0 = 0.395, STY1 = 0.455;
 	static final int CELLS = 14, TEX_W = 1024, TEX_H = 160;
 
 	static final String[] NAME = {"Elixir", "Elixir", "Lifeblood", "Frozen Serum", "Seraph"};
@@ -111,7 +114,8 @@ public final class ElixirHud {
 		// only used if that shader can't run
 		var barPipe = barPipeline();
 		boolean full = barPipe != null && a > 0.5;
-		double mx0 = x + MX0 * W, mx1 = x + MX1 * W, my0 = y + MY0 * H, my1 = y + MY1 * H;
+		double mx0 = x + (full ? SMX0 : MX0) * W, mx1 = x + (full ? SMX1 : MX1) * W;
+		double my0 = y + (full ? SMY0 : MY0) * H, my1 = y + (full ? SMY1 : MY1) * H;
 		double cw = (mx1 - mx0) / CELLS;
 		int ch = (int) Math.round(my1 - my0);
 		var liquid = pipeline();
@@ -158,15 +162,17 @@ public final class ElixirHud {
 			double sweep = (t * 0.01) % 1.5 - 0.25;
 			if (sweep > 0 && sweep < fill) {
 				double sx = mx0 + (mx1 - mx0) * sweep;
-				lit(g, "bloom", sx, fy, ch * 2.4, argb(0xFFFFFF, 0.28 * a));
+				if (!full) lit(g, "bloom", sx, fy, ch * 2.4, argb(0xFFFFFF, 0.28 * a));
 			}
-			lit(g, "bloom", fx, fy, ch * 2.6, argb(c, 0.75 * a));
-			lit(g, "bloom", fx, fy, ch * 1.1, argb(0xFFFFFF, 0.6 * a));
-			litRot(g, "sparkle", fx, fy, ch * 2.2, t * 0.04, argb(mix(c, 0xFFFFFF, 0.6), 0.55 * a));
+			double k = full ? 0.45 : 1;
+			lit(g, "bloom", fx, fy, ch * 2.6 * (full ? 0.7 : 1), argb(c, 0.75 * k * a));
+			lit(g, "bloom", fx, fy, ch * 1.1, argb(0xFFFFFF, 0.6 * k * a));
+			if (!full) litRot(g, "sparkle", fx, fy, ch * 2.2, t * 0.04, argb(mix(c, 0xFFFFFF, 0.6), 0.55 * a));
 		}
 
 		// ---- the thin gold track: the terminal (fills as the cooldown runs down; full and shimmering when ready)
-		double tx0 = x + TX0 * W, tx1 = x + TX1 * W, ty0 = y + TY0 * H, ty1 = y + TY1 * H;
+		double tx0 = x + (full ? STX0 : TX0) * W, tx1 = x + (full ? STX1 : TX1) * W;
+		double ty0 = y + (full ? STY0 : TY0) * H, ty1 = y + (full ? STY1 : TY1) * H;
 		if (liquid != null && a > 0.5) {
 			blitShader(g, liquid, tx0, ty0, tx1 - tx0, ty1 - ty0, packed(Math.min(1, gl), Math.min(1, gl), ultCd <= 0 ? 0.15 + 0.15 * Math.sin(t * 0.15) : 0, 5, 0));
 		} else if (gl > 0.002) {
@@ -179,7 +185,7 @@ public final class ElixirHud {
 		String num = Math.round(cur) + " / " + Math.round(max);
 		int tw = mc.font.width(num);
 		double ts = 0.75, icon = 9, gap = 2, total = icon + gap + tw * ts;
-		double ix = x + W / 2 - total / 2, iy = y + 0.285 * H - icon - 1;
+		double ix = x + W / 2 - total / 2, iy = y + (full ? 0.29 : 0.285) * H - icon - 1;
 		lit(g, "bloom", ix + icon / 2, iy + icon * 0.62, icon * 2.2, argb(c, (0.35 + 0.25 * flash) * a));
 		Matrix3x2fStack bm = g.pose();
 		bm.pushMatrix();

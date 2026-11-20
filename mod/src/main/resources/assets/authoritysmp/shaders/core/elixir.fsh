@@ -69,8 +69,19 @@ void main() {
     else if (mode == 5) { base = vec3(0.95, 0.62, 0.12); hi = vec3(1.0, 0.92, 0.55); }
     else { base = vec3(0.08, 0.50, 1.00); hi = vec3(0.60, 0.95, 1.0); }
 
-    float aspect = mode == 5 ? 48.0 : 13.2;
     vec2 uv = texCoord0;
+    if (mode == 5) {
+        // the thin top track, VV style: a flat orange fill with a light top line and a darker bottom, no liquid
+        if (uv.x > fill) discard;
+        vec3 c = mix(vec3(1.0, 0.78, 0.35), vec3(0.95, 0.52, 0.08), smoothstep(0.0, 0.55, uv.y));
+        c = mix(c, vec3(0.62, 0.30, 0.03), smoothstep(0.6, 1.0, uv.y));
+        c += vec3(0.35) * smoothstep(0.3, 0.1, uv.y) * smoothstep(0.0, 0.1, uv.y);
+        c = mix(c, vec3(1.0, 0.95, 0.75), smoothstep(0.012, 0.0, fill - uv.x) * 0.7);
+        c = mix(c, vec3(1.0), flash * 0.4);
+        fragColor = vec4(c, keep) * ColorModulator;
+        return;
+    }
+    float aspect = 13.2;
     vec2 p = vec2(uv.x * aspect, uv.y);
 
     // capsule shape with soft edges
