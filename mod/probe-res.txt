@@ -1,1 +1,5 @@
-xx_none
+shaders/core/position_tex_color
+shaders/core/gui
+shaders/include/globals.glsl
+shaders/include/dynamictransforms.glsl
+shaders/include/projection.glsl
