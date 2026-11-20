@@ -22,6 +22,10 @@ public final class ElixirHud {
 
 	static final Identifier FRAME = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/tree/elixir_frame.png");
 	static final Identifier CELL = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/tree/elixir_cell.png");
+	static final Identifier OVER = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/tree/elixir_over.png");
+	static final Identifier RIB = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/tree/elixir_rib.png");
+	/** the gems set in each end (fractions of the frame) */
+	static final double GEM_DX = 16.0 / 1024, GEM_Y = 0.5394;
 	/** the frame's windows as fractions of it (from the texture generator) */
 	static final double MX0 = 0.175 + 0.012, MX1 = 0.825 - 0.012, MY0 = 0.47, MY1 = 0.75;
 	static final double TX0 = 0.175 + 0.06, TX1 = 0.825 - 0.06, TY0 = 0.335, TY1 = 0.405;
@@ -123,6 +127,29 @@ public final class ElixirHud {
 			int col = mix(c, 0xFFFFFF, 0.08 + 0.25 * low + 0.6 * flash);
 			cell(g, cx, cy, w, ch, fillHere, argb(col, a));
 		}
+		// metal dividers between the capsules, then the glass reflection and inner rim over the whole track
+		for (int i = 1; i < CELLS; i++) {
+			double rx = mx0 + i * cw;
+			Matrix3x2fStack rm = g.pose();
+			rm.pushMatrix();
+			rm.translate((float) (rx - 1.2), (float) (my0 - 0.8));
+			rm.scale(2.4f / 16f, (float) ((ch + 1.6) / 64.0));
+			g.blit(RenderPipelines.GUI_TEXTURED, RIB, 0, 0, 0f, 0f, 16, 64, 16, 64, 16, 64, argb(0xFFFFFF, a));
+			rm.popMatrix();
+		}
+		g.blit(RenderPipelines.GUI_TEXTURED, OVER, (int) Math.round(x), (int) Math.round(y), 0f, 0f, (int) Math.round(W), (int) Math.round(H),
+				TEX_W, TEX_H, TEX_W, TEX_H, argb(0xFFFFFF, a));
+
+		// the gems at the ends, glowing in the elixir's colour
+		double pulse = 0.8 + 0.2 * Math.sin(t * 0.08) + low * 0.6;
+		for (int s = 0; s < 2; s++) {
+			double gx = s == 0 ? x + (0.175 - GEM_DX) * W : x + (0.825 + GEM_DX) * W, gy = y + GEM_Y * H;
+			double r = H * 0.09;
+			lit(g, "bloom", gx, gy, r * 5 * pulse, argb(c, 0.55 * a));
+			lit(g, "sphere", gx, gy, r * 2.1, argb(mix(c, 0xFFFFFF, 0.15), a));
+			lit(g, "bloom", gx - r * 0.3, gy - r * 0.35, r * 1.1, argb(0xFFFFFF, 0.9 * a));
+		}
+
 		// light running along the fill, and a bright edge where it ends
 		double fx = mx0 + (mx1 - mx0) * fill, fy = (my0 + my1) / 2;
 		if (fill > 0.003) {
