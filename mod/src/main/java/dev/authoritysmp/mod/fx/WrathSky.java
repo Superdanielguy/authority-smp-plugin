@@ -46,16 +46,42 @@ public final class WrathSky {
 	/** sets the grade up at launch (it only uses vanilla's GUI shaders, with a different blend) */
 	public static void warm() { pipeline(); }
 
+	/**
+	 * Crimson Ray on its own: the red builds with the charge (rayCharge counts up to rayTicks, or the held charge's
+	 * percent), peaks while the beam fires, then drains away quickly. Never as red as the other terminals.
+	 */
+	static final float RAY_MAX = 0.5f;
+	static int rayAge, rayTicks, rayIdle = 999, rayBeam;
+	static float rayPct = -1;
+
+	static int intAt(byte[] d, int i) { return d.length < i + 4 ? 0 : java.nio.ByteBuffer.wrap(d, i, 4).getInt(); }
+
+	static float floatAt(byte[] d, int i) { return d.length < i + 4 ? 0 : java.nio.ByteBuffer.wrap(d, i, 4).getFloat(); }
+
 	/** keeps the red going for at least `ticks` more */
 	public static void want(int ticks) { hold = Math.max(hold, ticks); }
 
 	/** the terminal packets: Crimson Ray, Clot Bursts, Sanguine Siphoning, Scarlet Undulation, Bloodflow, Rivers */
 	static void onPacket(int id, byte[] data) {
 		switch (id) {
-			case 1 -> want(140);
-			case 5 -> want(25);
-			case 2 -> want(70);
-			case 3 -> want(60);
+			case 1 -> {
+				// a timed charge: caster, ticks, power
+				rayAge = 0;
+				rayTicks = Math.max(1, intAt(data, 5));
+				rayPct = -1;
+				rayIdle = 0;
+			}
+			case 5 -> {
+				// a held charge: caster, percent
+				rayPct = Math.max(0, Math.min(1, floatAt(data, 5)));
+				rayIdle = 0;
+			}
+			case 2 -> {
+				// the beam: three doubles each for start and end, then its ticks
+				rayBeam = Math.max(rayBeam, Math.min(60, Math.max(8, intAt(data, 49))));
+				rayIdle = 0;
+			}
+			case 3 -> { }
 			case 4 -> want(130);
 			case 21 -> want(200);
 			case 24 -> {
@@ -69,16 +95,30 @@ public final class WrathSky {
 		}
 	}
 
+	static float rayTarget() {
+		if (rayBeam > 0) return RAY_MAX;
+		if (rayIdle > 6) return 0;
+		float f = rayPct >= 0 ? rayPct : Math.min(1f, (float) rayAge / rayTicks);
+		// eases in: barely there at the start of the charge, building fast near the end
+		return RAY_MAX * f * f;
+	}
+
 	static void tick() {
 		prev = level;
-		float target = hold > 0 ? 1f : 0f;
+		float ray = rayTarget();
+		rayAge++;
+		rayIdle++;
+		if (rayBeam > 0) rayBeam--;
+		float target = Math.max(hold > 0 ? 1f : 0f, ray);
 		if (hold > 0) hold--;
-		level += (target - level) * (target > level ? 0.08f : 0.05f);
+		// rises quickly to follow the charge; drains fast once only the ray was keeping it
+		float down = hold > 0 || level > RAY_MAX + 0.05f ? 0.05f : 0.16f;
+		level += (target - level) * (target > level ? 0.25f : down);
 		if (level < 0.005f) level = 0;
 		if (level > 0.02f) ScreenFx.holdVignette(0.55f * level, 0x2A0003);
 	}
 
-	static void clear() { level = prev = 0; hold = 0; }
+	static void clear() { level = prev = 0; hold = 0; rayBeam = 0; rayIdle = 999; rayPct = -1; }
 
 	/** drawn under the HUD */
 	public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
