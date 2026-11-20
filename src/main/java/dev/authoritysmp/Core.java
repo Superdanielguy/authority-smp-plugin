@@ -385,7 +385,6 @@ public final class Core implements Listener {
             } else {
                 Vars.delete("-ability..scarlet::" + u);
                 Vars.set(D.ultCdKey(p), 100);
-                if (dev.authoritysmp.core.ModNet.visuals()) dev.authoritysmp.core.ModNet.scarlet(p, false);
                 Fx.sound("entity.evoker.prepare_attack", 0.7, 0.6, p);
                 Fx.sound("block.beacon.deactivate", 1, 0.5, p);
             }
