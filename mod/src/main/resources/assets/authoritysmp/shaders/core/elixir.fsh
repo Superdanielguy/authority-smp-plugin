@@ -55,10 +55,10 @@ void main() {
     float keep = texture(Sampler0, vec2(0.5)).a;
 
     float fill = vertexColor.r, trail = vertexColor.g, flash = vertexColor.b;
-    float packed = floor(vertexColor.a * 255.0 + 0.5);
-    packed -= 64.0;
-    int mode = int(floor(packed / 32.0));
-    float low = mod(packed, 32.0) / 31.0;
+    float pk = floor(vertexColor.a * 255.0 + 0.5);
+    pk -= 64.0;
+    int mode = int(floor(pk / 32.0));
+    float low = mod(pk, 32.0) / 31.0;
     float t = GameTime * 1200.0;   // seconds-ish
 
     vec3 base, hi;

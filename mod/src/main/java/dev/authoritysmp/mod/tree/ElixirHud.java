@@ -204,6 +204,11 @@ public final class ElixirHud {
 					.withLocation(Identifier.fromNamespaceAndPath("authoritysmp", "pipeline/elixir"))
 					.withFragmentShader(Identifier.fromNamespaceAndPath("authoritysmp", "core/elixir"))
 					.build();
+			// compile it now and check: if the graphics driver rejects it, fall back to the plain cells
+			if (!com.mojang.blaze3d.systems.RenderSystem.getDevice().precompilePipeline(liquidPipe).isValid()) {
+				System.out.println("[AuthoritySMP] elixir shader didn't compile on this graphics card, using plain cells");
+				liquidPipe = null;
+			}
 		} catch (Throwable e) {
 			System.out.println("[AuthoritySMP] elixir shader unavailable, using plain cells: " + e);
 			liquidPipe = null;
