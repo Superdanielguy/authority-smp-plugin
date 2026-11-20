@@ -65,11 +65,12 @@ public final class ModNet implements Listener {
 
     /**
      * 60: this player's elixir bar, drawn by the mod instead of the boss bar: how full (0..1), the numbers shown,
-     * and the look (0 elixir, 1 lucky, 2 lifeblood, 3 frozen serum, 4 seraph)
+     * the look (0 elixir, 1 lucky, 2 lifeblood, 3 frozen serum, 4 seraph), their authority (0-5) and the seconds
+     * left on their terminal's cooldown (the thin gold track)
      */
-    public static void elixir(Player p, float progress, float cur, float max, int mode) {
+    public static void elixir(Player p, float progress, float cur, float max, int mode, int auth, int ultCd) {
         p.sendPluginMessage(AuthorityPlugin.get(), CHANNEL, bytes(60, o -> {
-            o.writeFloat(progress); o.writeFloat(cur); o.writeFloat(max); o.writeByte(mode);
+            o.writeFloat(progress); o.writeFloat(cur); o.writeFloat(max); o.writeByte(mode); o.writeByte(auth); o.writeInt(ultCd);
         }));
     }
 

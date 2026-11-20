@@ -225,10 +225,12 @@ public final class Core implements Listener {
         // with the mod: hide the boss bar and let the mod draw its own (sent when it changes, and now and then anyway)
         if (dev.authoritysmp.core.ModNet.visuals() && dev.authoritysmp.core.ModNet.hasMod(p)) {
             if (MOD_BAR.add(p.getUniqueId())) p.hideBossBar(bar);
-            String key = progress + "|" + cur + "|" + max + "|" + mode;
+            Integer au = D.auth(p), ucd = Vars.integer(D.ultCdKey(p));
+            int auth = au == null ? 0 : au, ult = ucd == null ? 0 : Math.max(0, ucd);
+            String key = progress + "|" + cur + "|" + max + "|" + mode + "|" + auth + "|" + ult;
             if (!key.equals(LAST_SENT.get(p.getUniqueId())) || barTicks % 20 == 0) {
                 LAST_SENT.put(p.getUniqueId(), key);
-                dev.authoritysmp.core.ModNet.elixir(p, progress, (float) cur, (float) max, mode);
+                dev.authoritysmp.core.ModNet.elixir(p, progress, (float) cur, (float) max, mode, auth, ult);
             }
             return;
         }

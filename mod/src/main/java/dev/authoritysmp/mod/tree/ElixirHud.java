@@ -11,43 +11,49 @@ import static dev.authoritysmp.mod.tree.SkillScreen.argb;
 import static dev.authoritysmp.mod.tree.SkillScreen.mix;
 
 /**
- * The elixir bar, drawn by the mod instead of the boss bar: a silver frame with swept horns and a gem at each end, a
- * segmented glowing fill, a pale trail where elixir was just spent, a flash when it refills, a shimmer running along
- * it, and its colour by state (elixir blue, lucky green, Lifeblood crimson, Frozen Serum ice, Seraph gold).
+ * The elixir bar (VV style), drawn by the mod instead of the boss bar. A sculpted antique-metal frame with baroque
+ * scrollwork at both ends holds two tracks: a thin gold one for your terminal (it fills as the cooldown runs down and
+ * shimmers when it's ready) and the main one, a row of glass capsules of elixir. Spent elixir leaves a pale trail that
+ * drains away, refills flash, light runs along the fill, and it's coloured by state (elixir blue, lucky green,
+ * Lifeblood crimson, Frozen Serum ice, Seraph gold). Your authority and the bar's name sit above it.
  */
 public final class ElixirHud {
 	private ElixirHud() {}
 
 	static final Identifier FRAME = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/tree/elixir_frame.png");
-	/** where the fill shows through the frame, and the gems, as fractions of the frame */
-	static final double WX0 = 0.135, WX1 = 0.865, WY0 = 0.40, WY1 = 0.64, GEM_X = 0.1008, GEM_Y = 0.52;
-	static final int CELLS = 20;
+	static final Identifier CELL = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/tree/elixir_cell.png");
+	/** the frame's windows as fractions of it (from the texture generator) */
+	static final double MX0 = 0.175 + 0.012, MX1 = 0.825 - 0.012, MY0 = 0.47, MY1 = 0.75;
+	static final double TX0 = 0.175 + 0.06, TX1 = 0.825 - 0.06, TY0 = 0.335, TY1 = 0.405;
+	static final int CELLS = 14, TEX_W = 1024, TEX_H = 160;
 
-	static final String[] LABEL = {"ELIXIR", "ELIXIR", "LIFEBLOOD", "FROZEN SERUM", "SERAPH"};
-	static final int[] COLOUR = {0x2BBBE0, 0x5CFF6A, 0xFF1F48, 0xBFEFFF, 0xFFE08A};
+	static final String[] NAME = {"Elixir", "Elixir", "Lifeblood", "Frozen Serum", "Seraph"};
+	static final int[] COLOUR = {0x5CC8FF, 0x6CFF7C, 0xFF2A4A, 0xCFEFFF, 0xFFE6A0};
+	static final String[] AUTH = {"", "Authority of Wrath", "Authority of Heat", "Authority of Sky", "Authority of Life", "Authority of Corruption"};
+	static final int[] AUTH_RGB = {0xC8C8C8, 0xFF5A5A, 0xFFB45A, 0xBFE6FF, 0x8CFF8C, 0xC890FF};
 
 	/** what the server last said */
 	static float target, cur, max = 100;
-	static int mode, idle = 999;
-	/** what's drawn: the fill easing to the target, the spent trail behind it, a refill flash, the colour */
-	static double shown, prevShown, trail, flash, fade, prevFade;
+	static int mode, auth, ultCd, ultMax, idle = 999;
+	/** what's drawn */
+	static double shown, prevShown, trail, flash, fade, prevFade, gold, prevGold;
 	static int trailWait, colour = COLOUR[0], age;
 
 	static SkillScreen font2;
 
 	/** packet 60 */
-	public static void receive(float progress, float c, float m, int md) {
+	public static void receive(float progress, float c, float m, int md, int au, int cd) {
 		progress = Math.max(0, Math.min(1, progress));
-		if (idle > 60) {
-			// first one (or after a long gap): start where it is, no animation from zero
-			shown = prevShown = trail = progress;
-		}
+		if (idle > 60) shown = prevShown = trail = progress;
 		if (progress > target + 0.02) flash = 1;
 		if (progress < target - 0.001) trailWait = 10;
 		target = progress;
 		cur = c;
 		max = m;
 		mode = Math.max(0, Math.min(4, md));
+		auth = Math.max(0, Math.min(5, au));
+		if (cd > ultMax || ultCd == 0 && cd > 0) ultMax = cd;
+		ultCd = Math.max(0, cd);
 		idle = 0;
 	}
 
@@ -56,99 +62,132 @@ public final class ElixirHud {
 		idle++;
 		prevShown = shown;
 		prevFade = fade;
+		prevGold = gold;
 		fade += ((idle < 60 ? 1 : 0) - fade) * 0.2;
 		shown += (target - shown) * 0.35;
 		if (Math.abs(target - shown) < 0.0005) shown = target;
-		// the spent trail waits a moment, then drains down to the bar
 		if (trailWait > 0) trailWait--;
 		else trail += (shown - trail) * 0.12;
 		if (trail < shown) trail = shown;
 		flash *= 0.85;
 		colour = mix(colour, COLOUR[mode], 0.2);
+		double g = ultCd <= 0 ? 1 : ultMax <= 0 ? 0 : 1 - (double) ultCd / ultMax;
+		gold += (g - gold) * 0.25;
 	}
 
-	/** how tall the bar is right now (the boss bars move down by this) */
+	static double size(int gw) { return Math.min(310, gw * 0.6); }
+
+	/** how far the boss bars move down while this shows */
 	public static int height(int guiWidth) {
 		if (fade < 0.02) return 0;
-		return (int) (size(guiWidth) / 8.0 + 6);
+		return (int) (TOP + size(guiWidth) * TEX_H / TEX_W);
 	}
 
-	static double size(int gw) { return Math.min(270, gw * 0.55); }
+	/** room above the frame for the names */
+	static final int TOP = 14;
 
 	public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
 		float pt = delta.getGameTimeDeltaPartialTick(false);
 		double a = prevFade + (fade - prevFade) * pt;
 		if (a < 0.02) return;
+		Minecraft mc = Minecraft.getInstance();
 		int gw = g.guiWidth();
-		double W = size(gw), H = W / 8, x = (gw - W) / 2.0, y = 4;
+		double W = size(gw), H = W * TEX_H / TEX_W, x = (gw - W) / 2.0, y = TOP;
 		double t = age + pt;
-		double fill = prevShown + (shown - prevShown) * pt;
+		double fill = prevShown + (shown - prevShown) * pt, gl = prevGold + (gold - prevGold) * pt;
 		int c = colour;
 		double low = target < 0.15 ? 0.5 + 0.5 * Math.sin(t * 0.35) : 0;
 
-		double wx0 = x + WX0 * W, wx1 = x + WX1 * W, wy0 = y + WY0 * H, wy1 = y + WY1 * H;
-		double ww = wx1 - wx0, cw = ww / CELLS;
+		// a faint glow of the elixir's colour behind the bar
+		lit(g, "bloom", x + W / 2, y + H * 0.6, W * 0.7, argb(c, (0.07 + 0.08 * flash + 0.06 * low) * a));
 
-		// a soft glow of the bar's colour behind it all
-		lit(g, "bloom", x + W / 2, (wy0 + wy1) / 2, W * 0.75, argb(c, (0.10 + 0.08 * flash) * a));
-
-		// the slot
-		g.fill((int) wx0, (int) wy0, (int) Math.ceil(wx1), (int) Math.ceil(wy1), argb(0x070910, 0.92 * a));
-
-		// the spent trail (pale), then the cells
-		for (int i = 0; i < CELLS; i++) {
-			double c0 = wx0 + i * cw + 0.5, c1 = wx0 + (i + 1) * cw - 0.5;
-			double cellStart = (double) i / CELLS, cellEnd = (double) (i + 1) / CELLS;
-			double fillHere = Math.max(0, Math.min(1, (fill - cellStart) * CELLS));
-			double trailHere = Math.max(0, Math.min(1, (trail - cellStart) * CELLS));
-			if (trailHere > fillHere) {
-				int tx0 = (int) (c0 + (c1 - c0) * fillHere), tx1 = (int) Math.ceil(c0 + (c1 - c0) * trailHere);
-				g.fill(tx0, (int) wy0 + 1, tx1, (int) Math.ceil(wy1) - 1, argb(mix(c, 0xFFFFFF, 0.75), 0.75 * a));
-			}
-			if (fillHere <= 0) continue;
-			int x0 = (int) Math.round(c0), x1 = (int) Math.round(c0 + (c1 - c0) * fillHere);
-			if (x1 <= x0) x1 = x0 + 1;
-			int top = (int) wy0 + 1, bot = (int) Math.ceil(wy1) - 1;
-			int hi = mix(c, 0xFFFFFF, 0.35 + 0.25 * low), lo = mix(c, 0x000000, 0.4);
-			g.fillGradient(x0, top, x1, bot, argb(hi, a), argb(lo, a));
-			// glossy top line
-			g.fill(x0, top, x1, top + 1, argb(0xFFFFFF, 0.45 * a));
-			if (flash > 0.02) g.fill(x0, top, x1, bot, argb(0xFFFFFF, 0.45 * flash * a));
-		}
-
-		// light running along the fill, and a spark at its leading edge
-		double fx = wx0 + ww * fill, my = (wy0 + wy1) / 2;
-		if (fill > 0.005) {
-			double sweep = (t * 0.012) % 1.4 - 0.2;
-			if (sweep > 0 && sweep < fill) lit(g, "bloom", wx0 + ww * sweep, my, H * 0.9, argb(0xFFFFFF, 0.35 * a));
-			lit(g, "bloom", fx, my, H * 1.3, argb(c, 0.9 * a));
-			lit(g, "bloom", fx, my, H * 0.55, argb(0xFFFFFF, 0.8 * a));
-			litRot(g, "sparkle", fx, my, H * 1.2, t * 0.05, argb(mix(c, 0xFFFFFF, 0.6), 0.7 * a));
-		}
-
-		// the frame
+		// the frame (its windows are dark glass)
 		g.blit(RenderPipelines.GUI_TEXTURED, FRAME, (int) Math.round(x), (int) Math.round(y), 0f, 0f, (int) Math.round(W), (int) Math.round(H),
-				1024, 128, 1024, 128, argb(0xFFFFFF, a));
+				TEX_W, TEX_H, TEX_W, TEX_H, argb(0xFFFFFF, a));
 
-		// the gems glowing through the frame
-		double pulse = 0.75 + 0.25 * Math.sin(t * 0.08) + low * 0.5;
-		for (int s = 0; s < 2; s++) {
-			double gx = x + (s == 0 ? GEM_X : 1 - GEM_X) * W, gy = y + GEM_Y * H;
-			lit(g, "bloom", gx, gy, H * 1.2 * pulse, argb(c, 0.9 * a));
-			lit(g, "bloom", gx, gy, H * 0.45, argb(mix(c, 0xFFFFFF, 0.5), a));
-			lit(g, "bloom", gx - H * 0.06, gy - H * 0.07, H * 0.16, argb(0xFFFFFF, a));
+		// ---- the main track: glass capsules
+		double mx0 = x + MX0 * W + 1.5, mx1 = x + MX1 * W - 1.5, my0 = y + MY0 * H + 1.2, my1 = y + MY1 * H - 1.2;
+		double cw = (mx1 - mx0) / CELLS;
+		int ch = (int) Math.round(my1 - my0);
+		for (int i = 0; i < CELLS; i++) {
+			double c0 = mx0 + i * cw + 0.6;
+			int w = (int) Math.round(cw - 1.2), cx = (int) Math.round(c0), cy = (int) Math.round(my0);
+			double s0 = (double) i / CELLS;
+			double fillHere = Math.max(0, Math.min(1, (fill - s0) * CELLS));
+			double trailHere = Math.max(0, Math.min(1, (trail - s0) * CELLS));
+			// empty glass
+			cell(g, cx, cy, w, ch, 1, argb(0x3A4458, 0.55 * a));
+			// spent elixir, pale and draining
+			if (trailHere > fillHere) cell(g, cx, cy, w, ch, trailHere, argb(mix(c, 0xFFFFFF, 0.75), 0.7 * a));
+			if (fillHere <= 0) continue;
+			int col = mix(c, 0xFFFFFF, 0.08 + 0.25 * low + 0.6 * flash);
+			cell(g, cx, cy, w, ch, fillHere, argb(col, a));
+		}
+		// light running along the fill, and a bright edge where it ends
+		double fx = mx0 + (mx1 - mx0) * fill, fy = (my0 + my1) / 2;
+		if (fill > 0.003) {
+			double sweep = (t * 0.01) % 1.5 - 0.25;
+			if (sweep > 0 && sweep < fill) {
+				double sx = mx0 + (mx1 - mx0) * sweep;
+				lit(g, "bloom", sx, fy, ch * 2.4, argb(0xFFFFFF, 0.28 * a));
+			}
+			lit(g, "bloom", fx, fy, ch * 2.6, argb(c, 0.75 * a));
+			lit(g, "bloom", fx, fy, ch * 1.1, argb(0xFFFFFF, 0.6 * a));
+			litRot(g, "sparkle", fx, fy, ch * 2.2, t * 0.04, argb(mix(c, 0xFFFFFF, 0.6), 0.55 * a));
 		}
 
-		// label and numbers above the bar, either side of the crest
+		// ---- the thin gold track: the terminal (full and shimmering when it's ready)
+		double tx0 = x + TX0 * W + 1, tx1 = x + TX1 * W - 1, ty0 = y + TY0 * H + 0.5, ty1 = y + TY1 * H - 0.5;
+		if (gl > 0.002) {
+			int gx1 = (int) Math.round(tx0 + (tx1 - tx0) * Math.min(1, gl));
+			boolean ready = ultCd <= 0;
+			int top = ready ? 0xFFE69A : 0xE8B850, bot = ready ? 0xC88A20 : 0x9A6A18;
+			g.fillGradient((int) Math.round(tx0), (int) Math.round(ty0), gx1, (int) Math.round(ty1), argb(top, a), argb(bot, a));
+			g.fill((int) Math.round(tx0), (int) Math.round(ty0), gx1, (int) Math.round(ty0) + 1, argb(0xFFF6D0, 0.6 * a));
+			if (ready) {
+				double sh = (t * 0.015) % 1.4 - 0.2;
+				if (sh > 0 && sh < 1) lit(g, "bloom", tx0 + (tx1 - tx0) * sh, (ty0 + ty1) / 2, (ty1 - ty0) * 6, argb(0xFFF2C0, 0.55 * a));
+				lit(g, "bloom", tx1, (ty0 + ty1) / 2, (ty1 - ty0) * 5, argb(0xFFD070, (0.35 + 0.25 * Math.sin(t * 0.12)) * a));
+			} else {
+				lit(g, "bloom", gx1, (ty0 + ty1) / 2, (ty1 - ty0) * 4, argb(0xFFD070, 0.6 * a));
+			}
+		}
+
+		// ---- names above: the authority small, the bar's name big; the numbers at the right
 		if (font2 == null) font2 = new SkillScreen();
 		font2.width = gw;
 		font2.height = g.guiHeight();
-		double ty = y + H * 0.2;
-		font2.fancyText(g, LABEL[mode], x + W * 0.33, ty, 8, mix(c, 0xFFFFFF, 0.2), a, 0.18, 0.9, t, true);
+		String sub = mode == 1 ? "Lucky" : AUTH[auth];
+		if (!sub.isEmpty()) {
+			Matrix3x2fStack m = g.pose();
+			m.pushMatrix();
+			m.translate((float) (x + W / 2), (float) (y - 13));
+			m.scale(0.75f, 0.75f);
+			int sw = mc.font.width(sub);
+			g.text(mc.font, sub, -sw / 2, 0, argb(mode == 1 ? 0x9CFF9C : mix(AUTH_RGB[auth], 0xFFFFFF, 0.45), 0.9 * a), true);
+			m.popMatrix();
+		}
+		font2.fancyText(g, NAME[mode], x + W / 2, y - 1, 10, mix(c, 0xFFFFFF, 0.3), a, 0.16, 0.9, t, true);
 		String num = Math.round(cur) + " / " + Math.round(max);
-		var mc = Minecraft.getInstance();
-		int tw = mc.font.width(num);
-		g.text(mc.font, num, (int) (x + W * 0.67 - tw / 2.0), (int) (ty - 4), argb(mix(c, 0xFFFFFF, 0.55), a), true);
+		Matrix3x2fStack m = g.pose();
+		m.pushMatrix();
+		m.translate((float) (x + MX1 * W - 2), (float) (y + TY0 * H - 8.5));
+		m.scale(0.75f, 0.75f);
+		g.text(mc.font, num, -mc.font.width(num), 0, argb(mix(c, 0xFFFFFF, 0.6), 0.95 * a), true);
+		m.popMatrix();
+	}
+
+	/** one glass capsule, `frac` of it filled from the left */
+	static void cell(GuiGraphicsExtractor g, int x, int y, int w, int h, double frac, int color) {
+		if (frac <= 0 || w <= 0 || h <= 0) return;
+		int pw = Math.max(1, (int) Math.round(w * frac));
+		Matrix3x2fStack m = g.pose();
+		m.pushMatrix();
+		m.translate(x, y);
+		m.scale(w / 128f, h / 48f);
+		int rw = Math.max(1, (int) Math.round(128 * frac));
+		g.blit(RenderPipelines.GUI_TEXTURED, CELL, 0, 0, 0f, 0f, rw, 48, rw, 48, 128, 48, color);
+		m.popMatrix();
 	}
 
 	static void lit(GuiGraphicsExtractor g, String name, double cx, double cy, double size, int color) { img(g, name, cx, cy, size, 0, color); }
