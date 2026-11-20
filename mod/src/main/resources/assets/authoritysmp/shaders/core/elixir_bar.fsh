@@ -93,6 +93,16 @@ float endPiece(vec2 q) {
     // scroll curls on the cap
     d = min(d, curl(q, vec2(0.13, -0.08), 0.07, 1.1, 2.6, 1.0, 0.018));
     d = min(d, curl(q, vec2(0.13, 0.09), 0.06, 1.1, 3.6, -1.0, 0.016));
+    // finer tendrils and small curls tucked between the flames
+    d = min(d, tongue(q, vec2(0.05, -0.12), -1.15, 0.2, 0.016, 1.1));
+    d = min(d, tongue(q, vec2(0.11, -0.07), -0.7, 0.17, 0.014, 1.0));
+    d = min(d, tongue(q, vec2(0.09, 0.09), 0.62, 0.16, 0.014, -1.0));
+    d = min(d, curl(q, vec2(0.24, -0.2), 0.035, 1.2, 1.2, 1.0, 0.01));
+    d = min(d, curl(q, vec2(0.22, 0.17), 0.03, 1.2, 4.6, -1.0, 0.009));
+    d = min(d, curl(q, vec2(-0.02, -0.27), 0.028, 1.2, 0.4, -1.0, 0.008));
+    // beads on the cap
+    d = min(d, length(q - vec2(0.02, -0.17)) - 0.016);
+    d = min(d, length(q - vec2(0.02, 0.17)) - 0.016);
     return d;
 }
 
@@ -121,11 +131,18 @@ float silverShape(vec2 p, out float inner) {
     vec2 c = vec2((BX0 + BX1) * 0.5, (TY0 + MY1) * 0.5);
     vec2 hb = vec2((BX1 - BX0) * 0.5, (MY1 - TY0) * 0.5 + 0.03);
     float outer = box(p, c, hb, 0.05);
-    inner = box(p, c, hb - vec2(0.022), 0.035);
+    inner = box(p, c, hb - vec2(0.028), 0.032);
     float rim = max(outer, -inner);
     // the divider between the thin track and the cells
     rim = min(rim, box(p, vec2(c.x, (TY1 + MY0) * 0.5), vec2(hb.x - 0.02, 0.008), 0.0));
     float d = rim;
+    // rivets along the rim, top and bottom
+    for (int i = 0; i < 6; i++) {
+        float rx = mix(BX0 + 0.12, BX1 - 0.12, float(i) / 5.0);
+        if (abs(rx - ASPECT * 0.5) < 0.3) continue;
+        d = min(d, length(p - vec2(rx, c.y - hb.y + 0.014)) - 0.016);
+        d = min(d, length(p - vec2(rx, c.y + hb.y - 0.014)) - 0.016);
+    }
     float side = p.x < ASPECT * 0.5 ? -1.0 : 1.0;
     vec2 q = vec2(side > 0.0 ? p.x - BX1 : BX0 - p.x, p.y - c.y);
     d = min(d, endPiece(q));
@@ -197,7 +214,21 @@ void main() {
             cellc = f;
         }
         cellc = mix(cellc, vec3(1.0), flash * 0.45 * step(u, max(edgeU, trail)));
+        // a faint bright border just inside each cell, and a dark lip at its bottom
+        float border = smoothstep(-0.012, -0.004, cd) * inCell;
+        cellc += vec3(0.14) * border * (1.0 - smoothstep(0.5, 1.0, v));
+        cellc *= 1.0 - 0.35 * border * smoothstep(0.6, 1.0, v);
+        // glass: a soft slanted shine across the top half and a tiny glint in the top-left corner
+        float lx = (p.x - cc.x) / cw;
+        float shine = smoothstep(0.55, 0.2, v) * smoothstep(0.0, 0.12, v) * (0.5 + 0.5 * smoothstep(0.35, -0.35, lx + v * 0.6));
+        cellc = mix(cellc, vec3(1.0), shine * 0.16);
+        cellc += vec3(0.5) * exp(-pow(length(vec2(lx + 0.32, (v - 0.2) * 0.5)) * 9.0, 2.0)) * 0.45;
+        // the cell being filled glows a little
+        float cellU0 = ci / float(CELLS), cellU1 = (ci + 1.0) / float(CELLS);
+        if (fill > cellU0 && fill < cellU1) cellc += hi * 0.12 * (0.6 + 0.4 * sin(t * 6.0));
         outc = mix(outc, vec4(cellc, 1.0), inCell);
+        // a soft glow of the elixir bleeding into the gaps between filled cells
+        if (u < edgeU) outc.rgb += base * 0.12 * (1.0 - inCell) * smoothstep(0.03, 0.0, cd);
     }
 
     // ---- the thin top track's dark slot (its fill is drawn over it separately)
@@ -217,7 +248,19 @@ void main() {
         vec3 l = normalize(vec3(-0.45, -0.75, 0.6));
         float diff = clamp(dot(n, l), 0.0, 1.0);
         float spec = pow(clamp(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0, 1.0), 30.0);
-        vec3 silver = mix(vec3(0.22, 0.22, 0.24), vec3(0.86, 0.85, 0.82), diff) + spec * 0.6;
+        vec3 silver = mix(vec3(0.20, 0.20, 0.23), vec3(0.88, 0.87, 0.84), diff) + spec * 0.6;
+        // a crisp light edge on the side facing the light and a dark one on the other (bevel)
+        float edgeBand = smoothstep(-0.008, -0.002, d);
+        float facing = dot(normalize(vec2(dx, dy) + 1e-5), normalize(vec2(-0.45, -0.75)));
+        silver = mix(silver, facing > 0.0 ? vec3(0.32, 0.32, 0.36) : vec3(1.0, 0.99, 0.95), edgeBand * abs(facing) * 0.7);
+        // an engraved line running inside every part, like carved silver
+        float groove = 1.0 - smoothstep(0.0012, 0.0012 + aa, abs(d + 0.013));
+        silver = mix(silver, vec3(0.16, 0.16, 0.19), groove * 0.75);
+        // and a bright line just inside the groove where the light catches its far wall
+        float catchL = 1.0 - smoothstep(0.0008, 0.0008 + aa, abs(d + 0.0165));
+        silver += vec3(0.22) * catchL * max(0.0, -facing);
+        // fine brushed grain
+        silver *= 0.96 + 0.04 * sin(p.x * 420.0 + sin(p.y * 90.0) * 2.0);
         float sweep = fract(t * 0.05) * (ASPECT + 3.0) - 1.5;
         silver += vec3(0.25) * exp(-pow((p.x - sweep - (p.y - 0.5) * 0.8) * 5.0, 2.0));
         outc = mix(outc, vec4(silver, 1.0), metal);

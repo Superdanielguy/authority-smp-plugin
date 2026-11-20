@@ -77,6 +77,11 @@ void main() {
         c = mix(c, vec3(0.62, 0.30, 0.03), smoothstep(0.6, 1.0, uv.y));
         c += vec3(0.35) * smoothstep(0.3, 0.1, uv.y) * smoothstep(0.0, 0.1, uv.y);
         c = mix(c, vec3(1.0, 0.95, 0.75), smoothstep(0.012, 0.0, fill - uv.x) * 0.7);
+        // a bright tip where the orange ends, a dark lip along the bottom and fine stripes moving along it
+        float tip = smoothstep(0.03, 0.0, fill - uv.x);
+        c += vec3(1.0, 0.85, 0.5) * tip * 0.6;
+        c *= 1.0 - 0.35 * smoothstep(0.78, 1.0, uv.y);
+        c *= 0.93 + 0.07 * sin(uv.x * 260.0 - t * 4.0);
         c = mix(c, vec3(1.0), flash * 0.4);
         fragColor = vec4(c, keep) * ColorModulator;
         return;
