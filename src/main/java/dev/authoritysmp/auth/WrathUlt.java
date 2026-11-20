@@ -266,11 +266,22 @@ public final class WrathUlt implements Listener {
         return loc.clone().add(-U.rnd(n1, n2), U.rnd(up1, up2), -U.rnd(n1, n2));
     }
 
+    /** if l is inside the ground, the point just above the ground there (lifted by `clear`) */
+    static Location aboveGround(Location l, double clear) {
+        if (!Wrath.solid(l)) return l;
+        Location q = l.clone();
+        for (int i = 0; i < 12 && Wrath.solid(q); i++) q.add(0, 1, 0);
+        q.setY(q.getBlockY() + clear);
+        return q;
+    }
+
     static void blodClot(Location loc, Player p, int amo) {
         Fx.sound("block.end_portal_frame.fill", 0.5, 1, loc);
         Fx.sound("item.axe.strip", 3, 0.8, loc);
-        Location loc1 = loc.clone().add(-U.rnd(-9, 9), U.rnd(-4, 6), -U.rnd(-9, 9));
-        Location loc2 = loc.clone().add(-U.rnd(-5, 5), U.rnd(-5, 5), -U.rnd(-5, 5));
+        // the end and the bend of the curve are kept out of the ground, so no clot dives underground (where it
+        // can't be seen and its burst is hidden)
+        Location loc1 = aboveGround(loc.clone().add(-U.rnd(-9, 9), U.rnd(-4, 6), -U.rnd(-9, 9)), 0.6);
+        Location loc2 = aboveGround(loc.clone().add(-U.rnd(-5, 5), U.rnd(-5, 5), -U.rnd(-5, 5)), 0.8);
         double d = loc.distance(loc1) * amo;
         List<Location> curve = Shapes.bezier(loc, loc1, loc2, d);
         Color c = Fx.rgb(255, 0, 0), red = Fx.color("red");
