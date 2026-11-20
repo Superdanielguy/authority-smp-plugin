@@ -181,22 +181,14 @@ public final class ElixirHud {
 		}
 		if (ultCd <= 0) lit(g, "bloom", tx1, (ty0 + ty1) / 2, (ty1 - ty0) * 5, argb(0xFFD070, (0.35 + 0.25 * Math.sin(t * 0.12)) * a));
 
-		// above the bar: a little bottle of elixir in its colour, and how much there is
+		// above the bar: how much elixir there is
 		String num = Math.round(cur) + " / " + Math.round(max);
 		int tw = mc.font.width(num);
-		double ts = 0.75, icon = 9, gap = 2, total = icon + gap + tw * ts;
-		double ix = x + W / 2 - total / 2, iy = y + (full ? 0.29 : 0.285) * H - icon - 1;
-		lit(g, "bloom", ix + icon / 2, iy + icon * 0.62, icon * 2.2, argb(c, (0.35 + 0.25 * flash) * a));
-		Matrix3x2fStack bm = g.pose();
-		bm.pushMatrix();
-		bm.translate((float) ix, (float) iy);
-		bm.scale((float) (icon / 64.0), (float) (icon / 64.0));
-		g.blit(RenderPipelines.GUI_TEXTURED, BOTTLE_LIQUID, 0, 0, 0f, 0f, 64, 64, 64, 64, 64, 64, argb(mix(c, 0xFFFFFF, 0.1 + 0.4 * flash), a));
-		g.blit(RenderPipelines.GUI_TEXTURED, BOTTLE_GLASS, 0, 0, 0f, 0f, 64, 64, 64, 64, 64, 64, argb(0xFFFFFF, a));
-		bm.popMatrix();
+		double ts = 0.75, icon = 9;
+		double ix = x + W / 2 - tw * ts / 2, iy = y + (full ? 0.29 : 0.285) * H - icon - 1;
 		Matrix3x2fStack tm = g.pose();
 		tm.pushMatrix();
-		tm.translate((float) (ix + icon + gap), (float) (iy + icon / 2 - 3));
+		tm.translate((float) ix, (float) (iy + icon / 2 - 3));
 		tm.scale((float) ts, (float) ts);
 		g.text(mc.font, num, 0, 0, argb(mix(c, 0xFFFFFF, 0.7), a), true);
 		tm.popMatrix();
