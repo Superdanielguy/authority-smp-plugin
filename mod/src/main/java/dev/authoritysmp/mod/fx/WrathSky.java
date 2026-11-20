@@ -51,6 +51,9 @@ public final class WrathSky {
 	 * percent), peaks while the beam fires, then drains away quickly. Never as red as the other terminals.
 	 */
 	static final float RAY_MAX = 0.5f;
+	/** Clot Bursts: a light tint while the clots are out */
+	static final float CLOT_MAX = 0.28f;
+	static int clotHold;
 	static int rayAge, rayTicks, rayIdle = 999, rayBeam;
 	static float rayPct = -1;
 
@@ -82,7 +85,7 @@ public final class WrathSky {
 				rayIdle = 0;
 			}
 			case 3 -> { }
-			case 4 -> want(130);
+			case 4 -> clotHold = Math.max(clotHold, 90);
 			case 21 -> want(200);
 			case 24 -> {
 				boolean on = data.length > 5 && data[5] != 0;
@@ -109,7 +112,8 @@ public final class WrathSky {
 		rayAge++;
 		rayIdle++;
 		if (rayBeam > 0) rayBeam--;
-		float target = Math.max(hold > 0 ? 1f : 0f, ray);
+		float target = Math.max(hold > 0 ? 1f : 0f, Math.max(ray, clotHold > 0 ? CLOT_MAX : 0f));
+		if (clotHold > 0) clotHold--;
 		if (hold > 0) hold--;
 		// rises quickly to follow the charge; drains fast once only the ray was keeping it
 		float down = hold > 0 || level > RAY_MAX + 0.05f ? 0.05f : 0.16f;
@@ -118,7 +122,7 @@ public final class WrathSky {
 		if (level > 0.02f) ScreenFx.holdVignette(0.55f * level, 0x2A0003);
 	}
 
-	static void clear() { level = prev = 0; hold = 0; rayBeam = 0; rayIdle = 999; rayPct = -1; }
+	static void clear() { level = prev = 0; hold = 0; rayBeam = 0; clotHold = 0; rayIdle = 999; rayPct = -1; }
 
 	/** drawn under the HUD */
 	public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
