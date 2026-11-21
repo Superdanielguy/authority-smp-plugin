@@ -7,7 +7,10 @@ import os, sys, struct, zlib, math, glob, collections, hashlib
 import numpy as np
 from PIL import Image
 
-MIN_Y, TOP = -512, -64
+import sys as _s
+MIN_Y, TOP = (int(_s.argv[3]), int(_s.argv[4])) if len(_s.argv) > 4 else (-512, -64)
+SLICE_TOP = int(_s.argv[5]) if len(_s.argv) > 5 else TOP
+BIOME_Y = int(_s.argv[6]) if len(_s.argv) > 6 else None
 
 
 # ---------------------------------------------------------------- NBT
@@ -117,11 +120,11 @@ def main(region_dir, out):
         st = c.get('Status', '')
         if 'full' not in st: continue
         cx, cz = c['xPos'], c['zPos']
-        col = np.full((16, 16, TOP - MIN_Y), '', dtype=object)
+        col = np.full((16, 16, SLICE_TOP - MIN_Y), '', dtype=object)
         bio = {}
         for s in c.get('sections', []):
             sy = s['Y']
-            if sy * 16 < MIN_Y or sy * 16 >= TOP: continue
+            if sy * 16 < MIN_Y or sy * 16 >= SLICE_TOP: continue
             bs = s.get('block_states')
             if bs:
                 pal = [state_name(e) for e in bs['palette']]
@@ -171,6 +174,7 @@ def main(region_dir, out):
                 heights[Z, X] = y + MIN_Y
                 top[Z, X] = c
                 bio = biomes_at[(cx, cz)]
+                if BIOME_Y is not None: y = BIOME_Y - MIN_Y
                 sy = (y + MIN_Y) // 16
                 if sy in bio:
                     bp, bi = bio[sy]
@@ -200,20 +204,20 @@ def main(region_dir, out):
 
     # vertical slices through the middle (x along, y up) at z = middle row, and at x = middle column
     def vslice(fixed_z):
-        img = np.zeros((TOP - MIN_Y, W, 3), np.uint8)
+        img = np.zeros((SLICE_TOP - MIN_Y, W, 3), np.uint8)
         cz = z0 + (fixed_z // 16); lz = fixed_z % 16
         for cx in range(x0, x1 + 1):
             col = cols.get((cx, cz))
             if col is None: continue
             for x in range(16):
-                for y in range(TOP - MIN_Y):
+                for y in range(SLICE_TOP - MIN_Y):
                     n = col[x, lz, y]
                     if n in ('', 'minecraft:air', 'minecraft:cave_air', 'minecraft:void_air'): continue
-                    img[TOP - MIN_Y - 1 - y, (cx - x0) * 16 + x] = ORE_COL[n[4:]] if n.startswith('ore:') else colour(n)
+                    img[SLICE_TOP - MIN_Y - 1 - y, (cx - x0) * 16 + x] = ORE_COL[n[4:]] if n.startswith('ore:') else colour(n)
         return img
     for i, zz in enumerate((H // 4, H // 2, 3 * H // 4)):
-        Image.fromarray(vslice(zz)).resize((W * 2, (TOP - MIN_Y) * 2), Image.NEAREST).save(os.path.join(out, f'slice_{i}.png'))
-    for yy in (-150, -250, -350, -450):
+        Image.fromarray(vslice(zz)).resize((W * 2, (SLICE_TOP - MIN_Y) * 2), Image.NEAREST).save(os.path.join(out, f'slice_{i}.png'))
+    for yy in ((-80, -120, -160, -200, -240) if MIN_Y > -300 else (-150, -250, -350, -450)):
         img = np.zeros((H, W, 3), np.uint8)
         for (cx, cz), col in cols.items():
             for x in range(16):

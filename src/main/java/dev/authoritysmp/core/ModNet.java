@@ -146,12 +146,6 @@ public final class ModNet implements Listener {
         }));
     }
 
-    /** 61: this player is falling between the overworld and the Depths (down = into the Depths) */
-    public static void depthsDrop(Player p, boolean down) {
-        if (!hasMod(p)) return;
-        p.sendPluginMessage(AuthorityPlugin.get(), CHANNEL, bytes(61, o -> o.writeBoolean(down)));
-    }
-
     /** Infernal Body on this player: heat = how close it is to burning out (0..1); below 0 = it ended */
     public static void infernal(Player p, float heat) {
         send(p.getLocation(), bytes(9, o -> { o.writeInt(p.getEntityId()); o.writeFloat(heat); }));
