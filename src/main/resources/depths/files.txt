@@ -26,6 +26,7 @@ data/authority/worldgen/density_function/depths/tunnels.json
 data/authority/worldgen/noise/caverns.json
 data/authority/worldgen/noise/erosion.json
 data/authority/worldgen/noise/height.json
+data/authority/worldgen/noise/hills.json
 data/authority/worldgen/noise/humidity.json
 data/authority/worldgen/noise/rough.json
 data/authority/worldgen/noise/spires.json

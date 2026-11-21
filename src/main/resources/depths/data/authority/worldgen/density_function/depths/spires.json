@@ -14,10 +14,10 @@
      "y_scale": 0.0
     }
    },
-   "argument2": -4.1
+   "argument2": -3.9
   },
   "min": 0.0,
-  "max": 2.6
+  "max": 3.0
  },
  "argument2": {
   "type": "minecraft:clamp",
@@ -27,7 +27,7 @@
    "argument2": {
     "type": "minecraft:add",
     "argument1": "authority:depths/height",
-    "argument2": -0.28
+    "argument2": -0.22
    }
   },
   "min": 0.0,

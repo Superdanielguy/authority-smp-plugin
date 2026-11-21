@@ -47,6 +47,7 @@ put('worldgen/noise/erosion.json', {'firstOctave': -8, 'amplitudes': [1.0, 1.0, 
 put('worldgen/noise/weirdness.json', {'firstOctave': -7, 'amplitudes': [1.0, 2.0, 1.0, 0.0, 0.0, 0.0]})
 put('worldgen/noise/spires.json', {'firstOctave': -5, 'amplitudes': [1.0, 0.6]})
 put('worldgen/noise/rough.json', {'firstOctave': -6, 'amplitudes': [1.0, 0.7, 0.4, 0.2]})
+put('worldgen/noise/hills.json', {'firstOctave': -6, 'amplitudes': [1.0, 0.5, 0.25]})
 put('worldgen/noise/caverns.json', {'firstOctave': -7, 'amplitudes': [1.0, 0.6, 0.4, 0.2]})
 put('worldgen/noise/tunnel_a.json', {'firstOctave': -7, 'amplitudes': [1.0, 0.5]})
 put('worldgen/noise/tunnel_b.json', {'firstOctave': -7, 'amplitudes': [1.0, 0.5]})
@@ -70,22 +71,22 @@ def ref(n): return f'{NS}:depths/{n}'
 # height noise is lowest (the Abyss), towering spires where it's highest, rough overhangs near the surface
 put('worldgen/density_function/depths/height.json', noise('height', 1.0, 0.0))
 put('worldgen/density_function/depths/base.json', add(
-    add(ygrad(MIN_Y, TOP, 3.0, -3.0), mul(1.35, ref('height'))),
+    add(ygrad(MIN_Y, TOP, 3.6, -2.4), add(mul(1.6, ref('height')), mul(0.7, noise('hills', 1.0, 0.0)))),
     # the Abyss: where the land is lowest it falls away into deep pits
-    mul(-1.0, clamp(mul(-7.0, add(ref('height'), 0.48)), 0.0, 3.2))))
+    mul(-1.0, clamp(mul(-8.0, add(ref('height'), 0.62)), 0.0, 3.4))))
 put('worldgen/density_function/depths/spires.json', mul(
-    clamp(add(mul(7.0, noise('spires', 1.0, 0.0)), -4.1), 0.0, 2.6),
-    clamp(mul(4.0, add(ref('height'), -0.28)), 0.0, 1.0)))
+    clamp(add(mul(7.0, noise('spires', 1.0, 0.0)), -3.9), 0.0, 3.0),
+    clamp(mul(4.0, add(ref('height'), -0.22)), 0.0, 1.0)))
 put('worldgen/density_function/depths/terrain.json', add(
     add(ref('base'), ref('spires')),
-    mul(0.45, noise('rough', 1.6, 1.4))))
+    mul(0.75, noise('rough', 2.0, 1.6))))
 # caves: huge caverns (cheese) and winding tunnels (where two noises are both near zero); fewer right under the
 # surface, more deeper down
 put('worldgen/density_function/depths/caverns.json', add(
     mul(3.2, noise('caverns', 1.0, 0.9)),
-    add(0.9, ygrad(MIN_Y, TOP, -0.55, 0.8))))
+    add(0.75, ygrad(MIN_Y, TOP, -0.5, 0.6))))
 put('worldgen/density_function/depths/tunnels.json', add(
-    mul(14.0, mx(ab(noise('tunnel_a', 1.0, 1.0)), ab(noise('tunnel_b', 1.0, 1.0)))), -0.55))
+    mul(14.0, mx(ab(noise('tunnel_a', 1.0, 1.0)), ab(noise('tunnel_b', 1.0, 1.0)))), -1.0))
 put('worldgen/density_function/depths/final.json', {
     'type': 'minecraft:squeeze',
     'argument': mul(0.64, {'type': 'minecraft:interpolated', 'argument':
@@ -93,11 +94,11 @@ put('worldgen/density_function/depths/final.json', {
 
 ROUTER = {
     'barrier': 0.0, 'fluid_level_floodedness': 0.0, 'fluid_level_spread': 0.0, 'lava': 0.0,
-    'temperature': noise('temperature', 0.25, 0.0),
-    'vegetation': noise('humidity', 0.25, 0.0),
+    'temperature': noise('temperature', 1.0, 0.0),
+    'vegetation': noise('humidity', 1.0, 0.0),
     'continents': ref('height'),
-    'erosion': noise('erosion', 0.25, 0.0),
-    'ridges': noise('weirdness', 0.25, 0.0),
+    'erosion': noise('erosion', 1.0, 0.0),
+    'ridges': noise('weirdness', 1.0, 0.0),
     # how far under the land (0 at the surface, growing downwards): picks the cave biomes
     'depth': ref('base'),
     'preliminary_surface_level': 0.0,
@@ -191,7 +192,7 @@ biome('pale_hollow', temp=0.7, fog='#2c2c2b', fog_end=20,
 biome('frostbite_hollow', temp=-0.8, fog='#344654', fog_end=26, precipitation=True,
       particles=[('minecraft:snowflake', 0.05), ('minecraft:white_ash', 0.02)],
       ambient=sounds('minecraft:ambient.soul_sand_valley.loop', 'minecraft:ambient.soul_sand_valley.mood', 'minecraft:ambient.cave', 0.004),
-      features=['minecraft:ice_spike', 'minecraft:ice_patch', 'minecraft:freeze_top_layer'],
+      features=['minecraft:ice_spike', 'minecraft:freeze_top_layer'],
       monsters=[mob('stray', 120, 2, 4), mob('zombie', 60, 2, 3), mob('spider', 50, 1, 2), mob('enderman', 20, 1, 2)],
       creature=[mob('polar_bear', 2, 1, 1)])
 biome('bone_fields', temp=1.0, fog='#18262a', fog_end=24,
@@ -237,14 +238,14 @@ def rng(a, b): return [a, b]
 ANY = rng(-1.0, 1.0)
 SURFACE = [
     # name, temperature, humidity, continentalness (= land height)
-    ('the_abyss', ANY, ANY, rng(-1.2, -0.48)),
+    ('the_abyss', ANY, ANY, rng(-1.2, -0.62)),
     ('obsidian_spires', ANY, ANY, rng(0.32, 1.2)),
-    ('frostbite_hollow', rng(-1.2, -0.3), ANY, rng(-0.48, 0.32)),
-    ('bleeding_grounds', rng(0.3, 1.2), rng(0.0, 1.2), rng(-0.48, 0.32)),
-    ('ashen_wastes', rng(0.3, 1.2), rng(-1.2, 0.0), rng(-0.48, 0.32)),
-    ('pale_hollow', rng(-0.3, 0.3), rng(0.3, 1.2), rng(-0.48, 0.32)),
-    ('gloomcap_grove', rng(-0.3, 0.3), rng(-0.25, 0.3), rng(-0.48, 0.32)),
-    ('bone_fields', rng(-0.3, 0.3), rng(-1.2, -0.25), rng(-0.48, 0.32)),
+    ('frostbite_hollow', rng(-1.2, -0.3), ANY, rng(-0.62, 0.32)),
+    ('bleeding_grounds', rng(0.3, 1.2), rng(0.0, 1.2), rng(-0.62, 0.32)),
+    ('ashen_wastes', rng(0.3, 1.2), rng(-1.2, 0.0), rng(-0.62, 0.32)),
+    ('pale_hollow', rng(-0.3, 0.3), rng(0.3, 1.2), rng(-0.62, 0.32)),
+    ('gloomcap_grove', rng(-0.3, 0.3), rng(-0.25, 0.3), rng(-0.62, 0.32)),
+    ('bone_fields', rng(-0.3, 0.3), rng(-1.2, -0.25), rng(-0.62, 0.32)),
 ]
 BIOMES = []
 for n, t, h, c in SURFACE:
@@ -253,7 +254,7 @@ for n, t, h, c in SURFACE:
 # deep underground: the cave biomes
 for n, w in (('sculk_depths', rng(-1.2, 0.0)), ('dripstone_maw', rng(0.0, 1.2))):
     BIOMES.append({'biome': f'{NS}:{n}', 'parameters': {
-        'temperature': ANY, 'humidity': ANY, 'continentalness': rng(-0.48, 1.2), 'erosion': ANY, 'weirdness': w,
+        'temperature': ANY, 'humidity': ANY, 'continentalness': rng(-0.62, 1.2), 'erosion': ANY, 'weirdness': w,
         'depth': rng(1.1, 2.0), 'offset': 0.0}})
 
 # ------------------------------------------------------------------ features
@@ -264,8 +265,8 @@ put('tags/block/depths_ore_replaceable.json', {'values': [
     'minecraft:soul_soil', 'minecraft:stone', 'minecraft:dirt']})
 
 
-def ore(name, size, air_discard):
-    put(f'worldgen/configured_feature/ore_{name}.json', {'type': 'minecraft:ore', 'config': {
+def ore(name, size, air_discard, kind='ore'):
+    put(f'worldgen/configured_feature/ore_{name}.json', {'type': 'minecraft:' + kind, 'config': {
         'size': size, 'discard_chance_on_air_exposure': air_discard,
         'targets': [{'target': {'predicate_type': 'minecraft:tag_match', 'tag': f'{NS}:depths_ore_replaceable'}, 'state': ORES[name]}]}})
 
@@ -283,10 +284,10 @@ def placed(name, feature, placement):
 # Palladium: upper rock, like iron. Mythril: the middle depths, like diamond. Adamantine: the bottom, single ores.
 ore('palladium', 7, 0.0)
 ore('mythril', 4, 0.25)
-ore('adamantine', 2, 0.5)
+ore('adamantine', 3, 0.6, 'scattered_ore')
 placed('ore_palladium', f'{NS}:ore_palladium', [{'type': 'minecraft:count', 'count': 16}, {'type': 'minecraft:in_square'}, height_range(-400, -150, 'trapezoid'), {'type': 'minecraft:biome'}])
 placed('ore_mythril', f'{NS}:ore_mythril', [{'type': 'minecraft:count', 'count': 7}, {'type': 'minecraft:in_square'}, height_range(-430, -260), {'type': 'minecraft:biome'}])
-placed('ore_adamantine', f'{NS}:ore_adamantine', [{'type': 'minecraft:count', 'count': 3}, {'type': 'minecraft:in_square'}, height_range(-505, -405), {'type': 'minecraft:biome'}])
+placed('ore_adamantine', f'{NS}:ore_adamantine', [{'type': 'minecraft:count', 'count': 2}, {'type': 'minecraft:in_square'}, height_range(-505, -405), {'type': 'minecraft:biome'}])
 
 put('worldgen/configured_feature/crying_obsidian.json', {'type': 'minecraft:ore', 'config': {
     'size': 6, 'discard_chance_on_air_exposure': 0.0,

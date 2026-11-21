@@ -28,26 +28,26 @@
   "temperature": {
    "type": "minecraft:noise",
    "noise": "authority:temperature",
-   "xz_scale": 0.25,
+   "xz_scale": 1.0,
    "y_scale": 0.0
   },
   "vegetation": {
    "type": "minecraft:noise",
    "noise": "authority:humidity",
-   "xz_scale": 0.25,
+   "xz_scale": 1.0,
    "y_scale": 0.0
   },
   "continents": "authority:depths/height",
   "erosion": {
    "type": "minecraft:noise",
    "noise": "authority:erosion",
-   "xz_scale": 0.25,
+   "xz_scale": 1.0,
    "y_scale": 0.0
   },
   "ridges": {
    "type": "minecraft:noise",
    "noise": "authority:weirdness",
-   "xz_scale": 0.25,
+   "xz_scale": 1.0,
    "y_scale": 0.0
   },
   "depth": "authority:depths/base",

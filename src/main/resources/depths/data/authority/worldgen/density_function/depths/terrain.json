@@ -7,12 +7,12 @@
  },
  "argument2": {
   "type": "minecraft:mul",
-  "argument1": 0.45,
+  "argument1": 0.75,
   "argument2": {
    "type": "minecraft:noise",
    "noise": "authority:rough",
-   "xz_scale": 1.6,
-   "y_scale": 1.4
+   "xz_scale": 2.0,
+   "y_scale": 1.6
   }
  }
 }
