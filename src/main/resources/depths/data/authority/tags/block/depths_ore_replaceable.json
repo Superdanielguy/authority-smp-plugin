@@ -11,6 +11,7 @@
   "minecraft:dripstone_block",
   "minecraft:soul_soil",
   "minecraft:stone",
-  "minecraft:dirt"
+  "minecraft:dirt",
+  "minecraft:andesite"
  ]
 }

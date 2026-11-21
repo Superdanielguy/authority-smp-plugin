@@ -61,97 +61,43 @@
      }
     },
     {
+     "biome": "authority:grim_peaks",
+     "parameters": {
+      "temperature": [
+       -0.35,
+       1.2
+      ],
+      "humidity": [
+       -1.0,
+       1.0
+      ],
+      "continentalness": [
+       -0.72,
+       0.36
+      ],
+      "erosion": [
+       -1.2,
+       -0.3
+      ],
+      "weirdness": [
+       -1.0,
+       1.0
+      ],
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
      "biome": "authority:frostbite_hollow",
      "parameters": {
       "temperature": [
        -1.2,
-       -0.3
-      ],
-      "humidity": [
-       -1.0,
-       1.0
-      ],
-      "continentalness": [
-       -0.72,
-       0.36
-      ],
-      "erosion": [
-       -1.0,
-       1.0
-      ],
-      "weirdness": [
-       -1.0,
-       1.0
-      ],
-      "depth": 0.0,
-      "offset": 0.0
-     }
-    },
-    {
-     "biome": "authority:bleeding_grounds",
-     "parameters": {
-      "temperature": [
-       0.3,
-       1.2
-      ],
-      "humidity": [
-       0.25,
-       1.2
-      ],
-      "continentalness": [
-       -0.72,
-       0.36
-      ],
-      "erosion": [
-       -1.0,
-       1.0
-      ],
-      "weirdness": [
-       -1.0,
-       1.0
-      ],
-      "depth": 0.0,
-      "offset": 0.0
-     }
-    },
-    {
-     "biome": "authority:bone_fields",
-     "parameters": {
-      "temperature": [
-       0.3,
-       1.2
-      ],
-      "humidity": [
-       -0.35,
-       0.25
-      ],
-      "continentalness": [
-       -0.72,
-       0.36
-      ],
-      "erosion": [
-       -1.0,
-       1.0
-      ],
-      "weirdness": [
-       -1.0,
-       1.0
-      ],
-      "depth": 0.0,
-      "offset": 0.0
-     }
-    },
-    {
-     "biome": "authority:ashen_wastes",
-     "parameters": {
-      "temperature": [
-       0.3,
-       1.2
-      ],
-      "humidity": [
-       -1.2,
        -0.35
       ],
+      "humidity": [
+       -1.0,
+       1.0
+      ],
       "continentalness": [
        -0.72,
        0.36
@@ -169,11 +115,11 @@
      }
     },
     {
-     "biome": "authority:pale_hollow",
+     "biome": "authority:elder_pines",
      "parameters": {
       "temperature": [
-       -0.3,
-       0.3
+       -0.35,
+       0.0
       ],
       "humidity": [
        0.35,
@@ -184,8 +130,8 @@
        0.36
       ],
       "erosion": [
-       -1.0,
-       1.0
+       -0.3,
+       1.2
       ],
       "weirdness": [
        -1.0,
@@ -196,11 +142,11 @@
      }
     },
     {
-     "biome": "authority:blackwood_forest",
+     "biome": "authority:whisper_birches",
      "parameters": {
       "temperature": [
-       -0.3,
-       0.3
+       -0.35,
+       0.0
       ],
       "humidity": [
        0.0,
@@ -211,8 +157,8 @@
        0.36
       ],
       "erosion": [
-       -1.0,
-       1.0
+       -0.3,
+       1.2
       ],
       "weirdness": [
        -1.0,
@@ -226,8 +172,8 @@
      "biome": "authority:deadwood_thicket",
      "parameters": {
       "temperature": [
-       -0.3,
-       0.3
+       -0.35,
+       0.0
       ],
       "humidity": [
        -0.35,
@@ -238,8 +184,89 @@
        0.36
       ],
       "erosion": [
+       -0.3,
+       1.2
+      ],
+      "weirdness": [
        -1.0,
        1.0
+      ],
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "authority:hollow_plains",
+     "parameters": {
+      "temperature": [
+       -0.35,
+       0.35
+      ],
+      "humidity": [
+       -1.2,
+       -0.35
+      ],
+      "continentalness": [
+       -0.72,
+       0.36
+      ],
+      "erosion": [
+       -0.3,
+       1.2
+      ],
+      "weirdness": [
+       -1.0,
+       1.0
+      ],
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "authority:pale_hollow",
+     "parameters": {
+      "temperature": [
+       0.0,
+       0.35
+      ],
+      "humidity": [
+       0.35,
+       1.2
+      ],
+      "continentalness": [
+       -0.72,
+       0.36
+      ],
+      "erosion": [
+       -0.3,
+       1.2
+      ],
+      "weirdness": [
+       -1.0,
+       1.0
+      ],
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "authority:blackwood_forest",
+     "parameters": {
+      "temperature": [
+       0.0,
+       0.35
+      ],
+      "humidity": [
+       0.0,
+       0.35
+      ],
+      "continentalness": [
+       -0.72,
+       0.36
+      ],
+      "erosion": [
+       -0.3,
+       1.2
       ],
       "weirdness": [
        -1.0,
@@ -253,8 +280,116 @@
      "biome": "authority:gloomcap_grove",
      "parameters": {
       "temperature": [
+       0.0,
+       0.35
+      ],
+      "humidity": [
+       -0.35,
+       0.0
+      ],
+      "continentalness": [
+       -0.72,
+       0.36
+      ],
+      "erosion": [
        -0.3,
-       0.3
+       1.2
+      ],
+      "weirdness": [
+       -1.0,
+       1.0
+      ],
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "authority:strangled_jungle",
+     "parameters": {
+      "temperature": [
+       0.35,
+       1.2
+      ],
+      "humidity": [
+       0.35,
+       1.2
+      ],
+      "continentalness": [
+       -0.72,
+       0.36
+      ],
+      "erosion": [
+       -0.3,
+       1.2
+      ],
+      "weirdness": [
+       -1.0,
+       1.0
+      ],
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "authority:bleeding_grounds",
+     "parameters": {
+      "temperature": [
+       0.35,
+       1.2
+      ],
+      "humidity": [
+       0.1,
+       0.35
+      ],
+      "continentalness": [
+       -0.72,
+       0.36
+      ],
+      "erosion": [
+       -0.3,
+       1.2
+      ],
+      "weirdness": [
+       -1.0,
+       1.0
+      ],
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "authority:bone_fields",
+     "parameters": {
+      "temperature": [
+       0.35,
+       1.2
+      ],
+      "humidity": [
+       -0.35,
+       0.1
+      ],
+      "continentalness": [
+       -0.72,
+       0.36
+      ],
+      "erosion": [
+       -0.3,
+       1.2
+      ],
+      "weirdness": [
+       -1.0,
+       1.0
+      ],
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "authority:ashen_wastes",
+     "parameters": {
+      "temperature": [
+       0.35,
+       1.2
       ],
       "humidity": [
        -1.2,
@@ -265,8 +400,35 @@
        0.36
       ],
       "erosion": [
+       -0.3,
+       1.2
+      ],
+      "weirdness": [
        -1.0,
        1.0
+      ],
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "authority:hollow_plains",
+     "parameters": {
+      "temperature": [
+       -0.35,
+       0.35
+      ],
+      "humidity": [
+       -1.0,
+       1.0
+      ],
+      "continentalness": [
+       -0.72,
+       0.36
+      ],
+      "erosion": [
+       0.55,
+       1.2
       ],
       "weirdness": [
        -1.0,

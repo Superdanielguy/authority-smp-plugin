@@ -33,7 +33,7 @@
  },
  "argument2": {
   "type": "minecraft:add",
-  "argument1": 0.85,
+  "argument1": 1.2,
   "argument2": {
    "type": "minecraft:y_clamped_gradient",
    "from_y": -512,
