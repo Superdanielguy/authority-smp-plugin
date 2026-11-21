@@ -1,0 +1,6 @@
+name: AuthorityDeep
+version: '${version}'
+main: dev.authoritysmp.deep.DeepPlugin
+api-version: '26.2'
+load: STARTUP
+description: Authority SMP deep caves world generator (installed and kept up to date by AuthoritySMP)

@@ -17,6 +17,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew build --no-daemon -q
       - name: Get Paper
         run: |
           mkdir srv && cd srv
@@ -27,6 +29,8 @@ jobs:
           printf "online-mode=false\nview-distance=4\nsimulation-distance=4\nspawn-protection=0\nlevel-seed=authority\n" > server.properties
           printf "settings:\n  timeout-time: 1200\n  restart-on-crash: false\n" > spigot.yml
           mkdir -p world/datapacks && cp -r ../src/main/resources/depths world/datapacks/authority_depths
+          mkdir -p plugins && cp ../build/deep/AuthorityDeep.jar plugins/
+          printf "worlds:\n  world:\n    generator: AuthorityDeep\n" > bukkit.yml
       - name: Generate
         working-directory: srv
         run: |

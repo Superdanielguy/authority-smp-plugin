@@ -107,6 +107,52 @@ public final class Depths implements Listener {
     }
 
     /**
+     * installs AuthorityDeep (packed in this jar): the overworld's generator that stops vanilla from filling the deep
+     * caves with lava. Puts it in plugins/ (or the update folder if it's already running) and makes it the main
+     * world's generator in bukkit.yml. True if anything changed (needs a restart).
+     */
+    static boolean installGenerator(AuthorityPlugin pl) {
+        boolean changed = false;
+        try {
+            byte[] jar;
+            try (InputStream in = pl.getResource("deep/AuthorityDeep.jar")) {
+                if (in == null) return false;
+                jar = in.readAllBytes();
+            }
+            File plugins = pl.getDataFolder().getParentFile();
+            File target = new File(plugins, "AuthorityDeep.jar");
+            boolean running = Bukkit.getPluginManager().getPlugin("AuthorityDeep") != null;
+            if (!target.exists() || !java.util.Arrays.equals(Files.readAllBytes(target.toPath()), jar)) {
+                File out = target;
+                if (running && target.exists()) {
+                    File upd = Bukkit.getUpdateFolderFile();
+                    upd.mkdirs();
+                    out = new File(upd, "AuthorityDeep.jar");
+                    if (out.exists() && java.util.Arrays.equals(Files.readAllBytes(out.toPath()), jar)) out = null;
+                }
+                if (out != null) {
+                    Files.write(out.toPath(), jar);
+                    changed = !running;
+                }
+            }
+            File yml = new File("bukkit.yml");
+            if (yml.exists()) {
+                var cfg = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(yml);
+                String key = "worlds." + Bukkit.getWorlds().get(0).getName() + ".generator";
+                if (!"AuthorityDeep".equals(cfg.getString(key))) {
+                    cfg.set(key, "AuthorityDeep");
+                    cfg.save(yml);
+                    changed = true;
+                }
+            }
+            if (!running) changed = true;
+        } catch (Exception ex) {
+            pl.getLogger().warning("couldn't install the deep caves generator: " + ex);
+        }
+        return changed;
+    }
+
+    /**
      * the save's top folder (the one with level.dat, where datapacks/ lives). Since 26.1 each dimension has its own
      * folder under world/dimensions/..., so the overworld's folder isn't the top any more.
      */
@@ -126,6 +172,7 @@ public final class Depths implements Listener {
 
     public static void enable(AuthorityPlugin pl) {
         if (install(pl)) pl.getLogger().warning("The deep caves datapack was installed or updated: restart the server once more to load it (new chunks only).");
+        if (installGenerator(pl)) pl.getLogger().warning("The deep caves generator (AuthorityDeep) was installed or updated: restart the server once more.");
         registerRecipes();
         pl.getServer().getPluginManager().registerEvents(new Depths(), pl);
         Cmd.register("depthsitems", List.of("depthsgui"), true, (s, a) -> {
