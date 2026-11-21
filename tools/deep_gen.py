@@ -183,19 +183,23 @@ def rng(a, b): return [a, b]
 
 ANY = rng(-1.0, 1.0)
 DEPTH = rng(1.95, 2.0)          # vanilla's depth plus the extra below -64: only reached down in the deep layer
-MIDW = rng(-0.6, 0.6)
+WARM = rng(-0.5, 1.2)
+# picked by erosion and weirdness, which change over a few hundred blocks (temperature and humidity change over
+# thousands), so the deep biomes mix closely; only the frozen abyss follows the cold
 PLACE = [
-    # name, temperature, humidity, weirdness
-    ('frozen_abyss', rng(-1.2, -0.45), rng(-1.2, 0.0), MIDW), ('crystal_hollows', rng(-1.2, -0.45), rng(0.0, 1.2), MIDW),
-    ('bone_ossuary', rng(-0.45, 0.2), rng(-1.2, -0.35), MIDW), ('the_hollow', rng(-0.45, 0.2), rng(-0.35, 0.1), MIDW),
-    ('fungal_hollows', rng(-0.45, 0.2), rng(0.1, 0.45), MIDW), ('rotting_gardens', rng(-0.45, 0.2), rng(0.45, 1.2), MIDW),
-    ('magma_rift', rng(0.2, 1.2), rng(-1.2, -0.35), MIDW), ('sulfur_pits', rng(0.2, 1.2), rng(-0.35, 0.1), MIDW),
-    ('weeping_grotto', rng(0.2, 1.2), rng(0.1, 0.45), MIDW), ('pale_burrows', rng(0.2, 1.2), rng(0.45, 1.2), MIDW),
-    ('sculk_hive', ANY, rng(-1.2, 0.0), rng(-1.2, -0.6)), ('obsidian_maw', ANY, rng(0.0, 1.2), rng(-1.2, -0.6)),
-    ('dripstone_maw', rng(-1.2, 0.0), ANY, rng(0.6, 1.2)), ('crystal_hollows', rng(0.0, 1.2), ANY, rng(0.6, 1.2)),
+    # name, temperature, erosion, weirdness
+    ('frozen_abyss', rng(-1.2, -0.5), ANY, ANY),
+    ('sculk_hive', WARM, rng(-1.2, -0.4), rng(-1.2, -0.33)), ('dripstone_maw', WARM, rng(-1.2, -0.4), rng(-0.33, 0.33)),
+    ('crystal_hollows', WARM, rng(-1.2, -0.4), rng(0.33, 1.2)),
+    ('bone_ossuary', WARM, rng(-0.4, 0.0), rng(-1.2, -0.33)), ('fungal_hollows', WARM, rng(-0.4, 0.0), rng(-0.33, 0.33)),
+    ('rotting_gardens', WARM, rng(-0.4, 0.0), rng(0.33, 1.2)),
+    ('obsidian_maw', WARM, rng(0.0, 0.4), rng(-1.2, -0.33)), ('the_hollow', WARM, rng(0.0, 0.4), rng(-0.33, 0.33)),
+    ('pale_burrows', WARM, rng(0.0, 0.4), rng(0.33, 1.2)),
+    ('magma_rift', WARM, rng(0.4, 1.2), rng(-1.2, -0.33)), ('sulfur_pits', WARM, rng(0.4, 1.2), rng(-0.33, 0.33)),
+    ('weeping_grotto', WARM, rng(0.4, 1.2), rng(0.33, 1.2)),
 ]
-DEEP_PARAMS = [{'biome': f'{NS}:{n}', 'parameters': {'temperature': t, 'humidity': h, 'continentalness': ANY, 'erosion': ANY,
-                                                     'weirdness': w, 'depth': DEPTH, 'offset': 0.0}} for n, t, h, w in PLACE]
+DEEP_PARAMS = [{'biome': f'{NS}:{n}', 'parameters': {'temperature': t, 'humidity': ANY, 'continentalness': ANY, 'erosion': e,
+                                                     'weirdness': w, 'depth': DEPTH, 'offset': 0.0}} for n, t, e, w in PLACE]
 
 # ------------------------------------------------------------------ features
 
