@@ -1,0 +1,52 @@
+{
+ "type": "minecraft:block_column",
+ "config": {
+  "direction": "up",
+  "allowed_placement": {
+   "type": "minecraft:matching_blocks",
+   "blocks": "minecraft:air"
+  },
+  "prioritize_tip": false,
+  "layers": [
+   {
+    "height": {
+     "type": "minecraft:uniform",
+     "min_inclusive": 4,
+     "max_inclusive": 13
+    },
+    "provider": {
+     "type": "minecraft:weighted_state_provider",
+     "entries": [
+      {
+       "weight": 3,
+       "data": {
+        "Name": "minecraft:stripped_spruce_log",
+        "Properties": {
+         "axis": "y"
+        }
+       }
+      },
+      {
+       "weight": 2,
+       "data": {
+        "Name": "minecraft:spruce_log",
+        "Properties": {
+         "axis": "y"
+        }
+       }
+      },
+      {
+       "weight": 1,
+       "data": {
+        "Name": "minecraft:stripped_dark_oak_log",
+        "Properties": {
+         "axis": "y"
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

@@ -29,7 +29,7 @@ jobs:
       - name: Generate
         working-directory: srv
         run: |
-          ( sleep 100; echo "datapack list"; echo "execute in authority:depths run forceload add -192 -96 -1 95"; echo "execute in authority:depths run forceload add 0 -96 191 95"; sleep 170; for b in ashen_wastes pale_hollow frostbite_hollow bone_fields bleeding_grounds gloomcap_grove obsidian_spires the_abyss sculk_depths dripstone_maw; do echo "execute in authority:depths run locate biome authority:$b"; done; sleep 40; echo "save-all flush"; sleep 20; echo "stop" ) | timeout 600 java -Xmx5G -jar paper.jar nogui > server.log 2>&1 || true
+          ( sleep 100; echo "datapack list"; echo "execute in authority:depths run forceload add -192 -96 -1 95"; echo "execute in authority:depths run forceload add 0 -96 191 95"; sleep 170; for b in blackwood_forest deadwood_thicket ashen_wastes pale_hollow frostbite_hollow bone_fields bleeding_grounds gloomcap_grove obsidian_spires the_abyss sculk_depths dripstone_maw; do echo "execute in authority:depths run locate biome authority:$b"; done; sleep 40; echo "save-all flush"; sleep 20; echo "stop" ) | timeout 600 java -Xmx5G -jar paper.jar nogui > server.log 2>&1 || true
           grep -iE "error|exception|depths|datapack|nearest|could not find|available|enabled" server.log | grep -v "Can't keep up" | head -150
           find . -path "*region*" -name "*.mca" | head -40
       - name: Render
