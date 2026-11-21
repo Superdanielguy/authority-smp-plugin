@@ -137,7 +137,7 @@ public final class DepthsFx {
 		for (int i = 0; i < 260; i++) {
 			POS.set(c.getX() + rnd.nextInt(-14, 15), c.getY() + rnd.nextInt(-10, 11), c.getZ() + rnd.nextInt(-14, 15));
 			int o = ore(level.getBlockState(POS));
-			if (o < 2) continue;
+			if (o == 0 || (o == 1 && rnd.nextInt(3) != 0)) continue;
 			// a glint on a random face that's open to the air
 			for (int t = 0; t < 3; t++) {
 				var dir = net.minecraft.core.Direction.values()[rnd.nextInt(6)];
@@ -145,9 +145,10 @@ public final class DepthsFx {
 				Vec3 at = Vec3.atCenterOf(POS).add(dir.getStepX() * 0.55 + r(-0.35, 0.35) * (dir.getStepX() == 0 ? 1 : 0),
 						dir.getStepY() * 0.55 + r(-0.35, 0.35) * (dir.getStepY() == 0 ? 1 : 0),
 						dir.getStepZ() * 0.55 + r(-0.35, 0.35) * (dir.getStepZ() == 0 ? 1 : 0));
-				FxParticle q = p(o == 2 ? "spark" : "glow", at, new Vec3(0, o == 3 ? 0.004 : 0, 0));
+				FxParticle q = p(o == 3 ? "glow" : "spark", at, new Vec3(0, o == 3 ? 0.004 : o == 1 ? 0.012 : 0, 0));
 				if (q != null) {
-					if (o == 2) q.color(0.6f, 1f, 0.78f).size(0.16f, 0f).fade(1f, 0f).life(10 + rnd.nextInt(8));
+					if (o == 1) q.color(1f, 0.55f, 0.25f).size(0.12f, 0f).fade(0.9f, 0f).life(14 + rnd.nextInt(8));
+					else if (o == 2) q.color(0.6f, 1f, 0.78f).size(0.16f, 0f).fade(1f, 0f).life(10 + rnd.nextInt(8));
 					else q.color(1f, 0.25f, 0.55f).size(0.22f, 0.05f).fade(0.85f, 0f).life(18 + rnd.nextInt(10));
 				}
 				break;
