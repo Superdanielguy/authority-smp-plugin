@@ -51,19 +51,14 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The Depths: a dark dimension under the overworld (y -512 to -64, from the datapack in resources/depths).
- * Falling out of the bottom of the overworld drops you into its sky at the same x/z; falling out of the bottom of
- * the Depths drops you back into the overworld's sky. Its three ores (palladium, mythril, adamantine) are mushroom
- * stem states the game never makes by itself; the mod draws them, this class mines them slowly and drops the ore.
+ * The deep caves: the datapack in resources/depths takes the overworld down to y -256 (bedrock), with a layer of new
+ * cave biomes under vanilla's -64. Its three ores (palladium, mythril, adamantine) are mushroom stem states the game
+ * never makes by itself; the mod draws them, this class mines them slowly and drops the ore.
  */
 public final class Depths implements Listener {
-    public static final NamespacedKey WORLD = new NamespacedKey("authority", "depths");
-    public static final int MIN_Y = -512, TOP = -64;
     static final NamespacedKey ITEM = new NamespacedKey("authority", "item");
     static final NamespacedKey MINING = new NamespacedKey("authority", "ore_mining");
 
-    /** players who just fell through: no fall damage until they land (or a minute passes) */
-    static final Map<UUID, Long> FALLING = new HashMap<>();
     /** players mining an ore right now (their break speed is slowed) */
     static final Set<UUID> SLOWED = new HashSet<>();
 
@@ -128,40 +123,11 @@ public final class Depths implements Listener {
         f.delete();
     }
 
-    public static World world() { return Bukkit.getWorld(WORLD); }
-
-    public static boolean in(World w) { return w != null && WORLD.equals(w.getKey()); }
 
     public static void enable(AuthorityPlugin pl) {
-        if (install(pl)) pl.getLogger().warning("The Depths datapack was installed or updated: restart the server once more to load it.");
-        if (world() == null) pl.getLogger().warning("The Depths dimension isn't loaded yet (restart the server after the datapack is installed).");
-        else pl.getLogger().info("The Depths is loaded: " + world().getName());
+        if (install(pl)) pl.getLogger().warning("The deep caves datapack was installed or updated: restart the server once more to load it (new chunks only).");
         registerRecipes();
         pl.getServer().getPluginManager().registerEvents(new Depths(), pl);
-        // the fall between the worlds
-        Sched.repeat(Integer.MAX_VALUE, 2, i -> {
-            World d = world();
-            if (d == null) return true;
-            World over = Bukkit.getWorlds().get(0);
-            for (Player p : Bukkit.getOnlinePlayers()) {
-                Location l = p.getLocation();
-                if (l.getWorld() == over && l.getY() < over.getMinHeight() - 36) drop(p, d, TOP - 14, true);
-                else if (l.getWorld() == d && l.getY() < MIN_Y - 40) drop(p, over, over.getMaxHeight() + 12, false);
-            }
-            long now = System.currentTimeMillis();
-            FALLING.entrySet().removeIf(e -> {
-                Player p = Bukkit.getPlayer(e.getKey());
-                return p == null || now - e.getValue() > 60_000 || (now - e.getValue() > 1500 && p.isOnGround());
-            });
-            return true;
-        });
-        Cmd.register("depths", List.of(), true, (s, a) -> {
-            if (!(s instanceof Player p)) return;
-            World d = world();
-            if (d == null) { Txt.send(s, "&cThe Depths isn't loaded (restart the server)."); return; }
-            if (in(p.getWorld())) drop(p, Bukkit.getWorlds().get(0), Bukkit.getWorlds().get(0).getMaxHeight() + 12, false);
-            else drop(p, d, TOP - 14, true);
-        }, null);
         Cmd.register("depthsitems", List.of("depthsgui"), true, (s, a) -> {
             if (s instanceof Player p) menu(p);
         }, null);
@@ -169,44 +135,6 @@ public final class Depths implements Listener {
             if (!(s instanceof Player p)) return;
             for (String id : ITEMS.keySet()) p.getInventory().addItem(item(id, 16));
         }, null);
-    }
-
-    /** drops p into `to` at the same x/z, at y (or just above the land there), keeping their fall */
-    static void drop(Player p, World to, double y, boolean down) {
-        Location from = p.getLocation().clone();
-        Vector v = p.getVelocity();
-        int top = to.getHighestBlockYAt(from.getBlockX(), from.getBlockZ());
-        double ty = Math.min(y, to.getMaxHeight() + 30);
-        if (top + 3 > ty && down) ty = Math.min(to.getMaxHeight() - 1, top + 3);
-        Location dest = new Location(to, from.getX(), ty, from.getZ(), from.getYaw(), from.getPitch());
-        FALLING.put(p.getUniqueId(), System.currentTimeMillis());
-        ModNet.depthsDrop(p, down);
-        p.setFallDistance(0);
-        p.teleportAsync(dest).thenRun(() -> Sched.later(1, () -> {
-            if (!p.isOnline()) return;
-            p.setVelocity(new Vector(v.getX() * 0.3, Math.min(-0.6, v.getY()), v.getZ() * 0.3));
-            p.setFallDistance(0);
-            if (down) {
-                p.playSound(dest, "minecraft:ambient.soul_sand_valley.mood", 1f, 0.5f);
-                p.playSound(dest, "minecraft:entity.warden.heartbeat", 0.8f, 0.6f);
-            } else p.playSound(dest, "minecraft:entity.player.breath", 0.7f, 0.8f);
-        }));
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    public void damage(EntityDamageEvent e) {
-        if (!(e.getEntity() instanceof Player p)) return;
-        if (e.getCause() == EntityDamageEvent.DamageCause.FALL && FALLING.remove(p.getUniqueId()) != null) {
-            e.setCancelled(true);
-            p.playSound(p.getLocation(), "minecraft:entity.generic.big_fall", 1f, 0.7f);
-            p.playSound(p.getLocation(), "minecraft:block.sculk.break", 1f, 0.5f);
-            return;
-        }
-        // the void never kills on the way between the worlds
-        if (e.getCause() == EntityDamageEvent.DamageCause.VOID && world() != null) {
-            World w = p.getWorld();
-            if (w == Bukkit.getWorlds().get(0) || in(w)) e.setCancelled(true);
-        }
     }
 
     @EventHandler
