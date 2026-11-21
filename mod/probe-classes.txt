@@ -1,0 +1,2 @@
+net.minecraft.world.level.levelgen.Aquifer$NoiseBasedAquifer
+net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator
