@@ -331,12 +331,12 @@ public final class Depths implements Listener {
     static final Map<String, Def> ITEMS = new java.util.LinkedHashMap<>();
 
     static {
-        ITEMS.put("raw_palladium", new Def("Raw Palladium", "&#E8D7A6", ItemRarity.UNCOMMON, "&7Pale metal from the upper Depths."));
-        ITEMS.put("palladium_ingot", new Def("Palladium Ingot", "&#F2E3B3", ItemRarity.UNCOMMON, "&7Light, bright and tough."));
-        ITEMS.put("raw_mythril", new Def("Raw Mythril", "&#6FE3FF", ItemRarity.RARE, "&7It glows faintly in the dark."));
-        ITEMS.put("mythril_ingot", new Def("Mythril Ingot", "&#8BEBFF", ItemRarity.RARE, "&7Cold to the touch, humming with elixir."));
-        ITEMS.put("raw_adamantine", new Def("Raw Adamantine", "&#FF3B4E", ItemRarity.EPIC, "&7Torn from the bottom of the world."));
-        ITEMS.put("adamantine_ingot", new Def("Adamantine Ingot", "&#FF5566", ItemRarity.EPIC, "&7Nothing breaks it."));
+        ITEMS.put("raw_palladium", new Def("Raw Palladium", "&#F07A4A", ItemRarity.UNCOMMON, "&7Burning-orange metal from the upper Depths."));
+        ITEMS.put("palladium_ingot", new Def("Palladium Ingot", "&#FF946A", ItemRarity.UNCOMMON, "&7Light, bright and tough."));
+        ITEMS.put("raw_mythril", new Def("Raw Mythril", "&#7FD9AE", ItemRarity.RARE, "&7Sea-green, and it glows faintly in the dark."));
+        ITEMS.put("mythril_ingot", new Def("Mythril Ingot", "&#A4EFC4", ItemRarity.RARE, "&7Cold to the touch, humming with elixir."));
+        ITEMS.put("raw_adamantine", new Def("Raw Adamantine", "&#EE3F7E", ItemRarity.EPIC, "&7Torn from the bottom of the world."));
+        ITEMS.put("adamantine_ingot", new Def("Adamantine Ingot", "&#FF6FA0", ItemRarity.EPIC, "&7Nothing breaks it."));
     }
 
     public static ItemStack item(String id, int amount) {

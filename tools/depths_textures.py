@@ -39,35 +39,71 @@ def stone(seed):
     return img
 
 
-# crystal spots per ore: (x, y, w, h) of each speck; the same spots get glowing bits in the model
-SPOTS = {
-    'palladium': [(2, 2, 3, 2), (9, 1, 2, 2), (11, 6, 3, 3), (4, 8, 3, 2), (1, 12, 2, 2), (8, 11, 3, 3), (13, 13, 2, 2)],
-    'mythril': [(3, 2, 2, 3), (10, 3, 3, 2), (6, 7, 3, 3), (12, 9, 2, 3), (2, 11, 3, 2), (8, 13, 2, 2)],
-    'adamantine': [(4, 3, 3, 4), (10, 2, 2, 3), (9, 9, 4, 3), (2, 10, 2, 3), (6, 13, 3, 2)],
-}
+# Terraria-style ores: the block is packed with chunky faceted clumps of the metal, lit from the top left,
+# with dark cracks between them. Palladium burns orange-red, mythril is pale sea green, adamantine is hot pink-red.
 PAL = {
-    # dark edge, body, light, highlight
-    'palladium': ((92, 74, 40), (196, 172, 112), (232, 214, 160), (255, 248, 220)),
-    'mythril': ((18, 70, 98), (60, 180, 220), (130, 230, 255), (230, 255, 255)),
-    'adamantine': ((40, 2, 8), (150, 12, 30), (225, 40, 60), (255, 170, 170)),
+    # dark crack, body, light, highlight
+    'palladium': ((88, 22, 12), (214, 78, 38), (246, 132, 82), (255, 206, 168)),
+    'mythril': ((22, 64, 54), (66, 150, 122), (128, 206, 162), (214, 246, 196)),
+    'adamantine': ((58, 10, 28), (178, 30, 78), (230, 78, 128), (255, 168, 204)),
 }
+# how much of the block the clumps cover, and the stone between them
+CLUMPS = {'palladium': (8, 3.6, (46, 30, 30)), 'mythril': (8, 3.4, (24, 34, 38)), 'adamantine': (7, 3.2, (30, 22, 30))}
+
+
+def clump_centres(name):
+    r = random.Random('clumps-' + name)
+    n, rad, _ = CLUMPS[name]
+    out = []
+    while len(out) < n:
+        c = (r.uniform(0, 16), r.uniform(0, 16), rad * r.uniform(0.8, 1.25))
+        if all(min(abs(c[0] - o[0]), 16 - abs(c[0] - o[0])) ** 2 + min(abs(c[1] - o[1]), 16 - abs(c[1] - o[1])) ** 2 > (rad * 1.05) ** 2 for o in out):
+            out.append(c)
+    return out
 
 
 def ore_texture(name):
-    img = stone(name)
     dark, body, light, hi = PAL[name]
-    for (x, y, w, h) in SPOTS[name]:
-        for yy in range(y - 1, y + h + 1):
-            for xx in range(x - 1, x + w + 1):
-                if 0 <= xx < 16 and 0 <= yy < 16 and not (x <= xx < x + w and y <= yy < y + h):
-                    if (xx in (x - 1, x + w)) and (yy in (y - 1, y + h)): continue
-                    img.putpixel((xx, yy), dark + (255,))
-        for yy in range(y, y + h):
-            for xx in range(x, x + w):
-                t = ((xx - x) + (yy - y)) / max(1, w + h - 2)
-                img.putpixel((xx, yy), mix(light, body, t) + (255,))
-        img.putpixel((x, y), hi + (255,))
+    r = random.Random('ore-' + name)
+    stone_c = CLUMPS[name][2]
+    img = Image.new('RGBA', (16, 16))
+    cs = clump_centres(name)
+    for y in range(16):
+        for x in range(16):
+            best, bc, c_r = 1e9, None, 1.0
+            for c in cs:
+                dx = min(abs(x + 0.5 - c[0]), 16 - abs(x + 0.5 - c[0])) * (1 if ((x + 0.5 - c[0]) % 16) < 8 else -1)
+                dy = min(abs(y + 0.5 - c[1]), 16 - abs(y + 0.5 - c[1])) * (1 if ((y + 0.5 - c[1]) % 16) < 8 else -1)
+                # faceted: a mix of diamond and square distance
+                d = (0.55 * (abs(dx) + abs(dy)) + 0.45 * max(abs(dx), abs(dy))) / c[2]
+                if d < best: best, bc, c_r = d, (dx, dy), c[2]
+            if best < 1.0:
+                dx, dy = bc
+                facet = (dx + dy) / c_r            # negative = top-left = lit
+                if best > 0.86: col = dark
+                elif facet < -0.75 and best > 0.35: col = hi
+                elif facet < -0.15: col = light
+                elif facet < 0.45: col = body
+                else: col = mix(body, dark, 0.5)
+                if r.random() < 0.07 and col not in (dark, hi): col = mix(col, light, 0.5)
+            else:
+                v = r.uniform(-7, 7)
+                col = tuple(clamp(stone_c[i] + v) for i in range(3))
+                if r.random() < 0.12: col = mix(col, dark, 0.5)
+            img.putpixel((x, y), col + (255,))
     return img
+
+
+# the glowing bits in the model sit on each clump's bright corner
+def spots(name):
+    out = []
+    for (cx, cy, rad) in clump_centres(name):
+        x, y = int(cx - rad * 0.45) % 16, int(cy - rad * 0.45) % 16
+        out.append((min(x, 14), min(y, 14), 2, 2))
+    return out
+
+
+SPOTS = {n: spots(n) for n in PAL}
 
 
 def glow_texture(name):

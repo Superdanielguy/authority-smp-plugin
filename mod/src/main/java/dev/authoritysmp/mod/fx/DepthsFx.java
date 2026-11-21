@@ -147,8 +147,8 @@ public final class DepthsFx {
 						dir.getStepZ() * 0.55 + r(-0.35, 0.35) * (dir.getStepZ() == 0 ? 1 : 0));
 				FxParticle q = p(o == 2 ? "spark" : "glow", at, new Vec3(0, o == 3 ? 0.004 : 0, 0));
 				if (q != null) {
-					if (o == 2) q.color(0.6f, 0.95f, 1f).size(0.16f, 0f).fade(1f, 0f).life(10 + rnd.nextInt(8));
-					else q.color(1f, 0.12f, 0.18f).size(0.22f, 0.05f).fade(0.85f, 0f).life(18 + rnd.nextInt(10));
+					if (o == 2) q.color(0.6f, 1f, 0.78f).size(0.16f, 0f).fade(1f, 0f).life(10 + rnd.nextInt(8));
+					else q.color(1f, 0.25f, 0.55f).size(0.22f, 0.05f).fade(0.85f, 0f).life(18 + rnd.nextInt(10));
 				}
 				break;
 			}
