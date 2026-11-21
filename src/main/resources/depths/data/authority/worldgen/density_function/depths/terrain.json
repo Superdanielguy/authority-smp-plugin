@@ -9,7 +9,7 @@
   "type": "minecraft:mul",
   "argument1": {
    "type": "minecraft:add",
-   "argument1": 0.1,
+   "argument1": 0.08,
    "argument2": {
     "type": "minecraft:mul",
     "argument1": 0.7,

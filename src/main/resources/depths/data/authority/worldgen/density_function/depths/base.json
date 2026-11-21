@@ -6,24 +6,36 @@
    "type": "minecraft:y_clamped_gradient",
    "from_y": -512,
    "to_y": -64,
-   "from_value": 4.2,
-   "to_value": -1.8
+   "from_value": 3.9,
+   "to_value": -2.1
   },
   "argument2": {
    "type": "minecraft:add",
    "argument1": {
-    "type": "minecraft:mul",
-    "argument1": 1.15,
-    "argument2": "authority:depths/height"
+    "type": "minecraft:add",
+    "argument1": {
+     "type": "minecraft:mul",
+     "argument1": 0.9,
+     "argument2": "authority:depths/height"
+    },
+    "argument2": "authority:depths/peaks"
    },
    "argument2": {
     "type": "minecraft:mul",
     "argument1": {
      "type": "minecraft:add",
-     "argument1": 0.3,
+     "argument1": {
+      "type": "minecraft:add",
+      "argument1": 0.35,
+      "argument2": {
+       "type": "minecraft:mul",
+       "argument1": -0.3,
+       "argument2": "authority:depths/flat"
+      }
+     },
      "argument2": {
       "type": "minecraft:mul",
-      "argument1": 0.5,
+      "argument1": 0.4,
       "argument2": "authority:depths/wild"
      }
     },

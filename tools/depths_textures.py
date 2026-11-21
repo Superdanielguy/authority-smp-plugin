@@ -130,44 +130,69 @@ def item_shape(kind):
     return [[c == '#' for c in r] for r in rows]
 
 
+INGOT = [
+    '................',
+    '................',
+    '................',
+    '....oooooooooo..',
+    '...oTTTTTTTTTso.',
+    '..oTttttttttsso.',
+    '.oTtttttttttsso.',
+    '.oHHHHHHHHHHsso.',
+    '.offffffffffsso.',
+    '.offffffffffso..',
+    '.oFFFFFFFFFFso..',
+    '.oFFFFFFFFFFo...',
+    '..oooooooooo....',
+    '................',
+    '................',
+    '................',
+]
+
+
 def item_texture(name, kind):
     dark, body, light, hi = PAL[name]
-    if kind == 'ingot':
-        from PIL import ImageDraw
-        img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-        d = ImageDraw.Draw(img)
-        top = [(1, 8), (9, 4), (14, 7), (6, 11)]
-        front = [(1, 9), (6, 11), (6, 14), (1, 12)]
-        side = [(6, 11), (14, 7), (14, 10), (6, 14)]
-        d.polygon(front, fill=mix(body, dark, 0.25) + (255,))
-        d.polygon(side, fill=mix(body, dark, 0.45) + (255,))
-        d.polygon(top, fill=light + (255,))
-        # outline
-        px = img.load()
-        solid = [[px[x, y][3] > 0 for x in range(16)] for y in range(16)]
-        for y in range(16):
-            for x in range(16):
-                if solid[y][x] and any(not (0 <= x + dx < 16 and 0 <= y + dy < 16 and solid[y + dy][x + dx]) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                    px[x, y] = dark + (255,)
-        for (x, y) in ((4, 8), (5, 8), (6, 7), (9, 6), (10, 6)):
-            if solid[y][x] and px[x, y][:3] != dark: px[x, y] = hi + (255,)
-        return img
-    m = item_shape(kind)
-    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
     r = random.Random(name + kind)
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    if kind == 'ingot':
+        cols = {'o': mix(dark, (0, 0, 0), 0.25), 'T': hi, 't': light, 'H': mix(light, hi, 0.5), 'f': body,
+                'F': mix(body, dark, 0.35), 's': mix(body, dark, 0.55)}
+        for y, row in enumerate(INGOT):
+            for x, ch in enumerate(row):
+                if ch == '.': continue
+                c = cols[ch]
+                # brushed metal: a few lighter and darker pixels
+                if ch in 'tfF' and r.random() < 0.16: c = mix(c, hi if r.random() < 0.5 else dark, 0.35)
+                img.putpixel((x, y), c + (255,))
+        for (x, y) in ((3, 5), (4, 5), (5, 4)):
+            img.putpixel((x, y), hi + (255,))
+        return img
+    # raw: a lump of three or four faceted nuggets stuck together, lit from the top left
+    blobs = [(6.6, 7.4, 4.5), (10.4, 9.2, 4.0), (6.2, 11.0, 3.5), (9.6, 5.4, 3.1)]
+    mask = [[None] * 16 for _ in range(16)]
     for y in range(16):
         for x in range(16):
-            if not m[y][x]: continue
-            edge = any(not (0 <= x + dx < 16 and 0 <= y + dy < 16 and m[y + dy][x + dx]) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-            if edge:
-                c = dark
-            else:
-                t = (x + y) / 30.0
-                c = mix(light, body, t * 1.4)
-                if r.random() < 0.18: c = mix(c, dark, 0.45)
-                if r.random() < 0.06: c = mix(c, hi, 0.6)
+            best = None
+            for (cx, cy, rad) in blobs:
+                dx, dy = x + 0.5 - cx, y + 0.5 - cy
+                d = (0.6 * (abs(dx) + abs(dy)) + 0.4 * max(abs(dx), abs(dy))) / rad
+                if d < 1 and (best is None or d < best[0]): best = (d, dx, dy, rad)
+            mask[y][x] = best
+    for y in range(16):
+        for x in range(16):
+            m = mask[y][x]
+            if not m: continue
+            edge = any(not (0 <= x + dx < 16 and 0 <= y + dy < 16 and mask[y + dy][x + dx]) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            d, dx, dy, rad = m
+            facet = (dx + dy) / rad
+            if edge: c = mix(dark, (0, 0, 0), 0.25)
+            elif d > 0.8: c = mix(body, dark, 0.55)
+            elif facet < -0.7: c = hi
+            elif facet < -0.1: c = light
+            elif facet < 0.5: c = body
+            else: c = mix(body, dark, 0.4)
+            if not edge and r.random() < 0.12: c = mix(c, dark, 0.35)
             img.putpixel((x, y), c + (255,))
-    if m[5][5]: img.putpixel((5, 5), hi + (255,))
     return img
 
 
