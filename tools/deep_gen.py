@@ -216,10 +216,10 @@ WB = [rng(-1.2, -0.4), rng(-0.4, 0.0), rng(0.0, 0.4), rng(0.4, 1.2)]
 # picked by erosion and weirdness, which change over a few hundred blocks, so the deep biomes mix closely; only the
 # frozen abyss follows the cold
 GRID = [['sculk_hive', 'dripstone_maw', 'crystal_hollows', 'glowshroom_grotto'],
-        ['bone_ossuary', 'spider_nest', 'fungal_hollows', 'jungle_depths'],
-        ['obsidian_maw', 'the_hollow', 'granite_halls', 'glowshroom_grotto'],
-        ['sandstone_crypts', 'marble_halls', 'pale_burrows', 'rotting_gardens'],
-        ['magma_rift', 'sulfur_pits', 'weeping_grotto', 'jungle_depths']]
+        ['magma_rift', 'spider_nest', 'fungal_hollows', 'jungle_depths'],
+        ['bone_ossuary', 'weeping_grotto', 'granite_halls', 'glowshroom_grotto'],
+        ['obsidian_maw', 'the_hollow', 'pale_burrows', 'rotting_gardens'],
+        ['sandstone_crypts', 'sulfur_pits', 'marble_halls', 'weeping_grotto']]
 PLACE = [('frozen_abyss', rng(-1.2, -0.4), ANY, ANY)] + [(GRID[i][j], WARM, EB[i], WB[j]) for i in range(5) for j in range(4)]
 DEEP_PARAMS = [{'biome': f'{NS}:{n}', 'parameters': {'temperature': t, 'humidity': ANY, 'continentalness': ANY, 'erosion': e,
                                                      'weirdness': w, 'depth': DEPTH, 'offset': 0.0}} for n, t, e, w in PLACE]
