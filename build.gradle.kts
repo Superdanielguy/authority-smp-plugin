@@ -35,3 +35,27 @@ tasks.processResources {
 tasks.jar {
     archiveFileName.set("AuthoritySMP.jar")
 }
+
+// AuthorityDeep: the tiny world-generator plugin for the deep caves. It has to load before the worlds (STARTUP), so it's
+// its own plugin; it's packed inside AuthoritySMP.jar, which installs it into plugins/ and keeps it up to date.
+sourceSets {
+    create("deep") {
+        compileClasspath += sourceSets["main"].compileClasspath
+    }
+}
+configurations["deepCompileOnly"].extendsFrom(configurations["compileOnly"])
+
+tasks.named<ProcessResources>("processDeepResources") {
+    filesMatching("plugin.yml") { expand("version" to project.version) }
+}
+
+val deepJar = tasks.register<Jar>("deepJar") {
+    archiveFileName.set("AuthorityDeep.jar")
+    destinationDirectory.set(layout.buildDirectory.dir("deep"))
+    from(sourceSets["deep"].output)
+}
+
+tasks.processResources {
+    dependsOn(deepJar)
+    from(deepJar) { into("deep") }
+}
