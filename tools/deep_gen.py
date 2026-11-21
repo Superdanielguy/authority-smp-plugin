@@ -52,41 +52,48 @@ def ref(n): return f'{NS}:deep/{n}'
 for n, octave, amps in (('caverns', -7, [1.0, 0.6, 0.4, 0.2]), ('tunnel_a', -7, [1.0, 0.5]), ('tunnel_b', -7, [1.0, 0.5]),
                         ('tunnel_c', -6, [1.0, 0.5]), ('tunnel_d', -6, [1.0, 0.5]), ('chasm', -8, [1.0, 0.5, 0.25]),
                         ('chasm_break', -6, [1.0, 0.5]), ('cathedral', -9, [1.0, 0.8, 0.4]), ('pillars', -4, [1.0, 0.5]),
-                        ('roughness', -5, [1.0, 0.5, 0.25])):
+                        ('roughness', -5, [1.0, 0.5, 0.25]), ('tunnel_e', -6, [1.0, 0.5]), ('tunnel_f', -6, [1.0, 0.5]), ('shaft', -6, [1.0, 0.5])):
     put(f'worldgen/noise/{n}.json', {'firstOctave': octave, 'amplitudes': amps})
 
 # the deep layer's caves (negative = air). Sealed off above -46 (vanilla takes over) and near the bedrock floor.
-put('worldgen/density_function/deep/caverns.json', add(mul(3.0, noise('caverns', 1.3, 1.6)), 0.95))
-put('worldgen/density_function/deep/tunnels.json', add(mul(14.0, mx(ab(noise('tunnel_a', 1.0, 1.0)), ab(noise('tunnel_b', 1.0, 1.0)))), -1.15))
-put('worldgen/density_function/deep/burrows.json', add(mul(16.0, mx(ab(noise('tunnel_c', 1.3, 1.5)), ab(noise('tunnel_d', 1.3, 1.5)))), -1.0))
+# big caves: flatter and rarer than the tunnels
+put('worldgen/density_function/deep/caverns.json', add(mul(3.0, noise('caverns', 1.3, 2.6)), 1.3))
+put('worldgen/density_function/deep/tunnels.json', add(mul(14.0, mx(ab(noise('tunnel_a', 1.0, 1.3)), ab(noise('tunnel_b', 1.0, 1.3)))), -1.3))
+put('worldgen/density_function/deep/burrows.json', add(mul(16.0, mx(ab(noise('tunnel_c', 1.3, 1.6)), ab(noise('tunnel_d', 1.3, 1.6)))), -1.15))
+put('worldgen/density_function/deep/crawlways.json', add(mul(18.0, mx(ab(noise('tunnel_e', 1.7, 1.1)), ab(noise('tunnel_f', 1.7, 1.1)))), -1.1))
 # chasms: tall narrow cracks where a flat noise crosses zero, broken up so they don't run forever
-put('worldgen/density_function/deep/chasms.json', add(add(mul(26.0, ab(noise('chasm', 1.0, 0.0))), -0.55),
+put('worldgen/density_function/deep/chasms.json', add(add(mul(30.0, ab(noise('chasm', 1.0, 0.0))), -0.4),
                                                       mul(2.0, clamp(noise('chasm_break', 1.0, 0.6), 0.0, 1.0))))
 # cathedrals: in some regions the rock opens into enormous halls, with stone pillars left standing
 put('worldgen/density_function/deep/cathedral.json', add(
-    mul(-1.0, clamp(mul(5.0, add(noise('cathedral', 1.0, 0.0), -0.42)), 0.0, 2.4)),
+    mul(-1.0, clamp(mul(5.0, add(noise('cathedral', 1.0, 0.0), -0.62)), 0.0, 2.4)),
     add(clamp(mul(9.0, add(noise('pillars', 1.0, 0.0), -0.45)), 0.0, 3.0), add(0.4, mul(0.6, noise('roughness', 1.5, 1.5))))))
 put('worldgen/density_function/deep/caves.json',
-    mn(mn(ref('caverns'), ref('tunnels')), mn(mn(ref('burrows'), ref('chasms')), ref('cathedral'))))
+    mn(mn(mn(ref('caverns'), ref('tunnels')), ref('crawlways')), mn(mn(ref('burrows'), ref('chasms')), ref('cathedral'))))
 put('worldgen/density_function/deep/final.json', {'type': 'minecraft:interpolated', 'argument': add(
     ref('caves'),
-    add(ygrad(-62, -46, 0.0, 8.0),                 # solid above: vanilla's caves are up there
+    add(add(mul(ygrad(-62, -46, 0.0, 8.0),       # solid above: vanilla's caves are up there...
+                clamp(add(1.0, mul(-5.0, add(noise('shaft', 1.0, 0.0), -0.5))), 0.0, 1.0)),   # ...except where a shaft breaks through to them
+            ygrad(-24, -10, 0.0, 10.0)),
         ygrad(MIN_Y, MIN_Y + 18, 6.0, 0.0)))})      # solid down at the bedrock
 
 # ------------------------------------------------------------------ biomes
 
 ORDER = {
-    2: [f'{NS}:deep_ice_spike'],
-    3: [f'{NS}:deep_geode', f'{NS}:deep_fossil', f'{NS}:deep_fossil_diamonds', f'{NS}:deep_bone_spire', f'{NS}:deep_monster_room'],
+    2: [f'{NS}:deep_ice_spike', f'{NS}:deep_cobwebs', f'{NS}:deep_jungle_leaves'],
+    3: [f'{NS}:deep_geode', f'{NS}:deep_fossil', f'{NS}:deep_fossil_diamonds', f'{NS}:deep_bone_spire', f'{NS}:deep_marble_pillar', f'{NS}:deep_monster_room'],
     4: [f'{NS}:deep_delta', f'{NS}:deep_small_basalt_columns', f'{NS}:deep_large_basalt_columns', f'{NS}:deep_sulfur_pool', f'{NS}:deep_sulfur_spikes'],
-    6: [f'{NS}:ore_palladium', f'{NS}:ore_mythril', f'{NS}:ore_adamantine', f'{NS}:deep_crying_obsidian', f'{NS}:deep_magma', f'{NS}:deep_blue_ice'],
+    6: [f'{NS}:deep_ore_coal', f'{NS}:deep_ore_iron', f'{NS}:deep_ore_copper', f'{NS}:deep_ore_gold', f'{NS}:deep_ore_redstone', f'{NS}:deep_ore_lapis',
+        f'{NS}:deep_ore_diamond', f'{NS}:deep_ore_emerald', f'{NS}:ore_palladium', f'{NS}:ore_mythril', f'{NS}:ore_adamantine', f'{NS}:deep_crying_obsidian', f'{NS}:deep_magma', f'{NS}:deep_blue_ice'],
     7: [f'{NS}:deep_sculk_vein', f'{NS}:deep_sculk_patch', f'{NS}:deep_dripstone_cluster', f'{NS}:deep_large_dripstone',
         f'{NS}:deep_pointed_dripstone', f'{NS}:deep_soul_fire', f'{NS}:deep_glow_lichen', f'{NS}:deep_lavafall', f'{NS}:deep_sulfur_spring'],
-    9: [f'{NS}:deep_huge_brown_mushroom', f'{NS}:deep_huge_red_mushroom', f'{NS}:deep_crimson_vegetation', f'{NS}:deep_weeping_vines',
+    9: [f'{NS}:deep_glowshroom', f'{NS}:deep_huge_brown_mushroom', f'{NS}:deep_huge_red_mushroom', f'{NS}:deep_small_mushrooms', f'{NS}:deep_glow_plants',
+        f'{NS}:deep_skulls', f'{NS}:deep_dead_bushes', f'{NS}:deep_azaleas', f'{NS}:deep_crimson_vegetation', f'{NS}:deep_weeping_vines',
         f'{NS}:deep_moss', f'{NS}:deep_moss_ceiling', f'{NS}:deep_clay_pool', f'{NS}:deep_azalea_roots', f'{NS}:deep_pale_moss', f'{NS}:deep_eyeblossoms',
         f'{NS}:deep_spore_blossom', f'{NS}:deep_cave_vines'],
 }
-COMMON = [f'{NS}:deep_monster_room', f'{NS}:ore_palladium', f'{NS}:ore_mythril', f'{NS}:ore_adamantine']
+COMMON = [f'{NS}:deep_monster_room', f'{NS}:ore_palladium', f'{NS}:ore_mythril', f'{NS}:ore_adamantine'] + \
+    [f'{NS}:deep_ore_{o}' for o in ('coal', 'iron', 'copper', 'gold', 'redstone', 'lapis', 'diamond', 'emerald')]
 
 
 def steps(extra):
@@ -143,7 +150,7 @@ biome('frozen_abyss', fog='#2a3a46', fog_end=30, temp=-0.7, features=['ice_spike
       particles=[('minecraft:snowflake', 0.03), ('minecraft:white_ash', 0.01)],
       ambient=sounds('minecraft:ambient.soul_sand_valley.loop', 'minecraft:ambient.soul_sand_valley.mood', 'minecraft:ambient.cave'),
       monsters=[mob('stray', 120, 2, 4), mob('zombie', 50, 1, 3), mob('spider', 40, 1, 2)])
-biome('bone_ossuary', fog='#16242a', fog_end=26, features=['fossil', 'fossil_diamonds', 'bone_spire', 'soul_fire'],
+biome('bone_ossuary', fog='#16242a', fog_end=26, features=['fossil', 'fossil_diamonds', 'bone_spire', 'soul_fire', 'skulls', 'cobwebs'],
       particles=[('minecraft:ash', 0.02), ('minecraft:soul', 0.001)],
       ambient=sounds('minecraft:ambient.soul_sand_valley.loop', 'minecraft:ambient.soul_sand_valley.mood', 'minecraft:ambient.soul_sand_valley.additions', 0.0111),
       monsters=[mob('skeleton', 120, 2, 4), mob('wither_skeleton', 10, 1, 2), mob('zombie', 40, 1, 3)])
@@ -154,16 +161,16 @@ biome('magma_rift', fog='#2a0d04', fog_end=32, temp=2.0, features=['delta', 'sma
 biome('weeping_grotto', fog='#2b0405', fog_end=26, temp=1.5, features=['crimson_vegetation', 'weeping_vines'],
       particles=[('minecraft:crimson_spore', 0.03)],
       ambient=sounds('minecraft:ambient.crimson_forest.loop', 'minecraft:ambient.crimson_forest.mood', 'minecraft:ambient.crimson_forest.additions', 0.0111))
-biome('fungal_hollows', fog='#1d1826', fog_end=30, features=['huge_brown_mushroom', 'huge_red_mushroom', 'spore_blossom', 'glow_lichen'],
+biome('fungal_hollows', fog='#1d1826', fog_end=30, features=['huge_brown_mushroom', 'huge_red_mushroom', 'small_mushrooms', 'spore_blossom', 'glow_lichen'],
       particles=[('minecraft:spore_blossom_air', 0.012), ('minecraft:mycelium', 0.01)],
       ambient=sounds('minecraft:ambient.warped_forest.loop', 'minecraft:ambient.warped_forest.mood', 'minecraft:ambient.warped_forest.additions', 0.0111),
       monsters=MONSTERS + [mob('slime', 30, 1, 2)])
 biome('dripstone_maw', fog='#100c09', fog_end=30, features=['dripstone_cluster', 'large_dripstone', 'pointed_dripstone', 'glow_lichen'],
       particles=[('minecraft:ash', 0.006)], monsters=MONSTERS + [mob('cave_spider', 30, 1, 3)])
-biome('pale_burrows', fog='#2c2c2b', fog_end=24, features=['pale_moss', 'eyeblossoms', 'moss_ceiling'],
+biome('pale_burrows', fog='#2c2c2b', fog_end=24, features=['pale_moss', 'eyeblossoms', 'moss_ceiling', 'cobwebs'],
       particles=[('minecraft:white_ash', 0.012)],
       extra={'minecraft:gameplay/eyeblossom_open': 'true'})
-biome('rotting_gardens', fog='#0f140c', fog_end=26, features=['moss', 'moss_ceiling', 'clay_pool', 'azalea_roots', 'cave_vines'],
+biome('rotting_gardens', fog='#0f140c', fog_end=26, features=['moss', 'moss_ceiling', 'clay_pool', 'azalea_roots', 'azaleas', 'cave_vines', 'small_mushrooms'],
       particles=[('minecraft:spore_blossom_air', 0.008)],
       monsters=MONSTERS + [mob('bogged', 40, 1, 3), mob('cave_spider', 30, 1, 2)])
 biome('sulfur_pits', fog='#3a3410', fog_end=24, temp=1.6, features=['sulfur_pool', 'sulfur_spikes', 'sulfur_spring'],
@@ -172,6 +179,26 @@ biome('sulfur_pits', fog='#3a3410', fog_end=24, temp=1.6, features=['sulfur_pool
 biome('obsidian_maw', fog='#130d17', fog_end=30, features=['crying_obsidian'],
       particles=[('minecraft:reverse_portal', 0.003), ('minecraft:ash', 0.02)],
       monsters=[mob('enderman', 100, 1, 3), mob('skeleton', 50, 1, 3), mob('zombie', 50, 1, 3)])
+biome('glowshroom_grotto', fog='#0b2a4a', fog_end=42, features=['glowshroom', 'glow_plants', 'glow_lichen', 'cave_vines'],
+      particles=[('minecraft:glow', 0.012), ('minecraft:warped_spore', 0.03)],
+      ambient=sounds('minecraft:ambient.warped_forest.loop', 'minecraft:ambient.warped_forest.mood', 'minecraft:block.amethyst_block.chime', 0.006),
+      monsters=MONSTERS + [mob('slime', 40, 1, 3)])
+biome('spider_nest', fog='#151515', fog_end=20, features=['cobwebs', 'skulls'],
+      particles=[('minecraft:white_ash', 0.01)],
+      monsters=[mob('cave_spider', 120, 2, 4), mob('spider', 100, 1, 3), mob('skeleton', 30, 1, 2)])
+biome('granite_halls', fog='#2a1612', fog_end=34, features=['glow_lichen'],
+      particles=[('minecraft:ash', 0.01)])
+biome('marble_halls', fog='#2b2a28', fog_end=40, features=['marble_pillar', 'glow_lichen'],
+      particles=[('minecraft:white_ash', 0.01)],
+      monsters=MONSTERS + [mob('husk', 30, 1, 2)])
+biome('jungle_depths', fog='#0d1f0b', fog_end=26, features=['jungle_leaves', 'moss', 'moss_ceiling', 'azaleas', 'cave_vines', 'clay_pool'],
+      particles=[('minecraft:spore_blossom_air', 0.012)],
+      ambient=sounds('minecraft:ambient.warped_forest.loop', 'minecraft:ambient.cave', 'minecraft:ambient.cave'),
+      monsters=MONSTERS + [mob('cave_spider', 40, 1, 3), mob('bogged', 30, 1, 2)])
+biome('sandstone_crypts', fog='#3a2f1c', fog_end=30, temp=1.8, features=['dead_bushes', 'cobwebs', 'fossil'],
+      particles=[('minecraft:white_ash', 0.02)],
+      ambient=sounds('minecraft:ambient.soul_sand_valley.loop', 'minecraft:ambient.cave', 'minecraft:ambient.cave'),
+      monsters=[mob('husk', 120, 2, 4), mob('skeleton', 60, 1, 3), mob('cave_spider', 30, 1, 2)])
 biome('the_hollow', fog='#000000', fog_end=18, music=None, features=[],
       particles=[('minecraft:ash', 0.004)],
       ambient=sounds('minecraft:ambient.soul_sand_valley.loop', 'minecraft:ambient.soul_sand_valley.mood', 'minecraft:ambient.cave', 0.01),
@@ -184,20 +211,16 @@ def rng(a, b): return [a, b]
 ANY = rng(-1.0, 1.0)
 DEPTH = rng(1.95, 2.0)          # vanilla's depth plus the extra below -64: only reached down in the deep layer
 WARM = rng(-0.5, 1.2)
-# picked by erosion and weirdness, which change over a few hundred blocks (temperature and humidity change over
-# thousands), so the deep biomes mix closely; only the frozen abyss follows the cold
-PLACE = [
-    # name, temperature, erosion, weirdness
-    ('frozen_abyss', rng(-1.2, -0.5), ANY, ANY),
-    ('sculk_hive', WARM, rng(-1.2, -0.4), rng(-1.2, -0.33)), ('dripstone_maw', WARM, rng(-1.2, -0.4), rng(-0.33, 0.33)),
-    ('crystal_hollows', WARM, rng(-1.2, -0.4), rng(0.33, 1.2)),
-    ('bone_ossuary', WARM, rng(-0.4, 0.0), rng(-1.2, -0.33)), ('fungal_hollows', WARM, rng(-0.4, 0.0), rng(-0.33, 0.33)),
-    ('rotting_gardens', WARM, rng(-0.4, 0.0), rng(0.33, 1.2)),
-    ('obsidian_maw', WARM, rng(0.0, 0.4), rng(-1.2, -0.33)), ('the_hollow', WARM, rng(0.0, 0.4), rng(-0.33, 0.33)),
-    ('pale_burrows', WARM, rng(0.0, 0.4), rng(0.33, 1.2)),
-    ('magma_rift', WARM, rng(0.4, 1.2), rng(-1.2, -0.33)), ('sulfur_pits', WARM, rng(0.4, 1.2), rng(-0.33, 0.33)),
-    ('weeping_grotto', WARM, rng(0.4, 1.2), rng(0.33, 1.2)),
-]
+EB = [rng(-1.2, -0.5), rng(-0.5, -0.15), rng(-0.15, 0.15), rng(0.15, 0.5), rng(0.5, 1.2)]
+WB = [rng(-1.2, -0.4), rng(-0.4, 0.0), rng(0.0, 0.4), rng(0.4, 1.2)]
+# picked by erosion and weirdness, which change over a few hundred blocks, so the deep biomes mix closely; only the
+# frozen abyss follows the cold
+GRID = [['sculk_hive', 'dripstone_maw', 'crystal_hollows', 'glowshroom_grotto'],
+        ['bone_ossuary', 'spider_nest', 'fungal_hollows', 'jungle_depths'],
+        ['obsidian_maw', 'the_hollow', 'granite_halls', 'glowshroom_grotto'],
+        ['sandstone_crypts', 'marble_halls', 'pale_burrows', 'rotting_gardens'],
+        ['magma_rift', 'sulfur_pits', 'weeping_grotto', 'jungle_depths']]
+PLACE = [('frozen_abyss', rng(-1.2, -0.5), ANY, ANY)] + [(GRID[i][j], WARM, EB[i], WB[j]) for i in range(5) for j in range(4)]
 DEEP_PARAMS = [{'biome': f'{NS}:{n}', 'parameters': {'temperature': t, 'humidity': ANY, 'continentalness': ANY, 'erosion': e,
                                                      'weirdness': w, 'depth': DEPTH, 'offset': 0.0}} for n, t, e, w in PLACE]
 
@@ -205,7 +228,8 @@ DEEP_PARAMS = [{'biome': f'{NS}:{n}', 'parameters': {'temperature': t, 'humidity
 
 put('tags/block/deep_ore_replaceable.json', {'values': [
     'minecraft:deepslate', 'minecraft:blackstone', 'minecraft:tuff', 'minecraft:netherrack', 'minecraft:basalt', 'minecraft:smooth_basalt',
-    'minecraft:calcite', 'minecraft:packed_ice', 'minecraft:dripstone_block', 'minecraft:soul_soil', 'minecraft:stone', 'minecraft:mud']})
+    'minecraft:calcite', 'minecraft:packed_ice', 'minecraft:dripstone_block', 'minecraft:soul_soil', 'minecraft:stone', 'minecraft:mud',
+    'minecraft:granite', 'minecraft:diorite', 'minecraft:sandstone', 'minecraft:quartz_block']})
 DEEP_RANGE = (MIN_Y + 6, DEEP_TOP - 4)
 
 
@@ -248,12 +272,17 @@ def ore(name, state, size, discard, kind='ore'):
 
 
 # the ores: palladium in the upper deep layer, mythril in the middle, adamantine down by the bedrock
-ore('ore_palladium', ORES['palladium'], 7, 0.0)
+ore('ore_palladium', ORES['palladium'], 8, 0.0)
 ore('ore_mythril', ORES['mythril'], 4, 0.25)
 ore('ore_adamantine', ORES['adamantine'], 3, 0.6, 'scattered_ore')
-placed('ore_palladium', f'{NS}:ore_palladium', [{'type': 'minecraft:count', 'count': 12}, {'type': 'minecraft:in_square'}, hr(-170, -66, 'trapezoid'), {'type': 'minecraft:biome'}])
-placed('ore_mythril', f'{NS}:ore_mythril', [{'type': 'minecraft:count', 'count': 7}, {'type': 'minecraft:in_square'}, hr(-215, -120), {'type': 'minecraft:biome'}])
-placed('ore_adamantine', f'{NS}:ore_adamantine', [{'type': 'minecraft:count', 'count': 3}, {'type': 'minecraft:in_square'}, hr(MIN_Y + 6, -200), {'type': 'minecraft:biome'}])
+placed('ore_palladium', f'{NS}:ore_palladium', [{'type': 'minecraft:count', 'count': 16}, {'type': 'minecraft:in_square'}, hr(-170, -66, 'trapezoid'), {'type': 'minecraft:biome'}])
+placed('ore_mythril', f'{NS}:ore_mythril', [{'type': 'minecraft:count', 'count': 10}, {'type': 'minecraft:in_square'}, hr(-215, -120), {'type': 'minecraft:biome'}])
+placed('ore_adamantine', f'{NS}:ore_adamantine', [{'type': 'minecraft:count', 'count': 4}, {'type': 'minecraft:in_square'}, hr(MIN_Y + 6, -200), {'type': 'minecraft:biome'}])
+# the vanilla ores, more of them than at vanilla's deepslate level
+for name, size, count, kind in (('coal', 14, 6, 'ore'), ('iron', 9, 24, 'ore'), ('copper', 10, 10, 'ore'), ('gold', 9, 12, 'ore'),
+                                ('redstone', 8, 14, 'ore'), ('lapis', 7, 8, 'ore'), ('diamond', 7, 14, 'ore'), ('emerald', 3, 5, 'scattered_ore')):
+    ore(f'deep_ore_{name}', block(f'deepslate_{name}_ore'), size, 0.3 if name == 'diamond' else 0.0, kind)
+    anywhere(f'ore_{name}', f'{NS}:deep_ore_{name}', count)
 ore('crying_obsidian', block('crying_obsidian'), 6, 0.0)
 anywhere('crying_obsidian', f'{NS}:crying_obsidian', 8)
 ore('magma_blob', block('magma_block'), 24, 0.0)
@@ -262,7 +291,7 @@ ore('blue_ice_blob', block('blue_ice'), 20, 0.0)
 anywhere('blue_ice', f'{NS}:blue_ice_blob', 5)
 
 anywhere('monster_room', 'minecraft:monster_room', 2)
-anywhere('geode', 'minecraft:amethyst_geode', 0, rarity=4)
+anywhere('geode', 'minecraft:amethyst_geode', 0, rarity=2)
 on_floor('fossil', 'minecraft:fossil_coal', 2)
 anywhere('fossil_diamonds', 'minecraft:fossil_diamonds', 0, rarity=6)
 put('worldgen/configured_feature/bone_spire.json', {'type': 'minecraft:block_column', 'config': {
@@ -271,6 +300,41 @@ put('worldgen/configured_feature/bone_spire.json', {'type': 'minecraft:block_col
                 'provider': {'type': 'minecraft:simple_state_provider', 'state': block('bone_block', axis='y')}}]}})
 on_floor('bone_spire', f'{NS}:bone_spire', 10)
 on_floor('soul_fire', 'minecraft:patch_soul_fire', 12)
+# small things standing on the floors
+def single(name, state): put(f'worldgen/configured_feature/{name}.json', {'type': 'minecraft:simple_block', 'config': {'to_place': state}})
+def pick(*weighted): return {'type': 'minecraft:weighted_state_provider', 'entries': [{'weight': w, 'data': b} for b, w in weighted]}
+single('skull', pick((block('skeleton_skull', rotation=3), 3), (block('skeleton_skull', rotation=11), 3), (block('wither_skeleton_skull', rotation=7), 1)))
+on_floor('skulls', f'{NS}:skull', 6)
+single('small_mushroom', pick((block('brown_mushroom'), 2), (block('red_mushroom'), 1)))
+on_floor('small_mushrooms', f'{NS}:small_mushroom', 40)
+single('glow_plant', pick((block('warped_roots'), 3), (block('nether_sprouts'), 3), (block('warped_fungus'), 1)))
+on_floor('glow_plants', f'{NS}:glow_plant', 90)
+single('dead_bush', {'type': 'minecraft:simple_state_provider', 'state': block('dead_bush')})
+on_floor('dead_bushes', f'{NS}:dead_bush', 20)
+single('azalea', pick((block('azalea'), 2), (block('flowering_azalea'), 1), (block('moss_carpet'), 3)))
+on_floor('azaleas', f'{NS}:azalea', 50)
+# cobwebs strung through the air, leaves hanging off the ceilings (ores that "replace" air)
+def air_blob(name, state, size):
+    put(f'worldgen/configured_feature/{name}.json', {'type': 'minecraft:ore', 'config': {'size': size, 'discard_chance_on_air_exposure': 0.0, 'targets': [
+        {'target': {'predicate_type': 'minecraft:block_match', 'block': 'minecraft:cave_air'}, 'state': state},
+        {'target': {'predicate_type': 'minecraft:block_match', 'block': 'minecraft:air'}, 'state': state}]}})
+air_blob('cobweb_blob', block('cobweb'), 10)
+on_ceiling('cobwebs', f'{NS}:cobweb_blob', 30)
+air_blob('jungle_leaf_blob', block('jungle_leaves', persistent=True, distance=7, waterlogged=False), 22)
+on_ceiling('jungle_leaves', f'{NS}:jungle_leaf_blob', 18)
+# marble pillars (Terraria's marble caves)
+put('worldgen/configured_feature/marble_pillar.json', {'type': 'minecraft:block_column', 'config': {
+    'direction': 'up', 'allowed_placement': {'type': 'minecraft:matching_blocks', 'blocks': ['minecraft:air', 'minecraft:cave_air']}, 'prioritize_tip': False,
+    'layers': [{'height': {'type': 'minecraft:uniform', 'min_inclusive': 3, 'max_inclusive': 16},
+                'provider': {'type': 'minecraft:simple_state_provider', 'state': block('quartz_pillar', axis='y')}}]}})
+on_floor('marble_pillar', f'{NS}:marble_pillar', 10)
+# glowshrooms: giant teal mushrooms with glowing caps (Terraria's glowing mushroom biome)
+put('tags/block/glowshroom_soil.json', {'values': ['minecraft:warped_nylium', 'minecraft:mud', 'minecraft:mycelium', 'minecraft:moss_block']})
+put('worldgen/configured_feature/glowshroom.json', {'type': 'minecraft:huge_red_mushroom', 'config': {
+    'can_place_on': {'type': 'minecraft:matching_block_tag', 'tag': f'{NS}:glowshroom_soil'},
+    'cap_provider': pick((block('warped_wart_block'), 5), (block('shroomlight'), 2)),
+    'stem_provider': {'type': 'minecraft:simple_state_provider', 'state': block('stripped_warped_stem', axis='y')}}})
+on_floor('glowshroom', f'{NS}:glowshroom', 10)
 on_floor('ice_spike', 'minecraft:ice_spike', 6)
 every_layer('delta', 'minecraft:delta', 20)
 every_layer('small_basalt_columns', 'minecraft:small_basalt_columns', 4)
@@ -334,6 +398,14 @@ DEEP_RULES = seq(
                                       cond(CEIL, put_block('tuff')))),
     cond(biome_is('obsidian_maw'), seq(cond(FLOOR, seq(cond(patch('surface', 0.4, 1.0), put_block('crying_obsidian')), put_block('blackstone'))),
                                        put_block('blackstone'))),
+    cond(biome_is('glowshroom_grotto'), seq(cond(FLOOR, seq(cond(patch('surface', -0.15, 0.15), put_block('mud')), put_block('warped_nylium'))),
+                                            cond(UNDER, put_block('mud')), cond(CEIL, put_block('mud')))),
+    cond(biome_is('spider_nest'), seq(cond(FLOOR, seq(cond(patch('surface', 0.0, 0.4), put_block('coarse_dirt')), put_block('gravel'))))),
+    cond(biome_is('granite_halls'), seq(cond(FLOOR, put_block('polished_granite')), cond(CEIL, put_block('polished_granite')), put_block('granite'))),
+    cond(biome_is('marble_halls'), seq(cond(FLOOR, put_block('polished_diorite')), cond(CEIL, put_block('diorite')), put_block('calcite'))),
+    cond(biome_is('jungle_depths'), seq(cond(FLOOR, seq(cond(patch('surface', -0.2, 0.15), put_block('mud')), put_block('moss_block'))),
+                                        cond(UNDER, put_block('mud')), cond(CEIL, put_block('moss_block')))),
+    cond(biome_is('sandstone_crypts'), seq(cond(FLOOR, put_block('sand')), cond(CEIL, put_block('smooth_sandstone')), put_block('sandstone'))),
     cond(biome_is('the_hollow'), cond(FLOOR, put_block('smooth_basalt'))),
     # the bottom of the world: blackstone
     cond(biome_is(*DEEP), cond(LOW, put_block('blackstone'))),
