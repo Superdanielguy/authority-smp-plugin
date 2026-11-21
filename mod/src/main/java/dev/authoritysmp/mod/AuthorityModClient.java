@@ -18,8 +18,6 @@ public final class AuthorityModClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		dev.authoritysmp.mod.fx.FxParticle.init();
-		// the Depths ores are mushroom stem states: drawn with cutout so their glowing crystal layer can have gaps
-		net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap.putBlock(net.minecraft.world.level.block.Blocks.MUSHROOM_STEM, net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
 		dev.authoritysmp.mod.tree.SkillScreen.warm();
 		ModUpdater.start();
 		// /modupdate: check for a new build of the mod right now
