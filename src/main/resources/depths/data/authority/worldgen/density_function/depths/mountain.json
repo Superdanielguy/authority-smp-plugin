@@ -6,7 +6,7 @@
   "argument2": {
    "type": "minecraft:add",
    "argument1": "authority:depths/erosion",
-   "argument2": 0.25
+   "argument2": 0.2
   }
  },
  "min": 0.0,

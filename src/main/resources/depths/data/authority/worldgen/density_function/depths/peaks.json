@@ -3,31 +3,26 @@
  "argument1": "authority:depths/mountain",
  "argument2": {
   "type": "minecraft:add",
-  "argument1": 0.35,
+  "argument1": 0.3,
   "argument2": {
-   "type": "minecraft:mul",
-   "argument1": 1.35,
+   "type": "minecraft:add",
+   "argument1": {
+    "type": "minecraft:mul",
+    "argument1": 1.9,
+    "argument2": {
+     "type": "minecraft:square",
+     "argument": "authority:depths/ridgeline"
+    }
+   },
    "argument2": {
-    "type": "minecraft:clamp",
-    "input": {
-     "type": "minecraft:add",
-     "argument1": 1.0,
-     "argument2": {
-      "type": "minecraft:mul",
-      "argument1": -2.2,
-      "argument2": {
-       "type": "minecraft:abs",
-       "argument": {
-        "type": "minecraft:noise",
-        "noise": "authority:ridge",
-        "xz_scale": 1.0,
-        "y_scale": 0.0
-       }
-      }
-     }
-    },
-    "min": 0.0,
-    "max": 1.0
+    "type": "minecraft:mul",
+    "argument1": 0.25,
+    "argument2": {
+     "type": "minecraft:noise",
+     "noise": "authority:hills",
+     "xz_scale": 2.0,
+     "y_scale": 0.0
+    }
    }
   }
  }

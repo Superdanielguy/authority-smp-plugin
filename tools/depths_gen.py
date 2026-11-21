@@ -77,10 +77,11 @@ def ref(n): return f'{NS}:depths/{n}'
 put('worldgen/density_function/depths/height.json', noise('height', 1.0, 0.0))
 put('worldgen/density_function/depths/erosion.json', noise('erosion', 1.0, 0.0))
 put('worldgen/density_function/depths/wild.json', clamp(mul(3.0, add(noise('wild', 1.0, 0.0), -0.3)), 0.0, 1.0))
-put('worldgen/density_function/depths/mountain.json', clamp(mul(-2.5, add(ref('erosion'), 0.25)), 0.0, 1.0))
+put('worldgen/density_function/depths/mountain.json', clamp(mul(-2.5, add(ref('erosion'), 0.2)), 0.0, 1.0))
 put('worldgen/density_function/depths/flat.json', clamp(mul(2.5, add(ref('erosion'), -0.3)), 0.0, 1.0))
-put('worldgen/density_function/depths/peaks.json', mul(ref('mountain'), add(0.35,
-    mul(1.35, clamp(add(1.0, mul(-2.2, ab(noise('ridge', 1.0, 0.0)))), 0.0, 1.0)))))
+put('worldgen/density_function/depths/ridgeline.json', clamp(add(1.0, mul(-2.2, ab(noise('ridge', 1.0, 0.0)))), 0.0, 1.0))
+put('worldgen/density_function/depths/peaks.json', mul(ref('mountain'), add(0.3,
+    add(mul(1.9, {'type': 'minecraft:square', 'argument': ref('ridgeline')}), mul(0.25, noise('hills', 2.0, 0.0))))))
 put('worldgen/density_function/depths/base.json', add(
     add(ygrad(MIN_Y, TOP, 3.9, -2.1),
         add(add(mul(0.9, ref('height')), ref('peaks')),
@@ -126,18 +127,18 @@ ROUTER = {
 
 # every feature any biome uses, in one fixed order per step (biomes take a subset, so the order never conflicts)
 ORDER = {
-    2: [f'{NS}:ice_spike'],
-    3: [f'{NS}:monster_room', f'{NS}:fossil', f'{NS}:bone_spire'],
+    2: [f'{NS}:ice_spike', 'minecraft:forest_rock'],
+    3: [f'{NS}:monster_room', f'{NS}:fossil', f'{NS}:bone_spire', f'{NS}:geode'],
     4: ['minecraft:delta', 'minecraft:small_basalt_columns', 'minecraft:large_basalt_columns'],
     6: [f'{NS}:ore_palladium', f'{NS}:ore_mythril', f'{NS}:ore_adamantine', f'{NS}:crying_obsidian'],
     7: ['minecraft:sculk_vein', 'minecraft:sculk_patch_deep_dark', 'minecraft:dripstone_cluster',
         'minecraft:large_dripstone', 'minecraft:pointed_dripstone', 'minecraft:patch_soul_fire', 'minecraft:glow_lichen'],
     9: ['minecraft:pale_garden_vegetation', 'minecraft:pale_moss_patch', 'minecraft:pale_garden_flowers',
-        'minecraft:trees_old_growth_spruce_taiga', 'minecraft:birch_tall', 'minecraft:trees_jungle',
-        'minecraft:trees_grove', 'minecraft:dark_forest_vegetation', f'{NS}:dead_trunk', f'{NS}:lone_trunk', 'minecraft:fallen_spruce_tree',
+        'minecraft:trees_old_growth_spruce_taiga', 'minecraft:birch_tall', 'minecraft:trees_jungle', 'minecraft:trees_savanna', 'minecraft:trees_mangrove',
+        'minecraft:trees_grove', 'minecraft:dark_forest_vegetation', f'{NS}:dead_trunk', f'{NS}:lone_trunk', 'minecraft:fallen_spruce_tree', 'minecraft:fallen_birch_tree', 'minecraft:fallen_oak_tree',
         'minecraft:patch_large_fern', 'minecraft:patch_tall_grass', 'minecraft:patch_grass_jungle', 'minecraft:vines', 'minecraft:brown_mushroom_normal',
         'minecraft:mushroom_island_vegetation', 'minecraft:crimson_forest_vegetation', 'minecraft:weeping_vines',
-        'minecraft:spore_blossom'],
+        'minecraft:spore_blossom', 'minecraft:cave_vines'],
     10: ['minecraft:freeze_top_layer'],
 }
 COMMON = [f'{NS}:monster_room', f'{NS}:ore_palladium', f'{NS}:ore_mythril', f'{NS}:ore_adamantine']
@@ -204,19 +205,19 @@ biome('ashen_wastes', temp=1.2, fog='#24211f', fog_end=44,
 biome('blackwood_forest', temp=0.6, fog='#0a0e09', fog_end=22,
       particles=[('minecraft:spore_blossom_air', 0.004), ('minecraft:white_ash', 0.004)],
       ambient=sounds(None, 'minecraft:ambient.cave', 'minecraft:ambient.cave', 0.008),
-      features=['minecraft:dark_forest_vegetation', 'minecraft:glow_lichen'],
+      features=['minecraft:dark_forest_vegetation', 'minecraft:fallen_oak_tree', 'minecraft:glow_lichen'],
       effects={'grass_color': '#1e2a1a', 'foliage_color': '#16200f', 'dry_foliage_color': '#2a2a1e'},
       monsters=BASE_MONSTERS + [mob('witch', 8, 1, 1), mob('cave_spider', 20, 1, 2)])
 biome('deadwood_thicket', temp=0.5, fog='#161613', fog_end=30,
       particles=[('minecraft:white_ash', 0.02)],
       ambient=sounds('minecraft:ambient.soul_sand_valley.loop', 'minecraft:ambient.cave', 'minecraft:ambient.cave', 0.008),
-      features=[f'{NS}:dead_trunk', 'minecraft:fallen_spruce_tree', 'minecraft:brown_mushroom_normal'],
+      features=['minecraft:forest_rock', f'{NS}:dead_trunk', 'minecraft:fallen_spruce_tree', 'minecraft:brown_mushroom_normal'],
       effects={'grass_color': '#3a382c', 'foliage_color': '#33301f', 'dry_foliage_color': '#3a3424'},
       monsters=BASE_MONSTERS + [mob('witch', 5, 1, 1)])
 biome('hollow_plains', temp=0.5, fog='#1c1d1b', fog_end=44,
       particles=[('minecraft:white_ash', 0.01)],
       ambient=sounds('minecraft:ambient.soul_sand_valley.loop', 'minecraft:ambient.cave', 'minecraft:ambient.cave', 0.006),
-      features=[f'{NS}:lone_trunk', 'minecraft:patch_tall_grass', 'minecraft:brown_mushroom_normal'],
+      features=[f'{NS}:lone_trunk', 'minecraft:forest_rock', 'minecraft:fallen_oak_tree', 'minecraft:patch_tall_grass', 'minecraft:brown_mushroom_normal'],
       effects={'grass_color': '#4b5146', 'foliage_color': '#434a3d', 'dry_foliage_color': '#55584b'},
       monsters=BASE_MONSTERS + [mob('husk', 20, 1, 3)])
 biome('grim_peaks', temp=-0.2, fog='#20232a', fog_end=48,
@@ -227,13 +228,13 @@ biome('grim_peaks', temp=-0.2, fog='#20232a', fog_end=48,
 biome('elder_pines', temp=0.3, fog='#0f1411', fog_end=28,
       particles=[('minecraft:white_ash', 0.006)],
       ambient=sounds(None, 'minecraft:ambient.cave', 'minecraft:ambient.cave', 0.008),
-      features=['minecraft:trees_old_growth_spruce_taiga', 'minecraft:patch_large_fern', 'minecraft:brown_mushroom_normal'],
+      features=['minecraft:forest_rock', 'minecraft:trees_old_growth_spruce_taiga', 'minecraft:fallen_spruce_tree', 'minecraft:patch_large_fern', 'minecraft:brown_mushroom_normal'],
       effects={'grass_color': '#2b3527', 'foliage_color': '#23301f', 'dry_foliage_color': '#33352a'},
       monsters=BASE_MONSTERS + [mob('witch', 6, 1, 1)])
 biome('whisper_birches', temp=0.5, fog='#2a2c2a', fog_end=30,
       particles=[('minecraft:white_ash', 0.012)],
       ambient=sounds(None, 'minecraft:ambient.cave', 'minecraft:ambient.cave', 0.008),
-      features=['minecraft:birch_tall', 'minecraft:patch_tall_grass'],
+      features=['minecraft:forest_rock', 'minecraft:birch_tall', 'minecraft:fallen_birch_tree', 'minecraft:patch_tall_grass'],
       effects={'grass_color': '#7d8378', 'foliage_color': '#6f7669', 'dry_foliage_color': '#7f8174'},
       monsters=BASE_MONSTERS)
 biome('strangled_jungle', temp=0.95, fog='#0b120a', fog_end=22,
@@ -242,6 +243,23 @@ biome('strangled_jungle', temp=0.95, fog='#0b120a', fog_end=22,
       features=['minecraft:trees_jungle', 'minecraft:patch_grass_jungle', 'minecraft:vines'],
       effects={'grass_color': '#1f3319', 'foliage_color': '#142b10', 'dry_foliage_color': '#2a3320'},
       monsters=BASE_MONSTERS + [mob('cave_spider', 30, 1, 3)])
+biome('withered_savanna', temp=1.3, fog='#2a2519', fog_end=46,
+      particles=[('minecraft:white_ash', 0.02)],
+      ambient=sounds('minecraft:ambient.basalt_deltas.loop', 'minecraft:ambient.cave', 'minecraft:ambient.cave', 0.006),
+      features=['minecraft:trees_savanna', f'{NS}:lone_trunk', 'minecraft:patch_tall_grass'],
+      effects={'grass_color': '#6b6448', 'foliage_color': '#57513a', 'dry_foliage_color': '#6e6446'},
+      monsters=BASE_MONSTERS + [mob('husk', 60, 1, 3)])
+biome('rotting_mire', temp=0.8, fog='#121510', fog_end=24, precipitation=True,
+      particles=[('minecraft:spore_blossom_air', 0.006), ('minecraft:white_ash', 0.004)],
+      ambient=sounds('minecraft:ambient.warped_forest.loop', 'minecraft:ambient.cave', 'minecraft:ambient.cave', 0.008),
+      features=['minecraft:trees_mangrove', 'minecraft:patch_tall_grass', 'minecraft:brown_mushroom_normal', 'minecraft:vines'],
+      effects={'grass_color': '#2c3324', 'foliage_color': '#232b1c', 'dry_foliage_color': '#33382a', 'water_color': '#2a2f1f'},
+      monsters=BASE_MONSTERS + [mob('bogged', 60, 1, 3), mob('witch', 10, 1, 1), mob('slime', 30, 1, 2)])
+biome('crystal_hollows', temp=0.8, fog='#0c0814', fog_end=30,
+      particles=[('minecraft:end_rod', 0.0006), ('minecraft:ash', 0.003)],
+      ambient=sounds(None, 'minecraft:ambient.cave', 'minecraft:block.amethyst_block.chime', 0.006),
+      features=[f'{NS}:geode', 'minecraft:glow_lichen', 'minecraft:cave_vines'],
+      monsters=BASE_MONSTERS)
 biome('pale_hollow', temp=0.7, fog='#2c2c2b', fog_end=30,
       particles=[('minecraft:white_ash', 0.008)],
       ambient=sounds(None, 'minecraft:ambient.cave', 'minecraft:ambient.cave', 0.006),
@@ -310,23 +328,25 @@ SURFACE = [
     ('deadwood_thicket', rng(-0.35, 0.0), rng(-0.35, 0.0), MID, LAND),
     ('hollow_plains', rng(-0.35, 0.35), rng(-1.2, -0.35), MID, LAND),
     # mild
-    ('pale_hollow', rng(0.0, 0.35), rng(0.35, 1.2), MID, LAND),
+    ('pale_hollow', rng(0.0, 0.35), rng(0.35, 1.2), MID, rng(-0.3, 0.55)),
+    ('rotting_mire', rng(0.0, 0.35), rng(0.35, 1.2), MID, rng(0.55, 1.2)),
     ('blackwood_forest', rng(0.0, 0.35), rng(0.0, 0.35), MID, LAND),
     ('gloomcap_grove', rng(0.0, 0.35), rng(-0.35, 0.0), MID, LAND),
     # hot
     ('strangled_jungle', rng(0.35, 1.2), rng(0.35, 1.2), MID, LAND),
     ('bleeding_grounds', rng(0.35, 1.2), rng(0.1, 0.35), MID, LAND),
-    ('bone_fields', rng(0.35, 1.2), rng(-0.35, 0.1), MID, LAND),
-    ('ashen_wastes', rng(0.35, 1.2), rng(-1.2, -0.35), MID, LAND),
+    ('withered_savanna', rng(0.35, 1.2), rng(-0.15, 0.1), MID, LAND),
+    ('bone_fields', rng(0.35, 1.2), rng(-0.45, -0.15), MID, LAND),
+    ('ashen_wastes', rng(0.35, 1.2), rng(-1.2, -0.45), MID, LAND),
     # flat ground anywhere mild becomes open plains
-    ('hollow_plains', rng(-0.35, 0.35), ANY, MID, rng(0.55, 1.2)),
+    ('hollow_plains', rng(-0.35, 0.35), rng(-1.2, 0.35), MID, rng(0.55, 1.2)),
 ]
 BIOMES = []
 for n, t, h, c, e in SURFACE:
     BIOMES.append({'biome': f'{NS}:{n}', 'parameters': {
         'temperature': t, 'humidity': h, 'continentalness': c, 'erosion': e, 'weirdness': ANY, 'depth': 0.0, 'offset': 0.0}})
 # deep underground: the cave biomes
-for n, w in (('sculk_depths', rng(-1.2, 0.0)), ('dripstone_maw', rng(0.0, 1.2))):
+for n, w in (('sculk_depths', rng(-1.2, -0.35)), ('dripstone_maw', rng(-0.35, 0.35)), ('crystal_hollows', rng(0.35, 1.2))):
     BIOMES.append({'biome': f'{NS}:{n}', 'parameters': {
         'temperature': ANY, 'humidity': ANY, 'continentalness': rng(-0.72, 1.2), 'erosion': ANY, 'weirdness': w,
         'depth': rng(1.1, 2.0), 'offset': 0.0}})
@@ -378,6 +398,7 @@ placed('dead_trunk', f'{NS}:dead_trunk', [{'type': 'minecraft:count', 'count': 5
                                           {'type': 'minecraft:heightmap', 'heightmap': 'OCEAN_FLOOR_WG'}, {'type': 'minecraft:biome'}])
 placed('lone_trunk', f'{NS}:dead_trunk', [{'type': 'minecraft:rarity_filter', 'chance': 3}, {'type': 'minecraft:in_square'},
                                           {'type': 'minecraft:heightmap', 'heightmap': 'OCEAN_FLOOR_WG'}, {'type': 'minecraft:biome'}])
+placed('geode', 'minecraft:amethyst_geode', [{'type': 'minecraft:rarity_filter', 'chance': 5}, {'type': 'minecraft:in_square'}, height_range(-480, -200), {'type': 'minecraft:biome'}])
 placed('ice_spike', 'minecraft:ice_spike', [{'type': 'minecraft:rarity_filter', 'chance': 2}, {'type': 'minecraft:in_square'}, {'type': 'minecraft:heightmap', 'heightmap': 'MOTION_BLOCKING'}, {'type': 'minecraft:biome'}])
 placed('monster_room', 'minecraft:monster_room', [{'type': 'minecraft:count', 'count': 3}, {'type': 'minecraft:in_square'}, height_range(MIN_Y + 8, -150), {'type': 'minecraft:biome'}])
 placed('fossil', 'minecraft:fossil_coal', [{'type': 'minecraft:rarity_filter', 'chance': 3}, {'type': 'minecraft:in_square'},
@@ -414,6 +435,17 @@ SURFACE_RULE = seq(
     cond(biome_is('ashen_wastes'), seq(
         cond(FLOOR, seq(cond(patch('surface', -0.2, 0.25), put_block('tuff')), put_block('gravel'))),
         cond(UNDER, put_block('tuff')))),
+    cond(biome_is('hollow_plains', 'elder_pines', 'whisper_birches', 'strangled_jungle', 'blackwood_forest', 'deadwood_thicket', 'pale_hollow', 'gloomcap_grove', 'withered_savanna', 'rotting_mire'), cond(UNDER, cond({'type': 'minecraft:steep'},
+         seq(cond(patch('surface', 0.15, 1.0), put_block('andesite')), cond(patch('surface', -0.3, -0.05), put_block('tuff')), put_block('stone'))))),
+    cond(biome_is('withered_savanna'), seq(
+        cond(FLOOR, seq(cond(patch('surface', -0.1, 0.35), put_block('coarse_dirt')), put_block('grass_block', snowy=False))),
+        cond(UNDER, put_block('dirt')))),
+    cond(biome_is('rotting_mire'), seq(
+        cond(FLOOR, seq(cond(patch('surface', 0.1, 0.4), put_block('moss_block')), put_block('mud'))),
+        cond(UNDER, seq(cond(patch('surface', -0.2, 0.2), put_block('mud')), put_block('dirt'))))),
+    cond(biome_is('crystal_hollows'), seq(
+        cond(FLOOR, seq(cond(patch('surface', 0.2, 1.0), put_block('calcite')), put_block('smooth_basalt'))),
+        cond(CEIL, put_block('calcite')))),
     cond(biome_is('hollow_plains'), seq(
         cond(FLOOR, seq(cond(patch('surface', 0.25, 0.45), put_block('coarse_dirt')), put_block('grass_block', snowy=False))),
         cond(UNDER, put_block('dirt')))),

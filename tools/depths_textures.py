@@ -94,6 +94,37 @@ def ore_texture(name):
     return img
 
 
+def ore_layers(name):
+    """the ore split in two: dark stone (with the crystals' rims and a faint glow round them) and the crystals alone,
+    which the model draws glowing at full brightness"""
+    dark, body, light, hi = PAL[name]
+    full = ore_texture(name)
+    r = random.Random('layers-' + name)
+    stone_c = CLUMPS[name][2]
+    cs = clump_centres(name)
+    st = Image.new('RGBA', (16, 16)); cr = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            best = 9
+            for c in cs:
+                dx = min(abs(x + 0.5 - c[0]), 16 - abs(x + 0.5 - c[0]))
+                dy = min(abs(y + 0.5 - c[1]), 16 - abs(y + 0.5 - c[1]))
+                best = min(best, (0.55 * (dx + dy) + 0.45 * max(dx, dy)) / c[2])
+            px = full.getpixel((x, y))
+            if best < 0.86:
+                cr.putpixel((x, y), px)
+                st.putpixel((x, y), mix(dark, (0, 0, 0), 0.3) + (255,))
+            elif best < 1.0:
+                st.putpixel((x, y), mix(dark, (0, 0, 0), 0.2) + (255,))
+            else:
+                v = r.uniform(-6, 6)
+                c = tuple(clamp(stone_c[i] * 0.85 + v) for i in range(3))
+                # light from the crystals bleeding into the rock right next to them
+                if best < 1.3: c = mix(c, body, 0.28 * (1.3 - best) / 0.3)
+                st.putpixel((x, y), c + (255,))
+    return st, cr
+
+
 # the glowing bits in the model sit on each clump's bright corner
 def spots(name):
     out = []
@@ -199,33 +230,21 @@ def item_texture(name, kind):
 def main():
     for name in SPOTS:
         save(ore_texture(name), f'textures/block/{name}_ore.png')
-        save(glow_texture(name), f'textures/block/{name}_glow.png')
         save(item_texture(name, 'raw'), f'textures/item/raw_{name}.png')
         save(item_texture(name, 'ingot'), f'textures/item/{name}_ingot.png')
-        # the block: a cube a hair bigger than the stem it covers, plus glowing crystal bits standing just off each face
-        e = 0.02
-        cube = {'from': [-e, -e, -e], 'to': [16 + e, 16 + e, 16 + e],
-                'faces': {f: {'texture': '#ore', 'cullface': f, 'uv': [0, 0, 16, 16]} for f in ('north', 'east', 'south', 'west', 'up', 'down')}}
-        elements = [cube]
-        glow = 15 if name != 'palladium' else 0
-        if glow:
-            o = 0.06
-            for (x, y, w, h) in SPOTS[name]:
-                u = [x, y, x + w, y + h]
-                # each face: the texture's (x, y) mapped onto that face
-                X0, X1, Y0, Y1 = x, x + w, 16 - (y + h), 16 - y
-                for face, frm, to in (
-                        ('north', [16 - X1, Y0, -o], [16 - X0, Y1, -o + 0.01]),
-                        ('south', [X0, Y0, 16 + o - 0.01], [X1, Y1, 16 + o]),
-                        ('west', [-o, Y0, X0], [-o + 0.01, Y1, X1]),
-                        ('east', [16 + o - 0.01, Y0, 16 - X1], [16 + o, Y1, 16 - X0]),
-                        ('up', [X0, 16 + o - 0.01, y], [X1, 16 + o, y + h]),
-                        ('down', [X0, -o, 16 - (y + h)], [X1, -o + 0.01, 16 - y])):
-                    elements.append({'from': frm, 'to': to, 'light_emission': glow, 'shade': False,
-                                     'faces': {face: {'texture': '#glow', 'cullface': face, 'uv': [0, 0, 16, 16]}}})
+        # the block: the stone a hair bigger than the stem it covers, and the crystals a hair bigger again, drawn at
+        # full brightness so they glow in the dark (the mod renders the stem with cutout so the gaps show the stone)
+        stone_img, crystal_img = ore_layers(name)
+        save(stone_img, f'textures/block/{name}_ore_stone.png')
+        save(crystal_img, f'textures/block/{name}_ore_crystal.png')
+        def cube(e, tex, **extra):
+            return dict({'from': [-e, -e, -e], 'to': [16 + e, 16 + e, 16 + e],
+                         'faces': {f: {'texture': tex, 'cullface': f, 'uv': [0, 0, 16, 16]} for f in ('north', 'east', 'south', 'west', 'up', 'down')}}, **extra)
+        glow = {'palladium': 11, 'mythril': 14, 'adamantine': 15}[name]
+        elements = [cube(0.02, '#stone'), cube(0.035, '#crystal', light_emission=glow, shade=False)]
         wjson(os.path.join(A, 'models', 'block', f'{name}_ore.json'), {
             'parent': 'minecraft:block/block',
-            'textures': {'particle': f'authoritysmp:block/{name}_ore', 'ore': f'authoritysmp:block/{name}_ore', 'glow': f'authoritysmp:block/{name}_glow'},
+            'textures': {'particle': f'authoritysmp:block/{name}_ore', 'stone': f'authoritysmp:block/{name}_ore_stone', 'crystal': f'authoritysmp:block/{name}_ore_crystal'},
             'elements': elements})
         for it in (f'raw_{name}', f'{name}_ingot'):
             wjson(os.path.join(A, 'models', 'item', f'{it}.json'), {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'authoritysmp:item/{it}'}})
