@@ -86,8 +86,10 @@ put('worldgen/density_function/depths/terrain.json', add(
 # caves: huge caverns (cheese) and winding tunnels (where two noises are both near zero); fewer right under the
 # surface, more deeper down
 put('worldgen/density_function/depths/caverns.json', add(
-    mul(3.2, noise('caverns', 1.0, 0.9)),
-    add(0.62, ygrad(MIN_Y, TOP, -0.5, 0.6))))
+    add(mul(3.2, noise('caverns', 1.6, 1.8)),
+        # solid under the surface (about 40 blocks): caves don't hollow the land out from below
+        clamp(mul(3.0, add(0.55, mul(-1.0, ref('base')))), 0.0, 2.0)),
+    add(0.85, ygrad(MIN_Y, TOP, -0.45, 0.5))))
 put('worldgen/density_function/depths/tunnels.json', add(
     mul(14.0, mx(ab(noise('tunnel_a', 1.0, 1.0)), ab(noise('tunnel_b', 1.0, 1.0)))), -1.6))
 put('worldgen/density_function/depths/final.json', {
