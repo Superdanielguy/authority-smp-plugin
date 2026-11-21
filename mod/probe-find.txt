@@ -1,8 +1,2 @@
-EnvironmentAttribute
+renderer/fog/FogData
 LevelLoadingScreen
-ReceivingLevel
-fog/
-FogRenderer
-NoteBlockInstrument
-PostChain
-GameRenderer

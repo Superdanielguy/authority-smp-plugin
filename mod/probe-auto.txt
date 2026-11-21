@@ -1,6 +1,1 @@
-EnvironmentAttributes
-LevelLoadingScreen
-FogRenderer
-fog/environment/
-NoteBlockInstrument
-client/renderer/GameRenderer
+renderer/fog/FogData
