@@ -71,7 +71,6 @@ public final class Effects {
 				case 2 -> ACTIVE.add(new Beam(vec(b), vec(b), b.getInt(), b.getFloat()));
 				case 3 -> ACTIVE.add(new Impact(vec(b), b.getFloat()));
 				case 4 -> ACTIVE.add(new Clot(vec(b), vec(b), vec(b), b.getInt()));
-				case 61 -> DepthsFx.drop(b.get() != 0);
 				case 60 -> dev.authoritysmp.mod.tree.ElixirHud.receive(b.getFloat(), b.getFloat(), b.getFloat(), b.get(), b.get(), b.getInt());
 				case 6 -> ACTIVE.add(new Nature.Briar(vec(b), b.getFloat(), b.getInt(), b.getInt()));
 				case 7 -> ACTIVE.add(new Nature.Caught(b.getInt(), b.getInt()));

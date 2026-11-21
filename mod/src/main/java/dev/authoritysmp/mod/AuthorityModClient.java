@@ -45,7 +45,6 @@ public final class AuthorityModClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			Effects.tick(client);
 			ScreenFx.tick();
-			dev.authoritysmp.mod.fx.DepthsFx.tick();
 			dev.authoritysmp.mod.tree.ElixirHud.tick();
 		});
 		// the elixir bar sits at the top where the boss bar was; any real boss bars move down below it
@@ -59,8 +58,5 @@ public final class AuthorityModClient implements ClientModInitializer {
 			g.pose().popMatrix();
 		});
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(AuthorityMod.ID, "screen_fx"), ScreenFx::render);
-		// the Depths: vignette, grain and the black of the fall, over everything
-		HudElementRegistry.addFirst(Identifier.fromNamespaceAndPath(AuthorityMod.ID, "depths_under"), dev.authoritysmp.mod.fx.DepthsFx::renderUnder);
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(AuthorityMod.ID, "depths"), dev.authoritysmp.mod.fx.DepthsFx::render);
 	}
 }

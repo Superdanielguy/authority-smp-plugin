@@ -1,1 +1,0 @@
-{"type":"minecraft:scattered_ore","config":{"size":3,"discard_chance_on_air_exposure":0.6,"targets":[{"target":{"predicate_type":"minecraft:tag_match","tag":"authority:deep_ore_replaceable"},"state":{"Name":"minecraft:mushroom_stem","Properties":{"up":"true","down":"true","north":"false","east":"false","south":"false","west":"true"}}}]}}

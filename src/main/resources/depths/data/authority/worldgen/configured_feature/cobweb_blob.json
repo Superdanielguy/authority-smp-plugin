@@ -1,1 +1,0 @@
-{"type":"minecraft:ore","config":{"size":10,"discard_chance_on_air_exposure":0.0,"targets":[{"target":{"predicate_type":"minecraft:block_match","block":"minecraft:cave_air"},"state":{"Name":"minecraft:cobweb"}},{"target":{"predicate_type":"minecraft:block_match","block":"minecraft:air"},"state":{"Name":"minecraft:cobweb"}}]}}
