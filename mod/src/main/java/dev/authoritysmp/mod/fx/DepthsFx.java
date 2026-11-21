@@ -157,21 +157,27 @@ public final class DepthsFx {
 
 	// ------------------------------------------------------------------ the screen
 
-	public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+	/** under the whole HUD: the darkness closing in and a faint grain (never over the hotbar, F3 or the elixir bar) */
+	public static void renderUnder(GuiGraphicsExtractor g, DeltaTracker delta) {
+		if (!inDepths()) return;
 		float pt = delta.getGameTimeDeltaPartialTick(false);
 		int w = g.guiWidth(), h = g.guiHeight();
-		if (inDepths()) {
-			float d = prevDread + (dread - prevDread) * pt;
-			// darkness closing in from the edges
-			int va = Math.min(255, (int) (255 * Math.min(1, d * 1.15f)));
-			g.blit(RenderPipelines.GUI_TEXTURED, VIGNETTE, 0, 0, 0f, 0f, w, h, 256, 256, 256, 256, va << 24);
-			// grain: a noise texture jumping to a new spot every frame
-			ThreadLocalRandom rnd = ThreadLocalRandom.current();
-			int ga = (int) (22 + 30 * d);
-			g.blit(RenderPipelines.GUI_TEXTURED, GRAIN, 0, 0, rnd.nextInt(128), rnd.nextInt(128), w, h, w, h, 128, 128, (ga << 24) | 0xFFFFFF);
-		}
+		float d = prevDread + (dread - prevDread) * pt;
+		int va = Math.min(255, (int) (255 * Math.min(1, d * 1.15f)));
+		g.blit(RenderPipelines.GUI_TEXTURED, VIGNETTE, 0, 0, 0f, 0f, w, h, 256, 256, 256, 256, va << 24);
+		// very light grain that only shifts a few times a second
+		if (Minecraft.getInstance().level.getGameTime() % 3 == 0) { grainX = ThreadLocalRandom.current().nextInt(128); grainY = ThreadLocalRandom.current().nextInt(128); }
+		int ga = (int) (4 + 6 * d);
+		g.blit(RenderPipelines.GUI_TEXTURED, GRAIN, 0, 0, grainX, grainY, w, h, w, h, 128, 128, (ga << 24) | 0xFFFFFF);
+	}
+
+	static int grainX, grainY;
+
+	/** over everything: the black of the fall between the worlds */
+	public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+		float pt = delta.getGameTimeDeltaPartialTick(false);
 		float b = prevBlack + (black - prevBlack) * pt;
-		if (b > 0.003f) g.fill(0, 0, w, h, (Math.min(255, (int) (b * 255)) << 24));
+		if (b > 0.003f) g.fill(0, 0, g.guiWidth(), g.guiHeight(), (Math.min(255, (int) (b * 255)) << 24));
 	}
 
 	/** drawn instead of the world-loading screen while falling between the worlds */
