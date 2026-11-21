@@ -89,7 +89,12 @@ public final class Depths implements Listener {
                 }
             }
             String hash = HexFormat.of().formatHex(md.digest());
-            File dir = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "datapacks/authority_depths");
+            File root = levelRoot();
+            // an older build put it inside the overworld's own folder, where the game never looks
+            File wrong = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "datapacks/authority_depths");
+            File dir = new File(root, "datapacks/authority_depths");
+            if (!wrong.getCanonicalFile().equals(dir.getCanonicalFile()) && wrong.exists()) deleteTree(wrong);
+            pl.getLogger().info("Depths datapack folder: " + dir.getPath());
             File stamp = new File(dir, ".version");
             if (stamp.exists() && Files.readString(stamp.toPath()).trim().equals(hash)) return false;
             if (dir.exists()) deleteTree(dir);
@@ -104,6 +109,17 @@ public final class Depths implements Listener {
             pl.getLogger().warning("couldn't install the Depths datapack: " + ex);
             return false;
         }
+    }
+
+    /**
+     * the save's top folder (the one with level.dat, where datapacks/ lives). Since 26.1 each dimension has its own
+     * folder under world/dimensions/..., so the overworld's folder isn't the top any more.
+     */
+    static File levelRoot() {
+        File f = Bukkit.getWorlds().get(0).getWorldFolder().getAbsoluteFile();
+        for (File d = f; d != null; d = d.getParentFile())
+            if (new File(d, "level.dat").exists()) return d;
+        return new File(Bukkit.getWorldContainer(), Bukkit.getWorlds().get(0).getName());
     }
 
     static void deleteTree(File f) {
