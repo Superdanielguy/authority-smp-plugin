@@ -46,11 +46,21 @@ tasks.register('probe') {
 			new java.util.zip.ZipFile(j).withCloseable { z ->
 				z.entries().each { e ->
 					def n = e.name
-					if (n.endsWith('.class') && !n.contains('$') && pat.any { p -> n.toLowerCase().contains(p.toLowerCase()) }) println "PROBE|FIND " + n
+					if (n.endsWith('.class') && !n.contains('$') && pat.any { p -> n.toLowerCase().contains(p.toLowerCase()) }) {
+						println "PROBE|FIND " + n
+						def auto = (project.findProperty('probeAuto') ?: '').split(',').findAll { it }
+						if (auto.any { p -> n.contains(p) }) {
+							def pb2 = new ProcessBuilder('javap', '-cp', cp, '-protected', n.replace('.class', '').replace('/', '.')).redirectErrorStream(true)
+							def pr2 = pb2.start()
+							pr2.inputStream.text.eachLine { println "PROBE|J " + it }
+							pr2.waitFor()
+						}
+					}
 					def res = (project.findProperty('probeRes') ?: '').split(',').findAll { it }
 					if (!n.endsWith('.class') && res.any { p -> n.contains(p) }) {
 						println "PROBE|RES " + n
-						if (n.endsWith('.vsh') || n.endsWith('.fsh') || n.endsWith('.glsl')) z.getInputStream(e).text.eachLine { println "PROBE|SRC " + it }
+						def noBody = (project.findProperty('probeNames') ?: '').split(',').findAll { it }
+						if (!noBody.any { p -> n.contains(p) }) z.getInputStream(e).text.eachLine { println "PROBE|SRC " + it }
 					}
 				}
 			}
