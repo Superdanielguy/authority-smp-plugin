@@ -46,7 +46,9 @@
  "features": [
   [],
   [],
-  [],
+  [
+   "minecraft:forest_rock"
+  ],
   [
    "authority:monster_room"
   ],
@@ -61,6 +63,7 @@
   [],
   [
    "authority:lone_trunk",
+   "minecraft:fallen_oak_tree",
    "minecraft:patch_tall_grass",
    "minecraft:brown_mushroom_normal"
   ],

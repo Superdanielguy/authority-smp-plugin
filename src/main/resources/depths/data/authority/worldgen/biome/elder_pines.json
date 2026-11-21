@@ -45,7 +45,9 @@
  "features": [
   [],
   [],
-  [],
+  [
+   "minecraft:forest_rock"
+  ],
   [
    "authority:monster_room"
   ],
@@ -60,6 +62,7 @@
   [],
   [
    "minecraft:trees_old_growth_spruce_taiga",
+   "minecraft:fallen_spruce_tree",
    "minecraft:patch_large_fern",
    "minecraft:brown_mushroom_normal"
   ],

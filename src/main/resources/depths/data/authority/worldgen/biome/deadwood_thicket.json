@@ -46,7 +46,9 @@
  "features": [
   [],
   [],
-  [],
+  [
+   "minecraft:forest_rock"
+  ],
   [
    "authority:monster_room"
   ],
