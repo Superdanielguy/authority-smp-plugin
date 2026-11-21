@@ -254,7 +254,7 @@ for n, t, h, c in SURFACE:
 for n, w in (('sculk_depths', rng(-1.2, 0.0)), ('dripstone_maw', rng(0.0, 1.2))):
     BIOMES.append({'biome': f'{NS}:{n}', 'parameters': {
         'temperature': ANY, 'humidity': ANY, 'continentalness': rng(-0.48, 1.2), 'erosion': ANY, 'weirdness': w,
-        'depth': rng(1.1, 4.0), 'offset': 0.0}})
+        'depth': rng(1.1, 2.0), 'offset': 0.0}})
 
 # ------------------------------------------------------------------ features
 

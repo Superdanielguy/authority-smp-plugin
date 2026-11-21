@@ -1,1 +1,3 @@
-xx_none
+assets/minecraft/blockstates/mushroom_stem.json
+assets/minecraft/models/block/mushroom_stem.json
+assets/minecraft/models/block/mushroom_block_inside.json

@@ -24,6 +24,7 @@ public final class AuthorityPlugin extends JavaPlugin {
         dev.authoritysmp.core.ModNet.enable(this);
         dev.authoritysmp.core.SkillTree.enable(this);
         Core.enable(this);
+        dev.authoritysmp.core.Depths.enable(this);
         dev.authoritysmp.auth.Scythe.init();
         dev.authoritysmp.auth.Shrine.enable();
         dev.authoritysmp.auth.Heat.enable();
