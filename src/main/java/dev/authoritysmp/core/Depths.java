@@ -162,6 +162,9 @@ public final class Depths implements Listener {
             if (in(p.getWorld())) drop(p, Bukkit.getWorlds().get(0), Bukkit.getWorlds().get(0).getMaxHeight() + 12, false);
             else drop(p, d, TOP - 14, true);
         }, null);
+        Cmd.register("depthsitems", List.of("depthsgui"), true, (s, a) -> {
+            if (s instanceof Player p) menu(p);
+        }, null);
         Cmd.register("depthsitem", List.of(), true, (s, a) -> {
             if (!(s instanceof Player p)) return;
             for (String id : ITEMS.keySet()) p.getInventory().addItem(item(id, 16));
@@ -339,6 +342,45 @@ public final class Depths implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void explode(BlockExplodeEvent e) { e.blockList().removeIf(b -> ore(b) != null); }
+
+    // ================================================================== the item menu (/depthsitems)
+
+    static final int[] MENU_SLOTS = {10, 11, 13, 14, 16, 17};
+
+    static void menu(Player p) {
+        var inv = Gui.create("depths_items", 3, "&8The Depths: items");
+        ItemStack pane = Items.named(Material.BLACK_STAINED_GLASS_PANE, " ");
+        Gui.fill(inv, 0, 26, pane);
+        int k = 0;
+        for (String id : ITEMS.keySet()) {
+            ItemStack i = item(id, 1);
+            ItemMeta m = i.getItemMeta();
+            List<net.kyori.adventure.text.Component> lore = new java.util.ArrayList<>(m.lore() == null ? List.of() : m.lore());
+            lore.add(Txt.c(""));
+            lore.add(Txt.c("&eClick &7for 1, &eShift-click &7for 64"));
+            m.lore(lore);
+            i.setItemMeta(m);
+            inv.setItem(MENU_SLOTS[k++], i);
+        }
+        p.openInventory(inv);
+    }
+
+    @EventHandler
+    public void menuClick(org.bukkit.event.inventory.InventoryClickEvent e) {
+        if (!Gui.is(e.getView().getTopInventory(), "depths_items")) return;
+        e.setCancelled(true);
+        if (!(e.getWhoClicked() instanceof Player p) || e.getClickedInventory() != e.getView().getTopInventory()) return;
+        String id = id(e.getCurrentItem());
+        if (id == null) return;
+        p.getInventory().addItem(item(id, e.isShiftClick() ? 64 : 1)).values()
+                .forEach(left -> p.getWorld().dropItem(p.getLocation(), left));
+        p.playSound(p.getLocation(), "minecraft:ui.button.click", 0.6f, 1.4f);
+    }
+
+    @EventHandler
+    public void menuDrag(org.bukkit.event.inventory.InventoryDragEvent e) {
+        if (Gui.is(e.getView().getTopInventory(), "depths_items")) e.setCancelled(true);
+    }
 
     // ================================================================== items
 
