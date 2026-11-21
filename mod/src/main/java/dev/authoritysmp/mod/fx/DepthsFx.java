@@ -40,9 +40,13 @@ public final class DepthsFx {
 	static Vec3 scareAt;
 	static float dread, prevDread;
 
+	/** the deep caves: the overworld under vanilla's old bottom (y -64), down to the bedrock at -256 */
+	public static final double DEEP = -66;
+
 	public static boolean inDepths() {
-		ClientLevel l = Minecraft.getInstance().level;
-		return l != null && DEPTHS.equals(l.dimension().identifier());
+		Minecraft mc = Minecraft.getInstance();
+		ClientLevel l = mc.level;
+		return l != null && mc.player != null && l.dimension().identifier().getPath().equals("overworld") && mc.player.getY() < DEEP;
 	}
 
 	/** the plugin moved this player between the worlds (down = into the Depths) */
@@ -73,8 +77,10 @@ public final class DepthsFx {
 		inside++;
 		// dread: deeper and darker = closer vignette and heavier grain
 		int light = mc.level.getBrightness(LightLayer.BLOCK, mc.player.blockPosition().above());
-		float depth = (float) Math.min(1, Math.max(0, (-100 - y) / 380.0));
-		float target = 0.45f + 0.25f * depth + (light <= 2 ? 0.3f : light <= 6 ? 0.12f : 0f);
+		// it creeps in over the first 20 blocks down, then gets heavier the deeper you go
+		float in = (float) Math.min(1, Math.max(0, (DEEP - y) / 20.0));
+		float depth = (float) Math.min(1, Math.max(0, (DEEP - y) / 180.0));
+		float target = in * (0.4f + 0.3f * depth + (light <= 2 ? 0.25f : light <= 6 ? 0.1f : 0f));
 		dread += (target - dread) * 0.04f;
 		scares(mc, light);
 		sparkle(mc);

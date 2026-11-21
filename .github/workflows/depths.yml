@@ -39,7 +39,7 @@ jobs:
           R=$(find srv -type d -name region -path "*overworld*" | head -1); [ -z "$R" ] && R=srv/world/region
           echo "region dir: $R"
           mkdir out && cp srv/server.log out/
-          [ -n "$R" ] && python3 tools/depths_render.py "$R" out -256 320 -40 -150 || echo "no depths region"
+          [ -n "$R" ] && python3 tools/depths_render.py "$R" out -256 320 -32 -150 || echo "no depths region"
       - name: Publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
