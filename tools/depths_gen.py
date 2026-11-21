@@ -71,7 +71,7 @@ def ref(n): return f'{NS}:depths/{n}'
 # height noise is lowest (the Abyss), towering spires where it's highest, rough overhangs near the surface
 put('worldgen/density_function/depths/height.json', noise('height', 1.0, 0.0))
 put('worldgen/density_function/depths/base.json', add(
-    add(ygrad(MIN_Y, TOP, 3.6, -2.4), add(mul(1.6, ref('height')), mul(0.7, noise('hills', 1.0, 0.0)))),
+    add(ygrad(MIN_Y, TOP, 4.2, -1.8), add(mul(1.6, ref('height')), mul(0.7, noise('hills', 1.0, 0.0)))),
     # the Abyss: where the land is lowest it falls away into deep pits
     mul(-1.0, clamp(mul(-8.0, add(ref('height'), 0.62)), 0.0, 3.4))))
 put('worldgen/density_function/depths/spires.json', mul(
@@ -110,7 +110,7 @@ ROUTER = {
 
 # every feature any biome uses, in one fixed order per step (biomes take a subset, so the order never conflicts)
 ORDER = {
-    2: ['minecraft:ice_spike', 'minecraft:ice_patch'],
+    2: [f'{NS}:ice_spike'],
     3: [f'{NS}:monster_room', f'{NS}:fossil', f'{NS}:bone_spire'],
     4: ['minecraft:delta', 'minecraft:small_basalt_columns', 'minecraft:large_basalt_columns'],
     6: [f'{NS}:ore_palladium', f'{NS}:ore_mythril', f'{NS}:ore_adamantine', f'{NS}:crying_obsidian'],
@@ -192,7 +192,7 @@ biome('pale_hollow', temp=0.7, fog='#2c2c2b', fog_end=20,
 biome('frostbite_hollow', temp=-0.8, fog='#344654', fog_end=26, precipitation=True,
       particles=[('minecraft:snowflake', 0.05), ('minecraft:white_ash', 0.02)],
       ambient=sounds('minecraft:ambient.soul_sand_valley.loop', 'minecraft:ambient.soul_sand_valley.mood', 'minecraft:ambient.cave', 0.004),
-      features=['minecraft:ice_spike', 'minecraft:freeze_top_layer'],
+      features=[f'{NS}:ice_spike', 'minecraft:freeze_top_layer'],
       monsters=[mob('stray', 120, 2, 4), mob('zombie', 60, 2, 3), mob('spider', 50, 1, 2), mob('enderman', 20, 1, 2)],
       creature=[mob('polar_bear', 2, 1, 1)])
 biome('bone_fields', temp=1.0, fog='#18262a', fog_end=24,
@@ -294,6 +294,7 @@ put('worldgen/configured_feature/crying_obsidian.json', {'type': 'minecraft:ore'
     'targets': [{'target': {'predicate_type': 'minecraft:tag_match', 'tag': f'{NS}:depths_ore_replaceable'}, 'state': block('crying_obsidian')}]}})
 placed('crying_obsidian', f'{NS}:crying_obsidian', [{'type': 'minecraft:count', 'count': 6}, {'type': 'minecraft:in_square'}, height_range(MIN_Y, TOP), {'type': 'minecraft:biome'}])
 
+placed('ice_spike', 'minecraft:ice_spike', [{'type': 'minecraft:rarity_filter', 'chance': 2}, {'type': 'minecraft:in_square'}, {'type': 'minecraft:heightmap', 'heightmap': 'MOTION_BLOCKING'}, {'type': 'minecraft:biome'}])
 placed('monster_room', 'minecraft:monster_room', [{'type': 'minecraft:count', 'count': 3}, {'type': 'minecraft:in_square'}, height_range(MIN_Y + 8, -150), {'type': 'minecraft:biome'}])
 placed('fossil', 'minecraft:fossil_coal', [{'type': 'minecraft:rarity_filter', 'chance': 3}, {'type': 'minecraft:in_square'},
                                          {'type': 'minecraft:heightmap', 'heightmap': 'OCEAN_FLOOR_WG'},

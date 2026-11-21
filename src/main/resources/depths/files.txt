@@ -38,6 +38,7 @@ data/authority/worldgen/noise_settings/depths.json
 data/authority/worldgen/placed_feature/bone_spire.json
 data/authority/worldgen/placed_feature/crying_obsidian.json
 data/authority/worldgen/placed_feature/fossil.json
+data/authority/worldgen/placed_feature/ice_spike.json
 data/authority/worldgen/placed_feature/monster_room.json
 data/authority/worldgen/placed_feature/ore_adamantine.json
 data/authority/worldgen/placed_feature/ore_mythril.json
