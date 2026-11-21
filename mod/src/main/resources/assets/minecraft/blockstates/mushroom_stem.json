@@ -32,8 +32,7 @@
    },
    "apply": {
     "model": "minecraft:block/mushroom_block_inside",
-    "y": 90,
-    "uvlock": true
+    "y": 90
    }
   },
   {
@@ -52,8 +51,7 @@
    },
    "apply": {
     "model": "minecraft:block/mushroom_block_inside",
-    "y": 180,
-    "uvlock": true
+    "y": 180
    }
   },
   {
@@ -72,8 +70,7 @@
    },
    "apply": {
     "model": "minecraft:block/mushroom_block_inside",
-    "y": 270,
-    "uvlock": true
+    "y": 270
    }
   },
   {
@@ -92,8 +89,7 @@
    },
    "apply": {
     "model": "minecraft:block/mushroom_block_inside",
-    "x": 270,
-    "uvlock": true
+    "x": 270
    }
   },
   {
@@ -112,8 +108,7 @@
    },
    "apply": {
     "model": "minecraft:block/mushroom_block_inside",
-    "x": 90,
-    "uvlock": true
+    "x": 90
    }
   },
   {

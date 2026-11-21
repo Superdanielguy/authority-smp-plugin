@@ -175,7 +175,7 @@ def main():
     for face, rot in (('north', {}), ('east', {'y': 90, 'uvlock': True}), ('south', {'y': 180, 'uvlock': True}),
                       ('west', {'y': 270, 'uvlock': True}), ('up', {'x': 270, 'uvlock': True}), ('down', {'x': 90, 'uvlock': True})):
         parts.append({'when': {face: 'true'}, 'apply': dict({'model': 'minecraft:block/mushroom_stem'}, **rot)})
-        parts.append({'when': {face: 'false'}, 'apply': dict({'model': 'minecraft:block/mushroom_block_inside'}, **rot)})
+        parts.append({'when': {face: 'false'}, 'apply': dict({'model': 'minecraft:block/mushroom_block_inside'}, **{k: v for k, v in rot.items() if k != 'uvlock'})})
     for name, closed in (('palladium', 1), ('mythril', 2), ('adamantine', 3)):
         sides = ['north', 'east', 'south']
         when = {'up': 'true', 'down': 'true', 'west': 'true'}

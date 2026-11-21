@@ -84,9 +84,9 @@ put('worldgen/density_function/depths/terrain.json', add(
 # surface, more deeper down
 put('worldgen/density_function/depths/caverns.json', add(
     mul(3.2, noise('caverns', 1.0, 0.9)),
-    add(0.75, ygrad(MIN_Y, TOP, -0.5, 0.6))))
+    add(0.62, ygrad(MIN_Y, TOP, -0.5, 0.6))))
 put('worldgen/density_function/depths/tunnels.json', add(
-    mul(14.0, mx(ab(noise('tunnel_a', 1.0, 1.0)), ab(noise('tunnel_b', 1.0, 1.0)))), -1.0))
+    mul(14.0, mx(ab(noise('tunnel_a', 1.0, 1.0)), ab(noise('tunnel_b', 1.0, 1.0)))), -1.6))
 put('worldgen/density_function/depths/final.json', {
     'type': 'minecraft:squeeze',
     'argument': mul(0.64, {'type': 'minecraft:interpolated', 'argument':
@@ -285,7 +285,7 @@ def placed(name, feature, placement):
 ore('palladium', 7, 0.0)
 ore('mythril', 4, 0.25)
 ore('adamantine', 3, 0.6, 'scattered_ore')
-placed('ore_palladium', f'{NS}:ore_palladium', [{'type': 'minecraft:count', 'count': 16}, {'type': 'minecraft:in_square'}, height_range(-400, -150, 'trapezoid'), {'type': 'minecraft:biome'}])
+placed('ore_palladium', f'{NS}:ore_palladium', [{'type': 'minecraft:count', 'count': 11}, {'type': 'minecraft:in_square'}, height_range(-400, -150, 'trapezoid'), {'type': 'minecraft:biome'}])
 placed('ore_mythril', f'{NS}:ore_mythril', [{'type': 'minecraft:count', 'count': 7}, {'type': 'minecraft:in_square'}, height_range(-430, -260), {'type': 'minecraft:biome'}])
 placed('ore_adamantine', f'{NS}:ore_adamantine', [{'type': 'minecraft:count', 'count': 2}, {'type': 'minecraft:in_square'}, height_range(-505, -405), {'type': 'minecraft:biome'}])
 
