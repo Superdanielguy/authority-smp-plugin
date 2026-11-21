@@ -2,8 +2,10 @@ data/authority/dimension/depths.json
 data/authority/dimension_type/depths.json
 data/authority/tags/block/depths_ore_replaceable.json
 data/authority/worldgen/biome/ashen_wastes.json
+data/authority/worldgen/biome/blackwood_forest.json
 data/authority/worldgen/biome/bleeding_grounds.json
 data/authority/worldgen/biome/bone_fields.json
+data/authority/worldgen/biome/deadwood_thicket.json
 data/authority/worldgen/biome/dripstone_maw.json
 data/authority/worldgen/biome/frostbite_hollow.json
 data/authority/worldgen/biome/gloomcap_grove.json
@@ -13,6 +15,7 @@ data/authority/worldgen/biome/sculk_depths.json
 data/authority/worldgen/biome/the_abyss.json
 data/authority/worldgen/configured_feature/bone_spire.json
 data/authority/worldgen/configured_feature/crying_obsidian.json
+data/authority/worldgen/configured_feature/dead_trunk.json
 data/authority/worldgen/configured_feature/ore_adamantine.json
 data/authority/worldgen/configured_feature/ore_mythril.json
 data/authority/worldgen/configured_feature/ore_palladium.json
@@ -23,6 +26,7 @@ data/authority/worldgen/density_function/depths/height.json
 data/authority/worldgen/density_function/depths/spires.json
 data/authority/worldgen/density_function/depths/terrain.json
 data/authority/worldgen/density_function/depths/tunnels.json
+data/authority/worldgen/density_function/depths/wild.json
 data/authority/worldgen/noise/caverns.json
 data/authority/worldgen/noise/erosion.json
 data/authority/worldgen/noise/height.json
@@ -34,9 +38,11 @@ data/authority/worldgen/noise/temperature.json
 data/authority/worldgen/noise/tunnel_a.json
 data/authority/worldgen/noise/tunnel_b.json
 data/authority/worldgen/noise/weirdness.json
+data/authority/worldgen/noise/wild.json
 data/authority/worldgen/noise_settings/depths.json
 data/authority/worldgen/placed_feature/bone_spire.json
 data/authority/worldgen/placed_feature/crying_obsidian.json
+data/authority/worldgen/placed_feature/dead_trunk.json
 data/authority/worldgen/placed_feature/fossil.json
 data/authority/worldgen/placed_feature/ice_spike.json
 data/authority/worldgen/placed_feature/monster_room.json

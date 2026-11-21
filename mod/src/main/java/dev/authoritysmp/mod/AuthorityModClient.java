@@ -60,6 +60,7 @@ public final class AuthorityModClient implements ClientModInitializer {
 		});
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(AuthorityMod.ID, "screen_fx"), ScreenFx::render);
 		// the Depths: vignette, grain and the black of the fall, over everything
+		HudElementRegistry.addFirst(Identifier.fromNamespaceAndPath(AuthorityMod.ID, "depths_under"), dev.authoritysmp.mod.fx.DepthsFx::renderUnder);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(AuthorityMod.ID, "depths"), dev.authoritysmp.mod.fx.DepthsFx::render);
 	}
 }

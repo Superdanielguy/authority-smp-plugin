@@ -13,12 +13,20 @@
    "type": "minecraft:add",
    "argument1": {
     "type": "minecraft:mul",
-    "argument1": 1.6,
+    "argument1": 1.15,
     "argument2": "authority:depths/height"
    },
    "argument2": {
     "type": "minecraft:mul",
-    "argument1": 0.7,
+    "argument1": {
+     "type": "minecraft:add",
+     "argument1": 0.3,
+     "argument2": {
+      "type": "minecraft:mul",
+      "argument1": 0.5,
+      "argument2": "authority:depths/wild"
+     }
+    },
     "argument2": {
      "type": "minecraft:noise",
      "noise": "authority:hills",
@@ -39,7 +47,7 @@
     "argument2": {
      "type": "minecraft:add",
      "argument1": "authority:depths/height",
-     "argument2": 0.62
+     "argument2": 0.72
     }
    },
    "min": 0.0,

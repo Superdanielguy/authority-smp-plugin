@@ -7,7 +7,15 @@
  },
  "argument2": {
   "type": "minecraft:mul",
-  "argument1": 0.75,
+  "argument1": {
+   "type": "minecraft:add",
+   "argument1": 0.1,
+   "argument2": {
+    "type": "minecraft:mul",
+    "argument1": 0.7,
+    "argument2": "authority:depths/wild"
+   }
+  },
   "argument2": {
    "type": "minecraft:noise",
    "noise": "authority:rough",
