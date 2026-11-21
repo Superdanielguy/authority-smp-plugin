@@ -51,6 +51,8 @@ data/authority/worldgen/density_function/deep/chasms.json
 data/authority/worldgen/density_function/deep/crawlways.json
 data/authority/worldgen/density_function/deep/final.json
 data/authority/worldgen/density_function/deep/tunnels.json
+data/authority/worldgen/noise/biome_h.json
+data/authority/worldgen/noise/biome_t.json
 data/authority/worldgen/noise/cathedral.json
 data/authority/worldgen/noise/caverns.json
 data/authority/worldgen/noise/chasm.json

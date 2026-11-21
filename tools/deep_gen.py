@@ -52,7 +52,7 @@ def ref(n): return f'{NS}:deep/{n}'
 for n, octave, amps in (('caverns', -7, [1.0, 0.6, 0.4, 0.2]), ('tunnel_a', -7, [1.0, 0.5]), ('tunnel_b', -7, [1.0, 0.5]),
                         ('tunnel_c', -6, [1.0, 0.5]), ('tunnel_d', -6, [1.0, 0.5]), ('chasm', -8, [1.0, 0.5, 0.25]),
                         ('chasm_break', -6, [1.0, 0.5]), ('cathedral', -9, [1.0, 0.8, 0.4]), ('pillars', -4, [1.0, 0.5]),
-                        ('roughness', -5, [1.0, 0.5, 0.25]), ('tunnel_e', -6, [1.0, 0.5]), ('tunnel_f', -6, [1.0, 0.5]), ('shaft', -6, [1.0, 0.5])):
+                        ('roughness', -5, [1.0, 0.5, 0.25]), ('tunnel_e', -6, [1.0, 0.5]), ('tunnel_f', -6, [1.0, 0.5]), ('shaft', -6, [1.0, 0.5]), ('biome_t', -7, [1.0, 1.0, 0.5]), ('biome_h', -7, [1.0, 1.0, 0.5])):
     put(f'worldgen/noise/{n}.json', {'firstOctave': octave, 'amplitudes': amps})
 
 # the deep layer's caves (negative = air). Sealed off above -46 (vanilla takes over) and near the bedrock floor.
@@ -210,19 +210,18 @@ def rng(a, b): return [a, b]
 
 ANY = rng(-1.0, 1.0)
 DEPTH = rng(1.95, 2.0)          # vanilla's depth plus the extra below -64: only reached down in the deep layer
-WARM = rng(-0.4, 1.2)
-EB = [rng(-1.2, -0.35), rng(-0.35, -0.1), rng(-0.1, 0.1), rng(0.1, 0.35), rng(0.35, 1.2)]
-WB = [rng(-1.2, -0.4), rng(-0.4, 0.0), rng(0.0, 0.4), rng(0.4, 1.2)]
-# picked by erosion and weirdness, which change over a few hundred blocks, so the deep biomes mix closely; only the
-# frozen abyss follows the cold
-GRID = [['sculk_hive', 'dripstone_maw', 'crystal_hollows', 'glowshroom_grotto'],
-        ['magma_rift', 'spider_nest', 'fungal_hollows', 'jungle_depths'],
-        ['bone_ossuary', 'weeping_grotto', 'granite_halls', 'glowshroom_grotto'],
-        ['obsidian_maw', 'the_hollow', 'pale_burrows', 'rotting_gardens'],
-        ['sandstone_crypts', 'sulfur_pits', 'marble_halls', 'weeping_grotto']]
-PLACE = [('frozen_abyss', rng(-1.2, -0.4), ANY, ANY)] + [(GRID[i][j], WARM, EB[i], WB[j]) for i in range(5) for j in range(4)]
-DEEP_PARAMS = [{'biome': f'{NS}:{n}', 'parameters': {'temperature': t, 'humidity': ANY, 'continentalness': ANY, 'erosion': e,
-                                                     'weirdness': w, 'depth': DEPTH, 'offset': 0.0}} for n, t, e, w in PLACE]
+# the deep layer picks its biomes from its own two noises (see the router below), which change every hundred blocks
+# or so sideways and also going down, so all of them turn up close together
+TB = [rng(-2.0, -0.3), rng(-0.3, -0.1), rng(-0.1, 0.1), rng(0.1, 0.3), rng(0.3, 2.0)]
+HB = [rng(-2.0, -0.2), rng(-0.2, 0.0), rng(0.0, 0.2), rng(0.2, 2.0)]
+GRID = [['frozen_abyss', 'crystal_hollows', 'sculk_hive', 'glowshroom_grotto'],
+        ['dripstone_maw', 'spider_nest', 'pale_burrows', 'jungle_depths'],
+        ['the_hollow', 'bone_ossuary', 'fungal_hollows', 'rotting_gardens'],
+        ['granite_halls', 'obsidian_maw', 'marble_halls', 'sandstone_crypts'],
+        ['magma_rift', 'sulfur_pits', 'weeping_grotto', 'crystal_hollows']]
+PLACE = [(GRID[i][j], TB[i], HB[j]) for i in range(5) for j in range(4)]
+DEEP_PARAMS = [{'biome': f'{NS}:{n}', 'parameters': {'temperature': t, 'humidity': h, 'continentalness': ANY, 'erosion': ANY,
+                                                     'weirdness': ANY, 'depth': DEPTH, 'offset': 0.0}} for n, t, h in PLACE]
 
 # ------------------------------------------------------------------ features
 
@@ -421,6 +420,11 @@ ns = vanilla('noise_settings_overworld.json')
 ns['noise']['min_y'], ns['noise']['height'] = MIN_Y, HEIGHT
 r = ns['noise_router']
 r['final_density'] = mn(r['final_density'], ref('final'))
+# below -64, temperature and humidity come from the deep layer's own small-scale noises (they're only used to pick
+# biomes, so nothing else changes); above, they're vanilla's
+DEEPMASK, KEEP = ygrad(-80, -64, 1.0, 0.0), ygrad(-80, -64, 0.0, 1.0)
+r['temperature'] = add(mul(r['temperature'], KEEP), mul(noise('biome_t', 1.0, 0.7), DEEPMASK))
+r['vegetation'] = add(mul(r['vegetation'], KEEP), mul(noise('biome_h', 1.0, 0.7), DEEPMASK))
 # biomes: vanilla's depth, plus more and more below -64 so only the deep layer reaches the new cave biomes
 r['depth'] = add(r['depth'], ygrad(MIN_Y, DEEP_TOP, 2.6, 0.0))
 # no water or lava flooding the deep layer, except a sea of lava down at the bedrock
