@@ -210,8 +210,8 @@ def rng(a, b): return [a, b]
 
 ANY = rng(-1.0, 1.0)
 DEPTH = rng(1.95, 2.0)          # vanilla's depth plus the extra below -64: only reached down in the deep layer
-WARM = rng(-0.5, 1.2)
-EB = [rng(-1.2, -0.5), rng(-0.5, -0.15), rng(-0.15, 0.15), rng(0.15, 0.5), rng(0.5, 1.2)]
+WARM = rng(-0.4, 1.2)
+EB = [rng(-1.2, -0.35), rng(-0.35, -0.1), rng(-0.1, 0.1), rng(0.1, 0.35), rng(0.35, 1.2)]
 WB = [rng(-1.2, -0.4), rng(-0.4, 0.0), rng(0.0, 0.4), rng(0.4, 1.2)]
 # picked by erosion and weirdness, which change over a few hundred blocks, so the deep biomes mix closely; only the
 # frozen abyss follows the cold
@@ -220,7 +220,7 @@ GRID = [['sculk_hive', 'dripstone_maw', 'crystal_hollows', 'glowshroom_grotto'],
         ['obsidian_maw', 'the_hollow', 'granite_halls', 'glowshroom_grotto'],
         ['sandstone_crypts', 'marble_halls', 'pale_burrows', 'rotting_gardens'],
         ['magma_rift', 'sulfur_pits', 'weeping_grotto', 'jungle_depths']]
-PLACE = [('frozen_abyss', rng(-1.2, -0.5), ANY, ANY)] + [(GRID[i][j], WARM, EB[i], WB[j]) for i in range(5) for j in range(4)]
+PLACE = [('frozen_abyss', rng(-1.2, -0.4), ANY, ANY)] + [(GRID[i][j], WARM, EB[i], WB[j]) for i in range(5) for j in range(4)]
 DEEP_PARAMS = [{'biome': f'{NS}:{n}', 'parameters': {'temperature': t, 'humidity': ANY, 'continentalness': ANY, 'erosion': e,
                                                      'weirdness': w, 'depth': DEPTH, 'offset': 0.0}} for n, t, e, w in PLACE]
 
@@ -279,8 +279,8 @@ placed('ore_palladium', f'{NS}:ore_palladium', [{'type': 'minecraft:count', 'cou
 placed('ore_mythril', f'{NS}:ore_mythril', [{'type': 'minecraft:count', 'count': 10}, {'type': 'minecraft:in_square'}, hr(-215, -120), {'type': 'minecraft:biome'}])
 placed('ore_adamantine', f'{NS}:ore_adamantine', [{'type': 'minecraft:count', 'count': 4}, {'type': 'minecraft:in_square'}, hr(MIN_Y + 6, -200), {'type': 'minecraft:biome'}])
 # the vanilla ores, more of them than at vanilla's deepslate level
-for name, size, count, kind in (('coal', 14, 6, 'ore'), ('iron', 9, 24, 'ore'), ('copper', 10, 10, 'ore'), ('gold', 9, 12, 'ore'),
-                                ('redstone', 8, 14, 'ore'), ('lapis', 7, 8, 'ore'), ('diamond', 7, 14, 'ore'), ('emerald', 3, 5, 'scattered_ore')):
+for name, size, count, kind in (('coal', 14, 6, 'ore'), ('iron', 9, 24, 'ore'), ('copper', 10, 10, 'ore'), ('gold', 9, 7, 'ore'),
+                                ('redstone', 8, 14, 'ore'), ('lapis', 7, 8, 'ore'), ('diamond', 6, 7, 'ore'), ('emerald', 3, 5, 'scattered_ore')):
     ore(f'deep_ore_{name}', block(f'deepslate_{name}_ore'), size, 0.3 if name == 'diamond' else 0.0, kind)
     anywhere(f'ore_{name}', f'{NS}:deep_ore_{name}', count)
 ore('crying_obsidian', block('crying_obsidian'), 6, 0.0)

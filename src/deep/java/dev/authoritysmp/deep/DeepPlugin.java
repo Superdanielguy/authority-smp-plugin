@@ -28,8 +28,14 @@ public final class DeepPlugin extends JavaPlugin {
         @Override public boolean shouldGenerateMobs() { return true; }
         @Override public boolean shouldGenerateStructures() { return true; }
 
+        /** vanilla's cave carvers reach the new bottom too (and run after the noise): their lava goes the same way */
         @Override
-        public void generateNoise(WorldInfo info, Random random, int chunkX, int chunkZ, ChunkData data) {
+        public void generateCaves(WorldInfo info, Random random, int chunkX, int chunkZ, ChunkData data) { unlava(data); }
+
+        @Override
+        public void generateNoise(WorldInfo info, Random random, int chunkX, int chunkZ, ChunkData data) { unlava(data); }
+
+        static void unlava(ChunkData data) {
             int from = Math.max(data.getMinHeight(), LAVA_SEA);
             if (from >= TOP) return;
             for (int y = from; y < TOP; y++)
