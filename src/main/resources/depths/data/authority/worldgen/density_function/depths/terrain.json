@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:add",
+ "argument1": {
+  "type": "minecraft:add",
+  "argument1": "authority:depths/base",
+  "argument2": "authority:depths/spires"
+ },
+ "argument2": {
+  "type": "minecraft:mul",
+  "argument1": 0.75,
+  "argument2": {
+   "type": "minecraft:noise",
+   "noise": "authority:rough",
+   "xz_scale": 2.0,
+   "y_scale": 1.6
+  }
+ }
+}

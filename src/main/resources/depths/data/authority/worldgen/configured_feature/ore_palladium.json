@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:ore",
+ "config": {
+  "size": 7,
+  "discard_chance_on_air_exposure": 0.0,
+  "targets": [
+   {
+    "target": {
+     "predicate_type": "minecraft:tag_match",
+     "tag": "authority:depths_ore_replaceable"
+    },
+    "state": {
+     "Name": "minecraft:mushroom_stem",
+     "Properties": {
+      "up": "true",
+      "down": "true",
+      "north": "false",
+      "east": "true",
+      "south": "true",
+      "west": "true"
+     }
+    }
+   }
+  ]
+ }
+}

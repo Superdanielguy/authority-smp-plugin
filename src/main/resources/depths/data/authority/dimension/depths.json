@@ -1,0 +1,288 @@
+{
+ "type": "authority:depths",
+ "generator": {
+  "type": "minecraft:noise",
+  "settings": "authority:depths",
+  "biome_source": {
+   "type": "minecraft:multi_noise",
+   "biomes": [
+    {
+     "biome": "authority:the_abyss",
+     "parameters": {
+      "temperature": [
+       -1.0,
+       1.0
+      ],
+      "humidity": [
+       -1.0,
+       1.0
+      ],
+      "continentalness": [
+       -1.2,
+       -0.62
+      ],
+      "erosion": [
+       -1.0,
+       1.0
+      ],
+      "weirdness": [
+       -1.0,
+       1.0
+      ],
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "authority:obsidian_spires",
+     "parameters": {
+      "temperature": [
+       -1.0,
+       1.0
+      ],
+      "humidity": [
+       -1.0,
+       1.0
+      ],
+      "continentalness": [
+       0.32,
+       1.2
+      ],
+      "erosion": [
+       -1.0,
+       1.0
+      ],
+      "weirdness": [
+       -1.0,
+       1.0
+      ],
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "authority:frostbite_hollow",
+     "parameters": {
+      "temperature": [
+       -1.2,
+       -0.3
+      ],
+      "humidity": [
+       -1.0,
+       1.0
+      ],
+      "continentalness": [
+       -0.62,
+       0.32
+      ],
+      "erosion": [
+       -1.0,
+       1.0
+      ],
+      "weirdness": [
+       -1.0,
+       1.0
+      ],
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "authority:bleeding_grounds",
+     "parameters": {
+      "temperature": [
+       0.3,
+       1.2
+      ],
+      "humidity": [
+       0.0,
+       1.2
+      ],
+      "continentalness": [
+       -0.62,
+       0.32
+      ],
+      "erosion": [
+       -1.0,
+       1.0
+      ],
+      "weirdness": [
+       -1.0,
+       1.0
+      ],
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "authority:ashen_wastes",
+     "parameters": {
+      "temperature": [
+       0.3,
+       1.2
+      ],
+      "humidity": [
+       -1.2,
+       0.0
+      ],
+      "continentalness": [
+       -0.62,
+       0.32
+      ],
+      "erosion": [
+       -1.0,
+       1.0
+      ],
+      "weirdness": [
+       -1.0,
+       1.0
+      ],
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "authority:pale_hollow",
+     "parameters": {
+      "temperature": [
+       -0.3,
+       0.3
+      ],
+      "humidity": [
+       0.3,
+       1.2
+      ],
+      "continentalness": [
+       -0.62,
+       0.32
+      ],
+      "erosion": [
+       -1.0,
+       1.0
+      ],
+      "weirdness": [
+       -1.0,
+       1.0
+      ],
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "authority:gloomcap_grove",
+     "parameters": {
+      "temperature": [
+       -0.3,
+       0.3
+      ],
+      "humidity": [
+       -0.25,
+       0.3
+      ],
+      "continentalness": [
+       -0.62,
+       0.32
+      ],
+      "erosion": [
+       -1.0,
+       1.0
+      ],
+      "weirdness": [
+       -1.0,
+       1.0
+      ],
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "authority:bone_fields",
+     "parameters": {
+      "temperature": [
+       -0.3,
+       0.3
+      ],
+      "humidity": [
+       -1.2,
+       -0.25
+      ],
+      "continentalness": [
+       -0.62,
+       0.32
+      ],
+      "erosion": [
+       -1.0,
+       1.0
+      ],
+      "weirdness": [
+       -1.0,
+       1.0
+      ],
+      "depth": 0.0,
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "authority:sculk_depths",
+     "parameters": {
+      "temperature": [
+       -1.0,
+       1.0
+      ],
+      "humidity": [
+       -1.0,
+       1.0
+      ],
+      "continentalness": [
+       -0.62,
+       1.2
+      ],
+      "erosion": [
+       -1.0,
+       1.0
+      ],
+      "weirdness": [
+       -1.2,
+       0.0
+      ],
+      "depth": [
+       1.1,
+       2.0
+      ],
+      "offset": 0.0
+     }
+    },
+    {
+     "biome": "authority:dripstone_maw",
+     "parameters": {
+      "temperature": [
+       -1.0,
+       1.0
+      ],
+      "humidity": [
+       -1.0,
+       1.0
+      ],
+      "continentalness": [
+       -0.62,
+       1.2
+      ],
+      "erosion": [
+       -1.0,
+       1.0
+      ],
+      "weirdness": [
+       0.0,
+       1.2
+      ],
+      "depth": [
+       1.1,
+       2.0
+      ],
+      "offset": 0.0
+     }
+    }
+   ]
+  }
+ }
+}
