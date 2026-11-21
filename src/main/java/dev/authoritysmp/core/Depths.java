@@ -156,20 +156,6 @@ public final class Depths implements Listener {
     static void drop(Player p, World to, double y, boolean down) {
         Location from = p.getLocation().clone();
         Vector v = p.getVelocity();
-        // never straight into the lava sea at the bottom of the Abyss: slide over to the nearest solid ground
-        if (down && to.getHighestBlockAt(from.getBlockX(), from.getBlockZ()).getType() == Material.LAVA) {
-            search:
-            for (int r = 16; r <= 80; r += 16)
-                for (int k = 0; k < 8; k++) {
-                    double a = Math.PI * 2 * k / 8;
-                    int x = from.getBlockX() + (int) (Math.cos(a) * r), z = from.getBlockZ() + (int) (Math.sin(a) * r);
-                    if (to.getHighestBlockAt(x, z).getType() != Material.LAVA) {
-                        from.setX(x + 0.5);
-                        from.setZ(z + 0.5);
-                        break search;
-                    }
-                }
-        }
         int top = to.getHighestBlockYAt(from.getBlockX(), from.getBlockZ());
         double ty = Math.min(y, to.getMaxHeight() + 30);
         if (top + 3 > ty && down) ty = Math.min(to.getMaxHeight() - 1, top + 3);
