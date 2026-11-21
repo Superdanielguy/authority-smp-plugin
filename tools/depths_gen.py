@@ -80,10 +80,10 @@ put('worldgen/density_function/depths/wild.json', clamp(mul(3.0, add(noise('wild
 put('worldgen/density_function/depths/mountain.json', clamp(mul(-2.5, add(ref('erosion'), 0.2)), 0.0, 1.0))
 put('worldgen/density_function/depths/flat.json', clamp(mul(2.5, add(ref('erosion'), -0.3)), 0.0, 1.0))
 put('worldgen/density_function/depths/ridgeline.json', clamp(add(1.0, mul(-2.2, ab(noise('ridge', 1.0, 0.0)))), 0.0, 1.0))
-put('worldgen/density_function/depths/peaks.json', mul(ref('mountain'), add(0.3,
-    add(mul(1.9, {'type': 'minecraft:square', 'argument': ref('ridgeline')}), mul(0.25, noise('hills', 2.0, 0.0))))))
+put('worldgen/density_function/depths/peaks.json', mul(ref('mountain'), add(0.25,
+    add(mul(1.25, {'type': 'minecraft:square', 'argument': ref('ridgeline')}), mul(0.18, noise('hills', 2.0, 0.0))))))
 put('worldgen/density_function/depths/base.json', add(
-    add(ygrad(MIN_Y, TOP, 3.9, -2.1),
+    add(ygrad(MIN_Y, TOP, 3.8, -2.2),
         add(add(mul(0.9, ref('height')), ref('peaks')),
             mul(add(add(0.35, mul(-0.3, ref('flat'))), mul(0.4, ref('wild'))), noise('hills', 1.0, 0.0)))),
     # the Abyss: where the land is lowest it falls away into deep pits
