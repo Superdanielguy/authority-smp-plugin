@@ -84,6 +84,7 @@ public final class DepthsFx {
 		dread += (target - dread) * 0.04f;
 		scares(mc, light);
 		sparkle(mc);
+		biomeFx(mc);
 	}
 
 	// ------------------------------------------------------------------ sounds that shouldn't be there
@@ -162,6 +163,80 @@ public final class DepthsFx {
 		}
 	}
 
+	// ------------------------------------------------------------------ each cave biome's own feel
+
+	static final Identifier GLOW = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/depths_glow.png");
+	/** the colour glowing in from the screen's edges, and how strongly (eased towards the biome you're in) */
+	static float tintR, tintG, tintB, tintA, prevTintA;
+	static String biome = "";
+
+	static String biomeAt(Minecraft mc) {
+		var key = mc.level.getBiome(mc.player.blockPosition()).unwrapKey();
+		if (key.isEmpty() || !key.get().identifier().getNamespace().equals("authority")) return "";
+		return key.get().identifier().getPath();
+	}
+
+	static void biomeFx(Minecraft mc) {
+		biome = biomeAt(mc);
+		ThreadLocalRandom r = ThreadLocalRandom.current();
+		Vec3 me = mc.player.position();
+		float[] t = switch (biome) {
+			case "glowshroom_grotto" -> new float[] {0.2f, 0.55f, 1f, 0.38f};
+			case "crystal_hollows" -> new float[] {0.75f, 0.35f, 1f, 0.3f};
+			case "magma_rift" -> new float[] {1f, 0.35f, 0.08f, 0.32f};
+			case "frozen_abyss" -> new float[] {0.75f, 0.9f, 1f, 0.35f};
+			case "sulfur_pits" -> new float[] {0.95f, 0.85f, 0.2f, 0.3f};
+			case "sculk_hive" -> new float[] {0.1f, 0.75f, 0.8f, 0.12f + 0.2f * (float) Math.max(0, Math.sin(inside * 0.07))};
+			case "weeping_grotto" -> new float[] {0.9f, 0.05f, 0.1f, 0.18f + 0.12f * (float) Math.max(0, Math.sin(inside * 0.05))};
+			case "jungle_depths", "rotting_gardens" -> new float[] {0.3f, 0.7f, 0.25f, 0.18f};
+			case "pale_burrows", "marble_halls" -> new float[] {0.9f, 0.9f, 0.85f, 0.12f};
+			case "granite_halls" -> new float[] {0.9f, 0.45f, 0.35f, 0.14f};
+			case "sandstone_crypts" -> new float[] {0.95f, 0.75f, 0.4f, 0.16f};
+			case "obsidian_maw" -> new float[] {0.55f, 0.15f, 0.9f, 0.2f};
+			default -> new float[] {tintR, tintG, tintB, 0f};
+		};
+		prevTintA = tintA;
+		tintR += (t[0] - tintR) * 0.05f; tintG += (t[1] - tintG) * 0.05f; tintB += (t[2] - tintB) * 0.05f;
+		tintA += (t[3] - tintA) * 0.04f;
+		// motes drifting round you
+		int n = switch (biome) { case "glowshroom_grotto" -> 4; case "crystal_hollows", "magma_rift", "frozen_abyss", "jungle_depths" -> 2; case "sulfur_pits", "pale_burrows" -> 1; default -> 0; };
+		for (int i = 0; i < n; i++) {
+			Vec3 at = me.add(r(-9, 9), r(-2, 5), r(-9, 9));
+			if (!mc.level.getBlockState(BlockPos.containing(at)).isAir()) continue;
+			FxParticle q;
+			switch (biome) {
+				case "glowshroom_grotto" -> {
+					q = p(r.nextInt(4) == 0 ? "spark" : "glow", at, new Vec3(r(-0.01, 0.01), r(0.004, 0.02), r(-0.01, 0.01)));
+					if (q != null) q.color(0.3f, 0.65f + (float) r(0, 0.3), 1f).size((float) r(0.06, 0.16), 0f).fade(0.95f, 0f).life(40 + r.nextInt(40));
+				}
+				case "crystal_hollows" -> {
+					q = p("spark", at, Vec3.ZERO);
+					if (q != null) q.color(0.85f, 0.55f, 1f).size((float) r(0.08, 0.2), 0f).fade(1f, 0f).life(12 + r.nextInt(10));
+				}
+				case "magma_rift" -> {
+					q = p("glow", at.add(0, -3, 0), new Vec3(r(-0.01, 0.01), r(0.03, 0.08), r(-0.01, 0.01)));
+					if (q != null) q.color(1f, (float) r(0.3, 0.6), 0.1f).size((float) r(0.05, 0.12), 0f).fade(1f, 0f).life(30 + r.nextInt(30));
+				}
+				case "frozen_abyss" -> {
+					q = p("glow", at.add(0, 4, 0), new Vec3(r(-0.02, 0.02), -r(0.02, 0.05), r(-0.02, 0.02)));
+					if (q != null) q.color(0.95f, 0.98f, 1f).size((float) r(0.05, 0.1), 0.03f).fade(0.9f, 0.2f).life(60).physics(true);
+				}
+				case "jungle_depths" -> {
+					q = p("glow", at, new Vec3(r(-0.01, 0.01), r(-0.01, 0.01), r(-0.01, 0.01)));
+					if (q != null) q.color(0.6f, 1f, 0.3f).size(0.07f, 0f).fade(r.nextInt(3) == 0 ? 1f : 0.4f, 0f).life(30 + r.nextInt(30));
+				}
+				case "sulfur_pits" -> {
+					q = p("smoke", at.add(0, -2, 0), new Vec3(0, 0.01, 0));
+					if (q != null) q.color(0.9f, 0.85f, 0.3f).size(0.6f, 2f).fade(0.15f, 0f).life(60).unlit();
+				}
+				default -> {
+					q = p("glow", at, new Vec3(0, -0.005, 0));
+					if (q != null) q.color(0.95f, 0.95f, 0.9f).size(0.06f, 0f).fade(0.6f, 0f).life(50);
+				}
+			}
+		}
+	}
+
 	// ------------------------------------------------------------------ the screen
 
 	/** under the whole HUD: the darkness closing in and a faint grain (never over the hotbar, F3 or the elixir bar) */
@@ -176,6 +251,12 @@ public final class DepthsFx {
 		if (Minecraft.getInstance().level.getGameTime() % 3 == 0) { grainX = ThreadLocalRandom.current().nextInt(128); grainY = ThreadLocalRandom.current().nextInt(128); }
 		int ga = (int) (4 + 6 * d);
 		g.blit(RenderPipelines.GUI_TEXTURED, GRAIN, 0, 0, grainX, grainY, w, h, w, h, 128, 128, (ga << 24) | 0xFFFFFF);
+		// the biome's colour glowing in from the edges
+		float ta = prevTintA + (tintA - prevTintA) * pt;
+		if (ta > 0.01f) {
+			int argb = (Math.min(255, (int) (ta * 255)) << 24) | ((int) (tintR * 255) << 16) | ((int) (tintG * 255) << 8) | (int) (tintB * 255);
+			g.blit(RenderPipelines.GUI_TEXTURED, GLOW, 0, 0, 0f, 0f, w, h, 256, 256, 256, 256, argb);
+		}
 	}
 
 	static int grainX, grainY;
