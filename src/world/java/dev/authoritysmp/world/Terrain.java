@@ -20,7 +20,7 @@ final class Terrain {
 
     final RzMap map;
     final Noise n1, n2, n3, n4, n5, n6, n7, n8, n9;
-    final double[] jimuna, pardochia, kanai;
+    final double[] jimuna, pardochia, kanai, flugel, pleiades;
 
     Terrain(RzMap map, long seed) {
         this.map = map;
@@ -39,6 +39,8 @@ final class Terrain {
         jimuna = map.points.getOrDefault("jimuna", new double[]{1e9, 1e9});
         pardochia = map.points.getOrDefault("pardochia", new double[]{1e9, 1e9});
         kanai = map.points.getOrDefault("kanai", new double[]{1e9, 1e9});
+        flugel = map.points.getOrDefault("flugel", new double[]{1e9, 1e9});
+        pleiades = map.points.getOrDefault("pleiades", new double[]{1e9, 1e9});
     }
 
     int id(String name) {
@@ -163,6 +165,11 @@ final class Terrain {
             double t = smooth(width, width + 55, rd);
             h = SEA + 1.5 + (h - SEA - 1.5) * t * t;
         }
+        // the landmarks stand on open ground: a wide meadow round Flügel's Tree, a flat patch of dunes for the tower
+        double fr = Math.hypot(x - flugel[0], z - flugel[1]);
+        if (fr < 160) h = lerp(70 + n2.fbm(x / 60, z / 60, 2) * 1.5, h, smooth(90, 160, fr));
+        double pr = Math.hypot(x - pleiades[0], z - pleiades[1]);
+        if (pr < 70) h = lerp(71 + n2.fbm(x / 40, z / 40, 2), h, smooth(24, 70, pr));
         // beaches: flatten towards the sea
         if (inland < 34) h = lerp(SEA + 0.6 + n2.at(x / 30, z / 30), h, smooth(0, 34, inland));
         c.h = h;

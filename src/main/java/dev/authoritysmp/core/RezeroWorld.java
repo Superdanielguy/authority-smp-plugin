@@ -85,22 +85,35 @@ public final class RezeroWorld implements Listener {
         // everyone keeps their stuff: player data, advancements and stats from the old world
         File from = new File(serverDir(), old), to = new File(serverDir(), LEVEL);
         Set<String> moved = new HashSet<>();
+        File players = new File(from, "players");
+        if (players.isDirectory()) {
+            copyTree(players.toPath(), new File(to, "players").toPath());
+            File[] dats = new File(players, "data").listFiles();
+            if (dats != null) for (File f : dats) if (f.getName().endsWith(".dat")) moved.add(f.getName().replace(".dat", ""));
+        }
+        // older world layout
         for (String d : new String[]{"playerdata", "advancements", "stats"}) {
             File src = new File(from, d);
+            if (!src.isDirectory()) continue;
+            copyTree(src.toPath(), new File(to, d).toPath());
             File[] files = src.listFiles();
-            if (files == null) continue;
-            File dst = new File(to, d);
-            dst.mkdirs();
-            for (File f : files) {
-                Files.copy(f.toPath(), new File(dst, f.getName()).toPath(), StandardCopyOption.REPLACE_EXISTING);
-                if (d.equals("playerdata") && f.getName().endsWith(".dat")) moved.add(f.getName().replace(".dat", ""));
-            }
+            if (d.equals("playerdata") && files != null) for (File f : files) if (f.getName().endsWith(".dat")) moved.add(f.getName().replace(".dat", ""));
         }
         // their saved positions are from the old world: send them to the new spawn on their first join
         Files.write(new File(to, "authority_move_to_spawn.txt").toPath(), moved);
         return "&aThe Re:Zero world is set up as the main world (&f" + LEVEL + "&a). &fRestart the server&a to generate it.\n"
                 + "&7The old world (&f" + old + "&7) is kept as it is: set level-name back to " + old + " in server.properties to switch back.\n"
                 + "&7Everyone keeps their inventory and ender chest; on their first join they start at the new spawn.";
+    }
+
+    static void copyTree(Path src, Path dst) throws java.io.IOException {
+        try (var walk = Files.walk(src)) {
+            for (Path p : (Iterable<Path>) walk::iterator) {
+                Path t = dst.resolve(src.relativize(p).toString());
+                if (Files.isDirectory(p)) Files.createDirectories(t);
+                else { Files.createDirectories(t.getParent()); Files.copy(p, t, StandardCopyOption.REPLACE_EXISTING); }
+            }
+        }
     }
 
     /** puts the bundled AuthorityWorld.jar in place and (re)writes the biomes datapack into the new world folder */
