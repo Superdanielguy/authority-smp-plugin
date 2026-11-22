@@ -140,6 +140,39 @@ def main(rdir, outp, box=None):
     Image.fromarray(img.astype(np.uint8)).save(outp)
     print(outp, W, H, 'chunks', len(tops), 'height', np.nanmin(hm), np.nanmax(hm), 'unknown', unknown.most_common(15))
 
+
+
+
+def slice_main(rdir, outp, zc, x0, x1, y0, y1):
+    """a vertical cut along x at z = zc (side view)"""
+    W = x1 - x0; H = y1 - y0
+    img = np.zeros((H, W, 3), np.uint8) + np.array([150, 190, 240], np.uint8)
+    for ch in chunks(rdir):
+        cx, cz = ch.get('xPos'), ch.get('zPos')
+        if cx is None or not (cz * 16 <= zc < cz * 16 + 16) or not (x0 <= cx * 16 + 15 and cx * 16 < x1): continue
+        lz = zc - cz * 16
+        for s in ch.get('sections', []):
+            bs = s.get('block_states')
+            if not bs: continue
+            pal = [p['Name'] for p in bs['palette']]
+            idx = np.zeros(4096, int) if len(pal) == 1 else unpack(bs['data'], max(4, (len(pal) - 1).bit_length()), 4096)
+            idx = idx.reshape(16, 16, 16)
+            for y in range(16):
+                wy = s['Y'] * 16 + y
+                if not (y0 <= wy < y1): continue
+                for x in range(16):
+                    wx = cx * 16 + x
+                    if not (x0 <= wx < x1): continue
+                    n = pal[idx[y, lz, x]].replace('minecraft:', '')
+                    if n in ('air', 'cave_air', 'void_air'): continue
+                    img[y1 - 1 - wy, wx - x0] = colour(n) if n != 'water' else (50, 90, 200)
+    Image.fromarray(img).resize((W * 3, H * 3), Image.NEAREST).save(outp)
+    print(outp, 'slice done')
+
+
 if __name__ == '__main__':
-    box = [int(v) for v in sys.argv[3:7]] if len(sys.argv) >= 7 else None
-    main(sys.argv[1], sys.argv[2], box)
+    if len(sys.argv) > 3 and sys.argv[3] == 'slice':
+        slice_main(sys.argv[1], sys.argv[2], *[int(v) for v in sys.argv[4:9]])
+    else:
+        box = [int(v) for v in sys.argv[3:7]] if len(sys.argv) >= 7 else None
+        main(sys.argv[1], sys.argv[2], box)

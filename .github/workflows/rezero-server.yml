@@ -75,6 +75,8 @@ jobs:
           python3 tools/top_render.py $R out/augria.png 6944 -864 7200 -608 || true
           python3 tools/top_render.py $R out/flugel.png 2432 -1408 2560 -1280 || true
           python3 tools/top_render.py $R out/pleiades.png 7376 -560 7504 -432 || true
+          python3 tools/top_render.py $R out/flugel_side.png slice -1343 2436 2564 40 300 || true
+          python3 tools/top_render.py $R out/pleiades_side.png slice -481 7389 7517 40 260 || true
           python3 tools/top_render.py $R out/spawn_area.png 1600 -1200 2200 -600 || true
       - name: Publish
         env:
