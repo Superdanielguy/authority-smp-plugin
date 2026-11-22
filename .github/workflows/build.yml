@@ -20,6 +20,7 @@ jobs:
           mkdir -p src/main/resources/modjar
           cp modjar-dl/AuthorityMod-*.jar src/main/resources/modjar/AuthorityMod.jar
           echo "${{ github.run_number }}" > src/main/resources/modjar/build.txt
+          git rev-parse HEAD:mod > src/main/resources/modjar/src.txt
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -48,6 +49,9 @@ jobs:
       - name: Probe 26.2 names
         continue-on-error: true
         run: ./gradlew probe --no-daemon --no-configuration-cache -PprobeClasses="$(cat probe-classes.txt | tr '\n' ',')" -PprobeFind="$(cat probe-find.txt | tr '\n' ',')" -PprobeRes="$(cat probe-res.txt 2>/dev/null | tr '\n' ',')" -PprobeAuto="$(cat probe-auto.txt 2>/dev/null | tr '\n' ',')" -PprobeNames="$(cat probe-names.txt 2>/dev/null | tr '\n' ',')" -PprobeGrep="$(cat probe-grep.txt 2>/dev/null | tr '\n' ',')"
+      - name: Stamp the mod with its source version
+        # the git tree hash of mod/: the same as long as nothing in the mod changed
+        run: git rev-parse HEAD:mod > src/main/resources/authority_src.txt
       - name: Build mod
         run: ./gradlew build --no-daemon
       - name: Upload mod jar

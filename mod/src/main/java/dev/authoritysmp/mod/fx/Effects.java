@@ -101,7 +101,16 @@ public final class Effects {
 				case 26 -> ACTIVE.add(new Blood.Burst(vec(b), b.getFloat()));
 				case 27 -> ACTIVE.add(new Blood.Bloodflow(vec(b), b.getFloat(), b.getInt(), b.getInt()));
 				case 28 -> ACTIVE.add(new Blood.Curse(b.getInt(), b.getInt()));
-				case 33 -> { int want = b.getInt(), size = b.getInt(); dev.authoritysmp.mod.ModUpdater.serverWants(want, size); }
+				case 33 -> {
+					int want = b.getInt(), size = b.getInt();
+					String src = "";
+					if (b.remaining() >= 2) {
+						byte[] s = new byte[b.getShort() & 0xFFFF];
+						b.get(s);
+						src = new String(s, java.nio.charset.StandardCharsets.UTF_8);
+					}
+					dev.authoritysmp.mod.ModUpdater.serverWants(want, size, src);
+				}
 				case 34 -> {
 					int bn = b.getInt(), idx = b.getInt(), parts = b.getInt(), total = b.getInt(), len = b.getInt();
 					dev.authoritysmp.mod.ModUpdater.serverPart(bn, idx, parts, total, b.array(), b.position(), len);

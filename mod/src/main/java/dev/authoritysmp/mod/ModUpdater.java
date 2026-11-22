@@ -90,6 +90,15 @@ public final class ModUpdater {
 		return Files.isRegularFile(jar) && jar.getFileName().toString().endsWith(".jar") ? jar : null;
 	}
 
+	/** the version of the mod's sources this jar was built from (stamped by CI) */
+	static String mySrc() {
+		try (var in = ModUpdater.class.getResourceAsStream("/authority_src.txt")) {
+			return in == null ? "" : new String(in.readAllBytes(), StandardCharsets.UTF_8).trim();
+		} catch (IOException e) {
+			return "";
+		}
+	}
+
 	static int myBuild() {
 		return FabricLoader.getInstance().getModContainer(AuthorityMod.ID).map(m -> build(m.getMetadata().getVersion().getFriendlyString())).orElse(0);
 	}
@@ -107,11 +116,11 @@ public final class ModUpdater {
 	static boolean[] incomingParts;
 
 	/** packet 33: the server says it needs build `want` (its jar is `size` bytes) */
-	public static void serverWants(int want, int size) {
+	public static void serverWants(int want, int size, String src) {
 		int mine = myBuild();
 		Path jar = myJar();
-		// running from the dev environment, or already on it (or newer): fine
-		if (jar == null || mine >= want) { reply(0, mine); return; }
+		// running from the dev environment, already on it (or newer), or the mod's sources haven't changed since: fine
+		if (jar == null || mine >= want || (!src.isEmpty() && src.equals(mySrc()))) { reply(0, mine); return; }
 		try {
 			Path pending = newestPending(jar.getParent());
 			if (pending != null && build(pending.getFileName().toString()) >= want) {

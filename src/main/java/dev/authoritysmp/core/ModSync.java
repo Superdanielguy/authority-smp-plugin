@@ -23,6 +23,8 @@ public final class ModSync {
     /** the mod jar inside this plugin and its build (0 = none, e.g. a local build: then nothing is checked) */
     static byte[] jar;
     static int build;
+    /** which version of the mod's sources it is (unchanged sources = no update needed, whatever the build number) */
+    static String src = "";
     /** players we're waiting to hear back from */
     static final Map<UUID, Long> ASKED = new HashMap<>();
     static final int CHUNK = 200_000;
@@ -30,10 +32,12 @@ public final class ModSync {
     static void load() {
         if (jar != null) return;
         try (InputStream in = AuthorityPlugin.class.getResourceAsStream("/modjar/AuthorityMod.jar");
-             InputStream bn = AuthorityPlugin.class.getResourceAsStream("/modjar/build.txt")) {
+             InputStream bn = AuthorityPlugin.class.getResourceAsStream("/modjar/build.txt");
+             InputStream sr = AuthorityPlugin.class.getResourceAsStream("/modjar/src.txt")) {
             if (in == null || bn == null) { jar = new byte[0]; return; }
             jar = in.readAllBytes();
             build = Integer.parseInt(new String(bn.readAllBytes()).trim());
+            if (sr != null) src = new String(sr.readAllBytes()).trim();
         } catch (Exception e) {
             jar = new byte[0];
             build = 0;
@@ -49,7 +53,7 @@ public final class ModSync {
     static void ask(Player p) {
         if (!enabled() || p.hasPermission("authoritysmp.bypassmod")) return;
         ASKED.put(p.getUniqueId(), System.currentTimeMillis());
-        p.sendPluginMessage(AuthorityPlugin.get(), ModNet.CHANNEL, ModNet.bytes(33, o -> { o.writeInt(build); o.writeInt(jar.length); }));
+        p.sendPluginMessage(AuthorityPlugin.get(), ModNet.CHANNEL, ModNet.bytes(33, o -> { o.writeInt(build); o.writeInt(jar.length); o.writeUTF(src); }));
         // a mod from before this check never answers: it's too old to update itself, so it has to be replaced by hand
         Sched.later(200, () -> {
             Long at = ASKED.get(p.getUniqueId());
