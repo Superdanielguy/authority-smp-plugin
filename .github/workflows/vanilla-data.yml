@@ -1,0 +1,35 @@
+name: Vanilla data
+
+# dumps vanilla 26.2's generated reports (overworld biome parameters) into the "vanilla-data" release
+on:
+  push:
+    branches: [rezero-data]
+    paths: ['.github/workflows/vanilla-data.yml']
+
+jobs:
+  reports:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Reports
+        run: |
+          M=$(curl -s https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | python3 -c "import sys,json;print([v['url'] for v in json.load(sys.stdin)['versions'] if v['id']=='26.2'][0])")
+          S=$(curl -s "$M" | python3 -c "import sys,json;print(json.load(sys.stdin)['downloads']['server']['url'])")
+          curl -sL -o server.jar "$S"
+          java -DbundlerMainClass=net.minecraft.data.Main -jar server.jar --reports --server > gen.log 2>&1 || tail -20 gen.log
+          find generated -maxdepth 4 | head -40
+          mkdir out
+          cp generated/reports/biome_parameters/minecraft/overworld.json out/biome_parameters_overworld.json || true
+          (cd generated/data/minecraft && zip -qr ../../../out/data_worldgen.zip worldgen dimension_type) || (cd generated && zip -qr ../out/generated.zip . -x "*.nbt") || true
+          ls -la out
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete vanilla-data --yes --cleanup-tag || true
+          gh release create vanilla-data out/* --prerelease --title "Vanilla data" --notes "26.2 reports"
