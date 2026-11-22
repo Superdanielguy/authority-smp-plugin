@@ -122,6 +122,16 @@ public final class ModNet implements Listener {
         send(c, bytes(6, o -> { loc(o, c); o.writeFloat((float) radius); o.writeInt(life); o.writeInt(grow); }));
     }
 
+    /** a Spore Cloud spore appears at l for up to `life` ticks */
+    public static void spore(int id, Location l, int life) {
+        send(l, bytes(31, o -> { o.writeInt(id); loc(o, l); o.writeInt(life); }));
+    }
+
+    /** that spore popped (hit = on someone) */
+    public static void sporePop(int id, Location l, boolean hit) {
+        send(l, bytes(32, o -> { o.writeInt(id); loc(o, l); o.writeBoolean(hit); }));
+    }
+
     /** briars hold this entity for `ticks` */
     public static void caught(org.bukkit.entity.Entity e, int ticks) {
         send(e.getLocation(), bytes(7, o -> { o.writeInt(e.getEntityId()); o.writeInt(ticks); }));

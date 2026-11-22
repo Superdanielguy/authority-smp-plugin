@@ -511,4 +511,106 @@ final class Nature {
 			return true;
 		}
 	}
+
+	// ------------------------------------------------------------------ 31/32: Spore Cloud
+
+	static final java.util.Map<Integer, Spore> SPORES = new java.util.HashMap<>();
+
+	static Effects.Effect spore(int id, Vec3 at, int life) {
+		Spore s = new Spore(id, at, life);
+		Spore old = SPORES.put(id, s);
+		if (old != null) old.done = true;
+		return s;
+	}
+
+	/** a spore popped on someone (or ran out) */
+	static void sporePop(int id, Vec3 at, boolean hit) {
+		Spore s = SPORES.remove(id);
+		if (s != null) s.done = true;
+		Vec3 c = s != null ? s.c : at;
+		int n = hit ? 22 : 8;
+		for (int j = 0; j < n; j++) {
+			Vec3 v = new Vec3(r(-1, 1), r(-0.6, 1), r(-1, 1)).normalize().scale(r(0.05, hit ? 0.22 : 0.08));
+			FxParticle q = p("smoke", c, v);
+			float g = (float) r(0.45, 0.7);
+			if (q != null) q.color(g * 0.45f, g, g * 0.2f).size((float) r(0.5, 0.9), (float) r(1.4, 2.2)).fade(0.55f, 0f).life((int) r(18, 30)).drag(0.9f);
+		}
+		if (hit) {
+			FxParticle f = p("core", c);
+			if (f != null) f.color(0.6f, 1f, 0.25f).size(1.6f, 0.3f).fade(0.8f, 0f).life(6);
+			for (int j = 0; j < 12; j++) {
+				FxParticle q = p("glow", c, new Vec3(r(-0.15, 0.15), r(0.02, 0.2), r(-0.15, 0.15)));
+				if (q != null) q.color(0.75f, 1f, 0.3f).size(0.12f, 0f).fade(1f, 0f).life((int) r(14, 26)).gravity(0.15f);
+			}
+			ring(c, 0.2, 16, 0.25f, 0.5f, 0.95f, 0.25f, 10, 0.12);
+		}
+	}
+
+	/**
+	 * one spore of the Spore Cloud: a small toxic thunderhead, like the storm cloud in miniature. Heavy green smoke
+	 * churns and turns round itself, a sickly glow throbs in its heart, spores drift off it and sink, and standing
+	 * right next to one tints your screen green.
+	 */
+	static final class Spore implements Effects.Effect {
+		final int id, life;
+		final Vec3 c;
+		final double spin = r(0, Math.PI * 2);
+		int age;
+		boolean done;
+
+		Spore(int id, Vec3 c, int life) {
+			this.id = id;
+			this.c = c;
+			this.life = Math.max(1, life);
+		}
+
+		@Override
+		public boolean tick(ClientLevel level) {
+			if (done || age > life + 5) {
+				SPORES.remove(id, this);
+				return false;
+			}
+			double grow = Math.min(1, age / 8.0), fade = Math.min(1, (life - age) / 20.0);
+			double k = Math.max(0, Math.min(grow, fade));
+			double rad = 0.55 * k + 0.1;
+			if (age == 0) {
+				FxParticle q = p("core", c);
+				if (q != null) q.color(0.5f, 0.95f, 0.25f).size(0.3f, 1.2f).fade(0.6f, 0f).life(8);
+			}
+			// the cloud itself: dark green puffs swirling round the middle
+			int n = age < 8 ? 3 : 2;
+			for (int i = 0; i < n; i++) {
+				double a = spin + age * 0.12 + r(0, Math.PI * 2), d = Math.sqrt(r(0, 1)) * rad;
+				Vec3 at = c.add(Math.cos(a) * d, r(-0.6, 0.6) * rad, Math.sin(a) * d);
+				Vec3 tan = new Vec3(-Math.sin(a), r(-0.1, 0.25), Math.cos(a)).scale(0.025);
+				FxParticle q = p("smoke", at, tan);
+				float g = (float) r(0.32, 0.55);
+				if (q != null) q.color(g * 0.42f, g, g * 0.18f).size((float) (r(0.5, 0.8) * (0.4 + 0.6 * k)), (float) (r(0.9, 1.4) * (0.4 + 0.6 * k))).fade((float) (0.5 * k), 0f).life((int) r(22, 34)).drag(0.92f);
+			}
+			// a lighter, glowing wisp on top of the puffs now and then
+			if (age % 3 == 0) {
+				double a = r(0, Math.PI * 2), d = r(0, rad * 0.7);
+				FxParticle q = p("smoke", c.add(Math.cos(a) * d, r(-0.2, 0.3), Math.sin(a) * d), new Vec3(0, 0.01, 0));
+				if (q != null) q.color(0.55f, 0.95f, 0.3f).size(0.4f, 0.9f).fade((float) (0.28 * k), 0f).life(18);
+			}
+			// its heart: a sickly green glow that throbs
+			if (age % 4 == 0) {
+				double pulse = 0.7 + 0.3 * Math.sin(age * 0.35);
+				FxParticle q = p("glow", c);
+				if (q != null) q.color(0.55f, 1f, 0.25f).size((float) (0.9 * pulse * k), (float) (0.6 * k)).fade((float) (0.35 * k), 0f).life(6);
+			}
+			// spores drifting off it and sinking
+			if (r(0, 1) < 0.35) {
+				double a = r(0, Math.PI * 2);
+				Vec3 at = c.add(Math.cos(a) * rad, r(-0.3, 0.3), Math.sin(a) * rad);
+				FxParticle q = p("glow", at, new Vec3(Math.cos(a) * 0.01, -0.008, Math.sin(a) * 0.01));
+				if (q != null) q.color(0.8f, 1f, 0.35f).size(0.06f, 0f).fade(0.9f, 0f).life((int) r(25, 45));
+			}
+			// standing in it: the screen goes sickly
+			net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+			if (mc.player != null && mc.player.getEyePosition().distanceToSqr(c) < 2.4 * 2.4) ScreenFx.holdVignette((float) (0.22 * k), 0x3B7A14);
+			age++;
+			return true;
+		}
+	}
 }

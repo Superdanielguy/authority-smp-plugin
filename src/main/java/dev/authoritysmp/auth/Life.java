@@ -572,36 +572,68 @@ public final class Life implements Listener {
         });
     }
 
+    static int sporeIds;
+
+    /**
+     * one spore: forms over 6 ticks, then hangs there for up to 9s as a small cloud of toxic smoke (the mod draws the
+     * churning cloud; everyone else sees thick puffs of green dust). The first enemy that touches it is poisoned and it pops.
+     */
     static void spore(Location l, Player p) {
-        Color c1 = Fx.rgb(0, 160, 0), green = Fx.color("green"), c2 = Fx.rgb(0, 170, 0);
-        Sched.repeat(3, 1, i -> { Fx.dust(1, c1, 1, l, null, 0, false); return true; }, () ->
-            Sched.repeat(3, 1, i -> {
-                Fx.dust(1, c1, 1, l, null, 0, false);
-                Fx.dust(1, green, 1.5, l, null, 0, false);
+        Color dark = Fx.rgb(38, 96, 22), mid = Fx.rgb(70, 140, 34), light = Fx.rgb(132, 196, 64), toxic = Fx.rgb(170, 230, 70);
+        boolean mod = ModNet.visuals();
+        int id = ++sporeIds, life = 180;
+        Sched.repeat(6, 1, i -> {
+            // gathering: a few motes pulling together
+            double rr = 0.5 * (1 - i / 6.0);
+            for (int k = 0; k < 2; k++) {
+                double a = U.rnd(0, 360);
+                Fx.dust(1, k == 0 ? dark : mid, 0.9, l.clone().add(Math.cos(a) * rr, U.rnd(-0.2, 0.2), Math.sin(a) * rr), null, 0, false);
+            }
+            return true;
+        }, () -> {
+            Fx.sound("entity.zombie.infect", 0.7, 1.2, l);
+            Fx.sound("block.sculk.spread", 0.6, 0.8, l);
+            if (mod) ModNet.spore(id, l, life);
+            boolean[] popped = {false};
+            Sched.repeat(life / 2, 2, i -> {
+                int lv = i;
+                if (Wrath.solid(l)) return false;
+                if (mod) {
+                    // the mod draws the cloud; a light layer of vanilla dust under it
+                    if (lv % 2 == 0) Fx.dust(2, mid, 1.6, l, U.vec(0.25, 0.2, 0.25), 0, true);
+                } else {
+                    // a puffy cloud of mixed greens: big soft dust with a lighter top and a toxic shimmer
+                    Fx.dust(3, dark, 2.6, l, U.vec(0.3, 0.2, 0.3), 0, true);
+                    Fx.dust(2, mid, 2.2, l.clone().add(0, 0.12, 0), U.vec(0.28, 0.18, 0.28), 0, true);
+                    if (lv % 2 == 0) Fx.dust(1, light, 1.8, l.clone().add(0, 0.25, 0), U.vec(0.2, 0.1, 0.2), 0, true);
+                    if (lv % 3 == 0) Fx.draw(1, Particle.DUST_COLOR_TRANSITION, l, U.vec(0.15, 0.15, 0.15), 0, Fx.dustT(toxic, dark, 1.4), true);
+                }
+                if (lv % 5 == 0) Fx.draw(1, Particle.FALLING_SPORE_BLOSSOM, l, U.vec(0.3, 0.1, 0.3), 0, false);
+                if (lv % 30 == 0) Fx.sound("block.sculk_vein.place", 0.25, 0.6, l);
+                for (Entity en : U.near(l, 2.25)) {
+                    if (!valid(p, en)) continue;
+                    quickerDamage(en, 100);
+                    U.absoluteDamage(en, p, 0.6);
+                    U.potion(en, PotionEffectType.POISON, 3, 120);
+                    Fx.sound("block.lava.pop", 1, 0.8, l);
+                    Fx.sound("entity.breeze.wind_burst", 0.3, 0.4, l);
+                    Fx.sound("block.big_dripleaf.tilt_down", 0.8, 0.6, l);
+                    // it bursts over them
+                    Fx.dust(mod ? 6 : 14, mid, 2, l, U.vec(0.6, 0.5, 0.6), 0, true);
+                    Fx.draw(mod ? 2 : 6, Particle.DUST_COLOR_TRANSITION, l, U.vec(0.4, 0.4, 0.4), 0, Fx.dustT(toxic, dark, 1.6), true);
+                    Fx.draw(4, Particle.SPORE_BLOSSOM_AIR, l, U.vec(0.5, 0.5, 0.5), 0, false);
+                    if (mod) ModNet.sporePop(id, l, true);
+                    popped[0] = true;
+                    return false;
+                }
                 return true;
             }, () -> {
-                Fx.sound("entity.zombie.infect", l);
-                Sched.repeat(90, 2, i -> {
-                    int lv = i;
-                    if (Wrath.solid(l)) return false;
-                    Fx.dust(1, c2, 1.5, l, null, 0, true);
-                    Fx.dust(1, green, 1.5, l, null, 0, true);
-                    Fx.dust(6, green, 1, l, U.vec(0.7, 0.7, 0.7), 0, true);
-                    Fx.draw(1, Particle.DUST_COLOR_TRANSITION, l, null, 0, Fx.dustT(c2, green, 2), true);
-                    Fx.draw(1, Particle.DUST_COLOR_TRANSITION, l, U.vec(0.1, 0.1, 0.1), 0, Fx.dustT(c2, green, 1), true);
-                    if (lv % 4 == 0) Fx.draw(1, Particle.FALLING_SPORE_BLOSSOM, l, null, 0, false);
-                    for (Entity en : U.near(l, 2.25)) {
-                        if (!valid(p, en)) continue;
-                        quickerDamage(en, 100);
-                        U.absoluteDamage(en, p, 0.6);
-                        U.potion(en, PotionEffectType.POISON, 3, 120);
-                        Fx.sound("block.lava.pop", 1, 0.8, l);
-                        Fx.sound("entity.breeze.wind_burst", 0.3, 0.4, l);
-                        return false;
-                    }
-                    return true;
-                });
-            }));
+                if (popped[0]) return;
+                // it thins out and fades
+                Fx.dust(4, light, 1.4, l, U.vec(0.4, 0.3, 0.4), 0, false);
+                if (mod) ModNet.sporePop(id, l, false);
+            });
+        });
     }
 
     static void quickerDamage(Entity e, int t) {

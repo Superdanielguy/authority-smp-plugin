@@ -101,6 +101,8 @@ public final class Effects {
 				case 26 -> ACTIVE.add(new Blood.Burst(vec(b), b.getFloat()));
 				case 27 -> ACTIVE.add(new Blood.Bloodflow(vec(b), b.getFloat(), b.getInt(), b.getInt()));
 				case 28 -> ACTIVE.add(new Blood.Curse(b.getInt(), b.getInt()));
+				case 31 -> ACTIVE.add(Nature.spore(b.getInt(), vec(b), b.getInt()));
+				case 32 -> { int sid = b.getInt(); Nature.sporePop(sid, vec(b), b.get() != 0); }
 				case 29 -> ACTIVE.add(new Nature.Spike(vec(b), new Vec3(b.getFloat(), b.getFloat(), b.getFloat()), b.getFloat(), b.getFloat(), b.getInt()));
 				case 11 -> { Effect e = Fire.jets(b.getInt(), b.getInt()); if (e != null) ACTIVE.add(e); }
 				default -> {}
