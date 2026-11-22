@@ -81,16 +81,35 @@ final class Biomes extends BiomeProvider {
         return new ArrayList<>(s);
     }
 
-    /** noise picker: one of the options, changing in patches of about `size` blocks */
+    /** patch picker: the land is split into irregular cells of about `size` blocks (warped Voronoi), each one option */
     String pick(double x, double z, double size, int salt, String... opts) {
-        double v = (t.n4.at(x / size + salt * 7.3, z / size - salt * 3.1) + 1) / 2;
-        int i = (int) Math.min(opts.length - 1, Math.floor(v * opts.length));
-        return opts[i];
+        double wx = x + t.n8.fbm(x / (size * 1.3), z / (size * 1.3), 2) * size * 0.45;
+        double wz = z + t.n9.fbm(x / (size * 1.3) + 9, z / (size * 1.3), 2) * size * 0.45;
+        double gx = wx / size, gz = wz / size;
+        int cx = (int) Math.floor(gx), cz = (int) Math.floor(gz);
+        double best = 1e9;
+        long bestH = 0;
+        for (int dz = -1; dz <= 1; dz++)
+            for (int dx = -1; dx <= 1; dx++) {
+                long hsh = hash(cx + dx, cz + dz, salt);
+                double px = cx + dx + ((hsh & 0xffff) / 65535.0), pz = cz + dz + (((hsh >> 16) & 0xffff) / 65535.0);
+                double d = (px - gx) * (px - gx) + (pz - gz) * (pz - gz);
+                if (d < best) { best = d; bestH = hsh; }
+            }
+        return opts[(int) Math.floorMod(bestH >> 32, (long) opts.length)];
+    }
+
+    static long hash(int x, int z, int salt) {
+        long h = x * 0x9E3779B97F4A7C15L ^ z * 0xC2B2AE3D27D4EB4FL ^ salt * 0x165667B19E3779F9L;
+        h ^= h >>> 31; h *= 0xBF58476D1CE4E5B9L; h ^= h >>> 29; h *= 0x94D049BB133111EBL; h ^= h >>> 32;
+        return h;
     }
 
     String key(Terrain.Col c, double x, double z) {
         int nat = c.nation; // 1 gusteko, 2 kararagi, 3 lugunica, 4 vollachia
         boolean cold = nat == 1 || c.snow > 0.45;
+        // inside a named area, a few patches keep the nation's usual biomes so it isn't one flat colour
+        boolean mix = c.area > 0 && pick(x, z, 260, 40, "a", "a", "a", "a", "b").equals("b");
         if (c.sea) {
             if (c.voidCol || -c.coast > Terrain.EDGE - 110) return "rezero:great_waterfall";
             boolean deep = c.h < 40;
@@ -118,7 +137,7 @@ final class Biomes extends BiomeProvider {
         }
         // named areas
         int a = c.area;
-        if (a > 0) {
+        if (a > 0 && !(mix && a != t.aElior && a != t.aVirga && a != t.aAugria && a != t.aBlight)) {
             if (a == t.aElior) return "rezero:elior_forest";
             if (a == t.aAugria && c.dry > 0.25) return "rezero:augria_dunes";
             if (a == t.aWaste) return c.dry > 0.3 ? "rezero:empty_wasteland" : "minecraft:savanna";

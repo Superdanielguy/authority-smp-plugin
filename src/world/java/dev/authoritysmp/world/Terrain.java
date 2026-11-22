@@ -70,8 +70,10 @@ final class Terrain {
         Col c = new Col();
         double wob = n8.fbm(x / 260, z / 260, 3);
         c.coast = map.coast(x, z) + wob * 22 + n9.at(x / 45, z / 45) * 4;
-        c.nation = map.nationAt(x, z);
-        c.area = map.areaAt(x, z);
+        // borders between nations and named areas wander (no straight lines or perfect ovals)
+        double wx = n1.fbm(x / 900 + 40, z / 900, 3), wz = n2.fbm(x / 900, z / 900 - 40, 3);
+        c.nation = map.nationAt(x + wx * 260, z + wz * 260);
+        c.area = map.areaAt(x + wx * 330 + n3.at(x / 160, z / 160) * 60, z + wz * 330 + n4.at(x / 160, z / 160) * 60);
         if (c.coast < 0) {
             // the sea: deepening away from the coast, then the Great Waterfall's edge
             double edge = EDGE + n7.fbm(x / 400, z / 400, 3) * 70;
@@ -114,12 +116,18 @@ final class Terrain {
             double stepped = Math.floor(mesa / 7) * 7 + smooth(0.6, 1, (mesa % 7) / 7) * 7;
             h += stepped;
         }
-        // mountains: ridged peaks where the map draws them
-        double m = clamp((c.mtn - 0.06) / 0.94, 0, 1);
+        // mountains: foothills spreading out from the drawn ranges, then ridged peaks and valleys inside them
+        double foot = (map.sample(map.mtn, x + 170, z) + map.sample(map.mtn, x - 170, z) + map.sample(map.mtn, x, z + 170)
+                + map.sample(map.mtn, x, z - 170) + c.mtn) / 5;
+        h += smooth(0.02, 0.6, foot) * (10 + 8 * n1.fbm(x / 240, z / 240, 3));
+        double m = clamp((c.mtn - 0.08) / 0.8, 0, 1);
         m = m * m * (3 - 2 * m);
         if (m > 0) {
-            double rg = n5.ridge(x / 520, z / 520, 6);
-            double peaks = m * (26 + (125 + 45 * c.snow) * rg * (0.45 + 0.55 * m));
+            // warp the ridges so ranges twist instead of lining up
+            double qx = x + 160 * n6.fbm(x / 800, z / 800, 2), qz = z + 160 * n7.fbm(x / 800, z / 800, 2);
+            double rg = n5.ridge(qx / 560, qz / 560, 6);
+            double detail = n2.ridge(qx / 140, qz / 140, 3);
+            double peaks = m * (8 + Math.pow(rg, 1.35) * (150 + 40 * c.snow) * (0.4 + 0.6 * m) + detail * 14 * m);
             h += peaks;
         }
         // the great peaks

@@ -75,7 +75,7 @@ public final class Preview {
 
     static final Map<String, Integer> C = new HashMap<>();
     static {
-        String[][] p = {{"ocean", "2a5bb0"}, {"deep_ocean", "1d4590"}, {"warm_ocean", "2a8ad0"}, {"frozen_ocean", "7090c0"}, {"cold_ocean", "2a5090"},
+        String[][] p = {{"ocean", "2a5bb0"}, {"deep_ocean", "1d4590"}, {"deep_cold_ocean", "1d3a80"}, {"deep_frozen_ocean", "5070a0"}, {"deep_lukewarm_ocean", "1d5aa0"}, {"lukewarm_ocean", "2a78c0"}, {"warm_ocean", "2a8ad0"}, {"frozen_ocean", "7090c0"}, {"cold_ocean", "2a5090"},
                 {"river", "3070e0"}, {"frozen_river", "90b0e0"}, {"beach", "e8d8a0"}, {"snowy_beach", "e0e8f0"}, {"stony_shore", "8a8a8a"},
                 {"plains", "8ec060"}, {"sunflower_plains", "a0cc58"}, {"meadow", "84cc70"}, {"flower_forest", "6aa850"}, {"forest", "4a8a3a"},
                 {"birch_forest", "5aa048"}, {"dark_forest", "2e5a26"}, {"old_growth_birch_forest", "4e9a50"}, {"taiga", "4a7458"},
