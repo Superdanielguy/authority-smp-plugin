@@ -107,7 +107,7 @@ final class Biomes extends BiomeProvider {
 
     String key(Terrain.Col c, double x, double z) {
         int nat = c.nation; // 1 gusteko, 2 kararagi, 3 lugunica, 4 vollachia
-        boolean cold = nat == 1 || c.snow > 0.45;
+        boolean cold = nat == 1 || c.snow + t.n3.fbm(x / 500, z / 500, 2) * 0.3 > 0.5;
         // inside a named area, a few patches keep the nation's usual biomes so it isn't one flat colour
         boolean mix = c.area > 0 && pick(x, z, 260, 40, "a", "a", "a", "a", "b").equals("b");
         if (c.sea) {
@@ -126,7 +126,7 @@ final class Biomes extends BiomeProvider {
         }
         double h = c.h;
         // the volcano and the great peaks first
-        if (Math.hypot(x - t.jimuna[0], z - t.jimuna[1]) < 470) return "rezero:jimuna_volcano";
+        if (Math.hypot(x - t.jimuna[0], z - t.jimuna[1]) < 300 + t.n2.fbm(x / 120, z / 120, 2) * 70) return "rezero:jimuna_volcano";
         if (h > 205) return cold || h > 235 ? (c.area == t.aVirga ? "rezero:virga_peaks" : "minecraft:frozen_peaks") : "minecraft:jagged_peaks";
         if (h > 165 && c.mtn > 0.25) return cold ? "minecraft:snowy_slopes" : (nat == 2 ? "minecraft:windswept_savanna" : "minecraft:stony_peaks");
         if (c.mtn > 0.45 && h > 100) {

@@ -1,0 +1,64 @@
+name: Re:Zero server test
+
+# generates parts of the Re:Zero world on a real Paper 26.2 server and renders them (release "rezero-server")
+on:
+  push:
+    branches: [rezero-world]
+  workflow_dispatch:
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build the generator
+        run: ./gradlew worldJar --no-daemon
+      - name: Set up Paper
+        run: |
+          mkdir srv && cd srv
+          URL=$(curl -s https://fill.papermc.io/v3/projects/paper/versions/26.2/builds/latest | python3 -c "import sys,json;print(json.load(sys.stdin)['downloads']['server:default']['url'])")
+          curl -sL -o paper.jar "$URL"
+          echo "eula=true" > eula.txt
+          printf "online-mode=false\nview-distance=4\nsimulation-distance=4\nspawn-protection=0\nlevel-seed=authority\nlevel-name=world\n" > server.properties
+          mkdir -p plugins world/datapacks/rezero
+          cp ../build/worldjar/AuthorityWorld.jar plugins/
+          (cd world/datapacks/rezero && unzip -q ../../../plugins/AuthorityWorld.jar 'datapack/*' && mv datapack/* . && rmdir datapack)
+          printf "worlds:\n  world:\n    generator: AuthorityWorld\n" > bukkit.yml
+          find world -maxdepth 6 | head -20
+      - name: Generate
+        working-directory: srv
+        run: |
+          ( sleep 120
+            echo "datapack list"
+            echo "forceload add 1747 -1050 2002 -795"
+            echo "forceload add -838 -1594 -583 -1339"
+            echo "forceload add -4801 -3276 -4546 -3021"
+            echo "forceload add -39 3022 216 3277"
+            echo "forceload add 6953 -851 7208 -596"
+            sleep 240; echo "save-all flush"; sleep 30; echo "stop" ) | timeout 900 java -Xmx6G -jar paper.jar nogui > server.log 2>&1 || true
+          grep -iE "error|exception|warn|rezero|AuthorityWorld|datapack|available|enabled|Done" server.log | grep -v "Can't keep up" | head -120
+      - name: Render
+        run: |
+          pip install numpy pillow > /dev/null
+          mkdir out && cp srv/server.log out/
+          R=srv/world/region
+          ls $R | head
+          python3 tools/top_render.py $R out/capital.png 1747 -1050 2003 -794 || true
+          python3 tools/top_render.py $R out/priestella.png -838 -1594 -582 -1338 || true
+          python3 tools/top_render.py $R out/volcano.png -4801 -3276 -4545 -3020 || true
+          python3 tools/top_render.py $R out/waterfall.png -39 3022 217 3278 || true
+          python3 tools/top_render.py $R out/augria.png 6953 -851 7209 -595 || true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete rezero-server --yes --cleanup-tag || true
+          gh release create rezero-server out/* --prerelease --title "Re:Zero server test" --notes "generated on Paper"

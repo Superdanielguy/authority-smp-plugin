@@ -177,7 +177,7 @@ final class Terrain {
     /** the ground on top of a dry-land column */
     Ground ground(Col c, double x, double z, String biome) {
         double vr = Math.hypot(x - jimuna[0], z - jimuna[1]);
-        if (vr < 330) return Ground.ASH;
+        if (vr < 240 + n2.fbm(x / 120, z / 120, 2) * 60) return Ground.ASH;
         switch (biome) {
             case "minecraft:desert", "rezero:augria_dunes", "minecraft:beach", "rezero:gairahal_tropics_beach" -> { return Ground.SAND; }
             case "rezero:crimson_hills", "minecraft:badlands", "minecraft:wooded_badlands", "minecraft:eroded_badlands" -> { return Ground.RED; }

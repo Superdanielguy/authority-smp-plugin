@@ -79,16 +79,24 @@ final class RzMap {
 
     double gz(double z) { return oz + z / cell; }
 
-    /** a smooth sample of a channel at block x, z (outside the grid: the edge value) */
+    /** a smooth sample of a channel at block x, z: cubic B-spline over the 4x4 cells around it (no grid lines or terraces) */
     float sample(float[] ch, double x, double z) {
         double fx = gx(x) - 0.5, fz = gz(z) - 0.5;
         int x0 = (int) Math.floor(fx), z0 = (int) Math.floor(fz);
         double tx = fx - x0, tz = fz - z0;
-        // smoothstep between cells: no visible grid lines
-        tx = tx * tx * (3 - 2 * tx);
-        tz = tz * tz * (3 - 2 * tz);
-        float a = at(ch, x0, z0), b = at(ch, x0 + 1, z0), c = at(ch, x0, z0 + 1), d = at(ch, x0 + 1, z0 + 1);
-        return (float) ((a * (1 - tx) + b * tx) * (1 - tz) + (c * (1 - tx) + d * tx) * tz);
+        double[] wx = bspline(tx), wz = bspline(tz);
+        double s = 0;
+        for (int j = 0; j < 4; j++) {
+            double row = 0;
+            for (int i = 0; i < 4; i++) row += wx[i] * at(ch, x0 - 1 + i, z0 - 1 + j);
+            s += wz[j] * row;
+        }
+        return (float) s;
+    }
+
+    static double[] bspline(double t) {
+        double t2 = t * t, t3 = t2 * t;
+        return new double[]{(1 - 3 * t + 3 * t2 - t3) / 6, (4 - 6 * t2 + 3 * t3) / 6, (1 + 3 * t + 3 * t2 - 3 * t3) / 6, t3 / 6};
     }
 
     float at(float[] ch, int x, int z) {
