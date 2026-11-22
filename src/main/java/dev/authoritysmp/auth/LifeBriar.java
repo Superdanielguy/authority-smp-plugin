@@ -201,9 +201,9 @@ public final class LifeBriar implements Listener {
         Fx.sound("block.roots.place", 0.8 * sv, 0.7, g0);
         Fx.sound("block.cave_vines.break", 0.72 * sv, 0.6, g0);
         Fx.sound("block.sweet_berry_bush.break", 0.64 * sv, 0.9, g0);
-        Fx.dust(16, Fx.rgb(55, 150, 40), 1.5, g0, U.vec(0.7, 0.15, 0.7), 0, true);
-        Fx.dust(10, Fx.rgb(95, 60, 30), 1.3, g0, U.vec(0.6, 0.1, 0.6), 0, true);
-        Fx.draw(8, Particle.CRIT, g0, U.vec(0.4, 0.3, 0.4), 0.2, false);
+        Fx.draw(18, Particle.BLOCK, at(g0, 0, 0.1, 0), U.vec(0.4, 0.05, 0.4), 0, Material.ROOTED_DIRT.createBlockData(), false);
+        Fx.draw(8, Particle.BLOCK, at(g0, 0, 0.2, 0), U.vec(0.35, 0.1, 0.35), 0, Material.MOSS_BLOCK.createBlockData(), false);
+        BriarWrap wrap = BriarWrap.wrap(t, g0, rise);
         Sched.repeat(Math.max(holdTicks, 0), 1, i -> {
             if (!U.alive(t)) return false;
             int k = i + 1;
@@ -211,20 +211,9 @@ public final class LifeBriar implements Listener {
             Location l = t.getLocation(), eye = t.getEyeLocation(), top = at(eye, 0, 0.3, 0);
             boolean dying = k > dstart;
             if (k <= 4) groundRing(gr[0], k * 0.5);
-            boolean draw = k % 4 == 0 || (k <= rise && k % 2 == 0) || k == 1;
-            if (draw) {
-                gr[0] = ground(l);
-                double gy = gr[0].getY();
-                double full = (eye.getY() - gy) + 0.3;
-                double rel = Math.min(full, k * 0.3);
-                wrapVine(gr[0], rel, spin, dying);
-                if (rel > 0.55) { double ang = spin + 130; bud(at(gr[0], cos(ang) * 0.44, 0.5, sin(ang) * 0.44), spin, dying, 1.2); }
-                if (rel > 1.05) { double ang = spin + 20; bud(at(gr[0], cos(ang) * 0.44, 1, sin(ang) * 0.44), spin + 40, dying, 1.2); }
-                if (rel > 1.5) { double ang = spin + 270; bud(at(gr[0], cos(ang) * 0.44, 1.5, sin(ang) * 0.44), spin + 80, dying, 1.2); }
-                if (k >= 8) { double ang = spin + full * 260; bud(at(gr[0], cos(ang) * 0.44, full, sin(ang) * 0.44), spin + 20, dying, 1.7); }
-                if (!dying && U.chance(40))
-                    Fx.draw(1, Particle.CHERRY_LEAVES, at(eye, U.rnd(-0.45, 0.45), U.rnd(-0.3, 0.5), U.rnd(-0.45, 0.45)), null, 0, false);
-            }
+            // the vines themselves are 3D (BriarWrap); a petal now and then drifting off the rose on top
+            if (!dying && k > rise && U.chance(6))
+                Fx.draw(1, Particle.CHERRY_LEAVES, at(eye, U.rnd(-0.35, 0.35), U.rnd(0.2, 0.5), U.rnd(-0.35, 0.35)), null, 0, false);
             if (k <= rise && k % 3 == 1) {
                 double pt = 0.6 + k * 0.05;
                 Fx.sound("block.vine.step", 0.56 * sv, pt, l);
@@ -234,7 +223,6 @@ public final class LifeBriar implements Listener {
                 Fx.sound("block.amethyst_block.chime", 0.8 * sv, 1.5, top);
                 Fx.sound("block.sweet_berry_bush.pick_berries", 0.64 * sv, 1.3, top);
                 Fx.sound("entity.evoker.cast_spell", 0.32 * sv, 1.8, top);
-                Fx.dust(6, Fx.rgb(220, 20, 50), 1, top, U.vec(0.25, 0.15, 0.25), 0, true);
             }
             if (k > rise) {
                 if (k % 20 == 0) {
@@ -244,6 +232,7 @@ public final class LifeBriar implements Listener {
                 if (k % 40 == 0) Fx.sound("block.amethyst_block.chime", 0.24 * sv, 1.2 + U.rnd(0, 0.5), top);
             }
             if (k == dstart) {
+                wrap.wither(15);
                 Fx.sound("block.azalea_leaves.break", 0.64 * sv, 0.6, l);
                 Fx.sound("block.moss.break", 0.64 * sv, 0.5, l);
             }
@@ -255,10 +244,10 @@ public final class LifeBriar implements Listener {
             Vars.delete("-briar.at::" + id);
             Vars.delete("-briar.len::" + id);
             Vars.set("-briar.rel::" + id, System.currentTimeMillis());
+            wrap.wither(4);
             Location end = t.getEyeLocation(), endtop = at(end, 0, 0.75, 0);
-            Fx.dust(14, Fx.rgb(110, 85, 40), 1.3, end, U.vec(0.5, 0.9, 0.5), 0, true);
-            Fx.dust(10, Fx.rgb(220, 20, 50), 1.3, endtop, U.vec(0.5, 0.35, 0.5), 0, true);
-            Fx.draw(4, Particle.CHERRY_LEAVES, endtop, U.vec(0.4, 0.3, 0.4), 0, false);
+            Fx.draw(12, Particle.BLOCK, at(end, 0, -0.6, 0), U.vec(0.35, 0.7, 0.35), 0, Material.AZALEA_LEAVES.createBlockData(), false);
+            Fx.draw(5, Particle.CHERRY_LEAVES, endtop, U.vec(0.4, 0.3, 0.4), 0, false);
             Fx.sound("block.roots.break", 0.8 * sv, 0.7, end);
             Fx.sound("block.vine.break", 0.8 * sv, 0.6, end);
             Fx.sound("block.cave_vines.break", 0.8 * sv, 0.5, end);
@@ -275,6 +264,7 @@ public final class LifeBriar implements Listener {
         final Location c;
         final double[] gy = new double[49];
         final Ground ground;
+        BriarWall wall;
         Prison(Player p, Location c) { this.p = p; this.c = c; this.ground = new Ground(p, c); }
 
         /** ground height at any angle of the ring (blends between the 48 samples) */
@@ -462,12 +452,8 @@ public final class LifeBriar implements Listener {
 
     /** a few motes drifting off a finished cane: pollen, a petal, a glint of sap */
     static void sectorMotes(Prison pr, int m) {
-        Location c = pr.c;
-        double a = 6 + m * 22.5 + U.rnd(-8, 8), h = U.rnd(0.4, 2.2);
-        double gy = pr.ringY(a) - c.getY(), rr = RADIUS - 0.3 * (h / 2.2) * (h / 2.2);
-        Location q = at(c, cos(a) * rr, gy + h, sin(a) * rr);
-        if (U.chance(50)) dust(1, 255, 236, 150, 0.6, q, 0.15);
-        else dust(1, 220, 25, 55, 0.7, q, 0.1);
+        Location q = pr.wall == null ? null : pr.wall.tops[m];
+        if (q != null) Fx.draw(1, Particle.CHERRY_LEAVES, at(q, 0, 0.2, 0), U.vec(0.15, 0.1, 0.15), 0, false);
     }
 
     static void tremor(Prison pr, int m, double s) {
@@ -475,12 +461,8 @@ public final class LifeBriar implements Listener {
         double ac = 6 + m * 22.5;
         double gy = pr.ringY(ac) - c.getY();
         Location b = at(c, cos(ac) * RADIUS, gy + 0.1, sin(ac) * RADIUS);
-        Fx.dust(3, Fx.rgb(98, 64, 34), 1.2, b, U.vec(0.28, 0.04, 0.28), 0, true);
+        Fx.draw(2, Particle.BLOCK, b, U.vec(0.25, 0.02, 0.25), 0, Material.ROOTED_DIRT.createBlockData(), false);
         if (s == -3) {
-            for (int j = 0; j < 3; j++) {
-                double cr = j * 120 + m * 37;
-                for (int d = 1; d <= 3; d++) dust(1, 50, 34, 22, 0.9, at(b, cos(cr) * 0.24 * d, -0.05, sin(cr) * 0.24 * d), 0);
-            }
             Fx.sound("block.gravel.break", 0.35 * SOUND, 0.5 + U.rnd(0, 0.3), b);
         }
     }
@@ -489,13 +471,8 @@ public final class LifeBriar implements Listener {
         Location c = pr.c;
         double sv = SOUND, ac = 6 + m * 22.5, gy = pr.ringY(ac);
         Location b = at(c, cos(ac) * RADIUS, (gy - c.getY()) + 0.1, sin(ac) * RADIUS);
-        Fx.dust(8, Fx.rgb(98, 64, 34), 1.4, b, U.vec(0.3, 0.12, 0.3), 0, true);
-        Fx.dust(5, Fx.rgb(60, 165, 45), 1.4, b, U.vec(0.25, 0.2, 0.25), 0, true);
-        Fx.draw(3, Particle.CRIT, b, U.vec(0.2, 0.2, 0.2), 0.15, false);
-        for (int j = 0; j < 8; j++) {
-            double ra = j * 45;
-            dust(1, 120, 85, 45, 1.1, at(b, cos(ra) * 0.5, 0.05, sin(ra) * 0.5), 0);
-        }
+        Fx.draw(14, Particle.BLOCK, b, U.vec(0.3, 0.1, 0.3), 0, Material.ROOTED_DIRT.createBlockData(), false);
+        Fx.draw(6, Particle.BLOCK, at(b, 0, 0.2, 0), U.vec(0.2, 0.25, 0.2), 0, Material.MOSS_BLOCK.createBlockData(), false);
         double pt = 0.6 + U.rnd(0, 0.4);
         Fx.sound("block.roots.place", 0.7 * sv, pt, b);
         Fx.sound("entity.evoker_fangs.attack", 0.45 * sv, 0.9 + U.rnd(0, 0.3), b);
@@ -504,26 +481,22 @@ public final class LifeBriar implements Listener {
         if (m % 4 == 1) Fx.sound("block.grass.break", 0.6 * sv, 0.6 + pt, b);
     }
 
+    /** a rose has just opened at the top of cane m: a puff of petals right where it is */
     static void burst(Prison pr, int m) {
-        Location c = pr.c;
-        double ar = 6 + m * 22.5 + 11.25;
-        double gy = pr.ringY(ar) - c.getY();
-        double rr = RADIUS - 0.3 * (1.06 / 2.1) * (1.06 / 2.1);
-        Location q = at(c, cos(ar) * rr, gy + 1.06, sin(ar) * rr);
-        Fx.dust(8, Fx.rgb(255, 150, 170), 0.9, q, U.vec(0.22, 0.22, 0.22), 0, true);
-        Fx.draw(3, Particle.CHERRY_LEAVES, q, U.vec(0.3, 0.2, 0.3), 0, false);
+        Location q = pr.wall == null ? null : pr.wall.tops[m];
+        if (q == null) return;
+        Fx.draw(4, Particle.CHERRY_LEAVES, at(q, 0, 0.15, 0), U.vec(0.2, 0.15, 0.2), 0, false);
+        Fx.draw(3, Particle.BLOCK, q, U.vec(0.12, 0.1, 0.12), 0, Material.RED_WOOL.createBlockData(), false);
         Fx.sound("block.azalea_leaves.break", 0.3 * SOUND, 1.2 + U.rnd(0, 0.5), q);
     }
 
+    /** the wall has closed: a breath of petals off every cane top (where each cane really ends) */
     static void seal(Prison pr) {
-        Location c = pr.c;
+        if (pr.wall == null) return;
         for (int m = 0; m < 16; m++) {
-            double ac = 6 + m * 22.5;
-            double gy = pr.ringY(ac) - c.getY();
-            double rr = RADIUS - 0.3;
-            Location q = at(c, cos(ac) * rr, gy + 2.2, sin(ac) * rr);
-            Fx.dust(3, Fx.rgb(255, 238, 175), 0.9, q, U.vec(0.1, 0.1, 0.1), 0, true);
-            if (m % 2 == 0) Fx.draw(1, Particle.CHERRY_LEAVES, q, null, 0, false);
+            Location q = pr.wall.tops[m];
+            if (q == null) continue;
+            Fx.draw(2, Particle.CHERRY_LEAVES, at(q, 0, 0.2, 0), U.vec(0.15, 0.1, 0.15), 0, false);
         }
     }
 
@@ -542,7 +515,7 @@ public final class LifeBriar implements Listener {
             else if (dying) draw = U.mod(k, 5) == U.mod(m, 5);
             else draw = U.mod(k, 12) == U.mod(m, 12);
             // the canes, lattice and roses are real 3D shapes now (BriarWall); only a few motes of colour on top
-            if (draw && k >= t0 + 32 && !dying && U.chance(20)) sectorMotes(pr, m);
+            if (draw && k >= t0 + 32 && !dying && U.chance(8)) sectorMotes(pr, m);
         }
     }
 
@@ -789,6 +762,7 @@ public final class LifeBriar implements Listener {
         boolean[] fading = {false};
         if (ModNet.visuals()) ModNet.briar(c, rad, life, gr);
         BriarWall wall = BriarWall.build(pr, rad);
+        pr.wall = wall;
         Sched.repeat(life, 1, i -> {
             int k = i;
             if (!p.isOnline() || !U.alive(p)) return false;
@@ -835,10 +809,12 @@ public final class LifeBriar implements Listener {
         }, () -> {
             if (!fading[0]) { pr.ground.fade(gro); wall.wither(10); }
             Location cu = at(c, 0, 1.2, 0);
-            ring(c, 0.3, rad, 36, 0, 110, 85, 40, 1.4);
-            ring(c, 1.1, rad, 36, 5, 110, 85, 40, 1.3);
-            ring(c, 1.9, rad, 30, 10, 220, 20, 50, 1.2);
-            Fx.draw(24, Particle.CHERRY_LEAVES, cu, U.vec(3, 1, 3), 0, false);
+            for (int m = 0; m < 16; m++) {
+                double am = 6 + m * 22.5;
+                Location bq = at(c, cos(am) * rad, pr.ringY(am) - c.getY() + 0.6, sin(am) * rad);
+                Fx.draw(6, Particle.BLOCK, bq, U.vec(0.25, 0.5, 0.25), 0, Material.AZALEA_LEAVES.createBlockData(), false);
+                if (pr.wall.tops[m] != null) Fx.draw(2, Particle.CHERRY_LEAVES, pr.wall.tops[m], U.vec(0.2, 0.2, 0.2), 0, false);
+            }
             Fx.sound("block.roots.break", sv, 0.7, c);
             Fx.sound("entity.warden.dig", 0.7 * sv, 1.6, c);
             Fx.sound("block.cave_vines.break", 0.8 * sv, 0.5, c);

@@ -104,7 +104,7 @@ final class Nature {
 			}
 			// once sealed, pulses of light run up the wall
 			if (age > grow && !dying && (age - grow) % 24 < 10) {
-				double up = ((age - grow) % 24) * 0.24;
+				double up = ((age - grow) % 24) * 0.19;
 				for (int i = 0; i < 40; i++) {
 					Vec3 at = wallAt(Math.PI * 2 * i / 40 + age * 0.03, up);
 					FxParticle q = p("glow", at);
@@ -141,13 +141,13 @@ final class Nature {
 					level.addParticle(ParticleTypes.CHERRY_LEAVES, at.x, at.y, at.z, 0, 0, 0);
 				}
 			}
-			// sealed: a band of light runs round the top of the wall
+			// sealed: a low green flare along the foot of the wall (the canes' tops vary, so no band up there)
 			if (age == grow) {
-				for (int i = 0; i < gy.length * 3; i++) {
-					double a = Math.PI * 2 * i / (gy.length * 3);
-					Vec3 at = wallAt(a, 2.2);
-					FxParticle q = p("glow", at, new Vec3(0, 0.02, 0));
-					if (q != null) q.color(1f, 0.92f, 0.6f).size(0.35f, 0f).fade(1f, 0f).life(18);
+				for (int i = 0; i < gy.length * 2; i++) {
+					double a = Math.PI * 2 * i / (gy.length * 2);
+					Vec3 at = wallAt(a, 0.15);
+					FxParticle q = p("glow", at, new Vec3(0, 0.03, 0));
+					if (q != null) q.color(0.4f, 1f, 0.4f).size(0.3f, 0f).fade(0.8f, 0f).life(16);
 				}
 				shakeNear(c, 0.5f, 10);
 			}
