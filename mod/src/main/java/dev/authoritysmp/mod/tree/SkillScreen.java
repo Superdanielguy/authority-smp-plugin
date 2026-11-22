@@ -1437,7 +1437,7 @@ public final class SkillScreen extends Screen {
 			if (data.mine == 0) {
 				if (hovered.item.plainName.contains("💹")) {
 					lines.add(Component.empty());
-					lines.add(Component.literal("Click to choose " + hovered.auth.name + ".").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(hovered.rgb)).withBold(true)));
+					lines.add(authLine("ᴄʟɪᴄᴋ ᴛᴏ ᴄʜᴏᴏsᴇ ", hovered.auth.name, ".", hovered));
 				}
 			} else if (hovered.boon != null) {
 				if (hovered.mine && hovered.boon.state == 0) {
@@ -1447,9 +1447,9 @@ public final class SkillScreen extends Screen {
 			} else if (!hovered.mine && hovered.item.plainName.contains("💹")) {
 				lines.add(Component.empty());
 				boolean armed = pendingSwitch == hovered.auth.id && age - pendingAt < 80;
-				lines.add(Component.literal(armed ? "Click again to switch to " + hovered.auth.name + "!" : "Click twice to switch to " + hovered.auth.name + ".")
-						.withStyle(Style.EMPTY.withColor(TextColor.fromRgb(hovered.rgb)).withBold(true)));
-				lines.add(Component.literal("Costs " + data.switchCost + "⌀ and resets your skills.").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0xFFD34D))));
+				lines.add(armed ? authLine("ᴄʟɪᴄᴋ ᴀɢᴀɪɴ ᴛᴏ sᴡɪᴛᴄʜ ᴛᴏ ", hovered.auth.name, "!", hovered)
+						: authLine("ᴄʟɪᴄᴋ ᴛᴡɪᴄᴇ ᴛᴏ sᴡɪᴛᴄʜ ᴛᴏ ", hovered.auth.name, ".", hovered));
+				lines.add(Component.literal(smallCaps("Costs ") + data.switchCost + "⌀ " + smallCaps("and resets your skills.")).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0xFFD34D))));
 			} else if (!hovered.mine) {
 				lines.add(Component.empty());
 				lines.add(Component.literal("Only users of " + hovered.auth.name + " can unlock this.").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x888888)).withItalic(true)));
@@ -1460,5 +1460,34 @@ public final class SkillScreen extends Screen {
 			}
 			g.setComponentTooltipForNextFrame(font, lines, mx, my);
 		}
+	}
+
+	/** text in the small capitals the menus use ("ᴀᴜᴛʜᴏʀɪᴛʏ ᴏғ") */
+	static String smallCaps(String in) {
+		String from = "abcdefghijklmnopqrstuvwxyz", to = "ᴀʙᴄᴅᴇғɢʜɪᴊᴋʟᴍɴᴏᴘǫʀsᴛᴜᴠᴡxʏᴢ";
+		StringBuilder b = new StringBuilder();
+		for (char c : in.toCharArray()) {
+			int k = from.indexOf(Character.toLowerCase(c));
+			b.append(k < 0 ? c : to.charAt(k));
+		}
+		return b.toString();
+	}
+
+	/** the colour the orb's own name gives its authority (the "ᴀᴜᴛʜᴏʀɪᴛʏ ᴏғ sᴋʏ" part), or the map colour */
+	static int nameColour(Node n) {
+		int[] c = {-1};
+		n.item.name.visit((style, text) -> {
+			if (!text.isBlank() && style.getColor() != null) c[0] = style.getColor().getValue();
+			return java.util.Optional.empty();
+		}, Style.EMPTY);
+		return c[0] < 0 ? n.rgb : c[0];
+	}
+
+	/** "ᴄʟɪᴄᴋ ᴛᴡɪᴄᴇ ᴛᴏ sᴡɪᴛᴄʜ ᴛᴏ sᴋʏ." in the authority's colour, its name bold like the title */
+	static Component authLine(String lead, String name, String end, Node n) {
+		Style st = Style.EMPTY.withColor(TextColor.fromRgb(nameColour(n)));
+		return Component.literal(lead).withStyle(st)
+				.append(Component.literal(smallCaps(name.toLowerCase())).withStyle(st.withBold(true)))
+				.append(Component.literal(end).withStyle(st));
 	}
 }
