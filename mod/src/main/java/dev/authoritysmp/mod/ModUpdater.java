@@ -59,9 +59,20 @@ public final class ModUpdater {
 			net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
 			mc.execute(() -> {
 				try {
-					net.minecraft.client.gui.components.toasts.SystemToast.add(mc.getToastManager(),
-							net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
-							net.minecraft.network.chat.Component.literal(title), net.minecraft.network.chat.Component.literal(text));
+					// the toast manager moved around between versions: find it, and SystemToast.add, by type
+					Object tm = null;
+					for (Object owner : new Object[]{mc, mc.gui}) {
+						for (java.lang.reflect.Method m : owner.getClass().getMethods())
+							if (m.getParameterCount() == 0 && m.getReturnType().getSimpleName().equals("ToastManager")) { tm = m.invoke(owner); break; }
+						if (tm != null) break;
+					}
+					if (tm == null) return;
+					for (java.lang.reflect.Method m : net.minecraft.client.gui.components.toasts.SystemToast.class.getMethods()) {
+						if (!m.getName().equals("add") || m.getParameterCount() != 4 || !m.getParameterTypes()[0].isInstance(tm)) continue;
+						m.invoke(null, tm, net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
+								net.minecraft.network.chat.Component.literal(title), net.minecraft.network.chat.Component.literal(text));
+						break;
+					}
 				} catch (Throwable ignored) {}
 			});
 		} catch (Throwable ignored) {}
