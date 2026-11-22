@@ -6,9 +6,20 @@ on:
 
 jobs:
   plugin:
+    # the plugin carries the mod jar of the same build, and hands it to players whose mod is older
+    needs: mod
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: AuthorityMod
+          path: modjar-dl
+      - name: Put the mod jar in the plugin
+        run: |
+          mkdir -p src/main/resources/modjar
+          cp modjar-dl/AuthorityMod-*.jar src/main/resources/modjar/AuthorityMod.jar
+          echo "${{ github.run_number }}" > src/main/resources/modjar/build.txt
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

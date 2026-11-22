@@ -6,6 +6,9 @@ require-mod: true
 mod-check-delay: 5
 # Link shown in the kick message (where players can download the mod). Leave empty for none.
 mod-link: ""
+# Players must be on the server's build of the mod. An older mod is updated by the server when they join (the jar is
+# sent to them, nothing to download) and they're asked to relaunch; they can't play until they're on it.
+require-latest-mod: true
 
 # Use the mod's visuals for the abilities that have them (Crimson Ray, Blood Clots).
 # false = the old particles for everyone.

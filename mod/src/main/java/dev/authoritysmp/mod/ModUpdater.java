@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
  * AuthorityMod jar is downloaded next to this one as "*.jar.pending" (the game ignores that name), and when the game
  * closes the old jar is swapped for it. So: a new build comes out, you relaunch, and you're on it.
  */
-final class ModUpdater {
+public final class ModUpdater {
 	private ModUpdater() {}
 
 	static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15))
@@ -47,7 +47,101 @@ final class ModUpdater {
 		t.start();
 	}
 
-	static void log(String s) { System.out.println("[AuthoritySMP updater] " + s); }
+	static void log(String s) {
+		System.out.println("[AuthoritySMP updater] " + s);
+		// a new build is waiting: say so on screen too
+		if (s.contains("relaunch")) toast("Authority mod updated", s.replace("build", "Build"));
+	}
+
+	/** a little popup in the corner of the screen */
+	static void toast(String title, String text) {
+		try {
+			net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+			mc.execute(() -> {
+				try {
+					net.minecraft.client.gui.components.toasts.SystemToast.add(mc.getToastManager(),
+							net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
+							net.minecraft.network.chat.Component.literal(title), net.minecraft.network.chat.Component.literal(text));
+				} catch (Throwable ignored) {}
+			});
+		} catch (Throwable ignored) {}
+	}
+
+	// ------------------------------------------------------------------ updates sent by the server
+
+	/** this mod's jar in the mods folder, or null when not running from one */
+	static Path myJar() {
+		Optional<ModContainer> me = FabricLoader.getInstance().getModContainer(AuthorityMod.ID);
+		if (me.isEmpty()) return null;
+		List<Path> paths = me.get().getOrigin().getPaths();
+		if (paths.isEmpty()) return null;
+		Path jar = paths.get(0);
+		return Files.isRegularFile(jar) && jar.getFileName().toString().endsWith(".jar") ? jar : null;
+	}
+
+	static int myBuild() {
+		return FabricLoader.getInstance().getModContainer(AuthorityMod.ID).map(m -> build(m.getMetadata().getVersion().getFriendlyString())).orElse(0);
+	}
+
+	static void reply(int status, int b) {
+		java.nio.ByteBuffer buf = java.nio.ByteBuffer.allocate(9);
+		buf.put((byte) 7).putInt(status).putInt(b);
+		try {
+			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dev.authoritysmp.mod.tree.ActPayload(buf.array()));
+		} catch (RuntimeException ignored) {}
+	}
+
+	static byte[] incoming;
+	static int incomingBuild, incomingGot;
+	static boolean[] incomingParts;
+
+	/** packet 33: the server says it needs build `want` (its jar is `size` bytes) */
+	public static void serverWants(int want, int size) {
+		int mine = myBuild();
+		Path jar = myJar();
+		// running from the dev environment, or already on it (or newer): fine
+		if (jar == null || mine >= want) { reply(0, mine); return; }
+		try {
+			Path pending = newestPending(jar.getParent());
+			if (pending != null && build(pending.getFileName().toString()) >= want) {
+				swapOnExit(jar, pending);
+				reply(2, mine);
+				return;
+			}
+		} catch (IOException ignored) {}
+		incoming = new byte[Math.max(0, size)];
+		incomingBuild = want;
+		incomingGot = 0;
+		incomingParts = null;
+		reply(1, mine);
+	}
+
+	/** packet 34: one part of the jar */
+	public static void serverPart(int b, int idx, int parts, int total, byte[] data, int off, int len) {
+		if (incoming == null || b != incomingBuild || total != incoming.length) return;
+		if (incomingParts == null) incomingParts = new boolean[parts];
+		if (idx < 0 || idx >= parts || incomingParts[idx]) return;
+		System.arraycopy(data, off, incoming, idx * 200_000, len);
+		incomingParts[idx] = true;
+		if (++incomingGot < parts) return;
+		byte[] all = incoming;
+		incoming = null;
+		Path jar = myJar();
+		if (jar == null || all.length < 1000 || all[0] != 'P' || all[1] != 'K') return;
+		try {
+			Path mods = jar.getParent();
+			String name = "AuthorityMod-1.0." + b + ".jar";
+			Path part = mods.resolve(name + ".part"), ready = mods.resolve(name + ".pending");
+			Files.write(part, all);
+			Files.move(part, ready, StandardCopyOption.REPLACE_EXISTING);
+			pendingSwap = ready;
+			swapOnExit(jar, ready);
+			log("build " + b + " received from the server: relaunch the game to use it");
+			reply(3, myBuild());
+		} catch (IOException e) {
+			log("couldn't save the update from the server: " + e);
+		}
+	}
 
 	/** looks for a newer build and downloads it; returns what happened */
 	static synchronized String check() {
