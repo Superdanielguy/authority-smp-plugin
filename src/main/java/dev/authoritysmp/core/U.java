@@ -112,9 +112,9 @@ public final class U {
         if (creativeOrSpectator(v)) return;
         if (health(v) > hearts) {
             setHealth(v, health(v) - hearts);
-            damage(v, 0.1, attacker);
+            if (attacker != null) damage(v, 0.1, attacker); // "make <none> damage" does nothing in Skript
         } else {
-            damage(v, 0.1, attacker);
+            if (attacker != null) damage(v, 0.1, attacker);
             boolean totem = v.getEquipment() != null && (
                     v.getEquipment().getItemInMainHand().getType() == Material.TOTEM_OF_UNDYING
                     || v.getEquipment().getItemInOffHand().getType() == Material.TOTEM_OF_UNDYING);

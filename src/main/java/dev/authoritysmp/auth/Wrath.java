@@ -378,7 +378,7 @@ public final class Wrath implements Listener {
                     if (trusted(p, en)) continue;
                     U.damage(en, 4, p);
                     U.damage(en, dmg, DamageType.GENERIC);
-                    if (i % 7 == 0) bleed(en, 3, p, 0.3);
+                    if (i % 7 == 0) bleed(en, 3, null, 0.3); // script passes unset {_p}: no attacker hit
                 }
                 Sched.later(1, () -> { if (i == 17) { Entity t2 = rebound(p); if (t2 != null) Fx.sound("entity.player.attack.sweep", 1, 0.7, t2); } });
                 return true;
@@ -398,7 +398,7 @@ public final class Wrath implements Listener {
                     if (trusted(p, en)) continue;
                     U.damage(en, 4, p);
                     U.damage(en, dmg, DamageType.GENERIC);
-                    if (i % 7 == 0) bleed(en, 4, p, 0.3);
+                    if (i % 7 == 0) bleed(en, 4, null, 0.3);
                 }
                 return true;
             }, () -> {
