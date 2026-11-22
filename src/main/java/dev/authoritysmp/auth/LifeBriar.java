@@ -100,7 +100,7 @@ public final class LifeBriar implements Listener {
         Location c = p.getLocation();
         Fx.dust(20, Fx.rgb(40, 170, 60), 1.6, c, U.vec(1.2, 0.2, 1.2), 0, true);
         Sched.repeat(6, 1, i -> {
-            int lv = i + 1;
+            int lv = i;
             groundRing(c, RADIUS * lv / 6.0);
             double pt = 0.6 + lv * 0.12;
             Fx.sound("block.moss.break", SOUND, pt, c);
@@ -740,7 +740,7 @@ public final class LifeBriar implements Listener {
             List<Player> vs = seen();
             int n = 18;
             Sched.repeat(n + 3, 2, i0 -> {
-                int i = i0 + 1;
+                int i = i0;
                 double pf = ((gr + 1.2) * (1 - ((double) i / n))) - 0.7;
                 double ff = ((gr + 1.2) * (1 - ((i - 3.0) / n))) - 0.7;
                 for (var en : tc.entrySet()) {
@@ -778,7 +778,7 @@ public final class LifeBriar implements Listener {
         boolean[] fading = {false};
         if (ModNet.visuals()) ModNet.briar(c, rad, life, gr);
         Sched.repeat(life, 1, i -> {
-            int k = i + 1;
+            int k = i;
             if (!p.isOnline() || !U.alive(p)) return false;
             boolean dying = k > life - 20;
             ringTick(pr, k, dying);

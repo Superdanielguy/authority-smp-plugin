@@ -300,8 +300,8 @@ public final class Life implements Listener {
         Location loc = p.getLocation();
         Map<Block, BlockData> e1 = new LinkedHashMap<>();
         Sched.repeat(10, 2, i -> {
-            int lv = i + 1;
-            if (i > 0) restore(e1);
+            int lv = i;
+            if (i > 1) restore(e1);
             for (Block b : sphere(loc, lv / 2.0)) {
                 if (DRAIN_SKIP1.contains(b.getType()) || shulker(b.getType())) continue;
                 e1.put(b, b.getBlockData());
@@ -339,7 +339,7 @@ public final class Life implements Listener {
         Color gray = Fx.color("gray"), dgray = Fx.color("dark gray");
         Location base = Vec.above(loc, 0.5);
         Sched.later(2, () -> Sched.repeat(100, 2, i -> {
-            int lv = i + 1;
+            int lv = i;
             boolean more = lv < 100; // the wait is at the start of each round, so the clean-up follows the last round at once
             for (Vector v : vs) Fx.dust(1, gray, 1.5, Vec.add(base, v), null, 0, false);
             for (Vector v : vs) Fx.dust(1, dgray, 1.5, Vec.add(base, v), null, 0, false);
@@ -538,7 +538,7 @@ public final class Life implements Listener {
         Object data = dragon && particle.getDataType() == Float.class ? 0.5f : null;
         Vector v = Vec.sph(1, 0, 0), v1 = Vec.sph(1, 180, 0);
         Sched.repeat(130, 2, i -> {
-            int lv = i + 1;
+            int lv = i;
             if (!U.alive(p)) return false;
             Location up = Vec.above(p.getLocation(), 1);
             if (!dragon) Fx.draw(0, particle, Vec.add(up, v), v, 0.05, data, false);
@@ -582,7 +582,7 @@ public final class Life implements Listener {
             }, () -> {
                 Fx.sound("entity.zombie.infect", l);
                 Sched.repeat(90, 2, i -> {
-                    int lv = i + 1;
+                    int lv = i;
                     if (Wrath.solid(l)) return false;
                     Fx.dust(1, c2, 1.5, l, null, 0, true);
                     Fx.dust(1, green, 1.5, l, null, 0, true);
@@ -606,7 +606,7 @@ public final class Life implements Listener {
 
     static void quickerDamage(Entity e, int t) {
         Sched.repeat(t, 1, i -> {
-            if ((i + 1) % 5 == 0) U.setInvulnerable(e, 0);
+            if (i % 5 == 0) U.setInvulnerable(e, 0);
             return true;
         });
     }
@@ -621,7 +621,7 @@ public final class Life implements Listener {
         Vector v = Vec.between(p.getLocation(), Vec.infront(p.getLocation(), 15));
         Location[] draw = {p.getLocation()};
         Sched.repeat(10, 2, i -> {
-            int lv = i + 1;
+            int lv = i;
             Vec.setLength(v, lv * 1.5);
             for (int j = 0; j < 15; j++) {
                 if (Wrath.solid(Vec.add(draw[0], v))) draw[0] = Vec.above(draw[0], 0.25);
@@ -671,7 +671,7 @@ public final class Life implements Listener {
             }
         };
         Sched.repeat(30, 2, i -> {
-            int lv = i + 1;
+            int lv = i;
             if (!Wrath.solid(Vec.above(loc, -0.3))) return false;
             for (Entity en : U.near(loc, 2)) {
                 if (!valid(p, en)) continue;
@@ -704,7 +704,7 @@ public final class Life implements Listener {
         Color green = Fx.color("green");
         Location[] l = {null};
         Sched.repeat(t, 2, i -> {
-            if (i > 0) back(p, l[0]);
+            if (i > 1) back(p, l[0]);
             l[0] = p.getLocation();
             Fx.dust(3, green, 1, Vec.above(p.getLocation(), 0.8), U.vec(0.2, 0.3, 0.2), 0, false);
             return true;
@@ -781,7 +781,7 @@ public final class Life implements Listener {
         Fx.draw(10, Particle.CRIT, c, U.vec(0.4, 0.7, 0.4), 0.3, false);
         Fx.draw(3, Particle.END_ROD, c, U.vec(0.3, 0.6, 0.3), 0.05, false);
         Sched.repeat(4, 1, i -> {
-            int lv = i + 1;
+            int lv = i;
             LifeBriar.ring(c, 0.15, lv * 0.7, 8 + lv * 6, 0, 255, 50, 85, 1.2);
             return true;
         });
@@ -795,7 +795,7 @@ public final class Life implements Listener {
         Fx.sound("block.anvil.land", 0.4 * sv, 1.8, head);
         Fx.sound("entity.warden.heartbeat", 1.2 * sv, 1.1, head);
         Sched.repeat(8, 1, i -> {
-            int lv = i + 1;
+            int lv = i;
             if (!U.alive(t) || !U.alive(p)) return false;
             Location ca = Vec.above(p.getLocation(), 1.15), cb = Vec.above(t.getLocation(), 1);
             chainDraw(ca, cb, lv + 40);
@@ -832,7 +832,7 @@ public final class Life implements Listener {
             Txt.actionbar(p, "<##FF5C8A>Soul Chain: you swapped places and health with " + t.getName());
             Txt.actionbar(t, "<##FF5C8A>" + p.getName() + " swapped places and health with you!");
             Sched.repeat(4, 1, i -> {
-                int lv = i + 1;
+                int lv = i;
                 Location ca = Vec.above(p.getLocation(), 1.15), cb = Vec.above(t.getLocation(), 1);
                 chainDraw(ca, cb, lv);
                 chainDraw(cb, ca, lv);
@@ -870,7 +870,7 @@ public final class Life implements Listener {
         Fx.sound("entity.warden.heartbeat", 1.2 * sv, 0.9, p);
         Fx.sound("block.respawn_anchor.charge", 0.8 * sv, 0.7, p);
         Sched.repeat(w, 1, i -> {
-            int wk = i + 1;
+            int wk = i;
             if (!p.isOnline() || !U.alive(p) || briarHeld(p)) { ok[0] = false; return false; }
             double wf = (double) wk / w;
             Location wc = Vec.above(p.getLocation(), 1.15);
@@ -916,7 +916,7 @@ public final class Life implements Listener {
         chainHeart(c.clone().add(d.clone().multiply(0.5)), s1, 0.035);
         Sched.repeat(ticks, 1, i -> {
             if (!U.alive(p)) return false;
-            int k = i + 1;
+            int k = i;
             Location mid = head[0].clone().add(d.clone().multiply(CHAIN_SPEED / 2));
             head[0] = head[0].clone().add(d.clone().multiply(CHAIN_SPEED));
             if (Wrath.solid(mid)) {
@@ -961,7 +961,7 @@ public final class Life implements Listener {
             rn = Math.max(3, Math.min(24, rn));
             int frn = rn;
             Sched.repeat(rn, 1, i -> {
-                int rk = i + 1;
+                int rk = i;
                 Vector back = Vec.between(head[0], c);
                 head[0] = head[0].clone().add(back.multiply(1.0 / (frn - rk + 1)));
                 chainDraw(c, head[0], 150 - rk);
@@ -1084,7 +1084,7 @@ public final class Life implements Listener {
         pay(p, 15);
         setCd(p, 11, 180);
         Sched.repeat(3, 3, i -> {
-            Fx.sound("entity.experience_orb.pickup", 1, (i + 1) / 7.0 + 1, p);
+            Fx.sound("entity.experience_orb.pickup", 1, i / 7.0 + 1, p);
             return true;
         }, () -> biomeGift(p, p, true));
     }

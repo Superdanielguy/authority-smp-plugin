@@ -249,7 +249,7 @@ public final class SkyUlt implements Listener {
         Fx.sound("entity.firework_rocket.twinkle", 1.5, 1.2, c0);
 
         Sched.repeat(total, 1, idx -> {
-            int i = idx + 1;
+            int i = idx;
             if (!p.isOnline() || !U.alive(p)) { ok[0] = false; return false; }
             if (Vars.has("-sky..zfinale::" + uid)) { why[0] = "finale"; return false; }
             Location c = p.getLocation(), cu = at(c, 0, 1, 0);
@@ -422,7 +422,7 @@ public final class SkyUlt implements Listener {
 
     static void zeusShockwave(Location c) {
         Sched.repeat(6, 1, idx -> {
-            int k = idx + 1;
+            int k = idx;
             double rr = k * 1.1;
             stormRing(c, rr, (int) Math.floor(rr * 5) + 10, 0, 0.2, 255, 245, 160, 1.8, true);
             Location g1 = at(c, rr * cos(k * 60), 0.1, rr * sin(k * 60));
@@ -551,7 +551,7 @@ public final class SkyUlt implements Listener {
         var tr = Fx.dustT(Fx.rgb(255, 255, 255), Fx.rgb(90, 190, 255), 1.8);
         if (vis()) ModNet.dash(hand, at(hand, 0, 24, 0));
         Sched.repeat(6, 1, idx -> {
-            int k = idx + 1;
+            int k = idx;
             if (!vis()) for (int s = 1; s <= 8; s++) {
                 Location pt = at(hand, 0, (k - 1) * 4 + s * 0.5, 0);
                 p(2, Particle.END_ROD, pt, v(0.1, 0.05, 0.1), 0.01);
@@ -872,7 +872,7 @@ public final class SkyUlt implements Listener {
         double cloudY = sc.getY() + CLOUD_HEIGHT;
         if (vis()) ModNet.storm(p, sc, RADIUS, CLOUD_HEIGHT, wi * 2, total * 2);
         Sched.repeat(total, 2, idx -> {
-            int i = idx + 1;
+            int i = idx;
             if (!p.isOnline() || !U.alive(p) || p.getWorld() != w) { ok[0] = false; return false; }
             Location c = sc, top = at(sc, 0, CLOUD_HEIGHT, 0), pc = p.getLocation();
             Vars.set("-sky..storm::" + uid, Math.max((total - i) * 2, 0));
@@ -997,7 +997,7 @@ public final class SkyUlt implements Listener {
                 if (stormTarget(le, p)) stormStrike(le, p, FINAL_DAMAGE, FINAL_STUN_TICKS, true, cloudY);
             }
             Sched.repeat(25, 2, idx -> {
-                int o = idx + 1;
+                int o = idx;
                 double r1 = o * 2.4;
                 if (r1 <= RADIUS) stormRing(fc, r1, (int) Math.floor(r1 * 4) + 16, 0, 0.3, 255, 245, 170, 2, true);
                 double r2 = (o - 4) * 2.4;
@@ -1257,7 +1257,7 @@ public final class SkyUlt implements Listener {
         Fx.sound("entity.player.levelup", 2, 0.8, p);
 
         Sched.repeat(total, 1, idx -> {
-            int i = idx + 1;
+            int i = idx;
             if (!p.isOnline() || !U.alive(p)) { ok[0] = false; return false; }
             Location c = p.getLocation();
             Vars.set("-sky..seraph::" + uid, total - i);

@@ -90,8 +90,8 @@ public final class Sky implements Listener {
         boolean[] f = {false};
         Sched.repeat(4, 5, i -> {
             if (!p.isOnline()) return false;
-            if (i > 0) afterWait(p, f[0]);
-            step(p, i + 1, f);
+            if (i > 1) afterWait(p, f[0]);
+            step(p, i, f);
             return true;
         }, () -> { if (p.isOnline()) afterWait(p, f[0]); });
     }
@@ -316,7 +316,7 @@ public final class Sky implements Listener {
                 U.push(p, p.getLocation().getDirection(), 0.85);
                 Sched.repeat(100, 1, i -> {
                     if (!U.alive(p)) return false;
-                    if (i + 1 > 5 && solidBelow(p, 0.1)) return false;
+                    if (i > 5 && solidBelow(p, 0.1)) return false;
                     Fx.draw(1, Particle.CLOUD, p.getLocation(), null, 0.01, true);
                     return true;
                 }, () -> afterJump(p, dj));
@@ -371,7 +371,7 @@ public final class Sky implements Listener {
         ItemDisplay d1 = Disp.item(at.getLocation(), Disp.dye(25), size, size, 0.1, Display.Billboard.FIXED, (float) yaw, 0f, 2);
         Vector v = Vec.sph(size / 3, yaw, 0);
         Sched.repeat(time, 1, i -> {
-            int lv = i + 1;
+            int lv = i;
             int inner = (int) (size * 6);
             Location above = Vec.above(at.getLocation(), 1);
             for (int j = 1; j <= inner; j++) {
@@ -427,7 +427,7 @@ public final class Sky implements Listener {
         Set<UUID> used = new HashSet<>();
         Particle.Spell white = new Particle.Spell(Color.WHITE, 1f);
         Sched.repeat(10, 1, i -> {
-            Vec.setLength(v, (i + 1) * 1.5);
+            Vec.setLength(v, i * 1.5);
             Location locE = Vec.add(loc, v);
             if (Wrath.solid(locE)) return false;
             Fx.sound("entity.player.attack.sweep", 0.2, 0.9, locE);
@@ -590,7 +590,7 @@ public final class Sky implements Listener {
         Color lb = Fx.color("light blue");
         Location[] l = {null};
         Sched.repeat(t, 3, i -> {
-            if (i > 0) back(p, l);
+            if (i > 1) back(p, l);
             l[0] = p.getLocation();
             Fx.dust(3, lb, 1, Vec.above(p.getLocation(), 0.8), U.vec(0.2, 0.3, 0.2), 0, false);
             return true;
@@ -755,7 +755,7 @@ public final class Sky implements Listener {
         U.potion(p, PotionEffectType.SLOW_FALLING, 1, 6);
         Sched.repeat(60, 1, i -> {
             if (!U.alive(p)) return false;
-            if (i + 1 > 2 && solidBelow(p, 0.1)) return false;
+            if (i > 2 && solidBelow(p, 0.1)) return false;
             Fx.dust(1, Color.WHITE, 1, p.getLocation(), null, 0, false);
             return true;
         });

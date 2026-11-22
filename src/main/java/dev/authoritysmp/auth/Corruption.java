@@ -591,7 +591,7 @@ public final class Corruption implements Listener {
         riftView(p, 25, v.clone());
         Location[] e = {null};
         Sched.repeat(16, 1, i -> {
-            int lv = i + 1;
+            int lv = i;
             if (lv > 2 && p.getGameMode() != GameMode.SPECTATOR) return false;
             Vec.setLength(v, lv / 1.5);
             e[0] = Vec.add(loc, v);
@@ -621,7 +621,7 @@ public final class Corruption implements Listener {
         Vars.set("-corruption..rift::" + u(p), true);
         Sched.repeat(d, 1, i -> {
             if (p.getGameMode() != GameMode.SPECTATOR) return false;
-            Vec.setLength(v, (i + 1) / 1.5);
+            Vec.setLength(v, i / 1.5);
             e.teleport(Vec.add(loc, v));
             return true;
         }, () -> Sched.later(1, () -> {
@@ -715,7 +715,7 @@ public final class Corruption implements Listener {
         Location[] stand = {null};
         var tr = Fx.dustT(Fx.rgb(135, 90, 175), Fx.rgb(155, 0, 205), 1.7);
         Sched.repeat(40, 1, i -> {
-            int lv = i + 1;
+            int lv = i;
             Vec.setLength(v, lv);
             if (lv > 5) Vec.setPitch(v, Vec.pitch(v) + 0.3 + lv / 10.0);
             stand[0] = Vec.add(loc[0], v);
@@ -746,7 +746,7 @@ public final class Corruption implements Listener {
         var t1 = Fx.dustT(Fx.rgb(135, 90, 175), Fx.rgb(155, 0, 185), 1.5);
         var t2 = Fx.dustT(Fx.rgb(165, 0, 205), Fx.rgb(135, 90, 155), 1.5);
         Sched.repeat(60, 2, i -> {
-            int lv = i + 1;
+            int lv = i;
             for (Entity en : U.near(loc, radius + 1)) {
                 if (en == p || D.trusted(p, en)) continue;
                 if (used.add(en.getUniqueId())) U.absoluteDamage(en, p, 1.3);
@@ -771,7 +771,7 @@ public final class Corruption implements Listener {
         var t1 = Fx.dustT(Fx.rgb(165, 90, 175), Fx.rgb(185, 0, 205), 1.5);
         var t2 = Fx.dustT(Fx.rgb(185, 0, 205), Fx.rgb(165, 90, 175), 1.5);
         Sched.repeat(57, 2, i -> {
-            int lv = i + 1;
+            int lv = i;
             Fx.draw(1, Particle.DUST_COLOR_TRANSITION, p, U.vec(0.5, 0.5, 0.5), 0, t1, true);
             Fx.draw(1, Particle.DUST_COLOR_TRANSITION, p, U.vec(0.5, 0.5, 0.5), 0, t2, true);
             if (d != null && d.isValid()) {
@@ -814,7 +814,7 @@ public final class Corruption implements Listener {
         p.setCooldown(Material.ENDER_EYE, 3600);
         Fx.sound("entity.illusioner.mirror_move", 1, 0.8, p);
         Sched.repeat(150, 2, i -> {
-            int lv = i + 1;
+            int lv = i;
             U.potion(p, PotionEffectType.DARKNESS, 1, 100, true, true);
             U.potion(p, PotionEffectType.INVISIBILITY, 1, 8, true, true);
             if (lv % 8 == 0) Fx.draw(1, Particle.SMOKE, p.getLocation(), null, 0, false);

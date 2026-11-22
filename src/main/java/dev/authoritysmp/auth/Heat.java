@@ -1386,7 +1386,7 @@ public final class Heat implements Listener {
             List<Player> vs = seen();
             int n = 18;
             Sched.repeat(n + 3, 2, i0 -> {
-                int i = i0 + 1;
+                int i = i0;
                 double pf = ((gr + 1.2) * (1 - ((double) i / n))) - 0.7;
                 double ff = ((gr + 1.2) * (1 - ((i - 3.0) / n))) - 0.7;
                 for (var en : tc.entrySet()) {
@@ -1419,7 +1419,7 @@ public final class Heat implements Listener {
             boolean vis = ModNet.visuals();
             FrostSpikes ice = vis ? FrostSpikes.spawn(c) : null;
             Sched.repeat(total, 1, i -> {
-                int k = i + 1;
+                int k = i;
                 if (k <= 14) {
                     double fw = gro * Math.min(1, (k + 1) / 8.0);
                     double bw = gro * Math.min(1, Math.max(0, k - 2) / 8.0);
