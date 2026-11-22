@@ -969,11 +969,18 @@ public final class Corruption implements Listener {
 
     // ================================================================== firing them
 
-    @EventHandler
+    /** projectiles already handled */
+    static final Set<UUID> FIRED = new HashSet<>();
+
+    @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
     public void shoot(ProjectileLaunchEvent e) {
-        if (!(e.getEntity().getShooter() instanceof Player p)) return;
+        if (e.getEntity().getShooter() instanceof Player p) fired(p, e.getEntity());
+    }
+
+    static void fired(Player p, Projectile pr) {
         if (!D.skill(p, "corruption.skill.concoctions") || !D.enabled(p, "corruption.concoctions")) return;
-        Projectile pr = e.getEntity();
+        if (!FIRED.add(pr.getUniqueId())) return;
+        Sched.later(100, () -> FIRED.remove(pr.getUniqueId()));
         ItemStack tool = U.tool(p), off = U.offhand(p);
         boolean bowInHand = Items.any(tool, Material.BOW, Material.CROSSBOW);
         for (String line : new String[]{AMETHYST, PRISMARINE, ECHO}) {
@@ -1008,7 +1015,11 @@ public final class Corruption implements Listener {
         }
     }
 
-    static boolean projAlive(Projectile p) { return p.isValid() && !p.isDead(); }
+    /**
+     * Skript's "projectile is alive": not dead. (Not isValid(): the launch event comes before the projectile is added
+     * to the world, so isValid() is false on the first round and every concoction stopped before it started.)
+     */
+    static boolean projAlive(Projectile p) { return !p.isDead(); }
 
     static void amethystArrow(Projectile p, Player shooter) {
         Map<UUID, Entity> d = new LinkedHashMap<>();
