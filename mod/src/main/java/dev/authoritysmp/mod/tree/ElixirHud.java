@@ -208,17 +208,30 @@ public final class ElixirHud {
 			if (ultCd <= 0) lit(g, "bloom", tx1, (ty0 + ty1) / 2, (ty1 - ty0) * 5, argb(0xFFD070, (0.35 + 0.25 * Math.sin(t * 0.12)) * a));
 		} else chargeTrack(g, liquid, a, t, pt, tx0, ty0, tx1, ty1, W, H, y);
 
-		// above the bar: how much elixir there is
+		// above the bar: how much elixir there is, and beside it (sliding in) the terminal's "ready" tag
 		String num = Math.round(cur) + " / " + Math.round(max);
 		int tw = mc.font.width(num);
 		double ts = 0.75, icon = 9;
-		double ix = x + W / 2 - tw * ts / 2, iy = y + (full ? 0.29 : 0.285) * H - icon - 1;
+		double rg = cstate < 0 ? 0 : prevReady + (readyGlow - prevReady) * pt;
+		String tag = "✦ TERMINAL READY ✦";
+		double rs = 0.6, gap = 6, tagW = mc.font.width(tag) * rs;
+		double total = tw * ts + (gap + tagW) * rg;
+		double ix = x + W / 2 - total / 2, iy = y + (full ? 0.29 : 0.285) * H - icon - 1;
+		double ty = iy + icon / 2 - 3;
 		Matrix3x2fStack tm = g.pose();
 		tm.pushMatrix();
-		tm.translate((float) ix, (float) (iy + icon / 2 - 3));
+		tm.translate((float) ix, (float) ty);
 		tm.scale((float) ts, (float) ts);
 		g.text(mc.font, num, 0, 0, argb(mix(c, 0xFFFFFF, 0.7), a), true);
 		tm.popMatrix();
+		if (rg > 0.02) {
+			double tx = ix + tw * ts + gap * rg;
+			tm.pushMatrix();
+			tm.translate((float) tx, (float) (ty + (9 * ts - 9 * rs) / 2));
+			tm.scale((float) rs, (float) rs);
+			g.text(mc.font, tag, 0, 0, argb(mix(0xFFC040, 0xFFFFFF, 0.3 + 0.3 * Math.sin(t * 0.2)), rg * a), true);
+			tm.popMatrix();
+		}
 	}
 
 	/** the terminal charge track: gold liquid that fills as you hit things, a pale trail where it drained, embers off the
@@ -282,17 +295,6 @@ public final class ElixirHud {
 				}
 			}
 			lit(g, "bloom", tx0 + tw / 2, cy, tw * 0.9, argb(0xFFB030, 0.12 * rg * (0.7 + 0.3 * Math.sin(t * 0.12)) * a));
-			// "TERMINAL READY" in small gold letters just above the track
-			Minecraft mc = Minecraft.getInstance();
-			String s = "✦ TERMINAL READY ✦";
-			double sc = 0.5;
-			int sw = mc.font.width(s);
-			Matrix3x2fStack m = g.pose();
-			m.pushMatrix();
-			m.translate((float) (tx0 + tw / 2 - sw * sc / 2), (float) (ty0 - 5.5));
-			m.scale((float) sc, (float) sc);
-			g.text(mc.font, s, 0, 0, argb(mix(0xFFC040, 0xFFFFFF, 0.3 + 0.3 * Math.sin(t * 0.2)), rg * a), true);
-			m.popMatrix();
 		}
 		// the moment it fills: a flash that rolls out from the track
 		if (bu > 0.01) {

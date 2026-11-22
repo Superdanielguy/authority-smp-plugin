@@ -20,7 +20,7 @@ import java.util.UUID;
 
 /**
  * Terminal charge. A terminal (ultimate) can only be popped once its charge is full, and the charge only comes from
- * dealing damage: hits on players count the most, mobs a lot less. Stop fighting for a while and it starts to drain,
+ * dealing damage: hits on players count the most, mobs a lot less. Stop dealing damage for 5 seconds and it starts to drain,
  * faster the longer you stay out of combat. Popping the terminal empties it; dying empties it too. The mod draws it as
  * the gold track on top of the elixir bar; without the mod it shows in the action bar while you hold a Laderite Crystal.
  */
@@ -31,7 +31,7 @@ public final class UltCharge implements Listener {
     /** most one hit can give, so a single huge hit can't fill it */
     static final double MAX_PER_HIT = 14;
     /** ticks without dealing damage before it starts draining */
-    static final int GRACE = 160;
+    static final int GRACE = 100;
 
     static final Map<UUID, Double> CHARGE = new HashMap<>();
     static final Map<UUID, Integer> IDLE = new HashMap<>();
