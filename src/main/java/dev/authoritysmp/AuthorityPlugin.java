@@ -37,7 +37,8 @@ public final class AuthorityPlugin extends JavaPlugin {
                 new dev.authoritysmp.auth.Scythe(), new dev.authoritysmp.auth.Shrine(), new dev.authoritysmp.auth.WrathMenu(), new dev.authoritysmp.auth.HeatMenu(),
                 new dev.authoritysmp.auth.SkyUlt(), new dev.authoritysmp.auth.SkyMenu(),
                 new dev.authoritysmp.auth.LifeBriar(), new dev.authoritysmp.auth.LifeMenu(),
-                new dev.authoritysmp.auth.CorruptionMenu()}) pm.registerEvents(l, this);
+                new dev.authoritysmp.auth.CorruptionMenu(), new dev.authoritysmp.core.UltCharge()}) pm.registerEvents(l, this);
+        dev.authoritysmp.core.UltCharge.start();
         dev.authoritysmp.core.Updater.enable(this);
         getLogger().info("AuthoritySMP enabled");
     }

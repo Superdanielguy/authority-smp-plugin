@@ -151,15 +151,15 @@ public final class SkyUlt implements Listener {
         if (!laderite(U.tool(p)) || !Sky.isAuth(p)) return;
         String cd = D.ultCdKey(p);
         if (D.skill(p, "sky.path.lightning") && D.skill(p, "sky.skill.judgmenttempest")
-                && D.elixirGe(p, ZEUS_COST) && Vars.le(cd, 0)) {
+                && D.elixirGe(p, ZEUS_COST) && UltCharge.ready(p)) {
             D.takeElixir(p, ZEUS_COST);
-            Vars.set(cd, COOLDOWN);
+            UltCharge.pop(p);
             zeusCast(p);
         }
         if (D.skill(p, "sky.path.wind") && D.skill(p, "sky.skill.seraphicdescent")
-                && D.elixirGe(p, WIND_COST) && Vars.le(cd, 0)) {
+                && D.elixirGe(p, WIND_COST) && UltCharge.ready(p)) {
             D.takeElixir(p, WIND_COST);
-            Vars.set(cd, WIND_COOLDOWN);
+            UltCharge.pop(p);
             seraphCast(p);
         }
     }

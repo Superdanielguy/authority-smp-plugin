@@ -77,13 +77,13 @@ public final class WrathUlt implements Listener {
         Sched.later(8, () -> {
             if (!Vars.has(k) || !(r > Vars.num(k, 0))) return;
             Runnable done = () -> Vars.delete(k);
-            if (bloodManip(p, "O") && Vars.le(ult(p), 0)) {
+            if (bloodManip(p, "O") && UltCharge.ready(p)) {
                 if (Vars.ge(k, 100)) Vars.set(k, 100);
                 if (D.elixirGe(p, Vars.num(k, 0))) {
                     Sched.later(4, () -> {
                         int t = (int) Vars.num(k, 0);
+                        UltCharge.pop(p);
                         bloodBeam(p, t);
-                        Vars.set(ult(p), 5 + Math.floor(t * 1.3));
                         done.run();
                     });
                     return;
@@ -96,7 +96,7 @@ public final class WrathUlt implements Listener {
     static void crimsonRayCharge(Player p) {
         if (!laderite(U.tool(p))) return;
         if (!bloodManip(p, "O")) return;
-        if (!Vars.le(ult(p), 0)) return;
+        if (!UltCharge.ready(p)) return;
         String k = scaledKey(p);
         double s = Vars.num(k, 0);
         if (Vars.has(k) && s >= 100 && s <= 106 && s == Math.rint(s)) Fx.sound("block.note_block.pling", p);
@@ -240,10 +240,15 @@ public final class WrathUlt implements Listener {
         if (!laderite(U.tool(p))) return;
         if (!bloodManip(p, "A")) return;
         if (!D.elixirGe(p, 25)) return;
-        boolean spam = Vars.ge(ult(p), 77);
-        if (!spam && !Vars.le(ult(p), 0)) return;
+        // the first cast needs a full charge; after it, casting again within 3s keeps the barrage going
+        String sk = "-ult.clotspam::" + u(p);
+        boolean spam = Vars.has(sk);
+        if (!spam && !UltCharge.ready(p)) return;
         if (!Vars.has("-ability..lifeblood::" + u(p))) D.takeElixir(p, 25);
-        Vars.set(ult(p), 80);
+        if (!spam) UltCharge.pop(p);
+        Object stamp = new Object();
+        Vars.set(sk, stamp);
+        Sched.later(60, () -> { if (Vars.get(sk) == stamp) Vars.delete(sk); });
         U.absoluteDamage(p, p, 1);
         if (!spam) {
             Fx.sound("entity.allay.death", 1, 0.5, p);
@@ -354,10 +359,11 @@ public final class WrathUlt implements Listener {
         String k = "-ability..sanguine::" + u(p);
         if (Vars.isTrue(k)) {
             Vars.delete(k);
-            Vars.set(ult(p), 120);
             Fx.sound("block.respawn_anchor.charge", 1, 0.6, p);
             Fx.sound("block.beacon.deactivate", 1, 0.6, p);
         } else {
+            if (!UltCharge.ready(p)) return;
+            UltCharge.pop(p);
             Fx.sound("block.beacon.power_select", 1.5, 0.8, p);
             Fx.sound("entity.allay.death", 0.3, 0.5, p);
             sanguineHeal(p);
@@ -436,10 +442,11 @@ public final class WrathUlt implements Listener {
         String k = "-ability..scarlet::" + u(p);
         if (Vars.isTrue(k)) {
             Vars.delete(k);
-            Vars.set(ult(p), 90);
             Fx.sound("entity.evoker.prepare_attack", 0.7, 0.8, p);
             Fx.sound("block.beacon.deactivate", 1, 0.7, p);
         } else {
+            if (!UltCharge.ready(p)) return;
+            UltCharge.pop(p);
             Fx.sound("block.respawn_anchor.charge", 1.5, 0.8, p);
             Fx.sound("entity.allay.death", 0.3, 0.5, p);
             scarletUndulate(p);
@@ -496,9 +503,9 @@ public final class WrathUlt implements Listener {
         if (!laderite(U.tool(p))) return;
         if (!bloodManip(p, "RH")) return;
         if (!D.elixirGe(p, 50)) return;
-        if (!Vars.le(ult(p), 0)) return;
+        if (!UltCharge.ready(p)) return;
         D.takeElixir(p, 50);
-        Vars.set(ult(p), 150);
+        UltCharge.pop(p);
         for (Player o : U.nearPlayers(p.getLocation(), 20)) if (o != p) Vars.add(ult(o), 25);
         Fx.sound("block.respawn_anchor.charge", 1, 0.8, p);
         Fx.sound("entity.allay.death", 0.4, 0.5, p);
@@ -553,7 +560,7 @@ public final class WrathUlt implements Listener {
     static String keys(Player p) { return "keys::" + u(p); }
 
     static boolean riversReady(Player p) {
-        return laderite(U.tool(p)) && D.isAuth(p, 1) && D.skill(p, "wrath.skill.riversofresentment") && Vars.le(ult(p), 0);
+        return laderite(U.tool(p)) && D.isAuth(p, 1) && D.skill(p, "wrath.skill.riversofresentment") && UltCharge.ready(p);
     }
 
     @EventHandler
@@ -604,9 +611,9 @@ public final class WrathUlt implements Listener {
     /** 1 Styx (L-L), 2 Phlegethon (R-L), 3 Lethe (L-R), 4 Cocytus (R-R) */
     static void river(Player p, int which) {
         if (!D.elixirGe(p, 50)) return;
-        if (!Vars.le(ult(p), 0)) return;
+        if (!UltCharge.ready(p)) return;
         D.takeElixir(p, 50);
-        Vars.set(ult(p), 150);
+        UltCharge.pop(p);
         for (Player o : U.nearPlayers(p.getLocation(), 20)) if (o != p) Vars.add(ult(o), 40);
         Fx.sound("entity.evoker.prepare_summon", 2, 0.7, p);
         Fx.sound("entity.zombie_villager.converted", 2, 1, p);

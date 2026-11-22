@@ -174,18 +174,18 @@ public final class WrathMenu implements Listener {
             if (D.skill(p, "wrath.skill.vendetta")) {
                 Gui.set(gui, 40, Items.named(Material.LIME_STAINED_GLASS_PANE, "&a✔ Unlocked"));
                 Gui.set(gui, 31, Items.named(Material.ENCHANTED_BOOK, "&b&l‹&fᴛ&b&l› <##674D4D>ᴠᴇɴᴅᴇᴛᴛᴀ", "&8&oHatred for any item, manifested.", "", "&7- &fBase Technique", "&7 For 1s, gives you time to select a held item.&7", "&7 This item then is disabled from all players", "&7 in a 4 block radius for &f15s&7. Disabling only applies to", "&7 Right clickable items.", "&8Cooldown: &a⌛ 35s", "&8Cost: <##2BBBE0>🧪 35", "", "&fLMB &7to select as &fAbility 1", "&fRMB &7to select as &fAbility 2", ""));
-                Gui.set(gui, 13, Items.named(Material.BOOK, "<##EDADFF>&l‹&fᴘ<##EDADFF>&l› <##7A0C1E>ᴄʀɪᴍsᴏɴ ᴄᴇʟʟs", "&8&oAllows the user to manipulate different emotions", "&8&odepending on their blood type.", "", "&7- &fType <##7A0C1E>O", "&7 Regenerate faster when low&7", "&7- &fType <##7A0C1E>A", "&7 Deal &f+2&7 damage when the opponent has low elixir&7", "&7- &fType <##7A0C1E>B", "&7 Deal &f+2&7 damage when the opponent has high elixir&7", "&7- &fType <##7A0C1E>AB", "&7 Deal &f+1.5&7 damage to living entities&7", "&7- &fType <##7A0C1E>RH", "&7 Deal more damage to enemies offhanding items&7", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 20", ""));
+                Gui.set(gui, 33, Items.named(Material.BOOK, "<##EDADFF>&l‹&fᴘ<##EDADFF>&l› <##7A0C1E>ᴄʀɪᴍsᴏɴ ᴄᴇʟʟs", "&8&oAllows the user to manipulate different emotions", "&8&odepending on their blood type.", "", "&7- &fType <##7A0C1E>O", "&7 Regenerate faster when low&7", "&7- &fType <##7A0C1E>A", "&7 Deal &f+2&7 damage when the opponent has low elixir&7", "&7- &fType <##7A0C1E>B", "&7 Deal &f+2&7 damage when the opponent has high elixir&7", "&7- &fType <##7A0C1E>AB", "&7 Deal &f+1.5&7 damage to living entities&7", "&7- &fType <##7A0C1E>RH", "&7 Deal more damage to enemies offhanding items&7", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 20", ""));
                 Gui.set(gui, 29, Items.named(Material.BOOK, "<##FFB000>&l‹&fᴇ<##FFB000>&l› <##732E28>ᴏɴsʟᴀᴜɢʜᴛ", "&8&oThe constant attacking fuels the attacker", "&8&ointo a powerful frenzy.", "", "&7- &fOnrush &6&lATK+RMB", "&7 Attacking a player with a heavy weapon", "&7 causes you to gain heightened attack speed for &f7.5s&7. &a⌛ 35s&7, <##2BBBE0>🧪 15", "&7- &fForay &6&lSHIFT+RMB", "&7 Launch yourself forward, pushing nearby entities in your", "&7 movement direction and dealing damage on impact, &a⌛ 8s&7, <##2BBBE0>🧪 35", "&7Tool: &fHeavy Weapons", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 35", ""));
-                Gui.set(gui, 33, Items.named(Material.BOOK, "&b&l‹&fᴛ&b&l› <##FF0048>ʟɪғᴇʙʟᴏᴏᴅ", "&8&oChannels the user's blood into their elixir,", "&8&oallowing them to access a nearly endless", "&8&osupply of elixir while their life slowly drains.", "", "&7- &fBase Technique", "&7 While active, the user's elixir becomes directly&7", "&7 proportional to their health. Any elixir loss", "&7 from abilities during this state is ignored.", "&7 Natural regeneration is disabled in this state.", "&7 The user takes true damage over time.", "&8Cooldown: &a⌛ 45s", "&8Cost: <##2BBBE0>🧪 15", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 40", ""));
+                Gui.set(gui, 13, Items.named(Material.BOOK, "&b&l‹&fᴛ&b&l› <##FF0048>ʟɪғᴇʙʟᴏᴏᴅ", "&8&oChannels the user's blood into their elixir,", "&8&oallowing them to access a nearly endless", "&8&osupply of elixir while their life slowly drains.", "", "&7- &fBase Technique", "&7 While active, the user's elixir becomes directly&7", "&7 proportional to their health. Any elixir loss", "&7 from abilities during this state is ignored.", "&7 Natural regeneration is disabled in this state.", "&7 The user takes true damage over time.", "&8Cooldown: &a⌛ 45s", "&8Cost: <##2BBBE0>🧪 15", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 40", ""));
                 if (D.skill(p, "wrath.skill.crimsoncells")) {
-                    Gui.set(gui, 13, Items.named(Material.ENCHANTED_BOOK, "<##EDADFF>&l‹&fᴘ<##EDADFF>&l› <##7A0C1E>ᴄʀɪᴍsᴏɴ ᴄᴇʟʟs", "&8&oAllows the user to manipulate different emotions", "&8&odepending on their blood type.", "", "&7- &fType <##7A0C1E>O", "&7 Regenerate faster when low&7", "&7- &fType <##7A0C1E>A", "&7 Deal &f+2&7 damage when the opponent has low elixir&7", "&7- &fType <##7A0C1E>B", "&7 Deal &f+2&7 damage when the opponent has high elixir&7", "&7- &fType <##7A0C1E>AB", "&7 Deal &f+1.5&7 damage to living entities&7", "&7- &fType <##7A0C1E>RH", "&7 Deal more damage to enemies offhanding items&7", ""));
-                    Gui.set(gui, 22, Items.named(Material.LIME_STAINED_GLASS_PANE, "&a✔ Unlocked"));
-                }
-                if (D.skill(p, "wrath.skill.lifeblood")) {
-                    Gui.set(gui, 33, Items.named(Material.ENCHANTED_BOOK, "&b&l‹&fᴛ&b&l› <##FF0048>ʟɪғᴇʙʟᴏᴏᴅ", "&8&oChannels the user's blood into their elixir,", "&8&oallowing them to access a nearly endless", "&8&osupply of elixir while their life slowly drains.", "", "&7- &fBase Technique", "&7 While active, the user's elixir becomes directly&7", "&7 proportional to their health. Any elixir loss", "&7 from abilities during this state is ignored.", "&7 Natural regeneration is disabled in this state.", "&7 The user takes true damage over time.", "&8Cooldown: &a⌛ 45s", "&8Cost: <##2BBBE0>🧪 15", "", "&fLMB &7to select as &fAbility 1", "&fRMB &7to select as &fAbility 2", ""));
+                    Gui.set(gui, 33, Items.named(Material.ENCHANTED_BOOK, "<##EDADFF>&l‹&fᴘ<##EDADFF>&l› <##7A0C1E>ᴄʀɪᴍsᴏɴ ᴄᴇʟʟs", "&8&oAllows the user to manipulate different emotions", "&8&odepending on their blood type.", "", "&7- &fType <##7A0C1E>O", "&7 Regenerate faster when low&7", "&7- &fType <##7A0C1E>A", "&7 Deal &f+2&7 damage when the opponent has low elixir&7", "&7- &fType <##7A0C1E>B", "&7 Deal &f+2&7 damage when the opponent has high elixir&7", "&7- &fType <##7A0C1E>AB", "&7 Deal &f+1.5&7 damage to living entities&7", "&7- &fType <##7A0C1E>RH", "&7 Deal more damage to enemies offhanding items&7", ""));
                     Gui.set(gui, 32, Items.named(Material.LIME_STAINED_GLASS_PANE, "&a✔ Unlocked"));
                     Gui.set(gui, 15, Items.named(Material.BOOK, "<##FF2323>&l‹&f※<##FF2323>&l› <##860000>&lʙ<##8D0004>&lʟ<##940007>&lᴏ<##9A000B>&lᴏ<##A1000E>&lᴅ <##AF0016>&lᴍ<##B60019>&lᴀ<##BD001D>&lɴ<##C30020>&lɪ<##CA0024>&lᴘ<##D10027>&lᴜ<##D8002B>&lʟ<##DF002F>&lᴀ<##E60032>&lᴛ<##EC0036>&lɪ<##F30039>&lᴏ<##FA003D>&lɴ"));
-                    Wm.lore(gui, 15, "&8&oThis terminal technique is known for both its", "&8&oraw power and hightened senses.", "&8&oAllows the user to manipulate the blood- and feelings-", "&8&oof those it is used on.", "", "&cRequires &b&l‹&fᴛ&b&l› <##FF0048>ʟɪғᴇʙʟᴏᴏᴅ", "&cRequires <##EDADFF>&l‹&fᴘ<##EDADFF>&l› <##7A0C1E>ᴄʀɪᴍsᴏɴ ᴄᴇʟʟs", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 100", "", "&cWarning: Purchasing does not grant every technique", "&c in a Terminal Technique's category!", "&cWarning: Terminal techniques require Laderite Crystals!", "");
+                    Wm.lore(gui, 15, "&8&oThis terminal technique is known for both its", "&8&oraw power and hightened senses.", "&8&oAllows the user to manipulate the blood- and feelings-", "&8&oof those it is used on.", "", "&cRequires <##EDADFF>&l‹&fᴘ<##EDADFF>&l› <##7A0C1E>ᴄʀɪᴍsᴏɴ ᴄᴇʟʟs", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 100", "", "&cWarning: Purchasing does not grant every technique", "&c in a Terminal Technique's category!", "&cWarning: Terminal techniques require Laderite Crystals!", "");
+                }
+                if (D.skill(p, "wrath.skill.lifeblood")) {
+                    Gui.set(gui, 13, Items.named(Material.ENCHANTED_BOOK, "&b&l‹&fᴛ&b&l› <##FF0048>ʟɪғᴇʙʟᴏᴏᴅ", "&8&oChannels the user's blood into their elixir,", "&8&oallowing them to access a nearly endless", "&8&osupply of elixir while their life slowly drains.", "", "&7- &fBase Technique", "&7 While active, the user's elixir becomes directly&7", "&7 proportional to their health. Any elixir loss", "&7 from abilities during this state is ignored.", "&7 Natural regeneration is disabled in this state.", "&7 The user takes true damage over time.", "&8Cooldown: &a⌛ 45s", "&8Cost: <##2BBBE0>🧪 15", "", "&fLMB &7to select as &fAbility 1", "&fRMB &7to select as &fAbility 2", ""));
+                    Gui.set(gui, 22, Items.named(Material.LIME_STAINED_GLASS_PANE, "&a✔ Unlocked"));
                 }
                 if (D.skill(p, "wrath.skill.onslaught")) {
                     Gui.set(gui, 30, Items.named(Material.LIME_STAINED_GLASS_PANE, "&a✔ Unlocked"));
@@ -199,7 +199,7 @@ public final class WrathMenu implements Listener {
                     Gui.set(gui, 14, Items.named(Material.LIME_STAINED_GLASS_PANE, "&a✔ Unlocked"));
                     Gui.set(gui, 24, Items.named(Material.LIME_STAINED_GLASS_PANE, "&a✔ Unlocked"));
                     Gui.set(gui, 15, Items.named(Material.ENCHANTED_BOOK, "<##FF2323>&l‹&f※<##FF2323>&l› <##860000>&lʙ<##8D0004>&lʟ<##940007>&lᴏ<##9A000B>&lᴏ<##A1000E>&lᴅ <##AF0016>&lᴍ<##B60019>&lᴀ<##BD001D>&lɴ<##C30020>&lɪ<##CA0024>&lᴘ<##D10027>&lᴜ<##D8002B>&lʟ<##DF002F>&lᴀ<##E60032>&lᴛ<##EC0036>&lɪ<##F30039>&lᴏ<##FA003D>&lɴ"));
-                    Wm.lore(gui, 15, "&8&oThis terminal technique is known for both its", "&8&oraw power and hightened senses.", "&8&oAllows the user to manipulate the blood- and feelings-", "&8&oof those it is used on.", "", "&cRequires &b&l‹&fᴛ&b&l› <##FF0048>ʟɪғᴇʙʟᴏᴏᴅ", "&cRequires <##EDADFF>&l‹&fᴘ<##EDADFF>&l› <##7A0C1E>ᴄʀɪᴍsᴏɴ ᴄᴇʟʟs", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴠɪᴇᴡ", "");
+                    Wm.lore(gui, 15, "&8&oThis terminal technique is known for both its", "&8&oraw power and hightened senses.", "&8&oAllows the user to manipulate the blood- and feelings-", "&8&oof those it is used on.", "", "&cRequires <##EDADFF>&l‹&fᴘ<##EDADFF>&l› <##7A0C1E>ᴄʀɪᴍsᴏɴ ᴄᴇʟʟs", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴠɪᴇᴡ", "");
                 }
             }
         }
@@ -546,7 +546,7 @@ public final class WrathMenu implements Listener {
                 }
             }
         }
-        if (slot == 33) {
+        if (slot == 13) {
             if (Wm.nameIs(e.getCurrentItem(), "&b&l‹&fᴛ&b&l› <##FF0048>ʟɪғᴇʙʟᴏᴏᴅ")) {
                 if (D.skill(p, "wrath.skill.vendetta")) {
                     if (!D.skill(p, "wrath.skill.lifeblood")) {
@@ -579,7 +579,7 @@ public final class WrathMenu implements Listener {
                 }
             }
         }
-        if (slot == 13) {
+        if (slot == 33) {
             if (Wm.nameIs(e.getCurrentItem(), "<##EDADFF>&l‹&fᴘ<##EDADFF>&l› <##7A0C1E>ᴄʀɪᴍsᴏɴ ᴄᴇʟʟs")) {
                 if (D.skill(p, "wrath.skill.vendetta")) {
                     if (!D.skill(p, "wrath.skill.crimsoncells")) {
@@ -637,7 +637,7 @@ public final class WrathMenu implements Listener {
         }
         if (slot == 15) {
             if (D.skill(p, "wrath.skill.crimsoncells")) {
-                if (D.skill(p, "wrath.skill.lifeblood")) {
+                {
                     if (Wm.nameIs(e.getCurrentItem(), "<##FF2323>&l‹&f※<##FF2323>&l› <##860000>&lʙ<##8D0004>&lʟ<##940007>&lᴏ<##9A000B>&lᴏ<##A1000E>&lᴅ <##AF0016>&lᴍ<##B60019>&lᴀ<##BD001D>&lɴ<##C30020>&lɪ<##CA0024>&lᴘ<##D10027>&lᴜ<##D8002B>&lʟ<##DF002F>&lᴀ<##E60032>&lᴛ<##EC0036>&lɪ<##F30039>&lᴏ<##FA003D>&lɴ")) {
                         if (!D.skill(p, "wrath.skill.bloodmanipulation")) {
                             if (Vars.gt("points::" + D.u(p), 99)) {
@@ -671,7 +671,7 @@ public final class WrathMenu implements Listener {
         }
         if (slot == 31) {
             if (Wm.nameIs(e.getCurrentItem(), "&b&l‹&fᴛ&b&l› <##BF0000>ᴄʀɪᴍsᴏɴ sᴄᴀʟᴇ")) {
-                if (D.skill(p, "wrath.skill.miserymirror")) {
+                if (D.skill(p, "wrath.path.indignation")) {
                     if (!D.skill(p, "wrath.skill.crimsonscale")) {
                         if (Vars.gt("points::" + D.u(p), 34)) {
                             Vars.sub("points::" + D.u(p), 35);

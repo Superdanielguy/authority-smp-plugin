@@ -151,10 +151,7 @@ public final class Wrath implements Listener {
     }
 
     static void terminalBar(Player p, String name) {
-        Integer cd = Vars.integer(D.ultCdKey(p));
-        String t = cd == null ? "" : Shapes.returnTime(cd);
-        if (!t.isEmpty()) Txt.actionbar(p, "<##FF0000>&k&lI &c&l" + name + " <##FF0000>&k&lI &a" + t);
-        else Txt.actionbar(p, "<##FF0000>&k&lI &c&l" + name + " <##FF0000>&k&lI");
+        Txt.actionbar(p, "<##FF0000>&k&lI &c&l" + name + " <##FF0000>&k&lI " + UltCharge.label(p));
     }
 
     /** the two technique slots with their cooldowns (shared by every authority; a = authority number) */

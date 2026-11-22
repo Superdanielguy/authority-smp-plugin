@@ -227,10 +227,12 @@ public final class Core implements Listener {
             if (MOD_BAR.add(p.getUniqueId())) p.hideBossBar(bar);
             Integer au = D.auth(p), ucd = Vars.integer(D.ultCdKey(p));
             int auth = au == null ? 0 : au, ult = ucd == null ? 0 : Math.max(0, ucd);
-            String key = progress + "|" + cur + "|" + max + "|" + mode + "|" + auth + "|" + ult;
+            float charge = (float) dev.authoritysmp.core.UltCharge.fraction(p);
+            int cstate = dev.authoritysmp.core.UltCharge.state(p);
+            String key = progress + "|" + cur + "|" + max + "|" + mode + "|" + auth + "|" + ult + "|" + Math.round(charge * 400) + "|" + cstate;
             if (!key.equals(LAST_SENT.get(p.getUniqueId())) || barTicks % 20 == 0) {
                 LAST_SENT.put(p.getUniqueId(), key);
-                dev.authoritysmp.core.ModNet.elixir(p, progress, (float) cur, (float) max, mode, auth, ult);
+                dev.authoritysmp.core.ModNet.elixir(p, progress, (float) cur, (float) max, mode, auth, ult, charge, cstate);
             }
             return;
         }
@@ -401,7 +403,6 @@ public final class Core implements Listener {
                 WrathUlt.sanguineHeal(p);
             } else {
                 Vars.delete("-ability..sanguine::" + u);
-                Vars.set(D.ultCdKey(p), 130);
                 Fx.sound("block.respawn_anchor.charge", 1, 0.6, p);
                 Fx.sound("block.beacon.deactivate", 1, 0.6, p);
             }
@@ -413,7 +414,6 @@ public final class Core implements Listener {
                 WrathUlt.scarletUndulate(p);
             } else {
                 Vars.delete("-ability..scarlet::" + u);
-                Vars.set(D.ultCdKey(p), 100);
                 Fx.sound("entity.evoker.prepare_attack", 0.7, 0.6, p);
                 Fx.sound("block.beacon.deactivate", 1, 0.5, p);
             }
@@ -856,6 +856,7 @@ public final class Core implements Listener {
             String ak = au == null ? "<none>" : String.valueOf(au);
             for (int i = 1; i <= 16; i++) Vars.set("-cooldown::" + D.u(t) + "::" + ak + "::" + i, 0);
             Vars.set(D.ultCdKey(t), 0);
+            dev.authoritysmp.core.UltCharge.set(t, dev.authoritysmp.core.UltCharge.MAX);
         }, (s, a) -> a.length <= 1 ? Cmd.players(a.length == 0 ? "" : a[0]) : List.of());
 
         Cmd.register("eventitem", List.of(), true, (s, a) -> {

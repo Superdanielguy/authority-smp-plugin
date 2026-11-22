@@ -168,16 +168,11 @@ public final class Sky implements Listener {
         }
 
         if (Items.is(tool, Material.PRISMARINE_SHARD) && Items.model(tool) == 11) {
-            Integer cd = Vars.integer(D.ultCdKey(p));
-            String t = cd == null ? "" : Shapes.returnTime(cd);
-            if (D.skill(p, "sky.path.lightning") && D.skill(p, "sky.skill.judgmenttempest")) {
-                if (!t.isEmpty()) Txt.actionbar(p, "<##FFE02E>&k&lI &e&lsᴛᴏʀᴍ sᴏᴠᴇʀᴇɪɢɴ <##FFE02E>&k&lI &a" + t);
-                else Txt.actionbar(p, "<##FFE02E>&k&lI &e&lsᴛᴏʀᴍ sᴏᴠᴇʀᴇɪɢɴ <##FFE02E>&k&lI");
-            }
-            if (D.skill(p, "sky.path.wind") && D.skill(p, "sky.skill.seraphicdescent")) {
-                if (!t.isEmpty()) Txt.actionbar(p, "<##BFE8FF>&k&lI &f&lsᴇʀᴀᴘʜɪᴄ ᴅᴇsᴄᴇɴᴛ <##BFE8FF>&k&lI &a" + t);
-                else Txt.actionbar(p, "<##BFE8FF>&k&lI &f&lsᴇʀᴀᴘʜɪᴄ ᴅᴇsᴄᴇɴᴛ <##BFE8FF>&k&lI");
-            }
+            String t = dev.authoritysmp.core.UltCharge.label(p);
+            if (D.skill(p, "sky.path.lightning") && D.skill(p, "sky.skill.judgmenttempest"))
+                Txt.actionbar(p, "<##FFE02E>&k&lI &e&lsᴛᴏʀᴍ sᴏᴠᴇʀᴇɪɢɴ <##FFE02E>&k&lI " + t);
+            if (D.skill(p, "sky.path.wind") && D.skill(p, "sky.skill.seraphicdescent"))
+                Txt.actionbar(p, "<##BFE8FF>&k&lI &f&lsᴇʀᴀᴘʜɪᴄ ᴅᴇsᴄᴇɴᴛ <##BFE8FF>&k&lI " + t);
         }
         if (Vars.has("-sky..storm::" + uu))
             Txt.actionbar(p, "<##FFE02E>&l⚡ &e&lᴊᴜᴅɢᴍᴇɴᴛ ᴛᴇᴍᴘᴇsᴛ <##FFE02E>&l⚡ &f" + Txt.n(Math.ceil(Vars.num("-sky..storm::" + uu) / 20)) + "s");

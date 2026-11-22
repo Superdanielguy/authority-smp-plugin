@@ -12,8 +12,8 @@ import static dev.authoritysmp.mod.tree.SkillScreen.mix;
 
 /**
  * The elixir bar (VV style), drawn by the mod instead of the boss bar. A sculpted antique-metal frame with baroque
- * scrollwork at both ends holds two tracks: a thin gold one for your terminal (it fills as the cooldown runs down and
- * shimmers when it's ready) and the main one, a row of glass capsules of elixir. Spent elixir leaves a pale trail that
+ * scrollwork at both ends holds two tracks: a thin gold one for your terminal's charge (it fills as you deal damage,
+ * drains when you stop fighting, and blazes when it's ready to pop) and the main one, a row of glass capsules of elixir. Spent elixir leaves a pale trail that
  * drains away, refills flash, light runs along the fill, and it's coloured by state (elixir blue, lucky green,
  * Lifeblood crimson, Frozen Serum ice, Seraph gold). Your authority and the bar's name sit above it.
  */
@@ -44,6 +44,11 @@ public final class ElixirHud {
 	/** what the server last said */
 	static float target, cur, max = 100;
 	static int mode, auth, ultCd, ultMax, idle = 999;
+	/** terminal charge (0..1) and its state: -1 old server (cooldown track), 0 no terminal, 1 charging, 2 draining, 3 ready, 4 locked */
+	static float charge;
+	static int cstate = -1;
+	/** drawn charge: the fill, the pale trail it leaves when it drains or pops, the gain flash, the ready burst */
+	static double cShown, cPrev, cTrail, cGain, burst, prevBurst, popWave, prevPop, readyGlow, prevReady;
 	/** what's drawn */
 	static double shown, prevShown, trail, flash, fade, prevFade, gold, prevGold;
 	static int trailWait, colour = COLOUR[0], age;
@@ -51,7 +56,15 @@ public final class ElixirHud {
 	static SkillScreen font2;
 
 	/** packet 60 */
-	public static void receive(float progress, float c, float m, int md, int au, int cd) {
+	public static void receive(float progress, float c, float m, int md, int au, int cd, float ch, int cs) {
+		if (cs >= 0) {
+			ch = Math.max(0, Math.min(1, ch));
+			if (ch > charge + 0.001) cGain = 1;
+			if (cs == 3 && cstate != 3 && cstate >= 0) burst = 1;
+			if (charge > 0.95 && ch < 0.05 && cstate >= 0) popWave = 1;
+			charge = ch;
+		}
+		cstate = cs;
 		progress = Math.max(0, Math.min(1, progress));
 		if (idle > 60) shown = prevShown = trail = progress;
 		if (progress > target + 0.02) flash = 1;
@@ -82,6 +95,17 @@ public final class ElixirHud {
 		colour = mix(colour, COLOUR[mode], 0.2);
 		double g = ultCd <= 0 ? 1 : ultMax <= 0 ? 0 : 1 - (double) ultCd / ultMax;
 		gold += (g - gold) * 0.25;
+		cPrev = cShown;
+		prevBurst = burst;
+		prevPop = popWave;
+		prevReady = readyGlow;
+		cShown += (charge - cShown) * 0.3;
+		if (Math.abs(charge - cShown) < 0.0005) cShown = charge;
+		cTrail += (cShown - cTrail) * (cTrail > cShown ? 0.06 : 1);
+		cGain *= 0.82;
+		burst = Math.max(0, burst - 0.025);
+		popWave = Math.max(0, popWave - 0.035);
+		readyGlow += ((cstate == 3 ? 1 : 0) - readyGlow) * 0.12;
 	}
 
 	static double size(int gw) { return Math.min(310, gw * 0.6); }
@@ -170,16 +194,19 @@ public final class ElixirHud {
 			if (!full) litRot(g, "sparkle", fx, fy, ch * 2.2, t * 0.04, argb(mix(c, 0xFFFFFF, 0.6), 0.55 * a));
 		}
 
-		// ---- the thin gold track: the terminal (fills as the cooldown runs down; full and shimmering when ready)
+		// ---- the thin gold track: the terminal's charge
 		double tx0 = x + (full ? STX0 : TX0) * W, tx1 = x + (full ? STX1 : TX1) * W;
 		double ty0 = y + (full ? STY0 : TY0) * H, ty1 = y + (full ? STY1 : TY1) * H;
-		if (liquid != null && a > 0.5) {
-			blitShader(g, liquid, tx0, ty0, tx1 - tx0, ty1 - ty0, packed(Math.min(1, gl), Math.min(1, gl), ultCd <= 0 ? 0.15 + 0.15 * Math.sin(t * 0.15) : 0, 5, 0));
-		} else if (gl > 0.002) {
-			int gx1 = (int) Math.round(tx0 + (tx1 - tx0) * Math.min(1, gl));
-			g.fillGradient((int) Math.round(tx0), (int) Math.round(ty0), gx1, (int) Math.round(ty1), argb(0xFFE69A, a), argb(0xC88A20, a));
-		}
-		if (ultCd <= 0) lit(g, "bloom", tx1, (ty0 + ty1) / 2, (ty1 - ty0) * 5, argb(0xFFD070, (0.35 + 0.25 * Math.sin(t * 0.12)) * a));
+		if (cstate < 0) {
+			// an older server: the track is the cooldown, as before
+			if (liquid != null && a > 0.5) {
+				blitShader(g, liquid, tx0, ty0, tx1 - tx0, ty1 - ty0, packed(Math.min(1, gl), Math.min(1, gl), ultCd <= 0 ? 0.15 + 0.15 * Math.sin(t * 0.15) : 0, 5, 0));
+			} else if (gl > 0.002) {
+				int gx1 = (int) Math.round(tx0 + (tx1 - tx0) * Math.min(1, gl));
+				g.fillGradient((int) Math.round(tx0), (int) Math.round(ty0), gx1, (int) Math.round(ty1), argb(0xFFE69A, a), argb(0xC88A20, a));
+			}
+			if (ultCd <= 0) lit(g, "bloom", tx1, (ty0 + ty1) / 2, (ty1 - ty0) * 5, argb(0xFFD070, (0.35 + 0.25 * Math.sin(t * 0.12)) * a));
+		} else chargeTrack(g, liquid, a, t, pt, tx0, ty0, tx1, ty1, W, H, y);
 
 		// above the bar: how much elixir there is
 		String num = Math.round(cur) + " / " + Math.round(max);
@@ -192,6 +219,97 @@ public final class ElixirHud {
 		tm.scale((float) ts, (float) ts);
 		g.text(mc.font, num, 0, 0, argb(mix(c, 0xFFFFFF, 0.7), a), true);
 		tm.popMatrix();
+	}
+
+	/** the terminal charge track: gold liquid that fills as you hit things, a pale trail where it drained, embers off the
+	 *  edge while it's filling, a slow red throb while it drains, a blaze of light and orbiting sparks when it's ready,
+	 *  grey and dim while an enemy's terminal has it locked, and a shockwave when you pop it */
+	static void chargeTrack(GuiGraphicsExtractor g, com.mojang.blaze3d.pipeline.RenderPipeline liquid, double a, double t, float pt,
+			double tx0, double ty0, double tx1, double ty1, double W, double H, double y) {
+		double f = cPrev + (cShown - cPrev) * pt, tr = Math.max(f, cTrail);
+		double rg = prevReady + (readyGlow - prevReady) * pt, bu = prevBurst + (burst - prevBurst) * pt, pw = prevPop + (popWave - prevPop) * pt;
+		double th = ty1 - ty0, tw = tx1 - tx0, cy = (ty0 + ty1) / 2;
+		boolean draining = cstate == 2, locked = cstate == 4, ready = cstate == 3, none = cstate == 0;
+		if (none) {
+			// no terminal yet: just the empty groove
+			rect(g, (int) Math.round(tx0), (int) Math.round(ty0), (int) Math.round(tx1), (int) Math.round(ty1), argb(0x1A1208, 0.35 * a));
+			return;
+		}
+		// behind it: a warm halo that grows with the charge (and blazes when ready)
+		if (f > 0.02) lit(g, "bloom", tx0 + tw * f / 2, cy, tw * (0.25 + 0.5 * f), argb(locked ? 0x8A8A8A : 0xFFB030, (0.05 + 0.10 * f + 0.25 * rg) * a));
+		double shimmer = ready ? 0.25 + 0.25 * Math.sin(t * 0.25) : 0.6 * cGain;
+		double throb = draining ? 0.5 + 0.5 * Math.sin(t * 0.22) : 0;
+		if (liquid != null && a > 0.5) {
+			blitShader(g, liquid, tx0, ty0, tw, th, packed(f, tr, Math.min(1, shimmer), 5, throb));
+		} else {
+			if (tr > f) rect(g, (int) Math.round(tx0 + tw * f), (int) Math.round(ty0), (int) Math.round(tx0 + tw * tr), (int) Math.round(ty1), argb(0xFFF0C8, 0.55 * a));
+			if (f > 0.002) g.fillGradient((int) Math.round(tx0), (int) Math.round(ty0), (int) Math.round(tx0 + tw * f), (int) Math.round(ty1), argb(0xFFE69A, a), argb(0xC88A20, a));
+		}
+		// locked by an enemy terminal: greyed over, with a slow dim pulse
+		if (locked) rect(g, (int) Math.round(tx0), (int) Math.round(ty0), (int) Math.round(tx1), (int) Math.round(ty1), argb(0x2A2A30, (0.55 + 0.1 * Math.sin(t * 0.1)) * a));
+		// tick marks every quarter, so you can read it at a glance
+		for (int q = 1; q < 4; q++) {
+			int qx = (int) Math.round(tx0 + tw * q / 4.0);
+			rect(g, qx, (int) Math.round(ty0), qx + 1, (int) Math.round(ty1), argb(f >= q / 4.0 ? 0xFFF4D0 : 0x000000, (f >= q / 4.0 ? 0.35 : 0.3) * a));
+		}
+		double ex = tx0 + tw * f;
+		if (!ready && f > 0.003 && f < 0.999) {
+			// the leading edge: hot while filling, red and guttering while draining
+			int ec = draining ? mix(0xFF5020, 0xFF2010, throb) : 0xFFE080;
+			lit(g, "bloom", ex, cy, th * (4 + 3 * cGain), argb(ec, (0.45 + 0.4 * cGain) * a * (locked ? 0.3 : 1)));
+			lit(g, "bloom", ex, cy, th * 1.6, argb(0xFFFFFF, (0.35 + 0.5 * cGain) * a * (locked ? 0.3 : 1)));
+			if (!locked) {
+				// embers lifting off the edge while it's filling, sinking while it drains
+				for (int k = 0; k < 3; k++) {
+					double ph = ((t * 0.03) + k / 3.0) % 1;
+					double ey = draining ? cy + ph * th * 3 : cy - ph * th * 4;
+					double exx = ex - th * (0.5 + 1.5 * Math.sin(k * 2.1 + t * 0.05));
+					lit(g, "mote", exx, ey, th * 0.9 * (1 - ph), argb(draining ? 0xFF4A20 : 0xFFD27A, (1 - ph) * 0.8 * a));
+				}
+			}
+		}
+		if (rg > 0.01) {
+			// ready: the track blazes, light sweeps along it, sparks orbit its ends and the frame catches the glow
+			double sweep = (t * 0.022) % 1.3 - 0.15;
+			if (sweep > 0 && sweep < 1) lit(g, "bloom", tx0 + tw * sweep, cy, th * 5, argb(0xFFFFFF, 0.5 * rg * a));
+			for (int s = 0; s < 2; s++) {
+				double end = s == 0 ? tx0 : tx1;
+				lit(g, "bloom", end, cy, th * (6 + 2 * Math.sin(t * 0.15 + s)), argb(0xFFC040, 0.55 * rg * a));
+				for (int k = 0; k < 3; k++) {
+					double ang = t * 0.09 * (s == 0 ? 1 : -1) + k * Math.PI * 2 / 3;
+					double r = th * 2.2;
+					litRot(g, "sparkle", end + Math.cos(ang) * r, cy + Math.sin(ang) * r * 0.6, th * 2.2, t * 0.05 + k, argb(0xFFF0B0, 0.75 * rg * a));
+				}
+			}
+			lit(g, "bloom", tx0 + tw / 2, cy, tw * 0.9, argb(0xFFB030, 0.12 * rg * (0.7 + 0.3 * Math.sin(t * 0.12)) * a));
+			// "TERMINAL READY" in small gold letters just above the track
+			Minecraft mc = Minecraft.getInstance();
+			String s = "✦ TERMINAL READY ✦";
+			double sc = 0.5;
+			int sw = mc.font.width(s);
+			Matrix3x2fStack m = g.pose();
+			m.pushMatrix();
+			m.translate((float) (tx0 + tw / 2 - sw * sc / 2), (float) (ty0 - 5.5));
+			m.scale((float) sc, (float) sc);
+			g.text(mc.font, s, 0, 0, argb(mix(0xFFC040, 0xFFFFFF, 0.3 + 0.3 * Math.sin(t * 0.2)), rg * a), true);
+			m.popMatrix();
+		}
+		// the moment it fills: a flash that rolls out from the track
+		if (bu > 0.01) {
+			double k = 1 - bu;
+			lit(g, "bloom", tx0 + tw / 2, cy, tw * (0.6 + 1.2 * k), argb(0xFFD070, 0.6 * bu * a));
+			lit(g, "halo", tx0 + tw / 2, cy, tw * (0.3 + 1.0 * k), argb(0xFFF0C0, 0.5 * bu * a));
+		}
+		// popping it: a crimson-gold shockwave out of the track
+		if (pw > 0.01) {
+			double k = 1 - pw;
+			lit(g, "halo", tx0 + tw / 2, cy, tw * (0.4 + 1.6 * k), argb(0xFF5030, 0.6 * pw * a));
+			lit(g, "bloom", tx0 + tw / 2, cy, tw * (0.5 + 0.8 * k), argb(0xFFE0A0, 0.45 * pw * a));
+		}
+	}
+
+	static void rect(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int c) {
+		if (x1 > x0 && y1 > y0) g.fillGradient(x0, y0, x1, y1, c, c);
 	}
 
 	static final Identifier WHITE = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/white.png");

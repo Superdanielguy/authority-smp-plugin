@@ -71,7 +71,14 @@ public final class Effects {
 				case 2 -> ACTIVE.add(new Beam(vec(b), vec(b), b.getInt(), b.getFloat()));
 				case 3 -> ACTIVE.add(new Impact(vec(b), b.getFloat()));
 				case 4 -> ACTIVE.add(new Clot(vec(b), vec(b), vec(b), b.getInt()));
-				case 60 -> dev.authoritysmp.mod.tree.ElixirHud.receive(b.getFloat(), b.getFloat(), b.getFloat(), b.get(), b.get(), b.getInt());
+				case 60 -> {
+					float pr = b.getFloat(), cu = b.getFloat(), mx = b.getFloat();
+					byte md = b.get(), au = b.get();
+					int cd = b.getInt();
+					float ch = b.remaining() >= 5 ? b.getFloat() : -1;
+					int cs = b.remaining() >= 1 ? b.get() : -1;
+					dev.authoritysmp.mod.tree.ElixirHud.receive(pr, cu, mx, md, au, cd, ch, cs);
+				}
 				case 6 -> ACTIVE.add(new Nature.Briar(vec(b), b.getFloat(), b.getInt(), b.getInt()));
 				case 7 -> ACTIVE.add(new Nature.Caught(b.getInt(), b.getInt()));
 				case 8 -> ACTIVE.add(new Nature.Frost(vec(b), b.getFloat(), b.getInt(), b.getInt(), b.get() != 0));

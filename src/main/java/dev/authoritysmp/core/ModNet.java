@@ -68,9 +68,10 @@ public final class ModNet implements Listener {
      * the look (0 elixir, 1 lucky, 2 lifeblood, 3 frozen serum, 4 seraph), their authority (0-5) and the seconds
      * left on their terminal's cooldown (the thin gold track)
      */
-    public static void elixir(Player p, float progress, float cur, float max, int mode, int auth, int ultCd) {
+    public static void elixir(Player p, float progress, float cur, float max, int mode, int auth, int ultCd, float charge, int chargeState) {
         p.sendPluginMessage(AuthorityPlugin.get(), CHANNEL, bytes(60, o -> {
             o.writeFloat(progress); o.writeFloat(cur); o.writeFloat(max); o.writeByte(mode); o.writeByte(auth); o.writeInt(ultCd);
+            o.writeFloat(charge); o.writeByte(chargeState);
         }));
     }
 
