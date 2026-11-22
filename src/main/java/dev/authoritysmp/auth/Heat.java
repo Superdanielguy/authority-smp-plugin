@@ -662,7 +662,7 @@ public final class Heat implements Listener {
                 Fx.draw(2, Particle.SOUL_FIRE_FLAME, up, U.vec(0.3, 0.4, 0.3), 0.07, false);
                 if (U.chance(35)) Fx.draw(1, Particle.SOUL, up, U.vec(0.35, 0.5, 0.35), 0, true);
                 if (U.chance(35)) Fx.draw(1, Particle.ELECTRIC_SPARK, up, U.vec(0.3, 0.4, 0.3), 0.1, false);
-            } else if (n % 5 == 0) ModNet.infernal(p, (float) Math.min(1, Vars.num(k, 0) / 180.0));
+            } else ModNet.infernal(p, (float) Math.min(1, Vars.num(k, 0) / 180.0)); // every round: the thermometer on the HUD follows it
             infernalSfx(p, n);
             for (Entity en : U.near(l, 2)) {
                 if (en == p || trusted(p, en)) continue;

@@ -43,6 +43,8 @@ final class Fire {
 
 	/** packet 9: a heat update (or the end, heat below 0); returns a new effect to start, or null */
 	static Effects.Effect infernal(int id, float heat) {
+		net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+		if (mc.player != null && mc.player.getId() == id) dev.authoritysmp.mod.tree.ThermoHud.receive(heat);
 		Infernal b = BODIES.get(id);
 		if (heat < 0) {
 			if (b != null) b.ending = true;

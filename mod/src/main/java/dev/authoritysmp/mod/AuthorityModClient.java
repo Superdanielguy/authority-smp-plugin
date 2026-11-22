@@ -46,6 +46,7 @@ public final class AuthorityModClient implements ClientModInitializer {
 			Effects.tick(client);
 			ScreenFx.tick();
 			dev.authoritysmp.mod.tree.ElixirHud.tick();
+			dev.authoritysmp.mod.tree.ThermoHud.tick();
 		});
 		// the elixir bar sits at the top where the boss bar was; any real boss bars move down below it
 		HudElementRegistry.attachElementBefore(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.BOSS_BAR,
@@ -57,6 +58,9 @@ public final class AuthorityModClient implements ClientModInitializer {
 			vanilla.extractRenderState(g, delta);
 			g.pose().popMatrix();
 		});
+		// Infernal Body's thermometer, on top of the hunger bar
+		HudElementRegistry.attachElementAfter(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.FOOD_BAR,
+				Identifier.fromNamespaceAndPath(AuthorityMod.ID, "thermometer"), dev.authoritysmp.mod.tree.ThermoHud::render);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(AuthorityMod.ID, "screen_fx"), ScreenFx::render);
 	}
 }
