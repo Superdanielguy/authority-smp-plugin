@@ -1449,7 +1449,11 @@ public final class SkillScreen extends Screen {
 				boolean armed = pendingSwitch == hovered.auth.id && age - pendingAt < 80;
 				lines.add(armed ? authLine("ᴄʟɪᴄᴋ ᴀɢᴀɪɴ ᴛᴏ sᴡɪᴛᴄʜ ᴛᴏ ", hovered.auth.name, "!", hovered)
 						: authLine("ᴄʟɪᴄᴋ ᴛᴡɪᴄᴇ ᴛᴏ sᴡɪᴛᴄʜ ᴛᴏ ", hovered.auth.name, ".", hovered));
-				lines.add(Component.literal(smallCaps("Costs ") + data.switchCost + "⌀ " + smallCaps("and resets your skills.")).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0xFFD34D))));
+				// the same as a skill's cost in its lore ("&8Cost: &e⌀ 30") and the menus' red warnings
+				lines.add(Component.literal("Cost: ").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x555555)))
+						.append(Component.literal("⌀ " + data.switchCost).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0xFFFF55)))));
+				lines.add(Component.empty());
+				lines.add(Component.literal("Warning: Switching deletes your current skills!").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0xFF5555))));
 			} else if (!hovered.mine) {
 				lines.add(Component.empty());
 				lines.add(Component.literal("Only users of " + hovered.auth.name + " can unlock this.").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x888888)).withItalic(true)));
