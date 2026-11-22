@@ -37,11 +37,11 @@ jobs:
         run: |
           ( sleep 120
             echo "datapack list"
-            echo "forceload add 1747 -1050 2002 -795"
-            echo "forceload add -838 -1594 -583 -1339"
-            echo "forceload add -4801 -3276 -4546 -3021"
-            echo "forceload add -39 3022 216 3277"
-            echo "forceload add 6953 -851 7208 -596"
+            echo "forceload add 1744 -1056 1999 -801"
+            echo "forceload add -848 -1600 -593 -1345"
+            echo "forceload add -4816 -3280 -4561 -3025"
+            echo "forceload add -48 3008 207 3263"
+            echo "forceload add 6944 -864 7199 -609"
             sleep 240; echo "save-all flush"; sleep 30; echo "stop" ) | timeout 900 java -Xmx6G -jar paper.jar nogui > server.log 2>&1 || true
           grep -iE "error|exception|warn|rezero|AuthorityWorld|datapack|available|enabled|Done" server.log | grep -v "Can't keep up" | head -120
       - name: Render
@@ -50,11 +50,12 @@ jobs:
           mkdir out && cp srv/server.log out/
           R=srv/world/region
           ls $R | head
-          python3 tools/top_render.py $R out/capital.png 1747 -1050 2003 -794 || true
-          python3 tools/top_render.py $R out/priestella.png -838 -1594 -582 -1338 || true
-          python3 tools/top_render.py $R out/volcano.png -4801 -3276 -4545 -3020 || true
-          python3 tools/top_render.py $R out/waterfall.png -39 3022 217 3278 || true
-          python3 tools/top_render.py $R out/augria.png 6953 -851 7209 -595 || true
+          python3 tools/top_render.py $R out/capital.png 1744 -1056 2000 -800 || true
+          python3 tools/top_render.py $R out/priestella.png -848 -1600 -592 -1344 || true
+          python3 tools/top_render.py $R out/volcano.png -4816 -3280 -4560 -3024 || true
+          python3 tools/top_render.py $R out/waterfall.png -48 3008 208 3264 || true
+          python3 tools/top_render.py $R out/augria.png 6944 -864 7200 -608 || true
+          python3 tools/top_render.py $R out/spawn_area.png 1600 -1200 2200 -600 || true
       - name: Publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
