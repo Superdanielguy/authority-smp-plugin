@@ -96,9 +96,10 @@ public final class UltCharge implements Listener {
     /** the moment the charge fills */
     static void ready(Player p, boolean announce) {
         if (!announce) return;
-        Fx.soundTo("block.beacon.activate", 0.8, 1.4, p);
-        Fx.soundTo("block.amethyst_block.resonate", 1, 0.6, p);
-        Fx.soundTo("entity.player.levelup", 0.5, 0.5, p);
+        // a low surge of power, not a fanfare: the anchor charging, a deep resonance and a rush of air
+        Fx.soundTo("block.respawn_anchor.charge", 0.9, 1.25, p);
+        Fx.soundTo("block.amethyst_block.resonate", 1, 0.7, p);
+        Fx.soundTo("item.trident.return", 0.8, 0.7, p);
         Fx.draw(20, Particle.END_ROD, Vec.above(p.getLocation(), 1), U.vec(0.4, 0.6, 0.4), 0.05, false);
         if (!(ModNet.visuals() && ModNet.hasMod(p))) Txt.title(p, "", "&6&l✦ &e&lᴛᴇʀᴍɪɴᴀʟ ᴄʜᴀʀɢᴇᴅ &6&l✦", 2, 30, 10);
     }
