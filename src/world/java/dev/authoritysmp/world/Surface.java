@@ -45,8 +45,8 @@ final class Surface {
         Terrain.Ground g = t.ground(c, wx, wz, biome);
         boolean steep = slope > 3.2 + fine * 0.8;
         boolean peak = top > 196 + fine * 6;
-        boolean cold = c.nation == 1 || c.snow > 0.45 || biome.contains("snow") || biome.contains("frozen") || biome.contains("grove")
-                || biome.contains("eder") || biome.contains("virga") || biome.contains("ice");
+        boolean cold = biome.contains("snow") || biome.contains("frozen") || biome.contains("grove") || biome.contains("eder")
+                || biome.contains("virga") || biome.contains("ice") || biome.contains("gusteko");
         // rock faces and peaks
         if (g != Terrain.Ground.ASH && (steep || peak)) {
             BlockData rock = fine > 0.55 ? ANDESITE : fine < -0.6 ? TUFF : STONE;
@@ -110,6 +110,6 @@ final class Surface {
             }
         }
         // the snowy north: snow on the ground (vanilla's freezing adds the thin snow on top and ice on water)
-        if (cold && top > 120 && slope < 2.5 && n > 0.0) d.setBlock(x, top, z, SNOW);
+        if (cold && g != Terrain.Ground.ASH && top > 120 && slope < 2.5 && n > 0.0) d.setBlock(x, top, z, SNOW);
     }
 }

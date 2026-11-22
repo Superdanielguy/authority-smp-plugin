@@ -58,6 +58,8 @@ jobs:
             echo "forceload add 6944 -736 7071 -609"; sleep 25
             echo "forceload add 7072 -864 7199 -737"; sleep 25
             echo "forceload add 7072 -736 7199 -609"; sleep 25
+            echo "forceload add 2432 -1408 2559 -1281"; sleep 25
+            echo "forceload add 7376 -560 7503 -433"; sleep 25
             sleep 60; echo "save-all flush"; sleep 30; echo "stop" ) | timeout 1500 java -Xmx6G -jar paper.jar nogui > server.log 2>&1 || true
           grep -iE "error|exception|warn|rezero|AuthorityWorld|datapack|available|enabled|Done" server.log | grep -v "Can't keep up" | head -120
       - name: Render
@@ -65,12 +67,14 @@ jobs:
           pip install numpy pillow > /dev/null
           mkdir out && cp srv/server.log out/
           R=$(find srv/world -type d -name region | grep -v -e nether -e the_end -e DIM | head -1); echo "region: $R"
-          ls $R | head
+          find srv/world -maxdepth 4 -type d | head -40; ls srv/world
           python3 tools/top_render.py $R out/capital.png 1744 -1056 2000 -800 || true
           python3 tools/top_render.py $R out/priestella.png -848 -1600 -592 -1344 || true
           python3 tools/top_render.py $R out/volcano.png -4816 -3280 -4560 -3024 || true
           python3 tools/top_render.py $R out/waterfall.png -48 3008 208 3264 || true
           python3 tools/top_render.py $R out/augria.png 6944 -864 7200 -608 || true
+          python3 tools/top_render.py $R out/flugel.png 2432 -1408 2560 -1280 || true
+          python3 tools/top_render.py $R out/pleiades.png 7376 -560 7504 -432 || true
           python3 tools/top_render.py $R out/spawn_area.png 1600 -1200 2200 -600 || true
       - name: Publish
         env:

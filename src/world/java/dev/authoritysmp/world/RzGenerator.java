@@ -22,13 +22,19 @@ final class RzGenerator extends ChunkGenerator {
     final RzMap map;
     volatile Terrain terrain;
     volatile Biomes biomes;
+    volatile Landmarks landmarks;
 
     RzGenerator(RzMap map) { this.map = map; }
 
     Terrain terrain(WorldInfo info) {
         Terrain t = terrain;
         if (t == null) synchronized (this) {
-            if (terrain == null) { terrain = new Terrain(map, info.getSeed()); biomes = new Biomes(terrain); }
+            if (terrain == null) {
+                Terrain nt = new Terrain(map, info.getSeed());
+                biomes = new Biomes(nt);
+                landmarks = new Landmarks(nt);
+                terrain = nt;
+            }
             t = terrain;
         }
         return t;
@@ -94,6 +100,7 @@ final class RzGenerator extends ChunkGenerator {
                 // water and lava
                 if (top < Terrain.SEA) data.setRegion(x, top + 1, z, x + 1, Terrain.SEA + 1, z + 1, WATER);
                 if (c.lavaTop > top) data.setRegion(x, top + 1, z, x + 1, (int) c.lavaTop + 1, z + 1, LAVA);
+                landmarks.column(data, x, z, wx, wz, top);
             }
         }
     }
