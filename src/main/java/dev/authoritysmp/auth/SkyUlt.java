@@ -104,41 +104,108 @@ public final class SkyUlt implements Listener {
 
     static final String TEMPEST_TITLE = "<##FFE02E>Storm Sovereign", SERAPH_TITLE = "<##BFE8FF>Seraphic Descent";
 
+    // ---------------------------------------------------------------- terminal upgrades (bought one after another)
+    public static final String STORM_FLASH = "sky.ult.storm.flashstep", STORM_TEMPEST = "sky.ult.storm.tempest", STORM_BARRAGE = "sky.ult.storm.barrage";
+    public static final String SERAPH_JUMP = "sky.ult.seraph.superjump", SERAPH_SMASH = "sky.ult.seraph.axesmash";
+    /** each upgrade: skill, cost, the skill it needs first */
+    static final String[] STORM_UPS = {STORM_FLASH, STORM_TEMPEST, STORM_BARRAGE};
+    static final int[] STORM_COSTS = {40, 50, 60};
+    static final String[] SERAPH_UPS = {SERAPH_JUMP, SERAPH_SMASH};
+    static final int[] SERAPH_COSTS = {40, 50};
+
+    /** an orb on a terminal page: owned (enchanted book), can buy (book), or needs the one before (barrier) */
+    static ItemStack upgrade(Player p, String base, String[] ups, int[] costs, int k, String name, List<String> lore) {
+        String sk = ups[k];
+        String need = k == 0 ? base : ups[k - 1];
+        List<String> l = new ArrayList<>(lore);
+        l.add("&e&l‹&f↑&e&l› &7Terminal upgrade " + (k + 1) + "/" + ups.length);
+        l.add("");
+        if (D.skill(p, sk)) {
+            l.add("&a✔ Unlocked");
+            l.add("");
+            return Items.named(Material.ENCHANTED_BOOK, name, l.toArray(new String[0]));
+        }
+        if (!D.skill(p, need)) return Items.named(Material.BARRIER, "<##FF0000>❌ ᴘʀᴇᴠɪᴏᴜs ᴍᴜsᴛ ʙᴇ ᴜɴʟᴏᴄᴋᴇᴅ ғɪʀsᴛ!");
+        l.add("&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ");
+        l.add("&8Cost: &e⌀ " + costs[k]);
+        l.add("");
+        return Items.named(Material.BOOK, name, l.toArray(new String[0]));
+    }
+
+    static ItemStack baseOrb(String name, List<String> lore) {
+        List<String> l = new ArrayList<>(lore);
+        l.add("&e&l‹&f※&e&l› &7Base form (comes with the terminal)");
+        l.add("");
+        return Items.named(Material.ENCHANTED_BOOK, name, l.toArray(new String[0]));
+    }
+
     public static void menuTempest(Player p) {
         Inventory gui = Wm.hopper(TEMPEST_TITLE);
-        String dur = Txt.n(ZEUS_DURATION / 20.0), cd = fmtTime(COOLDOWN), sd = Txt.n(DURATION / 20.0);
-        Gui.set(gui, 0, Wm.potion("fire resistance", "<##FFE02E>&lᴢᴇᴜs ғᴏʀᴍ", "&7&oLightning coils around every limb of the user.", "&7&oYou move at the speed of the storm and", "&7&oyour critical hits shock your enemies.", "", "&6&lRMB", "&7Tool: &bLaderite Crystal", "&8Duration: &a⌛ " + dur + "s", "&8Cooldown: &a⌛ " + cd, "&8Cost: <##2BBBE0>🧪 " + ZEUS_COST, ""));
-        Gui.set(gui, 1, Wm.potion("swiftness", "<##62D2FF>&lғʟᴀsʜ sᴛᴇᴘ", "&7&oThe user moves faster than thunder can follow.", "&7&oDash forward in a flash of lightning.", "&7&oYou hold &f" + ZEUS_FLASHES + "&7&o steps that slowly come back.", "", "&6&lDOUBLE RMB &7in the Zeus Form", "&8Cost: <##2BBBE0>🧪 " + ZEUS_FLASH_COST + " &7(per step)", ""));
-        Gui.set(gui, 2, Wm.potion("night vision", "<##8FDFFF>&lᴊᴜᴅɢᴍᴇɴᴛ ᴛᴇᴍᴘᴇsᴛ", "&7&oThe sky answers, and nothing beneath it is spared.", "&7&oEnds the Zeus Form and calls down a storm that", "&7&ofollows you, striking and stunning every", "&7&oenemy around you.", "", "&6&lTHROW TRIDENT &7while looking up", "&8Duration: &a⌛ " + sd + "s", "&8Cost: <##2BBBE0>🧪 " + FINALE_COST, ""));
-        Gui.set(gui, 3, Wm.potion("harming", "<##FFFAE3>&lғɪɴᴀʟ ʙᴀʀʀᴀɢᴇ", "&7&oWhen the storm breaks, the heavens fall.", "&7&oA final, devastating barrage strikes everything", "&7&ostill standing in the storm.", "", "&6&lAUTOMATIC &7when the storm ends", "&8Cost: <##2BBBE0>🧪 Included", ""));
+        String dur = Txt.n(ZEUS_DURATION / 20.0), sd = Txt.n(DURATION / 20.0);
+        String base = "sky.skill.judgmenttempest";
+        Gui.set(gui, 0, baseOrb("<##FFE02E>&lᴢᴇᴜs ғᴏʀᴍ", List.of("&7&oLightning coils around every limb of the user.", "&7&oYou move at the speed of the storm and", "&7&oyour critical hits shock your enemies.", "", "&7- &fSpeed III &7and &fHaste III", "&7- &fCritical hits stun", "", "&6&lRMB", "&7Tool: &bLaderite Crystal", "&8Duration: &a⌛ " + dur + "s", "&8Needs: &6a full terminal charge", "&8Cost: <##2BBBE0>🧪 " + ZEUS_COST, "")));
+        Gui.set(gui, 1, upgrade(p, base, STORM_UPS, STORM_COSTS, 0, "<##62D2FF>&lғʟᴀsʜ sᴛᴇᴘ", List.of("&7&oThe user moves faster than thunder can follow.", "&7&oDash forward in a flash of lightning.", "&7&oYou hold &f" + ZEUS_FLASHES + "&7&o steps that slowly come back.", "", "&6&lDOUBLE RMB &7in the Zeus Form", "&8Cost: <##2BBBE0>🧪 " + ZEUS_FLASH_COST + " &7(per step)", "")));
+        Gui.set(gui, 2, upgrade(p, base, STORM_UPS, STORM_COSTS, 1, "<##8FDFFF>&lᴊᴜᴅɢᴍᴇɴᴛ ᴛᴇᴍᴘᴇsᴛ", List.of("&7&oThe sky answers, and nothing beneath it is spared.", "&7&oEnds the Zeus Form and calls down a storm that", "&7&ofollows you, striking and stunning every", "&7&oenemy around you.", "", "&6&lTHROW TRIDENT &7while looking up", "&8Duration: &a⌛ " + sd + "s", "&8Cost: <##2BBBE0>🧪 " + FINALE_COST, "")));
+        Gui.set(gui, 3, upgrade(p, base, STORM_UPS, STORM_COSTS, 2, "<##FFFAE3>&lғɪɴᴀʟ ʙᴀʀʀᴀɢᴇ", List.of("&7&oWhen the storm breaks, the heavens fall.", "&7&oA final, devastating barrage strikes everything", "&7&ostill standing in the storm.", "", "&6&lAUTOMATIC &7when the storm ends", "&8Cost: <##2BBBE0>🧪 Included", "")));
         Gui.set(gui, 4, Items.named(Material.ARROW, "&fLast Page"));
         Gui.open(p, gui);
     }
 
     public static void menuSeraph(Player p) {
         Inventory gui = Wm.hopper(SERAPH_TITLE);
-        String dur = Txt.n(WIND_DURATION / 20.0), cd = fmtTime(WIND_COOLDOWN), gd = Txt.n(Math.round(WIND_DRAIN * WIND_GLIDE_DRAIN * 100) / 100.0);
-        Gui.set(gui, 0, Wm.potion("slow falling", "<##FFE9A8>&lᴀɴɢᴇʟ ᴡɪɴɢs", "&7&oThe wind lifts the user on wings of light,", "&7&oa halo burning above their head.", "&7&oYour elixir drains while the form lasts.", "", "&6&lRMB", "&7Tool: &bLaderite Crystal", "&8Duration: &a⌛ " + dur + "s", "&8Cooldown: &a⌛ " + cd, "&8Cost: <##2BBBE0>🧪 " + WIND_COST + " &f+ <##2BBBE0>🧪 " + Txt.n(WIND_DRAIN) + "/s", ""));
-        Gui.set(gui, 1, Wm.potion("swiftness", "<##C8EBFF>&lʜᴇᴀᴠᴇɴʟʏ ɢʟɪᴅᴇ", "&7&oSpread the wings and ride the sky.", "&7&oGlide wherever you look, but gliding", "&7&odrains your elixir faster.", "", "&6&lHOLD SNEAK &7in mid-air", "&8Cost: <##2BBBE0>🧪 " + gd + "/s", ""));
-        Gui.set(gui, 2, Wm.potion("leaping", "<##B8FFC8>&lsᴜᴘᴇʀ ᴊᴜᴍᴘ", "&7&oA single beat of the wings throws the user", "&7&ohigh into the sky. You get &f" + JUMPS + "&7&o jumps", "&7&obefore you have to land.", "", "&6&lDOUBLE TAP JUMP", "&8Cost: <##2BBBE0>🧪 " + Txt.n(WIND_JUMP_COST) + " &7(per jump)", ""));
-        Gui.set(gui, 3, Wm.potion("strength", "<##FFB58A>&lᴀxᴇ sᴍᴀsʜ", "&7&oAn axe that falls like a star hits like a mace.", "&7&oThe farther you fall, the harder it hits.", "&7&oEnemies are blasted away, you launch back", "&7&oup and some of your elixir returns.", "", "&6&lATK &7while falling with an axe", "&8Restores: <##2BBBE0>🧪 " + Txt.n(WIND_SMASH_GAIN), ""));
+        String dur = Txt.n(WIND_DURATION / 20.0), gd = Txt.n(Math.round(WIND_DRAIN * WIND_GLIDE_DRAIN * 100) / 100.0);
+        String base = "sky.skill.seraphicdescent";
+        Gui.set(gui, 0, baseOrb("<##FFE9A8>&lᴀɴɢᴇʟ ᴡɪɴɢs", List.of("&7&oThe wind lifts the user on wings of light,", "&7&oa halo burning above their head.", "&7&oSpread them to ride the sky.", "", "&7- &fHeavenly Glide &6&lHOLD SNEAK &7in mid-air", "&7 Glide wherever you look (drains <##2BBBE0>🧪 " + gd + "/s&7)", "", "&6&lRMB", "&7Tool: &bLaderite Crystal", "&8Duration: &a⌛ " + dur + "s", "&8Needs: &6a full terminal charge", "&8Cost: <##2BBBE0>🧪 " + WIND_COST + " &f+ <##2BBBE0>🧪 " + Txt.n(WIND_DRAIN) + "/s", "")));
+        Gui.set(gui, 1, upgrade(p, base, SERAPH_UPS, SERAPH_COSTS, 0, "<##B8FFC8>&lsᴜᴘᴇʀ ᴊᴜᴍᴘ", List.of("&7&oA single beat of the wings throws the user", "&7&ohigh into the sky. You get &f" + JUMPS + "&7&o jumps", "&7&obefore you have to land.", "", "&6&lDOUBLE TAP JUMP", "&8Cost: <##2BBBE0>🧪 " + Txt.n(WIND_JUMP_COST) + " &7(per jump)", "")));
+        Gui.set(gui, 2, upgrade(p, base, SERAPH_UPS, SERAPH_COSTS, 1, "<##FFB58A>&lᴀxᴇ sᴍᴀsʜ", List.of("&7&oAn axe that falls like a star hits like a mace.", "&7&oThe farther you fall, the harder it hits.", "&7&oEnemies are blasted away, you launch back", "&7&oup and some of your elixir returns.", "", "&6&lATK &7while falling with an axe", "&8Restores: <##2BBBE0>🧪 " + Txt.n(WIND_SMASH_GAIN), "")));
         Gui.set(gui, 4, Items.named(Material.ARROW, "&fLast Page"));
         Gui.open(p, gui);
+    }
+
+    /** buying the next terminal upgrade */
+    static void buy(Player p, String base, String[] ups, int[] costs, int k, Runnable reopen) {
+        if (k < 0 || k >= ups.length || !D.skill(p, base) || D.skill(p, ups[k])) return;
+        if (!D.skill(p, k == 0 ? base : ups[k - 1])) {
+            Txt.send(p, "<##FF0000>Unlock the upgrade before this one first!");
+            Fx.soundTo("block.anvil.land", 0.3, 1, p);
+            return;
+        }
+        if (!Vars.gt("points::" + D.u(p), costs[k] - 1)) {
+            Fx.soundTo("block.anvil.land", 0.3, 1, p);
+            Txt.send(p, "<##FF0000>You do not have the required &e⌀ Skill Points");
+            return;
+        }
+        Vars.sub("points::" + D.u(p), costs[k]);
+        Vars.listAdd("skills::" + D.u(p), ups[k]);
+        Txt.send(p, "<##A1FFFF>You have unlocked a &eTerminal Upgrade <##A1FFFF>for &e" + costs[k] + "⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
+        p.closeInventory();
+        Sched.later(1, () -> {
+            Fx.sound("entity.player.levelup", 1, 1, p);
+            Fx.sound("block.beacon.power_select", 1, 1.4, p);
+            reopen.run();
+        });
     }
 
     @EventHandler
     public void menuClick(InventoryClickEvent e) {
         Inventory top = e.getView().getTopInventory();
-        if (!Gui.is(top, TEMPEST_TITLE) && !Gui.is(top, SERAPH_TITLE)) return;
+        boolean storm = Gui.is(top, TEMPEST_TITLE);
+        if (!storm && !Gui.is(top, SERAPH_TITLE)) return;
         e.setCancelled(true);
         if (!(e.getWhoClicked() instanceof Player p)) return;
         if (e.getClickedInventory() != top) return;
-        if (e.getSlot() == 4) {
+        int slot = e.getSlot();
+        if (slot == 4) {
             p.closeInventory();
             Sched.later(1, () -> {
                 SkyMenu.menu(p, 2);
                 Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
             });
+            return;
+        }
+        if (slot >= 1 && slot <= 3) {
+            if (storm) buy(p, "sky.skill.judgmenttempest", STORM_UPS, STORM_COSTS, slot - 1, () -> menuTempest(p));
+            else buy(p, "sky.skill.seraphicdescent", SERAPH_UPS, SERAPH_COSTS, slot - 1, () -> menuSeraph(p));
         }
     }
 
@@ -184,6 +251,7 @@ public final class SkyUlt implements Listener {
         Vars.set("-sky..zlast::" + uid, now);
         if (pair) {
             Vars.delete("-sky..zarm::" + uid);
+            if (!D.skill(p, STORM_FLASH)) return;
             if (Vars.gt("-sky..zflash::" + uid, 0)) {
                 if (D.elixirGe(p, ZEUS_FLASH_COST)) zeusDash(p);
                 else {
@@ -203,6 +271,7 @@ public final class SkyUlt implements Listener {
         boolean hold = Items.is(U.tool(p), Material.TRIDENT) || Items.is(U.offhand(p), Material.TRIDENT);
         if (!hold) return;
         if (!(p.getLocation().getPitch() < -FINALE_ANGLE)) return;
+        if (!D.skill(p, STORM_TEMPEST)) return;
         e.setCancelled(true);
         if (!Vars.has("-sky..zfinale::" + uid)) {
             if (D.elixirGe(p, FINALE_COST)) {
@@ -981,7 +1050,7 @@ public final class SkyUlt implements Listener {
             Vars.delete("-sky..storm::" + uid);
             if (vis() && p.isOnline()) ModNet.storm(p, sc, RADIUS, CLOUD_HEIGHT, 0, 0);
             Runnable clear = () -> STUNS.remove(p.getUniqueId());
-            if (!ok[0]) { clear.run(); return; }
+            if (!ok[0] || !D.skill(p, STORM_BARRAGE)) { clear.run(); return; }
             Location ft = at(sc, 0, CLOUD_HEIGHT, 0), fg = groundUnder(w, sc.getX(), cloudY, sc.getZ());
             Location fc = fg == null ? sc : fg;
             Fx.sound("entity.lightning_bolt.thunder", SOUND_SCALE, 0.5, fc);
@@ -1015,6 +1084,7 @@ public final class SkyUlt implements Listener {
         if (p.getGameMode() != GameMode.SURVIVAL && p.getGameMode() != GameMode.ADVENTURE) return;
         String uid = u(p);
         if (!Vars.has("-sky..seraph::" + uid)) return;
+        if (!D.skill(p, SERAPH_JUMP)) return;
         if (!Vars.gt("-sky..jumps::" + uid, 0)) return;
         if (!Vars.le("-sky..jumpcd::" + uid, 0)) return;
         if (D.elixirGe(p, WIND_JUMP_COST)) {
@@ -1055,6 +1125,7 @@ public final class SkyUlt implements Listener {
     public void smash(EntityDamageByEntityEvent e) {
         if (!(dev.authoritysmp.Core.attacker(e) instanceof Player a)) return;
         if (!Vars.has("-sky..seraph::" + u(a))) return;
+        if (!D.skill(a, SERAPH_SMASH)) return;
         if (!(e.getDamage() > 4)) return;
         if (e.getCause() != EntityDamageEvent.DamageCause.ENTITY_ATTACK) return;
         ItemStack tool = U.tool(a);
