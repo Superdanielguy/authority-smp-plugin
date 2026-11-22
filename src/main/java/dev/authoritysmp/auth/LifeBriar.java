@@ -460,6 +460,16 @@ public final class LifeBriar implements Listener {
         }
     }
 
+    /** a few motes drifting off a finished cane: pollen, a petal, a glint of sap */
+    static void sectorMotes(Prison pr, int m) {
+        Location c = pr.c;
+        double a = 6 + m * 22.5 + U.rnd(-8, 8), h = U.rnd(0.4, 2.2);
+        double gy = pr.ringY(a) - c.getY(), rr = RADIUS - 0.3 * (h / 2.2) * (h / 2.2);
+        Location q = at(c, cos(a) * rr, gy + h, sin(a) * rr);
+        if (U.chance(50)) dust(1, 255, 236, 150, 0.6, q, 0.15);
+        else dust(1, 220, 25, 55, 0.7, q, 0.1);
+    }
+
     static void tremor(Prison pr, int m, double s) {
         Location c = pr.c;
         double ac = 6 + m * 22.5;
@@ -531,7 +541,8 @@ public final class LifeBriar implements Listener {
             if (k < t0 + 32) draw = U.mod(k + m, 4) == 0;
             else if (dying) draw = U.mod(k, 5) == U.mod(m, 5);
             else draw = U.mod(k, 12) == U.mod(m, 12);
-            if (draw) sector(pr, m, k, dying);
+            // the canes, lattice and roses are real 3D shapes now (BriarWall); only a few motes of colour on top
+            if (draw && k >= t0 + 32 && !dying && U.chance(20)) sectorMotes(pr, m);
         }
     }
 
@@ -777,6 +788,7 @@ public final class LifeBriar implements Listener {
         int life = (int) Math.round(RING_TIME * 20) + gr;
         boolean[] fading = {false};
         if (ModNet.visuals()) ModNet.briar(c, rad, life, gr);
+        BriarWall wall = BriarWall.build(pr, rad);
         Sched.repeat(life, 1, i -> {
             int k = i;
             if (!p.isOnline() || !U.alive(p)) return false;
@@ -791,6 +803,7 @@ public final class LifeBriar implements Listener {
             if (k == life - 20) {
                 fading[0] = true;
                 pr.ground.fade(gro);
+                wall.wither(18);
             }
             if (k % 10 == 5 && k > 8 && !dying) pr.ground.thorns();
             if (!dying) ringCatch(pr, life - k, k);
@@ -820,7 +833,7 @@ public final class LifeBriar implements Listener {
             }
             return true;
         }, () -> {
-            if (!fading[0]) pr.ground.fade(gro);
+            if (!fading[0]) { pr.ground.fade(gro); wall.wither(10); }
             Location cu = at(c, 0, 1.2, 0);
             ring(c, 0.3, rad, 36, 0, 110, 85, 40, 1.4);
             ring(c, 1.1, rad, 36, 5, 110, 85, 40, 1.3);
