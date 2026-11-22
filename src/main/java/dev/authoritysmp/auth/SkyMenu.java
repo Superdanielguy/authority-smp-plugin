@@ -179,7 +179,7 @@ public final class SkyMenu implements Listener {
                             Vars.listRemove("skills::" + D.u(p), "sky.path.lightning");
                             Vars.listRemove("skills::" + D.u(p), "sky.skill.judgmenttempest");
                             Vars.listRemove("skills::" + D.u(p), "sky.skill.seraphicdescent");
-                            for (String up : new String[]{SkyUlt.STORM_FLASH, SkyUlt.STORM_TEMPEST, SkyUlt.STORM_BARRAGE, SkyUlt.SERAPH_JUMP, SkyUlt.SERAPH_SMASH}) Vars.listRemove("skills::" + D.u(p), up);
+                            for (String up : new String[]{SkyUlt.STORM_FLASH, SkyUlt.STORM_TEMPEST, SkyUlt.STORM_BARRAGE, SkyUlt.SERAPH_JUMP, SkyUlt.SERAPH_SMASH, SkyUlt.SERAPH_KING}) Vars.listRemove("skills::" + D.u(p), up);
                             Vars.deleteList("technique::" + D.u(p));
                             Vars.listAdd("skills::" + D.u(p), "sky.path.wind");
                             Gui.close(p);
@@ -236,7 +236,7 @@ public final class SkyMenu implements Listener {
                             Vars.listRemove("skills::" + D.u(p), "sky.path.wind");
                             Vars.listRemove("skills::" + D.u(p), "sky.skill.judgmenttempest");
                             Vars.listRemove("skills::" + D.u(p), "sky.skill.seraphicdescent");
-                            for (String up : new String[]{SkyUlt.STORM_FLASH, SkyUlt.STORM_TEMPEST, SkyUlt.STORM_BARRAGE, SkyUlt.SERAPH_JUMP, SkyUlt.SERAPH_SMASH}) Vars.listRemove("skills::" + D.u(p), up);
+                            for (String up : new String[]{SkyUlt.STORM_FLASH, SkyUlt.STORM_TEMPEST, SkyUlt.STORM_BARRAGE, SkyUlt.SERAPH_JUMP, SkyUlt.SERAPH_SMASH, SkyUlt.SERAPH_KING}) Vars.listRemove("skills::" + D.u(p), up);
                             Vars.deleteList("technique::" + D.u(p));
                             Vars.listAdd("skills::" + D.u(p), "sky.path.lightning");
                             Gui.close(p);

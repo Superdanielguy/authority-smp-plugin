@@ -322,7 +322,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
                     "heat.skill.infernalbody", "heat.skill.remotedetonation", "heat.skill.temperate"),
             3, List.of("sky.path.lightning", "sky.path.wind", "sky.skill.aspirus", "sky.skill.billow", "sky.skill.judgmenttempest",
                     "sky.skill.seraphicdescent", "sky.skill.strafe", "sky.skill.whirlwind", "sky.skill.windmanipulation", "sky.skill.windpreservation",
-                    "sky.ult.storm.flashstep", "sky.ult.storm.tempest", "sky.ult.storm.barrage", "sky.ult.seraph.superjump", "sky.ult.seraph.axesmash"),
+                    "sky.ult.storm.flashstep", "sky.ult.storm.tempest", "sky.ult.storm.barrage", "sky.ult.seraph.superjump", "sky.ult.seraph.axesmash", "sky.ult.seraph.kingsrule"),
             4, List.of("life.path.verdancy", "life.path.vitality", "life.skill.bloomcycle", "life.skill.briarprison", "life.skill.germination",
                     "life.skill.lifechain", "life.skill.lifedrainer", "life.skill.persistence", "life.skill.vinegrasp"),
             5, List.of("corruption.skill.concoctions", "corruption.skill.corrosion", "corruption.skill.disguise", "corruption.skill.evilfriend",

@@ -106,12 +106,14 @@ public final class SkyUlt implements Listener {
 
     // ---------------------------------------------------------------- terminal upgrades (bought one after another)
     public static final String STORM_FLASH = "sky.ult.storm.flashstep", STORM_TEMPEST = "sky.ult.storm.tempest", STORM_BARRAGE = "sky.ult.storm.barrage";
-    public static final String SERAPH_JUMP = "sky.ult.seraph.superjump", SERAPH_SMASH = "sky.ult.seraph.axesmash";
+    public static final String SERAPH_JUMP = "sky.ult.seraph.superjump", SERAPH_SMASH = "sky.ult.seraph.axesmash", SERAPH_KING = "sky.ult.seraph.kingsrule";
+    static final double KING_RADIUS = 7, KING_DAMAGE = 2;
+    static final int KING_STUN = 50, KING_COOLDOWN = 400, KING_COST = 25;
     /** each upgrade: skill, cost, the skill it needs first */
     static final String[] STORM_UPS = {STORM_FLASH, STORM_TEMPEST, STORM_BARRAGE};
     static final int[] STORM_COSTS = {40, 50, 60};
-    static final String[] SERAPH_UPS = {SERAPH_JUMP, SERAPH_SMASH};
-    static final int[] SERAPH_COSTS = {40, 50};
+    static final String[] SERAPH_UPS = {SERAPH_JUMP, SERAPH_SMASH, SERAPH_KING};
+    static final int[] SERAPH_COSTS = {40, 50, 60};
 
     /** an orb on a terminal page: owned (enchanted book), can buy (book), or needs the one before (barrier) */
     static ItemStack upgrade(Player p, String base, String[] ups, int[] costs, int k, String name, List<String> lore) {
@@ -143,10 +145,10 @@ public final class SkyUlt implements Listener {
         Inventory gui = Wm.hopper(TEMPEST_TITLE);
         String dur = Txt.n(ZEUS_DURATION / 20.0), sd = Txt.n(DURATION / 20.0);
         String base = "sky.skill.judgmenttempest";
-        Gui.set(gui, 0, baseOrb("<##FFE02E>&lᴢᴇᴜs ғᴏʀᴍ", List.of("&7&oLightning coils around every limb of the user.", "&7&oYou move at the speed of the storm and", "&7&oyour critical hits shock your enemies.", "", "&7- &fSpeed III &7and &fHaste III", "&7- &fCritical hits stun", "", "&6&lRMB", "&7Tool: &bLaderite Crystal", "&8Duration: &a⌛ " + dur + "s", "&8Needs: &6a full terminal charge", "&8Cost: <##2BBBE0>🧪 " + ZEUS_COST, "")));
-        Gui.set(gui, 1, upgrade(p, base, STORM_UPS, STORM_COSTS, 0, "<##62D2FF>&lғʟᴀsʜ sᴛᴇᴘ", List.of("&7&oThe user moves faster than thunder can follow.", "&7&oDash forward in a flash of lightning.", "&7&oYou hold &f" + ZEUS_FLASHES + "&7&o steps that slowly come back.", "", "&6&lDOUBLE RMB &7in the Zeus Form", "&8Cost: <##2BBBE0>🧪 " + ZEUS_FLASH_COST + " &7(per step)", "")));
-        Gui.set(gui, 2, upgrade(p, base, STORM_UPS, STORM_COSTS, 1, "<##8FDFFF>&lᴊᴜᴅɢᴍᴇɴᴛ ᴛᴇᴍᴘᴇsᴛ", List.of("&7&oThe sky answers, and nothing beneath it is spared.", "&7&oEnds the Zeus Form and calls down a storm that", "&7&ofollows you, striking and stunning every", "&7&oenemy around you.", "", "&6&lTHROW TRIDENT &7while looking up", "&8Duration: &a⌛ " + sd + "s", "&8Cost: <##2BBBE0>🧪 " + FINALE_COST, "")));
-        Gui.set(gui, 3, upgrade(p, base, STORM_UPS, STORM_COSTS, 2, "<##FFFAE3>&lғɪɴᴀʟ ʙᴀʀʀᴀɢᴇ", List.of("&7&oWhen the storm breaks, the heavens fall.", "&7&oA final, devastating barrage strikes everything", "&7&ostill standing in the storm.", "", "&6&lAUTOMATIC &7when the storm ends", "&8Cost: <##2BBBE0>🧪 Included", "")));
+        Gui.set(gui, 3, baseOrb("<##FFE02E>&lᴢᴇᴜs ғᴏʀᴍ", List.of("&7&oLightning coils around every limb of the user.", "&7&oYou move at the speed of the storm and", "&7&oyour critical hits shock your enemies.", "", "&7- &fSpeed III &7and &fHaste III", "&7- &fCritical hits stun", "", "&6&lRMB", "&7Tool: &bLaderite Crystal", "&8Duration: &a⌛ " + dur + "s", "&8Needs: &6a full terminal charge", "&8Cost: <##2BBBE0>🧪 " + ZEUS_COST, "")));
+        Gui.set(gui, 2, upgrade(p, base, STORM_UPS, STORM_COSTS, 0, "<##62D2FF>&lғʟᴀsʜ sᴛᴇᴘ", List.of("&7&oThe user moves faster than thunder can follow.", "&7&oDash forward in a flash of lightning.", "&7&oYou hold &f" + ZEUS_FLASHES + "&7&o steps that slowly come back.", "", "&6&lDOUBLE RMB &7in the Zeus Form", "&8Cost: <##2BBBE0>🧪 " + ZEUS_FLASH_COST + " &7(per step)", "")));
+        Gui.set(gui, 1, upgrade(p, base, STORM_UPS, STORM_COSTS, 1, "<##8FDFFF>&lᴊᴜᴅɢᴍᴇɴᴛ ᴛᴇᴍᴘᴇsᴛ", List.of("&7&oThe sky answers, and nothing beneath it is spared.", "&7&oEnds the Zeus Form and calls down a storm that", "&7&ofollows you, striking and stunning every", "&7&oenemy around you.", "", "&6&lTHROW TRIDENT &7while looking up", "&8Duration: &a⌛ " + sd + "s", "&8Cost: <##2BBBE0>🧪 " + FINALE_COST, "")));
+        Gui.set(gui, 0, upgrade(p, base, STORM_UPS, STORM_COSTS, 2, "<##FFFAE3>&lғɪɴᴀʟ ʙᴀʀʀᴀɢᴇ", List.of("&7&oWhen the storm breaks, the heavens fall.", "&7&oA final, devastating barrage strikes everything", "&7&ostill standing in the storm.", "", "&6&lAUTOMATIC &7when the storm ends", "&8Cost: <##2BBBE0>🧪 Included", "")));
         Gui.set(gui, 4, Items.named(Material.ARROW, "&fLast Page"));
         Gui.open(p, gui);
     }
@@ -155,9 +157,10 @@ public final class SkyUlt implements Listener {
         Inventory gui = Wm.hopper(SERAPH_TITLE);
         String dur = Txt.n(WIND_DURATION / 20.0), gd = Txt.n(Math.round(WIND_DRAIN * WIND_GLIDE_DRAIN * 100) / 100.0);
         String base = "sky.skill.seraphicdescent";
-        Gui.set(gui, 0, baseOrb("<##FFE9A8>&lᴀɴɢᴇʟ ᴡɪɴɢs", List.of("&7&oThe wind lifts the user on wings of light,", "&7&oa halo burning above their head.", "&7&oSpread them to ride the sky.", "", "&7- &fHeavenly Glide &6&lHOLD SNEAK &7in mid-air", "&7 Glide wherever you look (drains <##2BBBE0>🧪 " + gd + "/s&7)", "", "&6&lRMB", "&7Tool: &bLaderite Crystal", "&8Duration: &a⌛ " + dur + "s", "&8Needs: &6a full terminal charge", "&8Cost: <##2BBBE0>🧪 " + WIND_COST + " &f+ <##2BBBE0>🧪 " + Txt.n(WIND_DRAIN) + "/s", "")));
-        Gui.set(gui, 1, upgrade(p, base, SERAPH_UPS, SERAPH_COSTS, 0, "<##B8FFC8>&lsᴜᴘᴇʀ ᴊᴜᴍᴘ", List.of("&7&oA single beat of the wings throws the user", "&7&ohigh into the sky. You get &f" + JUMPS + "&7&o jumps", "&7&obefore you have to land.", "", "&6&lDOUBLE TAP JUMP", "&8Cost: <##2BBBE0>🧪 " + Txt.n(WIND_JUMP_COST) + " &7(per jump)", "")));
-        Gui.set(gui, 2, upgrade(p, base, SERAPH_UPS, SERAPH_COSTS, 1, "<##FFB58A>&lᴀxᴇ sᴍᴀsʜ", List.of("&7&oAn axe that falls like a star hits like a mace.", "&7&oThe farther you fall, the harder it hits.", "&7&oEnemies are blasted away, you launch back", "&7&oup and some of your elixir returns.", "", "&6&lATK &7while falling with an axe", "&8Restores: <##2BBBE0>🧪 " + Txt.n(WIND_SMASH_GAIN), "")));
+        Gui.set(gui, 3, baseOrb("<##FFE9A8>&lᴀɴɢᴇʟ ᴡɪɴɢs", List.of("&7&oThe wind lifts the user on wings of light,", "&7&oa halo burning above their head.", "&7&oSpread them to ride the sky.", "", "&7- &fHeavenly Glide &6&lHOLD SNEAK &7in mid-air", "&7 Glide wherever you look (drains <##2BBBE0>🧪 " + gd + "/s&7)", "", "&6&lRMB", "&7Tool: &bLaderite Crystal", "&8Duration: &a⌛ " + dur + "s", "&8Needs: &6a full terminal charge", "&8Cost: <##2BBBE0>🧪 " + WIND_COST + " &f+ <##2BBBE0>🧪 " + Txt.n(WIND_DRAIN) + "/s", "")));
+        Gui.set(gui, 2, upgrade(p, base, SERAPH_UPS, SERAPH_COSTS, 0, "<##B8FFC8>&lsᴜᴘᴇʀ ᴊᴜᴍᴘ", List.of("&7&oA single beat of the wings throws the user", "&7&ohigh into the sky. You get &f" + JUMPS + "&7&o jumps", "&7&obefore you have to land.", "", "&6&lDOUBLE TAP JUMP", "&8Cost: <##2BBBE0>🧪 " + Txt.n(WIND_JUMP_COST) + " &7(per jump)", "")));
+        Gui.set(gui, 0, upgrade(p, base, SERAPH_UPS, SERAPH_COSTS, 2, "<##FFF6C8>&lᴋɪɴɢ's ʀᴜʟᴇ", List.of("&7&oAll who stand before the seraph must kneel.", "&7&oA wave of holy light forces every enemy close", "&7&oto you down to their knees, stunned and", "&7&opinned to the ground.", "", "&7- Radius &f" + Txt.n(KING_RADIUS) + " blocks&7, stun &f" + Txt.n(KING_STUN / 20.0) + "s", "", "&6&lRMB &7in the Angel Form", "&7Tool: &bLaderite Crystal", "&8Cooldown: &a⌛ " + Txt.n(KING_COOLDOWN / 20.0) + "s", "&8Cost: <##2BBBE0>🧪 " + KING_COST, "")));
+        Gui.set(gui, 1, upgrade(p, base, SERAPH_UPS, SERAPH_COSTS, 1, "<##FFB58A>&lᴀxᴇ sᴍᴀsʜ", List.of("&7&oAn axe that falls like a star hits like a mace.", "&7&oThe farther you fall, the harder it hits.", "&7&oEnemies are blasted away, you launch back", "&7&oup and some of your elixir returns.", "", "&6&lATK &7while falling with an axe", "&8Restores: <##2BBBE0>🧪 " + Txt.n(WIND_SMASH_GAIN), "")));
         Gui.set(gui, 4, Items.named(Material.ARROW, "&fLast Page"));
         Gui.open(p, gui);
     }
@@ -203,9 +206,10 @@ public final class SkyUlt implements Listener {
             });
             return;
         }
-        if (slot >= 1 && slot <= 3) {
-            if (storm) buy(p, "sky.skill.judgmenttempest", STORM_UPS, STORM_COSTS, slot - 1, () -> menuTempest(p));
-            else buy(p, "sky.skill.seraphicdescent", SERAPH_UPS, SERAPH_COSTS, slot - 1, () -> menuSeraph(p));
+        if (slot >= 0 && slot <= 2) {
+            // the base sits innermost (slot 3), the last upgrade outermost (slot 0)
+            if (storm) buy(p, "sky.skill.judgmenttempest", STORM_UPS, STORM_COSTS, 2 - slot, () -> menuTempest(p));
+            else buy(p, "sky.skill.seraphicdescent", SERAPH_UPS, SERAPH_COSTS, 2 - slot, () -> menuSeraph(p));
         }
     }
 
@@ -216,6 +220,10 @@ public final class SkyUlt implements Listener {
         if (!Wrath.rightClick(e)) return;
         Player p = e.getPlayer();
         if (!laderite(U.tool(p)) || !Sky.isAuth(p)) return;
+        if (Vars.has("-sky..seraph::" + u(p))) {
+            if (D.skill(p, SERAPH_KING)) kingsRule(p);
+            return;
+        }
         String cd = D.ultCdKey(p);
         if (D.skill(p, "sky.path.lightning") && D.skill(p, "sky.skill.judgmenttempest")
                 && D.elixirGe(p, ZEUS_COST) && UltCharge.ready(p)) {
@@ -1143,6 +1151,97 @@ public final class SkyUlt implements Listener {
         e.setDamage(e.getDamage() + b * 2);
         a.setFallDistance(0);
         seraphSmash(a, v, fd);
+    }
+
+    // ================================================================== King's Rule (last Seraph upgrade)
+
+    static final Map<UUID, Long> KING_CD = new HashMap<>();
+
+    /** every enemy close to the seraph is forced to kneel: pinned to the ground, crouched and stunned */
+    static void kingsRule(Player p) {
+        long now = System.currentTimeMillis();
+        Long until = KING_CD.get(p.getUniqueId());
+        if (until != null && until > now) {
+            Fx.soundTo("block.note_block.bass", 0.6, 0.6, p);
+            Txt.actionbar(p, "<##FFF6C8>King's Rule &a" + (int) Math.ceil((until - now) / 1000.0) + "s");
+            return;
+        }
+        if (!D.elixirGe(p, KING_COST)) {
+            Fx.soundTo("block.note_block.bass", 0.6, 0.6, p);
+            Txt.send(p, "&cYou need &f" + KING_COST + " elixir &cfor King's Rule.");
+            return;
+        }
+        D.takeElixir(p, KING_COST);
+        KING_CD.put(p.getUniqueId(), now + KING_COOLDOWN * 50L);
+        Location c = p.getLocation();
+        Fx.sound("block.bell.use", 2, 0.5, c);
+        Fx.sound("block.bell.resonate", 1.5, 0.8, c);
+        Fx.sound("block.beacon.power_select", 1.5, 1.6, c);
+        Fx.sound("entity.warden.sonic_boom", 0.6, 1.8, c);
+        Fx.sound("item.trident.riptide_3", 1, 0.6, c);
+        // a pillar of light on the seraph, then a golden ring rolling out across the ground
+        for (int i = 0; i < 14; i++) dust(6, 255, 240, 170, 1.6, at(c, 0, i * 0.4, 0), v(0.15, 0.1, 0.15));
+        p(30, Particle.END_ROD, at(c, 0, 1, 0), v(0.3, 1.2, 0.3), 0.08);
+        p(1, Particle.FLASH, at(c, 0, 1, 0), null, 0);
+        Sched.repeat(8, 1, i -> {
+            double rr = KING_RADIUS * i / 8.0;
+            int n = (int) Math.max(12, rr * 9);
+            for (int k = 0; k < n; k++) {
+                double a = 360.0 * k / n;
+                Location q = at(c, cos(a) * rr, 0.15, sin(a) * rr);
+                dust(1, 255, 236, 150, 1.4, q, null);
+                if (k % 3 == 0) dust(1, 255, 255, 235, 0.8, at(q, 0, 0.35, 0), null);
+            }
+            return true;
+        });
+        List<LivingEntity> kneel = new ArrayList<>();
+        for (LivingEntity le : U.nearLiving(c, KING_RADIUS)) {
+            if (!seraphTarget(le, p)) continue;
+            kneel.add(le);
+            U.damage(le, KING_DAMAGE, p);
+            le.setVelocity(new Vector(0, -1.5, 0));
+            U.potion(le, PotionEffectType.SLOWNESS, 8, KING_STUN);
+            U.potion(le, PotionEffectType.WEAKNESS, 4, KING_STUN);
+            U.potion(le, PotionEffectType.MINING_FATIGUE, 3, KING_STUN);
+            U.potion(le, PotionEffectType.JUMP_BOOST, 250, KING_STUN, false, false); // jump boost 250+ stops jumping
+            if (le instanceof Player t) {
+                t.setPose(Pose.SNEAKING, true);
+                title(t, "&e&l✦", "<##FFF6C8>Kneel.", 1.6, 0, 0.4);
+                Fx.soundTo("block.anvil.land", 0.5, 0.6, t);
+            }
+            Fx.sound("block.amethyst_block.resonate", 1, 0.6, le.getLocation());
+        }
+        if (kneel.isEmpty()) return;
+        Map<UUID, Location> anchor = new HashMap<>();
+        for (LivingEntity le : kneel) anchor.put(le.getUniqueId(), le.getLocation());
+        Sched.repeat(KING_STUN, 1, i -> {
+            for (LivingEntity le : kneel) {
+                if (!U.alive(le)) continue;
+                Location an = anchor.get(le.getUniqueId()), l = le.getLocation();
+                if (l.getWorld() == an.getWorld() && (l.distanceSquared(an) > 0.25 || l.getY() > an.getY() + 0.2)) {
+                    Location to = an.clone();
+                    to.setYaw(l.getYaw());
+                    to.setPitch(Math.max(l.getPitch(), 35)); // heads bowed
+                    le.teleport(to);
+                }
+                if (le instanceof Player t && t.getPose() != Pose.SNEAKING) t.setPose(Pose.SNEAKING, true);
+                // a halo of light pressing down on each of them
+                if (i % 3 == 0) {
+                    double h = le.getHeight() + 0.35, rot = i * 9;
+                    for (int k = 0; k < 10; k++) {
+                        double a = rot + k * 36;
+                        dust(1, 255, 236, 150, 0.9, at(le.getLocation(), cos(a) * 0.45, h, sin(a) * 0.45), null);
+                    }
+                    if (i % 6 == 0) p(1, Particle.END_ROD, at(le.getLocation(), r(-0.4, 0.4), h + 0.6, r(-0.4, 0.4)), v(0, -0.05, 0), 0.02);
+                }
+            }
+            return true;
+        }, () -> {
+            for (LivingEntity le : kneel) {
+                if (le instanceof Player t && t.isOnline()) t.setPose(Pose.STANDING, false);
+                if (U.alive(le)) le.removePotionEffect(PotionEffectType.JUMP_BOOST);
+            }
+        });
     }
 
     static boolean seraphTarget(Entity e, Entity p) {
