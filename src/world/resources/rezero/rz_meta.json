@@ -1,0 +1,76 @@
+{
+ "cell": 9.067724567866252,
+ "w": 1914,
+ "h": 1088,
+ "originX": 957.25,
+ "originZ": 535.75,
+ "areas": [
+  "elior_forest",
+  "augria_dunes",
+  "empty_wasteland",
+  "crumbly_desert",
+  "crimson_hills",
+  "jimuna_volcano",
+  "zarestia_bed",
+  "eder_snowfield",
+  "virga_peaks",
+  "mount_kanai",
+  "blacksnake_blight",
+  "redonas_plateau",
+  "lifaus_plains",
+  "castour_fields",
+  "fourtour_plains",
+  "hyelara_plateau",
+  "magolya_plateau",
+  "gairahal_tropics",
+  "aihiya_swamp",
+  "shamrock_valley",
+  "buddheim_jungle",
+  "faradar_savanna",
+  "crau_crown",
+  "caged_insects",
+  "southern_riverlands",
+  "western_plains",
+  "gladiator_island",
+  "gariu_plateau",
+  "banan_grasslands",
+  "heartlands",
+  "brownlands",
+  "kemaldy_forest",
+  "gustekan_highlands",
+  "scattered_islands"
+ ],
+ "nations": [
+  "",
+  "gusteko",
+  "kararagi",
+  "lugunica",
+  "vollachia"
+ ],
+ "spawn": [
+  1164.0928999999999,
+  434.01399999999995
+ ],
+ "points": {
+  "jimuna": [
+   441.98339999999996,
+   188.5716
+  ],
+  "pardochia": [
+   1221.712,
+   38.9116
+  ],
+  "kanai": [
+   1380.3516,
+   146.6668
+  ],
+  "flugel": [
+   1232.9365,
+   387.6194
+  ],
+  "priestella": [
+   878.9906,
+   374.15
+  ]
+ }
+}

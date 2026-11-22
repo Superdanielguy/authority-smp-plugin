@@ -1,0 +1,29 @@
+name: Re:Zero preview
+
+# renders the Re:Zero world generator's terrain and biomes (release "rezero-preview")
+on:
+  push:
+    branches: [rezero-world]
+  workflow_dispatch:
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Render
+        run: ./gradlew worldPreview --no-daemon
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete rezero-preview --yes --cleanup-tag || true
+          gh release create rezero-preview build/worldpreview/*.png --prerelease --title "Re:Zero preview" --notes "terrain preview"

@@ -40,6 +40,7 @@ public final class AuthorityPlugin extends JavaPlugin {
                 new dev.authoritysmp.auth.CorruptionMenu(), new dev.authoritysmp.core.UltCharge()}) pm.registerEvents(l, this);
         dev.authoritysmp.core.UltCharge.start();
         dev.authoritysmp.core.Updater.enable(this);
+        dev.authoritysmp.core.RezeroWorld.enable(this);
         getLogger().info("AuthoritySMP enabled");
     }
 

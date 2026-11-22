@@ -1,0 +1,6 @@
+name: AuthorityWorld
+version: '${version}'
+main: dev.authoritysmp.world.WorldPlugin
+api-version: '26.2'
+load: STARTUP
+description: Authority SMP Re:Zero world generator (installed by AuthoritySMP's /rezeroworld)
