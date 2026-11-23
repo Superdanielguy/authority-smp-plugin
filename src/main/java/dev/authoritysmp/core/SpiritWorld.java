@@ -121,7 +121,7 @@ public final class SpiritWorld implements Listener {
     /** the Spirit World's biome (white sky, fog and water) lives in a small datapack in the main world */
     static void writeDatapack(AuthorityPlugin pl) {
         try {
-            File pack = new File(Bukkit.getWorlds().get(0).getWorldFolder(), "datapacks/authority_spirit");
+            File pack = new File(Bukkit.getWorldContainer(), Bukkit.getWorlds().get(0).getName() + "/datapacks/authority_spirit");
             File biome = new File(pack, "data/authority/worldgen/biome/spirit.json");
             biome.getParentFile().mkdirs();
             String json = """
