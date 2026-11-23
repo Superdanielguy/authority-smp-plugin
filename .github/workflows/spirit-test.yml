@@ -1,0 +1,51 @@
+name: Spirit World test
+on:
+  push:
+    branches: [spirit-test]
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build the plugin
+        run: |
+          mkdir -p src/main/resources/modjar && echo 0 > src/main/resources/modjar/build.txt && echo x > src/main/resources/modjar/src.txt && touch src/main/resources/modjar/AuthorityMod.jar
+          ./gradlew jar --no-daemon
+      - name: Run Paper twice (the second start loads the Spirit World's datapack)
+        run: |
+          mkdir srv && cd srv
+          URL=$(curl -s https://fill.papermc.io/v3/projects/paper/versions/26.2/builds/latest | python3 -c "import sys,json;print(json.load(sys.stdin)['downloads']['server:default']['url'])")
+          curl -sL -o paper.jar "$URL"
+          echo "eula=true" > eula.txt
+          printf "online-mode=false\nview-distance=4\nsimulation-distance=4\nlevel-name=world\n" > server.properties
+          printf "settings:\n  timeout-time: 1200\n  restart-on-crash: false\n" > spigot.yml
+          mkdir plugins && cp ../build/libs/AuthoritySMP.jar plugins/
+          ( sleep 100; echo "stop" ) | timeout 400 java -Xmx4G -jar paper.jar nogui > run1.log 2>&1 || true
+          ( sleep 90
+            echo "execute in minecraft:authority_spirit run forceload add -40 -40 60 60"; sleep 40
+            echo "execute in minecraft:authority_spirit run forceload add 120 120 260 260"; sleep 40
+            echo "datapack list"; sleep 3
+            echo "save-all flush"; sleep 20; echo "stop" ) | timeout 600 java -Xmx4G -jar paper.jar nogui > run2.log 2>&1 || true
+          grep -iE "spirit|error|exception|warn" run1.log run2.log | grep -v "Can't keep up" | head -80
+          find . -maxdepth 5 -type d -name region
+      - name: Render
+        run: |
+          pip install numpy pillow > /dev/null
+          mkdir out && cp srv/run*.log out/
+          R=$(find srv -type d -name region -path "*authority_spirit*" | head -1); echo "region: $R"
+          python3 tools/top_render.py $R out/spirit_top.png -40 -40 260 260 || true
+          python3 tools/top_render.py $R out/spirit_side.png slice 40 -40 260 40 120 || true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete spirit-test --yes --cleanup-tag || true
+          gh release create spirit-test out/* --prerelease --title "Spirit World test" --notes "Paper run"
