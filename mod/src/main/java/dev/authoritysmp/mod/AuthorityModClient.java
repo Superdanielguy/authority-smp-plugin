@@ -42,11 +42,8 @@ public final class AuthorityModClient implements ClientModInitializer {
 		// skill tree clicks back to the plugin
 		PayloadTypeRegistry.serverboundPlay().register(dev.authoritysmp.mod.tree.ActPayload.TYPE, dev.authoritysmp.mod.tree.ActPayload.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(FxPayload.TYPE, (payload, context) -> context.client().execute(() -> Effects.handle(payload.data())));
-		dev.authoritysmp.mod.map.WorldMap.init();
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			Effects.tick(client);
-			dev.authoritysmp.mod.fx.Atmosphere.tick(client);
-			dev.authoritysmp.mod.map.WorldMap.tick(client);
 			ScreenFx.tick();
 			dev.authoritysmp.mod.tree.ElixirHud.tick();
 			dev.authoritysmp.mod.tree.ThermoHud.tick();

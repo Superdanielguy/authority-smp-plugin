@@ -26,3 +26,7 @@ auto-update:
   # Fine-grained tokens > only this repository > Repository permissions: Contents = Read-only
   token: ""
   check-minutes: 30
+
+# Spirit World: how much offered "worth" makes one skill point at a shrine (a diamond is 6, a netherite ingot 40)
+spirit-world:
+  worth-per-point: 8

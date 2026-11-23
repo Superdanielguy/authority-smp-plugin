@@ -24,7 +24,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * 9 = Infernal Body, 10 = its fire blast, 11 = Blazing Jets (see {@link Fire}).
  */
 public final class Effects {
-	private static final List<Effect> ACTIVE = new ArrayList<>();
+	static final List<Effect> ACTIVE = new ArrayList<>();
 	/** effects started while the list is being ticked (an impact started by a beam) */
 	private static final List<Effect> ACTIVE_NEXT = new ArrayList<>();
 	/** the charge-up running for each caster while they keep clicking */
@@ -119,6 +119,9 @@ public final class Effects {
 				case 32 -> { int sid = b.getInt(); Nature.sporePop(sid, vec(b), b.get() != 0); }
 				case 29 -> ACTIVE.add(new Nature.Spike(vec(b), new Vec3(b.getFloat(), b.getFloat(), b.getFloat()), b.getFloat(), b.getFloat(), b.getInt()));
 				case 11 -> { Effect e = Fire.jets(b.getInt(), b.getInt()); if (e != null) ACTIVE.add(e); }
+				case 36 -> Spirit.rift(b);
+				case 37 -> Spirit.orb(b);
+				case 38 -> Spirit.state(b);
 				default -> {}
 			}
 		} catch (RuntimeException ex) {
@@ -133,6 +136,7 @@ public final class Effects {
 	static Vec3 vec(ByteBuffer b) { return new Vec3(b.getDouble(), b.getDouble(), b.getDouble()); }
 
 	public static void tick(Minecraft mc) {
+		Spirit.tick(mc);
 		if (mc.level == null) {
 			ACTIVE.clear();
 			ACTIVE_NEXT.clear();
