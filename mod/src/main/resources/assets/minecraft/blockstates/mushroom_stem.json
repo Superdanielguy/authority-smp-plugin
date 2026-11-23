@@ -1,0 +1,196 @@
+{
+"variants": {
+"down=false,east=false,north=false,south=false,up=false,west=false": {
+"model": "authoritysmp:block/stem/000000"
+},
+"down=false,east=false,north=false,south=false,up=false,west=true": {
+"model": "authoritysmp:block/stem/000001"
+},
+"down=false,east=false,north=false,south=false,up=true,west=false": {
+"model": "authoritysmp:block/spirit_ground"
+},
+"down=false,east=false,north=false,south=false,up=true,west=true": {
+"model": "authoritysmp:block/stem/000011"
+},
+"down=false,east=false,north=false,south=true,up=false,west=false": {
+"model": "authoritysmp:block/stem/000100"
+},
+"down=false,east=false,north=false,south=true,up=false,west=true": {
+"model": "authoritysmp:block/stem/000101"
+},
+"down=false,east=false,north=false,south=true,up=true,west=false": {
+"model": "authoritysmp:block/stem/000110"
+},
+"down=false,east=false,north=false,south=true,up=true,west=true": {
+"model": "authoritysmp:block/stem/000111"
+},
+"down=false,east=false,north=true,south=false,up=false,west=false": {
+"model": "authoritysmp:block/stem/001000"
+},
+"down=false,east=false,north=true,south=false,up=false,west=true": {
+"model": "authoritysmp:block/stem/001001"
+},
+"down=false,east=false,north=true,south=false,up=true,west=false": {
+"model": "authoritysmp:block/stem/001010"
+},
+"down=false,east=false,north=true,south=false,up=true,west=true": {
+"model": "authoritysmp:block/stem/001011"
+},
+"down=false,east=false,north=true,south=true,up=false,west=false": {
+"model": "authoritysmp:block/stem/001100"
+},
+"down=false,east=false,north=true,south=true,up=false,west=true": {
+"model": "authoritysmp:block/stem/001101"
+},
+"down=false,east=false,north=true,south=true,up=true,west=false": {
+"model": "authoritysmp:block/stem/001110"
+},
+"down=false,east=false,north=true,south=true,up=true,west=true": {
+"model": "authoritysmp:block/stem/001111"
+},
+"down=false,east=true,north=false,south=false,up=false,west=false": {
+"model": "authoritysmp:block/stem/010000"
+},
+"down=false,east=true,north=false,south=false,up=false,west=true": {
+"model": "authoritysmp:block/stem/010001"
+},
+"down=false,east=true,north=false,south=false,up=true,west=false": {
+"model": "authoritysmp:block/stem/010010"
+},
+"down=false,east=true,north=false,south=false,up=true,west=true": {
+"model": "authoritysmp:block/stem/010011"
+},
+"down=false,east=true,north=false,south=true,up=false,west=false": {
+"model": "authoritysmp:block/stem/010100"
+},
+"down=false,east=true,north=false,south=true,up=false,west=true": {
+"model": "authoritysmp:block/stem/010101"
+},
+"down=false,east=true,north=false,south=true,up=true,west=false": {
+"model": "authoritysmp:block/stem/010110"
+},
+"down=false,east=true,north=false,south=true,up=true,west=true": {
+"model": "authoritysmp:block/stem/010111"
+},
+"down=false,east=true,north=true,south=false,up=false,west=false": {
+"model": "authoritysmp:block/stem/011000"
+},
+"down=false,east=true,north=true,south=false,up=false,west=true": {
+"model": "authoritysmp:block/stem/011001"
+},
+"down=false,east=true,north=true,south=false,up=true,west=false": {
+"model": "authoritysmp:block/stem/011010"
+},
+"down=false,east=true,north=true,south=false,up=true,west=true": {
+"model": "authoritysmp:block/stem/011011"
+},
+"down=false,east=true,north=true,south=true,up=false,west=false": {
+"model": "authoritysmp:block/stem/011100"
+},
+"down=false,east=true,north=true,south=true,up=false,west=true": {
+"model": "authoritysmp:block/stem/011101"
+},
+"down=false,east=true,north=true,south=true,up=true,west=false": {
+"model": "authoritysmp:block/stem/011110"
+},
+"down=false,east=true,north=true,south=true,up=true,west=true": {
+"model": "authoritysmp:block/stem/011111"
+},
+"down=true,east=false,north=false,south=false,up=false,west=false": {
+"model": "authoritysmp:block/stem/100000"
+},
+"down=true,east=false,north=false,south=false,up=false,west=true": {
+"model": "authoritysmp:block/stem/100001"
+},
+"down=true,east=false,north=false,south=false,up=true,west=false": {
+"model": "authoritysmp:block/stem/100010"
+},
+"down=true,east=false,north=false,south=false,up=true,west=true": {
+"model": "authoritysmp:block/stem/100011"
+},
+"down=true,east=false,north=false,south=true,up=false,west=false": {
+"model": "authoritysmp:block/stem/100100"
+},
+"down=true,east=false,north=false,south=true,up=false,west=true": {
+"model": "authoritysmp:block/stem/100101"
+},
+"down=true,east=false,north=false,south=true,up=true,west=false": {
+"model": "authoritysmp:block/stem/100110"
+},
+"down=true,east=false,north=false,south=true,up=true,west=true": {
+"model": "authoritysmp:block/stem/100111"
+},
+"down=true,east=false,north=true,south=false,up=false,west=false": {
+"model": "authoritysmp:block/stem/101000"
+},
+"down=true,east=false,north=true,south=false,up=false,west=true": {
+"model": "authoritysmp:block/stem/101001"
+},
+"down=true,east=false,north=true,south=false,up=true,west=false": {
+"model": "authoritysmp:block/stem/101010"
+},
+"down=true,east=false,north=true,south=false,up=true,west=true": {
+"model": "authoritysmp:block/stem/101011"
+},
+"down=true,east=false,north=true,south=true,up=false,west=false": {
+"model": "authoritysmp:block/stem/101100"
+},
+"down=true,east=false,north=true,south=true,up=false,west=true": {
+"model": "authoritysmp:block/stem/101101"
+},
+"down=true,east=false,north=true,south=true,up=true,west=false": {
+"model": "authoritysmp:block/stem/101110"
+},
+"down=true,east=false,north=true,south=true,up=true,west=true": {
+"model": "authoritysmp:block/stem/101111"
+},
+"down=true,east=true,north=false,south=false,up=false,west=false": {
+"model": "authoritysmp:block/stem/110000"
+},
+"down=true,east=true,north=false,south=false,up=false,west=true": {
+"model": "authoritysmp:block/stem/110001"
+},
+"down=true,east=true,north=false,south=false,up=true,west=false": {
+"model": "authoritysmp:block/stem/110010"
+},
+"down=true,east=true,north=false,south=false,up=true,west=true": {
+"model": "authoritysmp:block/stem/110011"
+},
+"down=true,east=true,north=false,south=true,up=false,west=false": {
+"model": "authoritysmp:block/stem/110100"
+},
+"down=true,east=true,north=false,south=true,up=false,west=true": {
+"model": "authoritysmp:block/stem/110101"
+},
+"down=true,east=true,north=false,south=true,up=true,west=false": {
+"model": "authoritysmp:block/stem/110110"
+},
+"down=true,east=true,north=false,south=true,up=true,west=true": {
+"model": "authoritysmp:block/stem/110111"
+},
+"down=true,east=true,north=true,south=false,up=false,west=false": {
+"model": "authoritysmp:block/stem/111000"
+},
+"down=true,east=true,north=true,south=false,up=false,west=true": {
+"model": "authoritysmp:block/stem/111001"
+},
+"down=true,east=true,north=true,south=false,up=true,west=false": {
+"model": "authoritysmp:block/stem/111010"
+},
+"down=true,east=true,north=true,south=false,up=true,west=true": {
+"model": "authoritysmp:block/stem/111011"
+},
+"down=true,east=true,north=true,south=true,up=false,west=false": {
+"model": "authoritysmp:block/stem/111100"
+},
+"down=true,east=true,north=true,south=true,up=false,west=true": {
+"model": "authoritysmp:block/stem/111101"
+},
+"down=true,east=true,north=true,south=true,up=true,west=false": {
+"model": "authoritysmp:block/stem/111110"
+},
+"down=true,east=true,north=true,south=true,up=true,west=true": {
+"model": "authoritysmp:block/stem/111111"
+}
+}
+}

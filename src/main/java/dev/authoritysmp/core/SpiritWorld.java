@@ -1,8 +1,6 @@
 package dev.authoritysmp.core;
 
 import dev.authoritysmp.AuthorityPlugin;
-import io.papermc.paper.registry.RegistryAccess;
-import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.Bukkit;
 import org.bukkit.GameRule;
 import org.bukkit.Location;
@@ -11,8 +9,6 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
-import org.bukkit.WorldCreator;
-import org.bukkit.block.Biome;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -30,9 +26,6 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.generator.BiomeProvider;
-import org.bukkit.generator.ChunkGenerator;
-import org.bukkit.generator.WorldInfo;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
@@ -83,23 +76,14 @@ public final class SpiritWorld implements Listener {
         writeDatapack(pl);
         Sched.later(1, () -> {
             wipeOld(pl);
-            try {
-                world = new WorldCreator(WORLD).environment(World.Environment.NORMAL).generator(new Gen()).biomeProvider(new OneBiome())
-                        .generateStructures(false).createWorld();
-            } catch (RuntimeException e) {
-                pl.getLogger().warning("couldn't create the Spirit World: " + e);
-            }
-            if (world == null) return;
-            rule("doDaylightCycle", "advance_time", false);
-            rule("doWeatherCycle", "advance_weather", false);
+            world = Bukkit.getWorld(new NamespacedKey("authority", "spirit"));
+            if (world == null) for (World w : Bukkit.getWorlds()) if (w.getName().endsWith("authority_spirit") || w.getName().endsWith("spirit")) world = w;
+            if (world == null) { pl.getLogger().warning("Spirit World: not loaded yet (restart once more after its datapack was written)."); return; }
+            pl.getLogger().info("Spirit World ready: " + world.getName());
+            for (org.bukkit.Chunk c : world.getLoadedChunks()) glowChunk(c);
             rule("doMobSpawning", "spawn_mobs", false);
             rule("doFireTick", "fire_spread", false);
-            rule("doInsomnia", "spawn_phantoms", false);
-            rule("doPatrolSpawning", "spawn_patrols", false);
-            rule("doTraderSpawning", "spawn_wandering_traders", false);
-            try { world.setTime(6000); } catch (Throwable ignored) {}
-            world.setStorm(false);
-            world.setThundering(false);
+            rule("doWeatherCycle", "advance_weather", false);
             loadRifts(pl);
         });
         Bukkit.getScheduler().runTaskTimer(pl, SpiritWorld::tick, 40, 2);
@@ -108,7 +92,7 @@ public final class SpiritWorld implements Listener {
 
     /** the first Spirit World (rolling dunes, fixed shrines) is cleared once so the flat plane generates fresh */
     static void wipeOld(AuthorityPlugin pl) {
-        File done = new File(pl.getDataFolder(), "spirit-flat.done");
+        File done = new File(pl.getDataFolder(), "spirit-dimension.done");
         if (done.exists()) return;
         File main = new File(Bukkit.getWorldContainer(), Bukkit.getWorlds().get(0).getName());
         for (File f : new File[]{new File(Bukkit.getWorldContainer(), WORLD), new File(main, "dimensions/minecraft/" + WORLD)}) {
@@ -133,85 +117,72 @@ public final class SpiritWorld implements Listener {
         }
     }
 
-    /** the Spirit World's biome (white sky, fog and water) lives in a small datapack in the main world */
+    /** the Spirit World lives in a small datapack in the main world: its biome, its own dimension type (no day or
+     *  night, no sky box, full light, white fog close round you) and the dimension itself (a flat plane) */
     static void writeDatapack(AuthorityPlugin pl) {
         try {
             File pack = new File(Bukkit.getWorldContainer(), Bukkit.getWorlds().get(0).getName() + "/datapacks/authority_spirit");
-            File biome = new File(pack, "data/authority/worldgen/biome/spirit.json");
-            biome.getParentFile().mkdirs();
-            String json = """
-                    {
-                      "has_precipitation": false,
-                      "temperature": 0.8,
-                      "downfall": 0.0,
-                      "attributes": {
+            String atts = """
                         "minecraft:visual/sky_color": "#ffffff",
                         "minecraft:visual/fog_color": "#ffffff",
                         "minecraft:visual/water_fog_color": "#ffffff",
                         "minecraft:visual/fog_start_distance": 4.0,
                         "minecraft:visual/fog_end_distance": 30.0,
                         "minecraft:visual/sky_light_color": "#ffffff",
+                        "minecraft:visual/sky_light_factor": 1.0,
                         "minecraft:visual/ambient_light_color": "#ffffff",
                         "minecraft:visual/cloud_color": "#00ffffff"
-                      },
-                      "effects": {
-                        "water_color": "#f4f8ff",
-                        "grass_color": "#ffffff",
-                        "foliage_color": "#ffffff"
-                      },
-                      "spawners": {},
-                      "spawn_costs": {},
-                      "carvers": [],
-                      "features": []
-                    }
                     """;
-            boolean fresh = !biome.exists();
-            Files.writeString(biome.toPath(), json);
-            Files.writeString(new File(pack, "pack.mcmeta").toPath(),
-                    "{\"pack\":{\"description\":\"AuthoritySMP Spirit World\",\"min_format\":[94,0],\"max_format\":[999,0]}}");
-            if (fresh) pl.getLogger().warning("Spirit World: its white sky is in a new datapack; restart the server once more to load it.");
+            String biome = "{\n  \"has_precipitation\": false,\n  \"temperature\": 0.8,\n  \"downfall\": 0.0,\n  \"attributes\": {\n" + atts
+                    + "  },\n  \"effects\": {\"water_color\": \"#ffffff\", \"grass_color\": \"#ffffff\", \"foliage_color\": \"#ffffff\"},\n"
+                    + "  \"spawners\": {},\n  \"spawn_costs\": {},\n  \"carvers\": [],\n  \"features\": []\n}\n";
+            String type = "{\n  \"ambient_light\": 1.0,\n  \"attributes\": {\n" + atts + ",\n"
+                    + "    \"minecraft:gameplay/bed_rule\": {\"can_set_spawn\": \"never\", \"can_sleep\": \"never\", \"explodes\": false},\n"
+                    + "    \"minecraft:gameplay/respawn_anchor_works\": false\n  },\n"
+                    + "  \"coordinate_scale\": 1.0,\n  \"has_ceiling\": false,\n  \"has_ender_dragon_fight\": false,\n  \"has_fixed_time\": true,\n"
+                    + "  \"has_skylight\": true,\n  \"height\": 256,\n  \"infiniburn\": \"#minecraft:infiniburn_overworld\",\n  \"logical_height\": 256,\n"
+                    + "  \"min_y\": 0,\n  \"monster_spawn_block_light_limit\": 0,\n  \"monster_spawn_light_level\": 0,\n  \"skybox\": \"none\",\n  \"timelines\": []\n}\n";
+            String dim = "{\n  \"type\": \"authority:spirit\",\n  \"generator\": {\n    \"type\": \"minecraft:flat\",\n    \"settings\": {\n"
+                    + "      \"biome\": \"authority:spirit\",\n      \"features\": false,\n      \"lakes\": false,\n      \"structure_overrides\": [],\n"
+                    + "      \"layers\": [{\"block\": \"minecraft:barrier\", \"height\": 1}, {\"block\": \"minecraft:white_concrete\", \"height\": " + GROUND + "}]\n"
+                    + "    }\n  }\n}\n";
+            boolean fresh = !new File(pack, "data/authority/dimension/spirit.json").exists();
+            write(new File(pack, "data/authority/worldgen/biome/spirit.json"), biome);
+            write(new File(pack, "data/authority/dimension_type/spirit.json"), type);
+            write(new File(pack, "data/authority/dimension/spirit.json"), dim);
+            write(new File(pack, "pack.mcmeta"), "{\"pack\":{\"description\":\"AuthoritySMP Spirit World\",\"min_format\":[94,0],\"max_format\":[999,0]}}");
+            if (fresh) pl.getLogger().warning("Spirit World: its dimension is in a new datapack; restart the server once more to open it.");
         } catch (Exception e) {
             pl.getLogger().warning("couldn't write the Spirit World datapack: " + e);
         }
     }
 
-    static final class OneBiome extends BiomeProvider {
-        Biome b;
-
-        Biome biome() {
-            if (b == null) {
-                try { b = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME).get(NamespacedKey.fromString("authority:spirit")); } catch (Throwable ignored) {}
-                if (b == null) b = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME).get(NamespacedKey.minecraft("the_void"));
-            }
-            return b;
-        }
-
-        @Override public Biome getBiome(WorldInfo info, int x, int y, int z) { return biome(); }
-
-        @Override public List<Biome> getBiomes(WorldInfo info) { return List.of(biome()); }
+    static void write(File f, String text) throws Exception {
+        f.getParentFile().mkdirs();
+        if (f.exists() && Files.readString(f.toPath()).equals(text)) return;
+        Files.writeString(f.toPath(), text);
     }
 
     // ------------------------------------------------------------------ the ground: one flat, endless, white plane
 
-    static final int GROUND = 64;
+    static final int GROUND = 63;
 
-    static final class Gen extends ChunkGenerator {
-        @Override
-        public void generateNoise(WorldInfo info, Random random, int cx, int cz, ChunkData d) {
-            // the mod draws this block as pure, untextured white
-            d.setRegion(0, GROUND - 6, 0, 16, GROUND + 1, 16, Material.REINFORCED_DEEPSLATE);
-            d.setRegion(0, GROUND - 7, 0, 16, GROUND - 6, 16, Material.BARRIER);
+    /** the generated plane's top layer becomes the mod's glowing white block (a mushroom stem state nothing else uses) */
+    static final String GLOW = "minecraft:mushroom_stem[down=false,east=false,north=false,south=false,up=true,west=false]";
+    static BlockData glow;
+
+    @EventHandler
+    public void chunkLoad(org.bukkit.event.world.ChunkLoadEvent e) {
+        if (e.getWorld() == world) glowChunk(e.getChunk());
+    }
+
+    static void glowChunk(org.bukkit.Chunk c) {
+        if (c.getBlock(0, GROUND, 0).getType() != Material.WHITE_CONCRETE && c.getBlock(15, GROUND, 15).getType() != Material.WHITE_CONCRETE) return;
+        if (glow == null) glow = Bukkit.createBlockData(GLOW);
+        for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
+            Block b = c.getBlock(x, GROUND, z);
+            if (b.getType() == Material.WHITE_CONCRETE) b.setBlockData(glow, false);
         }
-
-        @Override public boolean shouldGenerateNoise() { return false; }
-        @Override public boolean shouldGenerateSurface() { return false; }
-        @Override public boolean shouldGenerateCaves() { return false; }
-        @Override public boolean shouldGenerateDecorations() { return false; }
-        @Override public boolean shouldGenerateMobs() { return false; }
-        @Override public boolean shouldGenerateStructures() { return false; }
-
-        @Override
-        public Location getFixedSpawnLocation(World w, Random random) { return new Location(w, 0.5, GROUND + 1, 0.5); }
     }
 
     // ------------------------------------------------------------------ shrines: one appears for each visitor, and fades when they leave
