@@ -29,6 +29,7 @@ import java.util.zip.ZipInputStream;
  */
 public final class RezeroWorld implements Listener {
     static final String LEVEL = "rezero_world";
+    static final java.util.Map<String, Long> RESET_ASK = new java.util.HashMap<>();
 
     static File serverDir() { return new File(".").getAbsoluteFile(); }
 
@@ -115,10 +116,38 @@ public final class RezeroWorld implements Listener {
                 }
                 return;
             }
+            if (sub.equals("reset")) {
+                if (!LEVEL.equals(currentLevel())) { Txt.send(s, "&cThe Re:Zero world isn't the main world, nothing to reset."); return; }
+                String key = s.getName();
+                Long asked = RESET_ASK.get(key);
+                if (a.length < 2 || !a[1].equalsIgnoreCase("confirm") || asked == null || System.currentTimeMillis() - asked > 30_000) {
+                    RESET_ASK.put(key, System.currentTimeMillis());
+                    Txt.send(s, "&c&lThis wipes the whole Re:Zero world: &call terrain and everything built in it, in every dimension, is deleted at the next restart and generated fresh.");
+                    Txt.send(s, "&7Players keep their inventories, ender chests, skills and stats; they start at the new spawn.");
+                    Txt.send(s, "&7Type &f/rezeroworld reset confirm &7within 30 seconds to go ahead.");
+                    return;
+                }
+                RESET_ASK.remove(key);
+                try {
+                    File dir = new File(serverDir(), LEVEL);
+                    Files.writeString(new File(dir, "authority_regenerate.txt").toPath(), "requested by " + key + " at " + java.time.Instant.now());
+                    Set<String> ids = new HashSet<>();
+                    File[] dats = new File(dir, "players/data").listFiles();
+                    if (dats != null) for (File f : dats) if (f.getName().endsWith(".dat")) ids.add(f.getName().replace(".dat", ""));
+                    File[] old = new File(dir, "playerdata").listFiles();
+                    if (old != null) for (File f : old) if (f.getName().endsWith(".dat")) ids.add(f.getName().replace(".dat", ""));
+                    for (Player op : Bukkit.getOnlinePlayers()) ids.add(op.getUniqueId().toString());
+                    Files.write(new File(dir, "authority_move_to_spawn.txt").toPath(), ids);
+                    Txt.send(s, "&aDone: the Re:Zero world will be wiped and regenerated when the server next starts. &fRestart the server now.");
+                } catch (Exception e) {
+                    Txt.send(s, "&cCouldn't schedule the reset: " + e);
+                }
+                return;
+            }
             boolean on = LEVEL.equals(currentLevel());
             Txt.send(s, "&6Re:Zero world: " + (on ? "&ainstalled &7(main world: " + LEVEL + ")" : "&7not installed (main world: " + currentLevel() + ")"));
             if (!on) Txt.send(s, "&7Run &f/rezeroworld install&7, then restart the server. The current world is kept as a backup.");
-        }, (s, a) -> a.length <= 1 ? List.of("install", "status") : List.of());
+        }, (s, a) -> a.length <= 1 ? List.of("install", "status", "reset") : a.length == 2 && a[0].equalsIgnoreCase("reset") ? List.of("confirm") : List.of());
         Cmd.register("rzwarp", List.of("rzplace"), true, RezeroWorld::warp, (s, a) -> {
             if (a.length > 1) return List.of();
             String pre = a.length == 0 ? "" : a[0].toLowerCase();
