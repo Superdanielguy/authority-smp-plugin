@@ -400,6 +400,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
     }
 
     static void send(Player p, boolean opening) {
+        tidy(p);
         try {
             ByteArrayOutputStream b = new ByteArrayOutputStream();
             DataOutputStream o = new DataOutputStream(b);
@@ -625,6 +626,53 @@ public final class SkillTree implements Listener, PluginMessageListener {
             if (r == char.class) return (char) 0;
             return null;
         });
+    }
+
+    // ------------------------------------------------------------------ keeping a tree consistent
+
+    /** each path and the skills/upgrades that only exist down it */
+    static final Map<String, List<String>> PATH_ONLY = Map.of(
+            "wrath.path.passion", List.of("wrath.skill.vendetta", "wrath.skill.lacerate", "wrath.skill.lifeblood", "wrath.skill.crimsoncells",
+                    "wrath.skill.onslaught", "wrath.skill.bloodmanipulation"),
+            "wrath.path.indignation", List.of("wrath.skill.miserymirror", "wrath.skill.crimsonscale", "wrath.skill.slashingrebound",
+                    "wrath.skill.lethalspite", "wrath.skill.ichor", "wrath.skill.riversofresentment"),
+            "heat.path.flame", List.of("heat.skill.flamepiercer", "heat.skill.hestia", "heat.skill.remotedetonation", "heat.skill.blazingjets",
+                    "heat.skill.infernalbody"),
+            "heat.path.frost", List.of("heat.skill.frostpiercer", "heat.skill.habitualcold", "heat.skill.frozenserum", "heat.skill.frostring"),
+            "sky.path.wind", List.of("sky.skill.seraphicdescent", "sky.ult.seraph.superjump", "sky.ult.seraph.axesmash", "sky.ult.seraph.kingsrule"),
+            "sky.path.lightning", List.of("sky.skill.judgmenttempest", "sky.ult.storm.flashstep", "sky.ult.storm.tempest", "sky.ult.storm.barrage"),
+            "life.path.verdancy", List.of("life.skill.vinegrasp", "life.skill.bloomcycle", "life.skill.briarprison", "life.skill.thorngaol"),
+            "life.path.vitality", List.of("life.skill.lifedrainer", "life.skill.persistence", "life.skill.lifechain", "life.skill.sanctuary"));
+
+    /** the two paths of each authority */
+    static final String[][] PATH_PAIRS = {
+            {"wrath.path.passion", "wrath.path.indignation"}, {"heat.path.flame", "heat.path.frost"},
+            {"sky.path.wind", "sky.path.lightning"}, {"life.path.verdancy", "life.path.vitality"}};
+
+    /** drops anything left over from a path you've swapped away from (skills, terminal upgrades, boons), and boons
+     *  whose skill you no longer have, so a swap really starts the new path clean */
+    public static void tidy(Player p) {
+        String key = "skills::" + D.u(p);
+        boolean changed = false;
+        for (String[] pair : PATH_PAIRS) {
+            for (int k = 0; k < 2; k++) {
+                String mine = pair[k], other = pair[1 - k];
+                if (!D.skill(p, mine) || D.skill(p, other)) continue;
+                for (String s : PATH_ONLY.get(other)) {
+                    if (D.skill(p, s)) { Vars.listRemove(key, s); changed = true; }
+                }
+            }
+        }
+        for (Boon b : BOONS) {
+            if (D.skill(p, boonKey(b)) && !D.skill(p, b.need)) { Vars.listRemove(key, boonKey(b)); changed = true; }
+        }
+        if (changed) Vars.deleteList("technique::" + D.u(p));
+    }
+
+    @EventHandler
+    public void join(org.bukkit.event.player.PlayerJoinEvent e) {
+        Player p = e.getPlayer();
+        Sched.later(20, () -> { if (p.isOnline()) tidy(p); });
     }
 
     @EventHandler

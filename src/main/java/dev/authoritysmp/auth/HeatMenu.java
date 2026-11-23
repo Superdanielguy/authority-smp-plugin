@@ -109,7 +109,7 @@ public final class HeatMenu implements Listener {
                     }
                 }
             }
-            if (D.skill(p, "heat.skill.flamepiercer")) {
+            if (D.skill(p, "heat.skill.hestia")) {
                 Gui.set(gui, 29, Items.named(Material.BOOK, "&b&l‹&fᴛ&b&l› <##C84C47>ʀᴇᴍᴏᴛᴇ ᴅᴇᴛᴏɴᴀᴛɪᴏɴ", "&8&oCreate a focused burst of flame in", "&8&oa compacted location.", "", "&7- &fBase Technique: Stack", "&7 Create an almost undetectable mine at your location.&7", "&7 The mine does not explode when stepped on,", "&7 &fMax 5&7.", "&7- &fTechnique Burst &6&l2x RMB", "&7 Explode all mines you placed, dealing high damage", "&7 and launching enemies away.", "&8Cooldown: &a⌛ 4s &7(25s after a burst)", "&8Cost: <##2BBBE0>🧪 20 &7per mine", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 30", ""));
                 if (D.skill(p, "heat.skill.remotedetonation")) {
                     Gui.set(gui, 38, Items.named(Material.LIME_STAINED_GLASS_PANE, "&a✔ Unlocked"));
@@ -363,7 +363,7 @@ public final class HeatMenu implements Listener {
             }
         }
         if (slot == 29) {
-            if (D.skill(p, "heat.skill.flamepiercer")) {
+            if (D.skill(p, "heat.skill.hestia")) {
                 if (Wm.nameIs(e.getCurrentItem(), "&b&l‹&fᴛ&b&l› <##C84C47>ʀᴇᴍᴏᴛᴇ ᴅᴇᴛᴏɴᴀᴛɪᴏɴ")) {
                     if (!D.skill(p, "heat.skill.remotedetonation")) {
                         if (Vars.gt("points::" + D.u(p), 29)) {

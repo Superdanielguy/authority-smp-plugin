@@ -37,7 +37,8 @@ public final class SkyMenu implements Listener {
             if (D.skill(p, "sky.skill.billow")) {
                 Gui.set(gui, 31, Items.named(Material.LIME_STAINED_GLASS_PANE, "&a✔ Unlocked"));
                 Gui.set(gui, 22, Items.named(Material.ENCHANTED_BOOK, "&b&l‹&fᴛ&b&l› <##F1F1F1>ʙɪʟʟᴏᴡ", "&8&oThe user compacts air into a current", "&8&oof upward velocity, causing a boost of momentum.", "", "&7- &fBase Technique &e2x", "&7 Pushes you upwards. This effect increases&7", "&7 depending on your momentum.", "&7 Recharges when on the ground, <##2BBBE0>🧪 10", "&8Cooldown: &a⌛ 0.5 sec", "", "&fLMB &7to select as &fAbility 1", "&fRMB &7to select as &fAbility 2", ""));
-                Gui.set(gui, 13, Items.named(Material.LIME_STAINED_GLASS_PANE, "&a✔ Unlocked"));
+                // the link up to page 2 lights once Aspirus (its first skill) is bought, not with Billow
+                if (D.skill(p, "sky.skill.aspirus")) Gui.set(gui, 13, Items.named(Material.LIME_STAINED_GLASS_PANE, "&a✔ Unlocked"));
                 Gui.set(gui, 24, Items.named(Material.BOOK, "&e&l‹&f↑&e&l› &fᴡɪɴᴅ ᴘʀᴇsᴇʀᴠᴀᴛɪᴏɴ", "&8&oAllows the user to preserve elixir", "&8&owhen in their natural area, the sky.", "", "&b&l‹&fᴛ&b&l› <##F1F1F1>ʙɪʟʟᴏᴡ &eT2", "&7 Adds an extra jump. Additionally,", "&7 the 2nd and 3rd jumps do not consume elixir.", "&7 This upgrade only applies at y > 60.", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 50", ""));
                 if (D.skill(p, "sky.skill.windpreservation")) {
                     Gui.set(gui, 23, Items.named(Material.LIME_STAINED_GLASS_PANE, "&a✔ Unlocked"));

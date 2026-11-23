@@ -349,7 +349,8 @@ public final class SkillScreen extends Screen {
 			if (root == null) root = r;
 			else if (prevTop != null) {
 				parent.put(r, prevTop);
-				litIn.put(r, mine && pg.open);
+				// the line into a page lights once its first skill is bought (an open page alone isn't enough)
+				litIn.put(r, mine && pg.open && owned(r) && owned(prevTop));
 			}
 			prevTop = topOf(po);
 		}
@@ -363,7 +364,7 @@ public final class SkillScreen extends Screen {
 			Node r = rootOf(po);
 			pageRoot.put(pg, r);
 			parent.put(r, from);
-			litIn.put(r, mine && pg.open);
+			litIn.put(r, mine && pg.open && owned(r) && owned(from));
 			Node p0 = pathOrb.get(pg.side);
 			int col = bright(p0 != null && p0.item.rgb >= 0 ? p0.item.rgb : a.rgb);
 			for (Node o : po) o.rgb = col;
@@ -386,7 +387,7 @@ public final class SkillScreen extends Screen {
 					Node p = orbAt.get(c), q = orbAt.get(c + 1);
 					if (p != null && q != null && q != pr && !parent.containsKey(q)) {
 						parent.put(q, p);
-						litIn.put(q, usable);
+						litIn.put(q, usable && owned(p) && owned(q));
 					}
 				}
 				continue;
@@ -421,7 +422,7 @@ public final class SkillScreen extends Screen {
 					if (o == null) continue;
 					if (o != pr && !parent.containsKey(o)) {
 						parent.put(o, last);
-						litIn.put(o, lit && usable);
+						litIn.put(o, lit && usable && owned(o) && owned(last));
 					}
 					q.add(new Object[]{nb, o, true});
 				}
@@ -876,6 +877,8 @@ public final class SkillScreen extends Screen {
 		}
 		return super.keyPressed(e);
 	}
+
+	static boolean owned(Node n) { return n != null && (n.item.kind == 2 || n.item.kind == 6); }
 
 	void click(Node n, int button, boolean shift) {
 		// no authority yet: clicking an authority's star picks it
