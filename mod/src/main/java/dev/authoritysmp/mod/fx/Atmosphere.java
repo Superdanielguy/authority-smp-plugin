@@ -72,11 +72,11 @@ public final class Atmosphere {
             for (int i = 0; i < 3; i++) at(level, ParticleTypes.CHERRY_LEAVES, p, 14, 3, 12, 0, 0, 0);
             if (night) fireflies(level, p, 3);
         } else if (b.equals("autumn_woods")) {
-            BlockParticleOption leaf = new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.ORANGE_WOOL.defaultBlockState());
+            BlockParticleOption leaf = new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.ACACIA_PLANKS.defaultBlockState());
             for (int i = 0; i < 3; i++) at(level, leaf, p, 14, 3, 12, 0.02, 0, 0);
             if (night) fireflies(level, p, 2);
         } else if (b.equals("lavender_fields")) {
-            BlockParticleOption petal = new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.PURPLE_WOOL.defaultBlockState());
+            BlockParticleOption petal = new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.PURPUR_BLOCK.defaultBlockState());
             if (tick % 2 == 0) at(level, petal, p, 14, 2, 8, 0.03, 0, 0);
             if (night) fireflies(level, p, 4);
         } else if (b.equals("hot_springs")) {
