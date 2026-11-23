@@ -23,7 +23,7 @@ public final class Spirit {
     private Spirit() {}
 
     static final Map<Integer, Rift> RIFTS = new HashMap<>();
-    static boolean inside;
+    static boolean inside, astral;
     static int authRgb = 0xBFE8FF;
     static int age;
 
@@ -35,7 +35,8 @@ public final class Spirit {
         int id = b.getInt();
         Vec3 at = vec(b);
         int rgb = b.getInt();
-        boolean exit = b.get() != 0;
+        int style = b.get();
+        boolean exit = style == 1;
         int state = b.get();
         Rift r = RIFTS.get(id);
         if (state == 1) {
@@ -44,6 +45,7 @@ public final class Spirit {
         }
         if (r == null || r.done) {
             r = new Rift(id, at, rgb, exit);
+            r.style = style;
             RIFTS.put(id, r);
             ACTIVE.add(r);
             if (state == 2) r.opening = 0;
@@ -64,11 +66,18 @@ public final class Spirit {
         authRgb = b.getInt();
         if (s == 1) {
             inside = true;
+            astral = false;
             ScreenFx.flash(1f, 0xFFFFFF);
-        } else if (s == 0) {
+        } else if (s == 3) {
+            astral = true;
             inside = false;
+            ScreenFx.flash(0.9f, 0x6A4AC8);
+        } else if (s == 0) {
+            if (inside) ScreenFx.flash(0.8f, 0xFFFFFF);
+            if (astral) ScreenFx.flash(0.8f, 0x6A4AC8);
+            inside = false;
+            astral = false;
             shrine = null;
-            ScreenFx.flash(0.8f, 0xFFFFFF);
         } else if (s == 2) {
             ScreenFx.flash(0.55f, authRgb);
             Minecraft mc = Minecraft.getInstance();
@@ -101,15 +110,17 @@ public final class Spirit {
     /** no selection outline on the Spirit World's invisible barrier ground (it should look like endless light) */
     public static boolean hideOutline() {
         Minecraft mc = Minecraft.getInstance();
-        if (!inside || mc.level == null || !(mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit)) return false;
+        if (!(inside || astral) || mc.level == null || !(mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit)) return false;
         return mc.level.getBlockState(hit.getBlockPos()).is(net.minecraft.world.level.block.Blocks.BARRIER);
     }
 
     /** every tick: the Spirit World's air */
     static void tick(Minecraft mc) {
-        if (mc.level == null) { inside = false; RIFTS.clear(); return; }
+        if (mc.level == null) { inside = false; astral = false; RIFTS.clear(); clearSky(); return; }
         if (mc.isPaused()) return;
         age++;
+        if (astral && mc.player != null) { astralTick(mc); return; }
+        clearSky();
         if (!inside || mc.player == null) return;
         ScreenFx.holdVignette(0.28f, 0xFFFFFF);
         Vec3 c = mc.player.position();
@@ -128,6 +139,46 @@ public final class Spirit {
         }
     }
 
+    // ------------------------------------------------------------------ the Astral Realm: a sky of stars and nebulae over a sea of grey fog
+
+    static final int SKY = 48;
+    static final ShaderQuad[] SKYQ = new ShaderQuad[SKY];
+
+    static void clearSky() {
+        for (int i = 0; i < SKY; i++) if (SKYQ[i] != null) { SKYQ[i].remove(); SKYQ[i] = null; }
+    }
+
+    static void astralTick(Minecraft mc) {
+        // the sky: 48 far-off patches all round you, each drawn by the nebula shader, glued to the camera
+        Vec3 cam = mc.player.getEyePosition();
+        double R = 150;
+        for (int i = 0; i < SKY; i++) {
+            double y = 1 - (i + 0.5) * 2.0 / SKY, rad = Math.sqrt(Math.max(0, 1 - y * y)), phi = i * 2.39996323;
+            Vec3 d = new Vec3(Math.cos(phi) * rad, y, Math.sin(phi) * rad);
+            ShaderQuad q = SKYQ[i];
+            if (q == null || !q.isAlive()) {
+                q = ShaderQuad.spawn(ShaderQuad.NEBULA, cam.x + d.x * R, cam.y + d.y * R, cam.z + d.z * R);
+                if (q == null) break;
+                q.data(0xFFFFFF, i).size((float) (R * 0.62));
+                SKYQ[i] = q;
+            }
+            q.jumpTo(cam.x + d.x * R, cam.y + d.y * R, cam.z + d.z * R);
+        }
+        ScreenFx.holdVignette(0.3f, 0x2A2440);
+        // the grey fog rolling round your feet, and the odd mote of starlight
+        Vec3 c = mc.player.position();
+        for (int i = 0; i < 4; i++) {
+            Vec3 at = c.add(r(-16, 16), r(-0.6, 1.2), r(-16, 16));
+            FxParticle q = p("smoke", at, new Vec3(r(-0.02, 0.02), r(-0.002, 0.004), r(-0.02, 0.02)));
+            if (q != null) q.color(0.55f, 0.56f, 0.6f).size((float) r(1.5, 2.5), (float) r(3, 5)).fade(0.28f, 0f).life((int) r(60, 110)).unlit();
+        }
+        if (age % 2 == 0) {
+            Vec3 at = c.add(r(-12, 12), r(0.5, 6), r(-12, 12));
+            FxParticle q = p("glow", at, new Vec3(0, r(0.003, 0.012), 0));
+            if (q != null) q.color(0.7f + (float) r(0, 0.3), 0.6f, 1f).size(0f, (float) r(0.05, 0.14)).fade(0.9f, 0f).life((int) r(40, 80));
+        }
+    }
+
     // ------------------------------------------------------------------ the rift
 
     /**
@@ -141,8 +192,9 @@ public final class Spirit {
         final Vec3 at;
         final int rgb;
         final boolean exit;
-        int keep = 30, t, opening = -1, collapse = -1, nextSound;
+        int keep = 30, t, opening = -1, collapse = -1, nextSound, style;
         boolean done;
+        ShaderQuad body;
 
         Rift(int id, Vec3 at, int rgb, boolean exit) { this.id = id; this.at = at; this.rgb = rgb; this.exit = exit; }
 
@@ -154,6 +206,7 @@ public final class Spirit {
             if (collapse < 0 && --keep < 0) collapse = 0;
             if (collapse >= 0 && ++collapse > 16) {
                 implode();
+                if (body != null) body.remove();
                 done = true;
                 RIFTS.remove(id);
                 return false;
@@ -171,6 +224,12 @@ public final class Spirit {
             double grow = opening >= 0 ? ease(Math.min(1, (opening++) / 18.0)) : 1;
             double shrink = collapse >= 0 ? 1 - ease(collapse / 16.0) : 1;
             double s = grow * shrink, rad = R * s;
+            // the rift itself: drawn by the rift shader on a quad facing you
+            if (body == null || !body.isAlive()) body = ShaderQuad.spawn(ShaderQuad.RIFT, at.x, at.y, at.z);
+            if (body != null) {
+                body.moveTo(at.x, at.y, at.z);
+                body.size(3.6f).data(rgb, style * 64 + (int) Math.round(Math.max(0, Math.min(1, s)) * 63));
+            }
             float cr = rr(rgb), cg = gg(rgb), cb = bb(rgb);
             double spin = t * 0.09;
             float breathe = (float) (1 + 0.08 * Math.sin(t * 0.15));
