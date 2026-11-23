@@ -22,7 +22,7 @@ final class RzGenerator extends ChunkGenerator {
     final RzMap map;
     volatile Terrain terrain;
     volatile Biomes biomes;
-    volatile Landmarks landmarks;
+    volatile Build build;
 
     RzGenerator(RzMap map) { this.map = map; }
 
@@ -32,7 +32,13 @@ final class RzGenerator extends ChunkGenerator {
             if (terrain == null) {
                 Terrain nt = new Terrain(map, info.getSeed());
                 biomes = new Biomes(nt);
-                landmarks = new Landmarks(nt);
+                Build bd = new Build();
+                Kit kit = new Kit(nt, bd);
+                for (Runnable r : new Runnable[]{() -> new Wonders(kit).build(), () -> new Capital(kit).build(), () -> new Priestella(kit).build(),
+                        () -> new Mathers(kit).build(), () -> new Cities(kit).build()}) {
+                    try { r.run(); } catch (RuntimeException e) { Bukkit.getLogger().warning("[AuthorityWorld] a structure failed to plan: " + e); }
+                }
+                build = bd;
                 terrain = nt;
             }
             t = terrain;
@@ -100,8 +106,55 @@ final class RzGenerator extends ChunkGenerator {
                 // water and lava
                 if (top < Terrain.SEA) data.setRegion(x, top + 1, z, x + 1, Terrain.SEA + 1, z + 1, WATER);
                 if (c.lavaTop > top) data.setRegion(x, top + 1, z, x + 1, (int) c.lavaTop + 1, z + 1, LAVA);
-                landmarks.column(data, x, z, wx, wz, top);
             }
+        }
+        place(data, cx, cz, cols, minY, maxY);
+    }
+
+    static final java.util.concurrent.ConcurrentHashMap<String, BlockData> BLOCKS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    static BlockData block(String id) {
+        return BLOCKS.computeIfAbsent(id, s -> {
+            try { return Bukkit.createBlockData(s); }
+            catch (IllegalArgumentException e) {
+                Bukkit.getLogger().warning("[AuthorityWorld] unknown block " + s);
+                try { return Bukkit.createBlockData(s.replaceAll("\\[.*", "")); } catch (IllegalArgumentException e2) { return Material.STONE.createBlockData(); }
+            }
+        });
+    }
+
+    static boolean soft(Material m) {
+        return m.isAir() || m == Material.WATER || m == Material.SHORT_GRASS || m == Material.TALL_GRASS || m == Material.FERN || m == Material.SNOW;
+    }
+
+    /** the built places: road and garden surfaces first, then every part reaching into this chunk */
+    void place(ChunkData data, int cx, int cz, Terrain.Col[] cols, int minY, int maxY) {
+        Build bd = build;
+        int bx = cx << 4, bz = cz << 4;
+        for (Build.Surf s : bd.surfIn(cx, cz)) {
+            for (int x = Math.max(s.x0(), bx); x <= Math.min(s.x1(), bx + 15); x++)
+                for (int z = Math.max(s.z0(), bz); z <= Math.min(s.z1(), bz + 15); z++) {
+                    Terrain.Col c = cols[(z - bz + 1) * 18 + x - bx + 1];
+                    if (c.voidCol) continue;
+                    int top = (int) Math.floor(c.h);
+                    if (top < Terrain.SEA && !c.town) continue;
+                    String m = s.f().at(x, z);
+                    if (m != null) data.setBlock(x - bx, top, z - bz, block(m));
+                }
+        }
+        for (Build.Part p : bd.in(cx, cz)) {
+            int y0 = Math.max(p.y0, minY), y1 = Math.min(p.y1, maxY - 1);
+            for (int x = Math.max(p.x0, bx); x <= Math.min(p.x1, bx + 15); x++)
+                for (int z = Math.max(p.z0, bz); z <= Math.min(p.z1, bz + 15); z++)
+                    for (int y = y0; y <= y1; y++) {
+                        String m = p.f.at(x, y, z);
+                        if (m == null) continue;
+                        if (m.charAt(0) == '~') {
+                            if (!soft(data.getType(x - bx, y, z - bz))) continue;
+                            m = m.substring(1);
+                        }
+                        data.setBlock(x - bx, y, z - bz, block(m));
+                    }
         }
     }
 

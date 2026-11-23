@@ -38,7 +38,7 @@ final class Biomes extends BiomeProvider {
             "rezero:zarestia_bed", "rezero:blacksnake_blight", "rezero:lifaus_plains", "rezero:castour_fields", "rezero:elven_woods",
             "rezero:magolya_plateau", "rezero:gairahal_tropics", "rezero:aihiya_swamp", "rezero:shamrock_valley", "rezero:buddheim_jungle",
             "rezero:crau_crown", "rezero:caged_insect_forest", "rezero:brownlands", "rezero:kararagi_blossom", "rezero:eder_snowfield",
-            "rezero:gusteko_highlands", "rezero:virga_peaks", "rezero:great_waterfall"};
+            "rezero:gusteko_highlands", "rezero:virga_peaks", "rezero:great_waterfall", "rezero:town"};
 
     Biomes(Terrain t) { this.t = t; }
 
@@ -106,6 +106,7 @@ final class Biomes extends BiomeProvider {
     }
 
     String key(Terrain.Col c, double x, double z) {
+        if (c.town) return "rezero:town";
         int nat = c.nation; // 1 gusteko, 2 kararagi, 3 lugunica, 4 vollachia
         boolean cold = nat == 1 || c.snow + t.n3.fbm(x / 500, z / 500, 2) * 0.3 > 0.5;
         // inside a named area, a few patches keep the nation's usual biomes so it isn't one flat colour

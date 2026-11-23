@@ -44,10 +44,19 @@ public final class RezeroWorld implements Listener {
     record Warp(String name, int x, int z, String label) {}
 
     static final List<Warp> WARPS = List.of(
-            new Warp("capital", 1876, -923, "the royal capital of Lugunica"),
-            new Warp("priestella", -710, -1465, "Priestella and the Border Lake"),
-            new Warp("flugel_tree", 2500, -1295, "Flügel's Tree"),
-            new Warp("pleiades_watchtower", 7453, -459, "the Pleiades Watchtower"),
+            new Warp("capital", 1876, -680, "the Royal Capital of Lugunica (south gate)"),
+            new Warp("lugunica_castle", 1876, -880, "Lugunica Castle"),
+            new Warp("priestella", -710, -1440, "Priestella, the Water Gate City"),
+            new Warp("flugel_tree", 2499, -1230, "Flügel's Tree"),
+            new Warp("pleiades_watchtower", 7453, -420, "the Pleiades Watchtower"),
+            new Warp("sealing_shrine", 7860, -440, "the shrine of the Evil Sealing Stone"),
+            new Warp("mirula", 6420, -770, "Mirula, the last town before the dunes"),
+            new Warp("roswaal_mansion", 3450, -1600, "Roswaal's mansion"),
+            new Warp("arlam_village", 3270, -1580, "Arlam Village"),
+            new Warp("sanctuary", 3640, -1860, "the Sanctuary of Kremaldy"),
+            new Warp("lupugana", 600, 2640, "Lupugana, the Vollachian imperial capital"),
+            new Warp("crystal_palace", 600, 2450, "the Crystal Palace"),
+            new Warp("kararagi_city", -5581, -280, "a Kararagi trade city"),
             new Warp("jimuna_volcano", -4672, -3078, "the Jimuna Volcano"),
             new Warp("pardochia", 2398, -4505, "Sacred Mountain Pardochia"),
             new Warp("mount_kanai", 3837, -3528, "Mount Kanai"),
@@ -70,7 +79,7 @@ public final class RezeroWorld implements Listener {
             new Warp("buddheim_jungle", 6503, 2742, "the Buddheim Jungle"),
             new Warp("faradar_savanna", 2805, 3637, "the Faradar Savanna"),
             new Warp("caged_insects", 1041, 2945, "the Forest of Caged Insects"),
-            new Warp("gladiator_island", -5575, 2586, "Gladiator Island Ginunhive"),
+            new Warp("gladiator_island", -5560, 2650, "Ginunhive, the gladiators' island"),
             new Warp("great_waterfall", 91, 3162, "the Great Waterfall (edge of the world)"));
 
     /** /rzwarp <place>: teleports to one of the Re:Zero world's unique places (loads the spot first, lands on the ground) */

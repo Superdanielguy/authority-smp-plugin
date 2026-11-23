@@ -44,6 +44,7 @@ public final class AuthorityModClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(FxPayload.TYPE, (payload, context) -> context.client().execute(() -> Effects.handle(payload.data())));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			Effects.tick(client);
+			dev.authoritysmp.mod.fx.Atmosphere.tick(client);
 			ScreenFx.tick();
 			dev.authoritysmp.mod.tree.ElixirHud.tick();
 			dev.authoritysmp.mod.tree.ThermoHud.tick();

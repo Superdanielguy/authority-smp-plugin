@@ -41,6 +41,7 @@ final class Terrain {
         kanai = map.points.getOrDefault("kanai", new double[]{1e9, 1e9});
         flugel = map.points.getOrDefault("flugel", new double[]{1e9, 1e9});
         pleiades = map.points.getOrDefault("pleiades", new double[]{1e9, 1e9});
+        sites = new Sites(this);
     }
 
     int id(String name) {
@@ -66,9 +67,22 @@ final class Terrain {
         double mtn, forest, snow, dry, red, plat;
         int nation, area;
         double lavaTop = -999; // the volcano's crater
+        boolean town;          // inside a built place (no trees, its own biome)
     }
 
+    final Sites sites;
+
+    /** one column, with the ground shaped for the built places */
     Col col(double x, double z) {
+        Col c = base(x, z);
+        if (!c.voidCol) c.h = sites.shape(c, x, z, c.h);
+        return c;
+    }
+
+    /** the height of the land before any town is built on it */
+    double raw(double x, double z) { return base(x, z).h; }
+
+    Col base(double x, double z) {
         Col c = new Col();
         double wob = n8.fbm(x / 260, z / 260, 3);
         c.coast = map.coast(x, z) + wob * 22 + n9.at(x / 45, z / 45) * 4;
@@ -167,9 +181,9 @@ final class Terrain {
         }
         // the landmarks stand on open ground: a wide meadow round Flügel's Tree, a flat patch of dunes for the tower
         double fr = Math.hypot(x - flugel[0], z - flugel[1]);
-        if (fr < 160) h = lerp(70 + n2.fbm(x / 60, z / 60, 2) * 1.5, h, smooth(90, 160, fr));
+        if (fr < 300) h = lerp(70 + n2.fbm(x / 60, z / 60, 2) * 1.5, h, smooth(150, 300, fr));
         double pr = Math.hypot(x - pleiades[0], z - pleiades[1]);
-        if (pr < 70) h = lerp(71 + n2.fbm(x / 40, z / 40, 2), h, smooth(24, 70, pr));
+        if (pr < 170) h = lerp(71 + n2.fbm(x / 40, z / 40, 2) * 0.7, h, smooth(70, 170, pr));
         // beaches: flatten towards the sea
         if (inland < 34) h = lerp(SEA + 0.6 + n2.at(x / 30, z / 30), h, smooth(0, 34, inland));
         c.h = h;
