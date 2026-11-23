@@ -35,8 +35,8 @@ public final class Atmosphere {
             try { biome = level.getBiome(BlockPos.containing(p)).getRegisteredName(); } catch (RuntimeException e) { biome = ""; }
         }
         if (!biome.startsWith("rezero:")) return;
-        long time = level.getDayTime() % 24000;
-        boolean night = time > 13000 && time < 23000;
+        // night (or deep shade): the sky light reaching the player is low
+        boolean night = level.getMaxLocalRawBrightness(BlockPos.containing(p).above(2)) < 7;
         boolean rain = level.isRaining();
         switch (biome) {
             case "rezero:augria_dunes" -> {
