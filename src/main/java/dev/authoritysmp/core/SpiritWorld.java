@@ -66,8 +66,86 @@ public final class SpiritWorld implements Listener {
         final Location at;     // the middle of the rift (about head height)
         final boolean exit;
         long until;            // ms since epoch, or -1 for forever
+        final List<org.bukkit.entity.ItemDisplay> layers = new ArrayList<>();
+        int age, closing = -1;
         Rift(int id, Location at, boolean exit, long until) { this.id = id; this.at = at; this.exit = exit; this.until = until; }
     }
+
+    // ------------------------------------------------------------------ the rift's look: layered glowing images (drawn by the mod), always facing you
+
+    /** halo, two vortex layers turning against each other, two rings spinning, a white-hot heart: {model, size, spin deg/tick, animated, depth} */
+    static final Object[][] LAYERS = {
+            {"halo", 7.5, 0.4, false, 0.00},
+            {"vortex", 3.6, 0.0, true, 0.02},
+            {"vortex", 2.3, -2.2, true, 0.04},
+            {"ring", 4.0, 1.6, false, 0.06},
+            {"ring", 4.6, -0.9, false, 0.08},
+            {"halo", 1.7, 3.0, false, 0.10}};
+    static final int FRAMES = 32;
+
+    static ItemStack look(boolean exit, String model) {
+        ItemStack it = new ItemStack(Material.PAPER);
+        org.bukkit.inventory.meta.ItemMeta m = it.getItemMeta();
+        m.setItemModel(new NamespacedKey("authoritysmp", "rift/" + (exit ? "exit_" : "entry_") + model));
+        it.setItemMeta(m);
+        return it;
+    }
+
+    static org.bukkit.util.Transformation shape(double size, double angleDeg, double depth) {
+        float sz = (float) size;
+        return new org.bukkit.util.Transformation(new org.joml.Vector3f(0, 0, (float) depth),
+                new org.joml.Quaternionf().rotateZ((float) Math.toRadians(angleDeg)), new org.joml.Vector3f(sz, sz, sz), new org.joml.Quaternionf());
+    }
+
+    static void spawnLook(Rift r) {
+        for (Object[] L : LAYERS) {
+            String model = (String) L[0];
+            org.bukkit.entity.ItemDisplay d = r.at.getWorld().spawn(r.at, org.bukkit.entity.ItemDisplay.class, e -> {
+                e.setPersistent(false);
+                e.setItemStack(look(r.exit, model.equals("vortex") ? "vortex_00" : model));
+                e.setItemDisplayTransform(org.bukkit.entity.ItemDisplay.ItemDisplayTransform.NONE);
+                e.setBillboard(org.bukkit.entity.Display.Billboard.CENTER);
+                e.setBrightness(new org.bukkit.entity.Display.Brightness(15, 15));
+                e.setViewRange(1.5f);
+                e.setShadowRadius(0);
+                e.setTransformation(shape(0.01, 0, (Double) L[4]));
+            });
+            r.layers.add(d);
+        }
+    }
+
+    static void removeLook(Rift r) {
+        for (org.bukkit.entity.ItemDisplay d : r.layers) if (d.isValid()) d.remove();
+        r.layers.clear();
+    }
+
+    /** every tick while players are near: the vortex animates, rings spin, the halo breathes; opening and closing scale smoothly */
+    static void animate(Rift r) {
+        boolean near = false;
+        for (Player p : r.at.getWorld().getPlayers()) if (p.getLocation().distanceSquared(r.at) < 72 * 72) { near = true; break; }
+        if (!near) { if (!r.layers.isEmpty()) removeLook(r); return; }
+        if (r.layers.isEmpty() || !r.layers.get(0).isValid()) { removeLook(r); spawnLook(r); r.age = Math.min(r.age, 0); }
+        r.age++;
+        double open = r.closing >= 0 ? Math.max(0, 1 - r.closing / 12.0) : Math.min(1, r.age / 14.0);
+        open = 1 - Math.pow(1 - open, 3);
+        int frame = Math.floorMod(r.age, FRAMES);
+        for (int i = 0; i < LAYERS.length && i < r.layers.size(); i++) {
+            Object[] L = LAYERS[i];
+            org.bukkit.entity.ItemDisplay d = r.layers.get(i);
+            if ((Boolean) L[3]) {
+                int f = i == 2 ? Math.floorMod(frame + 11, FRAMES) : frame;
+                d.setItemStack(look(r.exit, String.format("vortex_%02d", f)));
+            }
+            if (r.age % 4 == 0 || r.closing >= 0 || r.age < 16) {
+                double breathe = model(L).equals("halo") ? 1 + 0.08 * Math.sin(r.age * 0.12 + i) : 1;
+                d.setInterpolationDelay(0);
+                d.setInterpolationDuration(4);
+                d.setTransformation(shape((Double) L[1] * open * breathe, (Double) L[2] * (r.age + 4), (Double) L[4]));
+            }
+        }
+    }
+
+    static String model(Object[] L) { return (String) L[0]; }
 
     // ------------------------------------------------------------------ setup
 
@@ -86,7 +164,7 @@ public final class SpiritWorld implements Listener {
             rule("doWeatherCycle", "advance_weather", false);
             loadRifts(pl);
         });
-        Bukkit.getScheduler().runTaskTimer(pl, SpiritWorld::tick, 40, 2);
+        Bukkit.getScheduler().runTaskTimer(pl, SpiritWorld::tick, 40, 1);
         registerCommand();
     }
 
@@ -225,6 +303,7 @@ public final class SpiritWorld implements Listener {
 
     /** shrines and exit rifts never outlast the server */
     public static void disable() {
+        for (Rift r : RIFTS) removeLook(r);
         for (UUID u : new ArrayList<>(SHRINES.keySet())) lowerShrine(u);
         if (world != null) for (Player p : world.getPlayers()) goHomeNow(p);
     }
@@ -320,19 +399,25 @@ public final class SpiritWorld implements Listener {
         boolean saveNeeded = false;
         for (Iterator<Rift> it = RIFTS.iterator(); it.hasNext(); ) {
             Rift r = it.next();
-            if (r.at.getWorld() == null || r.until > 0 && now > r.until) {
-                if (r.at.getWorld() != null) close(r);
-                it.remove();
+            if (r.at.getWorld() == null) { it.remove(); continue; }
+            if (r.closing < 0 && r.until > 0 && now > r.until) {
+                close(r);
+                r.closing = 0;
                 if (!r.exit) saveNeeded = true;
+            }
+            if (r.closing >= 0) {
+                if (r.at.isChunkLoaded()) animate(r);
+                if (++r.closing > 12) { removeLook(r); it.remove(); }
                 continue;
             }
-            if (!r.at.isChunkLoaded()) continue;
-            if (tick % 10 == 0) ModNet.send(r.at, ModNet.bytes(36, o -> writeRift(o, r, 0)));
-            if (tick % 3 == 0) {
-                r.at.getWorld().spawnParticle(Particle.REVERSE_PORTAL, r.at, 6, 0.4, 0.9, 0.4, 0.02);
-                if (tick % 40 == 0) r.at.getWorld().playSound(r.at, Sound.BLOCK_PORTAL_AMBIENT, 0.35f, r.exit ? 1.5f : 0.6f);
+            if (!r.at.isChunkLoaded()) { if (!r.layers.isEmpty()) removeLook(r); continue; }
+            animate(r);
+            if (tick % 20 == 0) ModNet.send(r.at, ModNet.bytes(36, o -> writeRift(o, r, 0)));
+            if (tick % 6 == 0) {
+                if (tick % 80 == 0) r.at.getWorld().playSound(r.at, Sound.BLOCK_PORTAL_AMBIENT, 0.35f, r.exit ? 1.5f : 0.6f);
             }
             for (Player p : r.at.getWorld().getPlayers()) {
+                if (r.closing >= 0) break;
                 Location l = p.getLocation();
                 double dx = l.getX() - r.at.getX(), dz = l.getZ() - r.at.getZ(), dy = l.getY() + 0.9 - r.at.getY();
                 if (dx * dx + dz * dz > 1.7 || Math.abs(dy) > 2.0) continue;
@@ -354,7 +439,7 @@ public final class SpiritWorld implements Listener {
                 open(new Location(world, x + 0.5, GROUND + 2.6, z + 0.5), true, 45);
                 p.playSound(p.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1f, 0.6f);
             }
-            if (tick % 10 == 0) orbs(p);
+            if (tick % 20 == 0) orbs(p);
         }
     }
 
@@ -460,7 +545,7 @@ public final class SpiritWorld implements Listener {
         YamlConfiguration y = new YamlConfiguration();
         int i = 0;
         for (Rift r : RIFTS) {
-            if (r.exit) continue;
+            if (r.exit || r.closing >= 0) continue;
             String k = "r" + i++;
             y.set(k + ".world", r.at.getWorld().getName());
             y.set(k + ".x", r.at.getX()); y.set(k + ".y", r.at.getY()); y.set(k + ".z", r.at.getZ());
@@ -494,13 +579,13 @@ public final class SpiritWorld implements Listener {
                     }
                     if (best == null) { Txt.send(p, "&cNo rift within 10 blocks."); return; }
                     close(best);
-                    RIFTS.remove(best);
+                    best.closing = 0;
+                    best.until = 0;
                     saveRifts();
                     Txt.send(p, "&7Rift closed.");
                 }
                 case "clear" -> {
-                    for (Rift r : RIFTS) close(r);
-                    RIFTS.clear();
+                    for (Rift r : RIFTS) { close(r); r.closing = 0; r.until = 0; }
                     saveRifts();
                     Txt.send(p, "&7All rifts closed.");
                 }
