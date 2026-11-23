@@ -40,6 +40,61 @@ public final class RezeroWorld implements Listener {
         return "world";
     }
 
+    /** the unique places of the Re:Zero world (block x, z) for /rzwarp */
+    record Warp(String name, int x, int z, String label) {}
+
+    static final List<Warp> WARPS = List.of(
+            new Warp("capital", 1876, -923, "the royal capital of Lugunica"),
+            new Warp("priestella", -710, -1465, "Priestella and the Border Lake"),
+            new Warp("flugel_tree", 2500, -1295, "Flügel's Tree"),
+            new Warp("pleiades_watchtower", 7453, -459, "the Pleiades Watchtower"),
+            new Warp("jimuna_volcano", -4672, -3078, "the Jimuna Volcano"),
+            new Warp("pardochia", 2398, -4505, "Sacred Mountain Pardochia"),
+            new Warp("mount_kanai", 3837, -3528, "Mount Kanai"),
+            new Warp("eder_snowfield", 770, -3230, "the Eder Snowfield"),
+            new Warp("great_glacier", 23, -2822, "the Great Glacier"),
+            new Warp("elior_forest", 4773, -2280, "the Elior Forest"),
+            new Warp("blacksnake_zone", 430, -1024, "the Blacksnake Contamination Zone"),
+            new Warp("lifaus_plains", 3212, -1058, "the Lifaus Plains"),
+            new Warp("castour_fields", 4909, -570, "the Castour Fields"),
+            new Warp("hyelara_plateau", 3111, -27, "the Hyelara Plateau (Elven Woods)"),
+            new Warp("magolya_plateau", -2759, -481, "the Magolya Plateau"),
+            new Warp("empty_wasteland", -3946, -2246, "the Empty Wasteland"),
+            new Warp("crimson_hills", -5134, -2483, "the Crimson Hills"),
+            new Warp("crumbly_desert", -4727, 652, "the Crumbly Desert"),
+            new Warp("zarestia_bed", -6660, -705, "Zarestia's Bed"),
+            new Warp("augria_dunes", 7182, -787, "the Augria Sand Dunes"),
+            new Warp("gairahal_tropics", -486, 855, "the Gairahal Tropics"),
+            new Warp("aihiya_swamp", 3959, 1093, "the Aihiya Swamp"),
+            new Warp("shamrock_valley", 4977, 855, "Shamrock Valley"),
+            new Warp("buddheim_jungle", 6503, 2742, "the Buddheim Jungle"),
+            new Warp("faradar_savanna", 2805, 3637, "the Faradar Savanna"),
+            new Warp("caged_insects", 1041, 2945, "the Forest of Caged Insects"),
+            new Warp("gladiator_island", -5575, 2586, "Gladiator Island Ginunhive"),
+            new Warp("great_waterfall", 91, 3162, "the Great Waterfall (edge of the world)"));
+
+    /** /rzwarp <place>: teleports to one of the Re:Zero world's unique places (loads the spot first, lands on the ground) */
+    static void warp(org.bukkit.command.CommandSender s, String[] a) {
+        if (!(s instanceof Player p)) return;
+        org.bukkit.World w = Bukkit.getWorld(LEVEL);
+        if (w == null) { Txt.send(s, "&cThe Re:Zero world isn't installed (&f/rezeroworld install&c)."); return; }
+        if (a.length == 0) {
+            StringBuilder b = new StringBuilder("&6Re:Zero places: &f");
+            for (Warp wp : WARPS) b.append(wp.name()).append("&7, &f");
+            Txt.send(p, b.substring(0, b.length() - 6));
+            Txt.send(p, "&7Use &f/rzwarp <place>");
+            return;
+        }
+        Warp wp = WARPS.stream().filter(x -> x.name().equalsIgnoreCase(a[0])).findFirst().orElse(null);
+        if (wp == null) { Txt.send(p, "&cNo place called &f" + a[0] + "&c. &7/rzwarp lists them."); return; }
+        Txt.actionbar(p, "&7Travelling to &f" + wp.label() + "&7...");
+        w.getChunkAtAsync(wp.x() >> 4, wp.z() >> 4).thenAccept(ch -> {
+            int y = w.getHighestBlockYAt(wp.x(), wp.z()) + 1;
+            org.bukkit.Location to = new org.bukkit.Location(w, wp.x() + 0.5, Math.max(y, 64), wp.z() + 0.5, p.getLocation().getYaw(), 10);
+            p.teleportAsync(to).thenAccept(ok -> { if (ok) Txt.send(p, "&6You arrive at &e" + wp.label() + "&6."); });
+        });
+    }
+
     public static void enable(AuthorityPlugin pl) {
         Cmd.register("rezeroworld", List.of(), true, (s, a) -> {
             String sub = a.length == 0 ? "" : a[0].toLowerCase();
@@ -55,6 +110,11 @@ public final class RezeroWorld implements Listener {
             Txt.send(s, "&6Re:Zero world: " + (on ? "&ainstalled &7(main world: " + LEVEL + ")" : "&7not installed (main world: " + currentLevel() + ")"));
             if (!on) Txt.send(s, "&7Run &f/rezeroworld install&7, then restart the server. The current world is kept as a backup.");
         }, (s, a) -> a.length <= 1 ? List.of("install", "status") : List.of());
+        Cmd.register("rzwarp", List.of("rzplace"), true, RezeroWorld::warp, (s, a) -> {
+            if (a.length > 1) return List.of();
+            String pre = a.length == 0 ? "" : a[0].toLowerCase();
+            return WARPS.stream().map(Warp::name).filter(n -> n.startsWith(pre)).toList();
+        });
         Bukkit.getPluginManager().registerEvents(new RezeroWorld(), pl);
         // keep the generator and its biomes up to date with this plugin's build (used from the next restart)
         if (LEVEL.equals(currentLevel())) {
