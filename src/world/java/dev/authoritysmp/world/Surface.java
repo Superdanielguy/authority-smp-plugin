@@ -28,6 +28,8 @@ final class Surface {
     static final BlockData[] STRATA_COLD = {STONE, CALCITE, STONE, DEEPSLATE, STONE, ANDESITE, STONE, TUFF, CALCITE, STONE};
     static final BlockData[] STRATA_DRY = {SANDSTONE, SMOOTH_SAND, SANDSTONE, b(Material.TERRACOTTA), SANDSTONE, b(Material.WHITE_TERRACOTTA), SMOOTH_SAND, b(Material.ORANGE_TERRACOTTA)};
     static final BlockData[] STRATA_WHITE = {CALCITE, DIORITE, CALCITE, b(Material.WHITE_TERRACOTTA), CALCITE, STONE};
+    static final BlockData[] DEMON_BANDS = {b(Material.BROWN_TERRACOTTA), b(Material.TERRACOTTA), b(Material.BROWN_TERRACOTTA), b(Material.GRAY_TERRACOTTA),
+            b(Material.TERRACOTTA), b(Material.LIGHT_GRAY_TERRACOTTA), b(Material.BROWN_TERRACOTTA), b(Material.ORANGE_TERRACOTTA)};
     static final BlockData[] STRATA_LUSH = {STONE, COBBLE, STONE, ANDESITE, b(Material.MOSS_BLOCK), STONE, TUFF};
     static final BlockData[] BANDS = {b(Material.TERRACOTTA), b(Material.ORANGE_TERRACOTTA), b(Material.TERRACOTTA),
             b(Material.YELLOW_TERRACOTTA), b(Material.RED_TERRACOTTA), b(Material.BROWN_TERRACOTTA), b(Material.TERRACOTTA),
@@ -54,12 +56,13 @@ final class Surface {
         Terrain.Ground g = t.ground(c, wx, wz, biome);
         boolean steep = slope > 3.2 + fine * 0.8;
         boolean peak = top > 196 + fine * 6;
-        boolean cold = biome.contains("snow") || biome.contains("frozen") || biome.contains("grove") || biome.contains("eder")
-                || biome.contains("virga") || biome.contains("ice") || biome.contains("gusteko");
+        boolean cold = biome.contains("snow") || biome.contains("frozen") || biome.contains("grove") || biome.contains("tundra")
+                || biome.contains("sword_sanctum") || biome.contains("ice") || biome.contains("siberian") || biome.contains("alpine");
         // rock faces and peaks
         if (g != Terrain.Ground.ASH && (steep || peak)) {
             BlockData[] strata = biome.contains("white_cliffs") || biome.contains("salt") ? STRATA_WHITE : cold ? STRATA_COLD
-                    : biome.contains("desert") || biome.contains("dunes") || biome.contains("sand_sea") || biome.contains("savanna") || biome.contains("arid") ? STRATA_DRY
+                    : biome.contains("demon") ? DEMON_BANDS
+                    : biome.contains("desert") || biome.contains("dunes") || biome.contains("sand_sea") || biome.contains("savanna") || biome.contains("arid") || biome.contains("oasis") ? STRATA_DRY
                     : biome.contains("jungle") || biome.contains("lush") || biome.contains("swamp") || biome.contains("fen") ? STRATA_LUSH : STRATA;
             BlockData rock = strata[Math.floorMod((int) Math.floor(top / 3.0 + n * 2.5), strata.length)];
             for (int y = top - 1; y > top - 7; y--) d.setBlock(x, y, z, strata[Math.floorMod((int) Math.floor(y / 3.0 + n * 2.5), strata.length)]);
@@ -72,59 +75,70 @@ final class Surface {
         }
         // the newer biomes' own ground
         switch (biome) {
-            case "rezero:salt_flats" -> {
+            case "mushoku:demon_wastes", "mushoku:demon_highlands" -> {
+                // the Demon Continent: hard brown earth, grit and dark rock, banded brown below
+                d.setBlock(x, top, z, n > 0.35 ? COARSE : n < -0.4 ? PACKED_MUD : fine > 0.5 ? GRAVEL : fine < -0.55 ? TUFF : b(Material.BROWN_TERRACOTTA));
+                for (int y = top - 1; y > top - 30 && y > 50; y--) d.setBlock(x, y, z, DEMON_BANDS[Math.floorMod(y + (int) (n * 3), DEMON_BANDS.length)]);
+                return;
+            }
+            case "mushoku:fittoa_scar", "mushoku:strife_barrens" -> {
+                d.setBlock(x, top, z, n > 0.2 ? COARSE : n < -0.45 ? GRAVEL : fine > 0.5 ? b(Material.DIRT_PATH) : (biome.contains("fittoa") ? COARSE : GRASS));
+                layer(d, x, top, z, 3, DIRT);
+                return;
+            }
+            case "mushoku:salt_flats" -> {
                 double crack = Math.abs(t.n5.at(wx / 9.0, wz / 9.0));
                 d.setBlock(x, top, z, crack < 0.05 ? SMOOTH_SAND : fine > 0.3 ? WHITE_POWDER : n < -0.5 ? SAND : CALCITE);
                 layer(d, x, top, z, 3, CALCITE);
                 return;
             }
-            case "rezero:gravel_desert" -> {
+            case "mushoku:gravel_desert" -> {
                 d.setBlock(x, top, z, n > 0.25 ? GRAVEL : n < -0.3 ? SAND : fine > 0.4 ? ANDESITE : COARSE);
                 layer(d, x, top, z, 3, GRAVEL);
                 return;
             }
-            case "rezero:ashen_savanna" -> {
+            case "mushoku:ashen_savanna" -> {
                 d.setBlock(x, top, z, n > 0.35 ? COARSE : n < -0.45 ? TUFF : fine > 0.55 ? GRAVEL : GRASS);
                 layer(d, x, top, z, 3, DIRT);
                 return;
             }
-            case "rezero:hot_springs" -> {
+            case "mushoku:hot_springs" -> {
                 d.setBlock(x, top, z, n > 0.45 ? CALCITE : n < -0.5 ? TUFF : fine > 0.5 ? MOSS : GRASS);
                 layer(d, x, top, z, 3, n > 0.3 ? CALCITE : DIRT);
                 return;
             }
-            case "rezero:stony_spires", "minecraft:stony_peaks" -> {
+            case "mushoku:stony_spires", "minecraft:stony_peaks" -> {
                 d.setBlock(x, top, z, n > 0.3 ? GRAVEL : fine > 0.2 ? ANDESITE : n < -0.4 ? COARSE : STONE);
                 return;
             }
-            case "rezero:fen" -> {
+            case "mushoku:fen" -> {
                 d.setBlock(x, top, z, n > 0.25 ? MUD : fine > 0.45 ? MOSS : GRASS);
                 layer(d, x, top, z, 3, MUD);
                 return;
             }
-            case "rezero:tropical_shore", "rezero:sand_sea" -> {
+            case "mushoku:tropical_shore", "mushoku:sand_sea" -> {
                 d.setBlock(x, top, z, SAND);
                 layer(d, x, top, z, 4, SAND);
                 layer(d, x, top - 4, z, 4, SANDSTONE);
                 return;
             }
-            case "rezero:white_cliffs" -> {
+            case "mushoku:white_cliffs" -> {
                 d.setBlock(x, top, z, slope > 1.5 ? CALCITE : GRASS);
                 layer(d, x, top, z, 4, CALCITE);
                 return;
             }
-            case "rezero:autumn_woods", "rezero:birch_taiga", "minecraft:old_growth_spruce_taiga", "minecraft:old_growth_pine_taiga", "minecraft:taiga" -> {
+            case "mushoku:autumn_woods", "mushoku:birch_taiga", "minecraft:old_growth_spruce_taiga", "minecraft:old_growth_pine_taiga", "minecraft:taiga" -> {
                 d.setBlock(x, top, z, n > 0.3 ? PODZOL : n < -0.45 ? COARSE : fine > 0.55 ? MOSS : GRASS);
                 layer(d, x, top, z, 3, DIRT);
                 if (cold && top > 120 && slope < 2.5 && n > 0.0) d.setBlock(x, top, z, SNOW);
                 return;
             }
-            case "rezero:moonlight_grove", "rezero:lush_valley", "minecraft:dark_forest", "minecraft:old_growth_birch_forest", "rezero:lavender_fields", "rezero:highland_meadow" -> {
+            case "mushoku:moonlight_grove", "mushoku:lush_valley", "minecraft:dark_forest", "minecraft:old_growth_birch_forest", "mushoku:lavender_fields", "mushoku:highland_meadow" -> {
                 d.setBlock(x, top, z, n > 0.5 ? MOSS : n < -0.55 ? ROOTED : GRASS);
                 layer(d, x, top, z, 3, DIRT);
                 return;
             }
-            case "rezero:rocky_shrubland", "rezero:arid_highlands" -> {
+            case "mushoku:rocky_shrubland", "mushoku:arid_highlands" -> {
                 d.setBlock(x, top, z, n > 0.4 ? COARSE : fine > 0.55 ? (n > 0 ? GRAVEL : ANDESITE) : n < -0.5 ? PACKED_MUD : GRASS);
                 layer(d, x, top, z, 3, DIRT);
                 return;

@@ -1,80 +1,140 @@
 {
- "cell": 9.067724567866252,
- "w": 1914,
- "h": 1088,
- "originX": 957.25,
- "originZ": 535.75,
+ "w": 2048,
+ "h": 1420,
+ "cell": 5.86,
+ "originX": 1024.0,
+ "originZ": 710.0,
  "areas": [
-  "elior_forest",
-  "augria_dunes",
-  "empty_wasteland",
-  "crumbly_desert",
-  "crimson_hills",
-  "jimuna_volcano",
-  "zarestia_bed",
-  "eder_snowfield",
-  "virga_peaks",
-  "mount_kanai",
-  "blacksnake_blight",
-  "redonas_plateau",
-  "lifaus_plains",
-  "castour_fields",
-  "fourtour_plains",
-  "hyelara_plateau",
-  "magolya_plateau",
-  "gairahal_tropics",
-  "aihiya_swamp",
-  "shamrock_valley",
-  "buddheim_jungle",
-  "faradar_savanna",
-  "crau_crown",
-  "caged_insects",
-  "southern_riverlands",
-  "western_plains",
-  "gladiator_island",
-  "gariu_plateau",
-  "banan_grasslands",
-  "heartlands",
-  "brownlands",
-  "kemaldy_forest",
-  "gustekan_highlands",
-  "scattered_islands"
+  "northern_territories",
+  "holy_land_of_the_sword",
+  "asura_kingdom",
+  "fittoa_region",
+  "strife_zone",
+  "red_dragon_range",
+  "dragon_gods_hole",
+  "dense_forest",
+  "southern_kingdoms",
+  "dragon_king_range",
+  "dragon_king_kingdom",
+  "begaritt_desert",
+  "begaritt_crater",
+  "labyrinth_rapan",
+  "demon_wastes",
+  "demon_highlands",
+  "rikaris",
+  "heaven_continent",
+  "orge_isles",
+  "holy_milis",
+  "great_forest",
+  "blue_dragon_range",
+  "zanto",
+  "milis_isles"
  ],
  "nations": [
   "",
-  "gusteko",
-  "kararagi",
-  "lugunica",
-  "vollachia"
+  "central",
+  "begaritt",
+  "demon",
+  "milis",
+  "heaven",
+  "islands"
  ],
  "spawn": [
-  1164.0928999999999,
-  434.01399999999995
+  320.0,
+  504.0
  ],
  "points": {
-  "jimuna": [
-   441.98339999999996,
-   188.5716
+  "dragon_gods_hole": [
+   670.0,
+   424.0
   ],
-  "pardochia": [
-   1221.712,
-   38.9116
+  "fittoa": [
+   380.0,
+   430.0
   ],
-  "kanai": [
-   1380.3516,
-   146.6668
+  "begaritt_lake": [
+   270.0,
+   1076.0
   ],
-  "flugel": [
-   1232.9365,
-   387.6194
+  "capital_arusu": [
+   280.0,
+   504.0
   ],
-  "priestella": [
-   878.9906,
-   374.15
+  "milishion": [
+   1660.0,
+   1096.0
   ],
-  "pleiades": [
-   1779.1954999999998,
-   482.65349999999995
+  "ranoa": [
+   370.0,
+   236.0
+  ],
+  "rikaris": [
+   1770.0,
+   270.0
+  ],
+  "zanto_port": [
+   1716.0,
+   810.0
+  ],
+  "wind_port": [
+   1760.0,
+   732.0
+  ],
+  "holy_land_of_the_sword": [
+   144.0,
+   176.0
+  ],
+  "labyrinth_rapan": [
+   600.0,
+   1230.0
+  ],
+  "kurasuma": [
+   1410.0,
+   220.0
+  ],
+  "strife_zone": [
+   660.0,
+   600.0
+  ],
+  "great_forest": [
+   1720.0,
+   940.0
+  ],
+  "heaven": [
+   1220.0,
+   170.0
+  ],
+  "dragon_king_kingdom": [
+   996.0,
+   1170.0
+  ],
+  "shirone": [
+   784.0,
+   744.0
+  ],
+  "demon_lake": [
+   1660.0,
+   390.0
+  ],
+  "east_port": [
+   1080.0,
+   1196.0
+  ],
+  "west_port": [
+   1210.0,
+   1200.0
+  ],
+  "neris": [
+   340.0,
+   200.0
+  ],
+  "basherant": [
+   444.0,
+   200.0
+  ],
+  "biheiril": [
+   944.0,
+   314.0
   ]
  }
 }

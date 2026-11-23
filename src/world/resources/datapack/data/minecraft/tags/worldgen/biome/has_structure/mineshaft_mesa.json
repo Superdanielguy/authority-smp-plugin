@@ -2,7 +2,11 @@
  "replace": false,
  "values": [
   {
-   "id": "rezero:crimson_hills",
+   "id": "mushoku:demon_wastes",
+   "required": false
+  },
+  {
+   "id": "mushoku:demon_highlands",
    "required": false
   }
  ]

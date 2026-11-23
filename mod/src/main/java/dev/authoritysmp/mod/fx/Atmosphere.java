@@ -12,10 +12,10 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Random;
 
 /**
- * The Re:Zero world's air, drawn round the player by the mod: drifting sand over the Augria Dunes (and the Sand Time
- * gusts), snow glittering in the frozen Elior Forest, ash and embers round Jimuna, the Blacksnake blight's dark spores,
- * fireflies in the valleys and grasslands at night, cherry petals in Kararagi, glowing motes round Flügel's Tree, and
- * mist rising off the Great Waterfall at the edge of the world. Only in the Re:Zero world (its biomes are "rezero:").
+ * The Six-Faced World's air, drawn round the player by the mod: sand blowing over the Begaritt dunes, dust in the Strife
+ * Zone, snow in the Northern Territories and the Holy Land of the Sword, ash round the Red Dragon peaks and the Dragon
+ * God's Hole, grey motes over the Demon Continent, petals in Milis, fireflies in the Great Forest and the grasslands at
+ * night, steam off the hot springs. Only out in the open (never indoors), and only once you've been in its biomes.
  */
 public final class Atmosphere {
     static final Random R = new Random();
@@ -38,7 +38,7 @@ public final class Atmosphere {
         Vec3 p = mc.player.position();
         if (tick % 10 == 0) {
             try { biome = level.getBiome(BlockPos.containing(p)).getRegisteredName(); } catch (RuntimeException e) { biome = ""; }
-            if (biome.startsWith("rezero:")) RZ = true;
+            if (biome.startsWith("mushoku:")) RZ = true;
         }
         if (!RZ) return;
         // underground (no sky anywhere near): no weather particles at all
@@ -46,29 +46,29 @@ public final class Atmosphere {
         boolean night = level.getMaxLocalRawBrightness(BlockPos.containing(p).above(2)) < 7;
         boolean rain = level.isRaining();
         String b = biome.substring(biome.indexOf(':') + 1);
-        if (b.equals("augria_dunes") || b.equals("sand_sea")) {
+        if (b.equals("begaritt_dunes") || b.equals("sand_sea")) {
             // fine sand blowing across the dunes; every so often a Sand Time gust
             boolean gust = (level.getGameTime() / 400) % 6 == 0;
             BlockParticleOption sand = new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState());
             for (int i = 0; i < (gust ? 26 : 5); i++) at(level, sand, p, 18, 1, 10, gust ? 0.8 : 0.15, 0, 0.05);
             if (gust && tick % 2 == 0) for (int i = 0; i < 4; i++) at(level, ParticleTypes.WHITE_ASH, p, 10, 0, 6, 0.6, 0, 0);
-        } else if (b.equals("desert") || b.equals("gravel_desert") || b.equals("empty_wasteland") || b.equals("zarestia_bed") || b.equals("arid_highlands")) {
+        } else if (b.equals("desert") || b.equals("gravel_desert") || b.equals("strife_barrens") || b.equals("fittoa_scar") || b.equals("arid_highlands")) {
             BlockParticleOption dust = new BlockParticleOption(ParticleTypes.FALLING_DUST, (b.equals("desert") ? Blocks.SAND : Blocks.COARSE_DIRT).defaultBlockState());
             for (int i = 0; i < 3; i++) at(level, dust, p, 16, 1, 8, 0.12, 0, 0);
         } else if (b.equals("salt_flats")) {
             if (tick % 2 == 0) at(level, ParticleTypes.END_ROD, p, 14, 0, 2, 0, 0.003, 0);
-        } else if (b.equals("elior_forest") || b.equals("eder_snowfield") || b.contains("snowy") || b.equals("siberian_taiga") || b.equals("alpine_grove")
-                || b.equals("grove") || b.equals("ice_spikes") || b.contains("frozen") || b.equals("gusteko_highlands") || b.equals("virga_peaks") || b.equals("jagged_peaks")) {
+        } else if (b.equals("northern_tundra") || b.equals("sword_sanctum") || b.contains("snowy") || b.equals("siberian_taiga") || b.equals("alpine_grove")
+                || b.equals("grove") || b.equals("ice_spikes") || b.contains("frozen") || b.equals("jagged_peaks")) {
             for (int i = 0; i < 5; i++) at(level, ParticleTypes.SNOWFLAKE, p, 16, 2, 14, r(-0.02, 0.02), -0.04, r(-0.02, 0.02));
-            if (b.equals("elior_forest") && tick % 3 == 0) at(level, ParticleTypes.END_ROD, p, 10, 0, 6, 0, -0.005, 0);
-        } else if (b.equals("jimuna_volcano") || b.equals("crimson_hills") || b.equals("ashen_savanna")) {
+            if (b.equals("sword_sanctum") && tick % 3 == 0) at(level, ParticleTypes.END_ROD, p, 10, 0, 6, 0, -0.005, 0);
+        } else if (b.equals("red_dragon_peaks") || b.equals("dragons_abyss") || b.equals("ashen_savanna")) {
             for (int i = 0; i < (b.equals("ashen_savanna") ? 2 : 5); i++) at(level, ParticleTypes.ASH, p, 16, 0, 12, 0, 0, 0);
-            if (b.equals("jimuna_volcano") && tick % 4 == 0) at(level, ParticleTypes.LAVA, p, 14, -2, 2, 0, 0, 0);
+            if (b.equals("red_dragon_peaks") && tick % 4 == 0) at(level, ParticleTypes.LAVA, p, 14, -2, 2, 0, 0, 0);
             if (tick % 2 == 0) at(level, ParticleTypes.WHITE_ASH, p, 12, 0, 10, 0.02, -0.02, 0);
-        } else if (b.equals("blacksnake_blight") || b.equals("pale_garden")) {
+        } else if (b.equals("demon_wastes") || b.equals("demon_highlands") || b.equals("pale_garden")) {
             for (int i = 0; i < 3; i++) at(level, ParticleTypes.WHITE_ASH, p, 12, 0, 6, 0, -0.01, 0);
-            if (b.equals("blacksnake_blight") && tick % 5 == 0) at(level, ParticleTypes.SCULK_SOUL, p, 10, -1, 3, 0, 0.02, 0);
-        } else if (b.equals("kararagi_blossom") || b.equals("sakura_valley") || b.equals("cherry_grove")) {
+            if (b.equals("demon_highlands") && tick % 5 == 0) at(level, ParticleTypes.SCULK_SOUL, p, 10, -1, 3, 0, 0.02, 0);
+        } else if (b.equals("holy_milis_fields") || b.equals("sakura_valley") || b.equals("cherry_grove")) {
             for (int i = 0; i < 3; i++) at(level, ParticleTypes.CHERRY_LEAVES, p, 14, 3, 12, 0, 0, 0);
             if (night) fireflies(level, p, 3);
         } else if (b.equals("autumn_woods")) {
@@ -87,22 +87,19 @@ public final class Atmosphere {
                 if (level.getBlockState(top).is(Blocks.WATER) && level.getBlockState(top.above()).isAir() && level.canSeeSky(top.above()))
                     level.addParticle(ParticleTypes.CLOUD, x, top.getY() + 1.1, z, 0, r(0.02, 0.06), 0);
             }
-        } else if (b.equals("moonlight_grove") || b.equals("elven_woods")) {
+        } else if (b.equals("moonlight_grove") || b.equals("heaven_highlands")) {
             if (tick % 2 == 0) at(level, ParticleTypes.END_ROD, p, 14, 0, 8, 0, 0.004, 0);
             fireflies(level, p, night ? 5 : 1);
-        } else if (b.equals("caged_insect_forest") || b.equals("buddheim_jungle") || b.equals("aihiya_swamp") || b.equals("fen") || b.equals("lush_valley")
-                || b.contains("jungle") || b.contains("swamp") || b.equals("shamrock_valley") || b.equals("gairahal_tropics")) {
+        } else if (b.equals("great_forest") || b.equals("beastfolk_woods") || b.equals("begaritt_oasis") || b.equals("fen") || b.equals("lush_valley")
+                || b.contains("jungle") || b.contains("swamp") || b.equals("orge_isles")) {
             fireflies(level, p, night ? 6 : 1);
             if (tick % 2 == 0) at(level, ParticleTypes.SPORE_BLOSSOM_AIR, p, 14, 0, 10, 0, 0, 0);
-        } else if (b.equals("lifaus_plains") || b.equals("castour_fields")) {
+        } else if (b.equals("asuran_countryside")) {
             if (night) fireflies(level, p, 3);
-            // Flügel's Tree: motes of light and petals drifting down from the crown
-            if (tick % 2 == 0) at(level, ParticleTypes.END_ROD, p, 20, 8, 24, 0, -0.01, 0);
-            if (tick % 3 == 0) at(level, ParticleTypes.CHERRY_LEAVES, p, 16, 4, 14, 0, 0, 0);
-        } else if (b.equals("great_waterfall")) {
-            // spray and mist rising from the edge of the world
-            for (int i = 0; i < 10; i++) at(level, ParticleTypes.CLOUD, p, 22, -6, 10, r(-0.02, 0.02), r(0.02, 0.08), r(-0.02, 0.02));
-            if (tick % 2 == 0) at(level, ParticleTypes.FALLING_WATER, p, 12, 4, 10, 0, 0, 0);
+            // pollen drifting over the fields
+            if (tick % 3 == 0) at(level, ParticleTypes.SPORE_BLOSSOM_AIR, p, 16, 0, 8, 0, 0, 0);
+        } else if (b.equals("great_forest") && rain) {
+            for (int i = 0; i < 4; i++) at(level, ParticleTypes.FALLING_WATER, p, 12, 6, 14, 0, 0, 0);
         } else if (b.equals("mushroom_fields")) {
             if (tick % 2 == 0) at(level, ParticleTypes.MYCELIUM, p, 12, 0, 3, 0, 0, 0);
         } else if (!rain && night && (b.contains("plains") || b.contains("meadow") || b.contains("forest") || b.contains("woods") || b.contains("taiga") || b.contains("river"))) {

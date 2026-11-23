@@ -113,7 +113,7 @@ public final class MapScreen extends Screen {
         // the cursor's coordinates and the legend
         double hx = WorldMap.bx(cx + (mx - width / 2.0) / zoom), hz = WorldMap.bz(cz + (my - height / 2.0) / zoom);
         g.fill(6, 6, 220, 46, 0xAA000000);
-        g.text(font, "§6§lRe:Zero §7— The Four Great Nations", 12, 11, 0xFFFFFFFF, true);
+        g.text(font, "§6§lThe Six-Faced World", 12, 11, 0xFFFFFFFF, true);
         g.text(font, String.format("§7Explored: §f%.1f%%", WorldMap.explored() * 100), 12, 23, 0xFFFFFFFF, true);
         g.text(font, "§7Cursor: §f" + (int) hx + ", " + (int) hz, 12, 34, 0xFFFFFFFF, true);
         g.centeredText(font, "§8Scroll to zoom · drag to move · Space to find yourself", width / 2, height - 14, 0xFFFFFFFF);

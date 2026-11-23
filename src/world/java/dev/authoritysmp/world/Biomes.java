@@ -14,9 +14,9 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Which biome is where: the nation (Gusteko north, Kararagi west, Lugunica in the middle and east, Vollachia south),
- * the named areas of the map (each with its own biome), and the land itself (mountains, forests, deserts, snow,
- * rivers, lakes, coasts), with noise mixing a few kinds together so no area is one flat biome.
+ * Which biome is where in the Six-Faced World: the continent (Central, Begaritt, Demon, Milis, Heaven, the isles), its
+ * named regions (the snowy north, Asura, Fittoa, the Strife Zone, the dragon ranges, the Great Forest...), and the
+ * land itself (mountains, forests, deserts, snow, rivers, lakes, coasts), with noise mixing kinds within a region.
  */
 final class Biomes extends BiomeProvider {
     final Terrain t;
@@ -33,18 +33,16 @@ final class Biomes extends BiomeProvider {
             "minecraft:stony_peaks", "minecraft:windswept_hills", "minecraft:windswept_forest", "minecraft:windswept_gravelly_hills",
             "minecraft:windswept_savanna", "minecraft:savanna", "minecraft:savanna_plateau", "minecraft:desert", "minecraft:badlands",
             "minecraft:wooded_badlands", "minecraft:eroded_badlands", "minecraft:jungle", "minecraft:sparse_jungle", "minecraft:bamboo_jungle",
-            "minecraft:swamp", "minecraft:mangrove_swamp", "minecraft:cherry_grove",
-            "rezero:elior_forest", "rezero:augria_dunes", "rezero:empty_wasteland", "rezero:crimson_hills", "rezero:jimuna_volcano",
-            "rezero:zarestia_bed", "rezero:blacksnake_blight", "rezero:lifaus_plains", "rezero:castour_fields", "rezero:elven_woods",
-            "rezero:magolya_plateau", "rezero:gairahal_tropics", "rezero:aihiya_swamp", "rezero:shamrock_valley", "rezero:buddheim_jungle",
-            "rezero:crau_crown", "rezero:caged_insect_forest", "rezero:brownlands", "rezero:kararagi_blossom", "rezero:eder_snowfield",
-            "rezero:gusteko_highlands", "rezero:virga_peaks", "rezero:great_waterfall",
-            "rezero:moonlight_grove", "rezero:autumn_woods", "rezero:lavender_fields", "rezero:highland_meadow", "rezero:rocky_shrubland",
-            "rezero:alpine_grove", "rezero:siberian_taiga", "rezero:birch_taiga", "rezero:white_cliffs", "rezero:tropical_shore", "rezero:salt_flats",
-            "rezero:arid_highlands", "rezero:gravel_desert", "rezero:ashen_savanna", "rezero:hot_springs", "rezero:lush_valley", "rezero:fen",
-            "rezero:sakura_valley", "rezero:sand_sea", "rezero:stony_spires",
-            "minecraft:mushroom_fields", "minecraft:pale_garden", "minecraft:windswept_savanna",
-            "minecraft:lush_caves", "minecraft:dripstone_caves", "minecraft:deep_dark", "minecraft:sulfur_caves"};
+            "minecraft:swamp", "minecraft:mangrove_swamp", "minecraft:cherry_grove", "minecraft:mushroom_fields", "minecraft:pale_garden",
+            "minecraft:lush_caves", "minecraft:dripstone_caves", "minecraft:deep_dark", "minecraft:sulfur_caves",
+            "mushoku:moonlight_grove", "mushoku:autumn_woods", "mushoku:lavender_fields", "mushoku:highland_meadow", "mushoku:rocky_shrubland",
+            "mushoku:alpine_grove", "mushoku:siberian_taiga", "mushoku:birch_taiga", "mushoku:white_cliffs", "mushoku:tropical_shore", "mushoku:salt_flats",
+            "mushoku:arid_highlands", "mushoku:gravel_desert", "mushoku:ashen_savanna", "mushoku:hot_springs", "mushoku:lush_valley", "mushoku:fen",
+            "mushoku:sakura_valley", "mushoku:sand_sea", "mushoku:stony_spires",
+            "mushoku:asuran_countryside", "mushoku:fittoa_scar", "mushoku:strife_barrens", "mushoku:northern_tundra", "mushoku:sword_sanctum",
+            "mushoku:red_dragon_peaks", "mushoku:dragons_abyss", "mushoku:begaritt_dunes", "mushoku:begaritt_oasis", "mushoku:demon_wastes",
+            "mushoku:demon_highlands", "mushoku:heaven_highlands", "mushoku:great_forest", "mushoku:beastfolk_woods", "mushoku:holy_milis_fields",
+            "mushoku:orge_isles"};
 
     Biomes(Terrain t) { this.t = t; }
 
@@ -99,11 +97,11 @@ final class Biomes extends BiomeProvider {
     String cave(int x, int y, int z, String surface) {
         double big = t.n4.at(x / 700.0, z / 700.0), mid = t.n5.at(x / 260.0 + 3, z / 260.0 - 7), v = t.n6.at(x / 180.0, y / 40.0 + z / 180.0);
         if (y < -12 && big > 0.42) return "minecraft:deep_dark";
-        if (Math.hypot(x - t.jimuna[0], z - t.jimuna[1]) < 900 && mid > 0.05) return "minecraft:sulfur_caves";
+        if ((surface.contains("demon") || surface.contains("abyss") || surface.contains("red_dragon")) && mid > 0.05) return "minecraft:sulfur_caves";
         boolean green = surface.contains("jungle") || surface.contains("forest") || surface.contains("lush") || surface.contains("swamp")
-                || surface.contains("grove") || surface.contains("woods") || surface.contains("tropics") || surface.contains("valley") || surface.contains("fen");
+                || surface.contains("grove") || surface.contains("woods") || surface.contains("isles") || surface.contains("valley") || surface.contains("fen");
         boolean dry = surface.contains("desert") || surface.contains("dunes") || surface.contains("badlands") || surface.contains("peaks")
-                || surface.contains("savanna") || surface.contains("wasteland") || surface.contains("sand") || surface.contains("highlands") || surface.contains("hills");
+                || surface.contains("savanna") || surface.contains("wastes") || surface.contains("sand") || surface.contains("highlands") || surface.contains("hills");
         if (green && mid + v * 0.3 > 0.25) return "minecraft:lush_caves";
         if (dry && mid + v * 0.3 > 0.2) return "minecraft:dripstone_caves";
         if (mid > 0.6) return "minecraft:lush_caves";
@@ -143,96 +141,86 @@ final class Biomes extends BiomeProvider {
     }
 
     String key(Terrain.Col c, double x, double z) {
-        int nat = c.nation; // 1 gusteko, 2 kararagi, 3 lugunica, 4 vollachia
-        boolean cold = nat == 1 || c.snow + t.n3.fbm(x / 500, z / 500, 2) * 0.3 > 0.5;
-        // inside a named area, a few patches keep the nation's usual biomes so it isn't one flat colour
-        boolean mix = c.area > 0 && pick(x, z, 260, 40, "a", "a", "a", "a", "b").equals("b");
+        int nat = c.nation; // 1 central continent, 2 Begaritt, 3 Demon Continent, 4 Milis, 5 Heaven Continent, 6 islands
+        int a = c.area;
+        boolean cold = a == t.aNorth || a == t.aSword || c.snow + t.n3.fbm(x / 500, z / 500, 2) * 0.25 > 0.5;
+        double h = c.h;
+        if (c.pit || Math.hypot(x - t.hole[0], z - t.hole[1]) < 150) return "mushoku:dragons_abyss";
         if (c.sea) {
-            if (c.voidCol || -c.coast > Terrain.EDGE - 110) return "rezero:great_waterfall";
             boolean deep = c.h < 40;
-            if (cold) return deep ? "minecraft:deep_frozen_ocean" : "minecraft:frozen_ocean";
-            if (nat == 4) return deep ? "minecraft:deep_lukewarm_ocean" : "minecraft:warm_ocean";
-            if (c.coast > -300 && t.map.sample(t.map.snow, x, z) > 0.2) return deep ? "minecraft:deep_cold_ocean" : "minecraft:cold_ocean";
+            if (cold || c.snow > 0.2 && c.coast > -200) return deep ? "minecraft:deep_frozen_ocean" : "minecraft:frozen_ocean";
+            if (nat == 2 || a == t.aMilisIsles || a == t.aOrge) return deep ? "minecraft:deep_lukewarm_ocean" : "minecraft:warm_ocean";
+            if (c.coast > -250 && (a == t.aDemon || a == t.aDemonHigh)) return deep ? "minecraft:deep_cold_ocean" : "minecraft:cold_ocean";
             return deep ? "minecraft:deep_ocean" : "minecraft:ocean";
         }
-        if (c.river || c.lake) return cold ? "minecraft:frozen_river" : (c.area == t.aAihiya ? "rezero:aihiya_swamp" : "minecraft:river");
-        if (c.coast < 26 && c.h < Terrain.SEA + 4) {
+        if (c.river || c.lake) {
+            if (cold) return "minecraft:frozen_river";
+            if (a == t.aGreatForest && c.river) return "minecraft:mangrove_swamp";
+            return "minecraft:river";
+        }
+        if (c.coast < 26 && c.h < Terrain.SEA + 4 && nat != 5) {
             if (c.mtn > 0.3) return "minecraft:stony_shore";
             if (cold) return "minecraft:snowy_beach";
-            if (c.area == t.aBuddheim || c.area == t.aAihiya) return "minecraft:mangrove_swamp";
-            if (nat == 4 || c.area == t.aGairahal) return "rezero:tropical_shore";
-            return pick(x, z, 420, 30, "minecraft:beach", "minecraft:beach", "rezero:white_cliffs");
+            if (nat == 6 || nat == 2 || a == t.aDragonKing) return "mushoku:tropical_shore";
+            if (nat == 3) return "minecraft:stony_shore";
+            return pick(x, z, 420, 30, "minecraft:beach", "minecraft:beach", "mushoku:white_cliffs");
         }
-        double h = c.h;
-        // the volcano and the great peaks first
-        if (Math.hypot(x - t.jimuna[0], z - t.jimuna[1]) < 300 + t.n2.fbm(x / 120, z / 120, 2) * 70) return "rezero:jimuna_volcano";
-        if (h > 205) return cold || h > 235 ? (c.area == t.aVirga ? "rezero:virga_peaks" : "minecraft:frozen_peaks") : "minecraft:jagged_peaks";
-        if (h > 165 && c.mtn > 0.25) return cold ? "minecraft:snowy_slopes" : (nat == 2 ? "minecraft:windswept_savanna" : pick(x, z, 380, 31, "minecraft:stony_peaks", "rezero:stony_spires"));
+        // the Heaven Continent, high on its cliffs
+        if (nat == 5 || a == t.aHeaven) return h > 168 ? pick(x, z, 300, 31, "mushoku:heaven_highlands", "mushoku:heaven_highlands", "mushoku:alpine_grove", "minecraft:snowy_slopes")
+                : "mushoku:white_cliffs";
+        // high peaks everywhere
+        if (h > 205) return cold || h > 235 ? "minecraft:frozen_peaks" : (a == t.aRedDragon ? "mushoku:red_dragon_peaks" : "minecraft:jagged_peaks");
+        if (h > 165 && c.mtn > 0.25) {
+            if (cold) return "minecraft:snowy_slopes";
+            if (a == t.aRedDragon) return "mushoku:red_dragon_peaks";
+            if (nat == 3) return "mushoku:demon_highlands";
+            return pick(x, z, 380, 32, "minecraft:stony_peaks", "mushoku:stony_spires");
+        }
         if (c.mtn > 0.45 && h > 100) {
-            if (cold) return pick(x, z, 420, 32, "minecraft:grove", "rezero:alpine_grove");
-            if (nat == 2) return c.dry > 0.3 ? pick(x, z, 400, 33, "minecraft:windswept_savanna", "rezero:arid_highlands") : pick(x, z, 400, 34, "minecraft:windswept_hills", "rezero:rocky_shrubland");
-            if (nat == 4) return pick(x, z, 500, 1, "minecraft:windswept_forest", "minecraft:windswept_hills", "minecraft:windswept_gravelly_hills", "rezero:stony_spires");
-            return pick(x, z, 500, 2, "minecraft:windswept_hills", "minecraft:windswept_forest", "minecraft:meadow", "rezero:highland_meadow", "rezero:hot_springs");
+            if (cold) return pick(x, z, 420, 33, "minecraft:grove", "mushoku:alpine_grove");
+            if (a == t.aRedDragon) return pick(x, z, 360, 34, "mushoku:red_dragon_peaks", "minecraft:windswept_hills", "mushoku:stony_spires");
+            if (nat == 2) return pick(x, z, 400, 35, "mushoku:arid_highlands", "minecraft:windswept_savanna", "mushoku:begaritt_oasis");
+            if (nat == 3) return pick(x, z, 400, 36, "mushoku:demon_highlands", "minecraft:eroded_badlands", "mushoku:ashen_savanna");
+            if (nat == 4) return pick(x, z, 380, 37, "minecraft:windswept_forest", "mushoku:stony_spires", "minecraft:windswept_hills");
+            return pick(x, z, 500, 38, "minecraft:windswept_hills", "minecraft:windswept_forest", "mushoku:highland_meadow", "mushoku:rocky_shrubland", "mushoku:hot_springs");
         }
-        // foothills: highland meadows and shrubland rather than flat grass
-        if (c.mtn > 0.22 && h > 88 && !cold && c.dry < 0.4 && c.area <= 0)
-            return pick(x, z, 360, 35, "rezero:highland_meadow", "rezero:rocky_shrubland", "rezero:highland_meadow", nat == 1 ? "rezero:birch_taiga" : "minecraft:meadow");
-        // named areas
-        int a = c.area;
-        if (a > 0 && !(mix && a != t.aElior && a != t.aVirga && a != t.aAugria && a != t.aBlight)) {
-            if (a == t.aElior) return "rezero:elior_forest";
-            if (a == t.aAugria && c.dry > 0.25) return c.dry > 0.65 ? "rezero:sand_sea" : "rezero:augria_dunes";
-            if (a == t.aWaste) return c.dry > 0.3 ? pick(x, z, 380, 36, "rezero:empty_wasteland", "rezero:empty_wasteland", "rezero:gravel_desert") : "rezero:ashen_savanna";
-            if (a == t.aCrumbly) return c.dry > 0.3 ? pick(x, z, 380, 37, "minecraft:desert", "rezero:salt_flats", "minecraft:desert") : "minecraft:savanna";
-            if (a == t.aCrimson) return "rezero:crimson_hills";
-            if (a == t.aZarestia) return "rezero:zarestia_bed";
-            if (a == t.aEder) return pick(x, z, 360, 3, "rezero:eder_snowfield", "rezero:eder_snowfield", "minecraft:ice_spikes");
-            if (a == t.aVirga) return "rezero:virga_peaks";
-            if (a == t.aBlight) return pick(x, z, 300, 38, "rezero:blacksnake_blight", "rezero:blacksnake_blight", "minecraft:pale_garden");
-            if (a == t.aLifaus) return c.forest > 0.5 ? "minecraft:flower_forest" : "rezero:lifaus_plains";
-            if (a == t.aCastour) return c.forest > 0.5 ? "minecraft:forest" : "rezero:castour_fields";
-            if (a == t.aHyelara) return "rezero:elven_woods";
-            if (a == t.aMagolya) return "rezero:magolya_plateau";
-            if (a == t.aGairahal) return "rezero:gairahal_tropics";
-            if (a == t.aAihiya) return pick(x, z, 340, 39, "rezero:aihiya_swamp", "rezero:aihiya_swamp", "rezero:fen");
-            if (a == t.aShamrock) return "rezero:shamrock_valley";
-            if (a == t.aBuddheim) return pick(x, z, 380, 4, "rezero:buddheim_jungle", "rezero:buddheim_jungle", "minecraft:bamboo_jungle");
-            if (a == t.aFaradar) return pick(x, z, 420, 5, "minecraft:savanna", "minecraft:savanna", "minecraft:savanna_plateau");
-            if (a == t.aCrau) return "rezero:crau_crown";
-            if (a == t.aCaged) return "rezero:caged_insect_forest";
-            if (a == t.aBrown) return "rezero:brownlands";
-            if (a == t.aKemaldy) return pick(x, z, 300, 6, "minecraft:dark_forest", "minecraft:birch_forest", "rezero:moonlight_grove", "minecraft:pale_garden");
-            if (a == t.aIslands) return pick(x, z, 260, 40, "minecraft:mushroom_fields", "minecraft:mushroom_fields", "rezero:tropical_shore");
-            if (a == t.aHighlands) return "rezero:gusteko_highlands";
-            if (a == t.aBanan) return pick(x, z, 400, 7, "minecraft:sunflower_plains", "minecraft:plains");
-            if (a == t.aHeartlands) return pick(x, z, 400, 8, "minecraft:meadow", "minecraft:plains", "minecraft:flower_forest", "rezero:lavender_fields");
+        if (c.mtn > 0.22 && h > 88 && !cold && nat == 1)
+            return pick(x, z, 360, 39, "mushoku:highland_meadow", "mushoku:rocky_shrubland", "minecraft:meadow", "mushoku:birch_taiga");
+        // the named regions
+        if (a == t.aSword) return pick(x, z, 300, 40, "mushoku:sword_sanctum", "mushoku:sword_sanctum", "minecraft:snowy_taiga");
+        if (a == t.aNorth) {
+            if (c.forest > 0.4 || c.mtn > 0.3) return pick(x, z, 420, 41, "minecraft:snowy_taiga", "mushoku:siberian_taiga", "minecraft:grove");
+            return pick(x, z, 520, 42, "mushoku:northern_tundra", "minecraft:snowy_plains", "mushoku:siberian_taiga", "minecraft:snowy_taiga", "minecraft:ice_spikes", "mushoku:northern_tundra");
         }
-        // by nation
-        switch (nat) {
-            case 1 -> {
-                if (c.snow > 0.55) return c.forest > 0.4 ? pick(x, z, 480, 9, "minecraft:snowy_taiga", "rezero:siberian_taiga") : pick(x, z, 600, 41, "minecraft:snowy_plains", "rezero:eder_snowfield", "minecraft:snowy_plains", "minecraft:ice_spikes");
-                if (c.forest > 0.4) return pick(x, z, 460, 10, "minecraft:old_growth_pine_taiga", "minecraft:taiga", "rezero:gusteko_highlands", "rezero:birch_taiga", "rezero:autumn_woods", "minecraft:old_growth_spruce_taiga");
-                return pick(x, z, 520, 11, "minecraft:taiga", "rezero:brownlands", "minecraft:snowy_plains", "rezero:hot_springs", "rezero:birch_taiga");
-            }
-            case 2 -> {
-                if (c.red > 0.35) return pick(x, z, 380, 42, "minecraft:wooded_badlands", "minecraft:badlands", "minecraft:eroded_badlands", "minecraft:wooded_badlands");
-                if (c.dry > 0.45) return pick(x, z, 420, 43, "minecraft:desert", "rezero:gravel_desert", "rezero:salt_flats", "minecraft:desert");
-                if (c.forest > 0.45) return pick(x, z, 380, 12, "rezero:kararagi_blossom", "minecraft:bamboo_jungle", "rezero:sakura_valley", "minecraft:forest", "minecraft:cherry_grove");
-                return pick(x, z, 560, 13, "minecraft:savanna", "minecraft:plains", "minecraft:sunflower_plains", "rezero:arid_highlands", "rezero:rocky_shrubland", "minecraft:savanna");
-            }
-            case 4 -> {
-                if (c.forest > 0.45) return pick(x, z, 420, 14, "minecraft:jungle", "minecraft:sparse_jungle", "minecraft:dark_forest", "rezero:lush_valley", "minecraft:jungle");
-                if (c.dry > 0.4) return pick(x, z, 420, 44, "minecraft:savanna", "rezero:ashen_savanna", "minecraft:savanna_plateau");
-                return pick(x, z, 560, 15, "minecraft:plains", "minecraft:savanna", "minecraft:sparse_jungle", "rezero:lush_valley", "rezero:fen", "minecraft:swamp", "minecraft:plains");
-            }
-            default -> {
-                if (c.snow > 0.5) return pick(x, z, 460, 45, "minecraft:snowy_taiga", "rezero:siberian_taiga");
-                if (c.dry > 0.5) return "rezero:augria_dunes";
-                if (c.forest > 0.45) return pick(x, z, 420, 16, "minecraft:forest", "minecraft:birch_forest", "minecraft:dark_forest", "minecraft:forest",
-                        "minecraft:old_growth_birch_forest", "rezero:autumn_woods", "rezero:moonlight_grove");
-                return pick(x, z, 560, 17, "minecraft:plains", "minecraft:meadow", "minecraft:plains", "minecraft:flower_forest", "minecraft:sunflower_plains",
-                        "rezero:lavender_fields", "rezero:highland_meadow");
-            }
+        if (a == t.aFittoa) return Math.hypot(x - t.fittoa[0], z - t.fittoa[1]) < 200 ? "mushoku:fittoa_scar" : pick(x, z, 200, 43, "mushoku:fittoa_scar", "minecraft:plains");
+        if (a == t.aStrife) return pick(x, z, 340, 44, "mushoku:strife_barrens", "mushoku:strife_barrens", "mushoku:ashen_savanna", "minecraft:savanna", "mushoku:rocky_shrubland");
+        if (a == t.aRedDragon) return pick(x, z, 360, 45, "minecraft:windswept_forest", "mushoku:rocky_shrubland", "minecraft:taiga", "mushoku:autumn_woods");
+        if (a == t.aDense) return pick(x, z, 320, 46, "minecraft:dark_forest", "minecraft:old_growth_birch_forest", "mushoku:moonlight_grove", "minecraft:dark_forest", "minecraft:old_growth_spruce_taiga");
+        if (a == t.aDragonKingRange) return pick(x, z, 360, 47, "minecraft:windswept_forest", "mushoku:lush_valley", "minecraft:jungle", "mushoku:stony_spires");
+        if (a == t.aDragonKing) return pick(x, z, 300, 48, "minecraft:sparse_jungle", "mushoku:lush_valley", "minecraft:jungle", "minecraft:bamboo_jungle");
+        if (a == t.aSouth) return pick(x, z, 420, 49, "minecraft:plains", "minecraft:forest", "mushoku:lush_valley", "minecraft:sunflower_plains", "minecraft:birch_forest", "mushoku:fen");
+        if (a == t.aAsura) {
+            if (c.forest > 0.45) return pick(x, z, 400, 50, "minecraft:forest", "minecraft:birch_forest", "mushoku:autumn_woods", "minecraft:old_growth_birch_forest");
+            return pick(x, z, 480, 51, "mushoku:asuran_countryside", "minecraft:plains", "minecraft:sunflower_plains", "minecraft:flower_forest",
+                    "mushoku:lavender_fields", "minecraft:meadow", "minecraft:forest", "mushoku:asuran_countryside", "minecraft:birch_forest");
         }
+        if (a == t.aCrater) return pick(x, z, 260, 52, "mushoku:begaritt_oasis", "mushoku:arid_highlands", "minecraft:savanna_plateau");
+        if (a == t.aRapan) return pick(x, z, 260, 53, "mushoku:sand_sea", "mushoku:begaritt_dunes");
+        if (nat == 2 || a == t.aBegaritt)
+            return pick(x, z, 460, 54, "mushoku:begaritt_dunes", "mushoku:begaritt_dunes", "mushoku:sand_sea", "minecraft:desert", "mushoku:salt_flats", "mushoku:gravel_desert",
+                    c.dry < 0.5 ? "minecraft:badlands" : "mushoku:begaritt_dunes");
+        if (a == t.aDemonHigh || a == t.aRikaris) return pick(x, z, 380, 55, "mushoku:demon_highlands", "minecraft:eroded_badlands", "mushoku:demon_wastes", "minecraft:wooded_badlands");
+        if (nat == 3 || a == t.aDemon)
+            return pick(x, z, 460, 56, "mushoku:demon_wastes", "mushoku:demon_wastes", "minecraft:badlands", "mushoku:ashen_savanna", "minecraft:wooded_badlands", "mushoku:gravel_desert", "minecraft:pale_garden");
+        if (a == t.aGreatForest) return pick(x, z, 380, 57, "mushoku:great_forest", "mushoku:great_forest", "mushoku:beastfolk_woods", "minecraft:jungle", "minecraft:bamboo_jungle", "mushoku:great_forest");
+        if (a == t.aBlueDragon) return pick(x, z, 340, 58, "mushoku:stony_spires", "minecraft:windswept_forest", "minecraft:windswept_gravelly_hills");
+        if (a == t.aZanto) return pick(x, z, 260, 59, "minecraft:forest", "mushoku:lush_valley");
+        if (nat == 4 || a == t.aMilis) {
+            if (c.forest > 0.45) return pick(x, z, 380, 60, "minecraft:forest", "minecraft:flower_forest", "mushoku:lush_valley", "minecraft:birch_forest");
+            return pick(x, z, 460, 61, "mushoku:holy_milis_fields", "minecraft:plains", "minecraft:flower_forest", "mushoku:holy_milis_fields", "minecraft:meadow",
+                    "mushoku:lavender_fields", "minecraft:sunflower_plains", "mushoku:fen");
+        }
+        if (nat == 6 || a == t.aOrge || a == t.aMilisIsles) return pick(x, z, 220, 62, "mushoku:orge_isles", "mushoku:tropical_shore", "minecraft:mushroom_fields", "minecraft:sparse_jungle");
+        return pick(x, z, 500, 63, "minecraft:plains", "minecraft:forest", "minecraft:meadow");
     }
 }

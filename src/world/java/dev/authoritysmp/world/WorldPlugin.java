@@ -4,7 +4,7 @@ import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * AuthorityWorld: the world generator for the Re:Zero continent (set in bukkit.yml by AuthoritySMP's /rezeroworld).
+ * AuthorityWorld: the world generator for the Six-Faced World (Mushoku Tensei) (set in bukkit.yml by AuthoritySMP's /rezeroworld).
  * It has to load before the worlds do, so it's its own small plugin.
  */
 public final class WorldPlugin extends JavaPlugin {

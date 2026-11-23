@@ -2,47 +2,31 @@
  "replace": false,
  "values": [
   {
-   "id": "rezero:blacksnake_blight",
+   "id": "mushoku:beastfolk_woods",
    "required": false
   },
   {
-   "id": "rezero:elven_woods",
+   "id": "mushoku:holy_milis_fields",
    "required": false
   },
   {
-   "id": "rezero:magolya_plateau",
+   "id": "mushoku:moonlight_grove",
    "required": false
   },
   {
-   "id": "rezero:shamrock_valley",
+   "id": "mushoku:autumn_woods",
    "required": false
   },
   {
-   "id": "rezero:caged_insect_forest",
+   "id": "mushoku:alpine_grove",
    "required": false
   },
   {
-   "id": "rezero:kararagi_blossom",
+   "id": "mushoku:lush_valley",
    "required": false
   },
   {
-   "id": "rezero:moonlight_grove",
-   "required": false
-  },
-  {
-   "id": "rezero:autumn_woods",
-   "required": false
-  },
-  {
-   "id": "rezero:alpine_grove",
-   "required": false
-  },
-  {
-   "id": "rezero:lush_valley",
-   "required": false
-  },
-  {
-   "id": "rezero:sakura_valley",
+   "id": "mushoku:sakura_valley",
    "required": false
   }
  ]

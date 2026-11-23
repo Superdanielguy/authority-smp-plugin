@@ -2,23 +2,27 @@
  "replace": false,
  "values": [
   {
-   "id": "rezero:castour_fields",
+   "id": "mushoku:asuran_countryside",
    "required": false
   },
   {
-   "id": "rezero:crau_crown",
+   "id": "mushoku:fittoa_scar",
    "required": false
   },
   {
-   "id": "rezero:lavender_fields",
+   "id": "mushoku:heaven_highlands",
    "required": false
   },
   {
-   "id": "rezero:highland_meadow",
+   "id": "mushoku:lavender_fields",
    "required": false
   },
   {
-   "id": "rezero:lifaus_plains",
+   "id": "mushoku:highland_meadow",
+   "required": false
+  },
+  {
+   "id": "mushoku:holy_milis_fields",
    "required": false
   }
  ]

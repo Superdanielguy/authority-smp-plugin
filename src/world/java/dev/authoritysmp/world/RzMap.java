@@ -17,8 +17,8 @@ import java.nio.charset.StandardCharsets;
  */
 final class RzMap {
     final int w, h;
-    /** the continent at 3/4 of the original size: about 12,000 x 6,750 blocks */
-    static final double SCALE = 0.75;
+    /** the map's own scale (cells of about 5.9 blocks: the Six-Faced World is about 12,000 x 8,300 blocks) */
+    static final double SCALE = 1.0;
     final double cell, ox, oz, spawnX, spawnZ;
     final String[] areas, nations;
     /** landmarks in block coordinates: name -> {x, z} */

@@ -2,15 +2,15 @@
  "replace": false,
  "values": [
   {
-   "id": "rezero:rocky_shrubland",
+   "id": "mushoku:strife_barrens",
    "required": false
   },
   {
-   "id": "rezero:ashen_savanna",
+   "id": "mushoku:rocky_shrubland",
    "required": false
   },
   {
-   "id": "rezero:zarestia_bed",
+   "id": "mushoku:ashen_savanna",
    "required": false
   }
  ]

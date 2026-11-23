@@ -15,16 +15,13 @@ public final class Preview {
         Biomes b = new Biomes(t);
         File out = new File(args.length > 0 ? args[0] : "preview");
         out.mkdirs();
-        double halfW = 9800, halfH = 6000;
+        double halfW = 6200, halfH = 4300;
         render(t, b, out, "overview.png", -halfW, -halfH, halfW, halfH, 1300);
-        // close-ups: block-scale detail of a few places (center x, z in display-map pixels -> blocks)
-        String[][] spots = {{"lugunica_capital", "1563", "580"}, {"priestella", "1182", "500"}, {"jimuna_volcano", "598", "255"},
-                {"virga_pardochia", "1640", "70"}, {"augria", "2330", "610"}, {"aihiya_buddheim", "1950", "950"},
-                {"crimson_wasteland", "600", "360"}, {"south_edge_waterfall", "1300", "1180"}, {"magolya", "880", "645"}};
-        for (String[] s : spots) {
-            double gx = (Double.parseDouble(s[1]) * 1.4966 - map_cx0(map)) / 2, gz = (Double.parseDouble(s[2]) * 1.4966 - map_cy0(map)) / 2;
-            double bx = (gx - map.ox) * map.cell, bz = (gz - map.oz) * map.cell;
-            render(t, b, out, s[0] + ".png", bx - 900, bz - 600, bx + 900, bz + 600, 900);
+        // close-ups of a few places (block coordinates)
+        String[][] spots = {{"asura", "-3500", "-1800"}, {"begaritt", "-6000", "1400"}, {"demon", "5600", "-2400"}, {"milis", "4700", "2200"}};
+        for (String[] sp : spots) {
+            double bx = Double.parseDouble(sp[1]), bz = Double.parseDouble(sp[2]);
+            render(t, b, out, sp[0] + ".png", bx - 900, bz - 600, bx + 900, bz + 600, 900);
         }
     }
 
@@ -84,13 +81,7 @@ public final class Preview {
                 {"stony_peaks", "8e8e8e"}, {"windswept_hills", "7a8a70"}, {"windswept_forest", "5a7258"}, {"windswept_gravelly_hills", "8a8a80"},
                 {"windswept_savanna", "a0985a"}, {"savanna", "b4b05a"}, {"savanna_plateau", "a8a058"}, {"desert", "e4d08a"}, {"badlands", "c8643a"},
                 {"wooded_badlands", "b0663e"}, {"eroded_badlands", "d0703e"}, {"jungle", "2e9a26"}, {"sparse_jungle", "4aa83a"}, {"bamboo_jungle", "5ab83a"},
-                {"swamp", "4a6a3e"}, {"mangrove_swamp", "3e6a4a"}, {"cherry_grove", "f0a8c8"},
-                {"rezero:elior_forest", "5a7a8a"}, {"rezero:augria_dunes", "f0d890"}, {"rezero:empty_wasteland", "c0aa78"}, {"rezero:crimson_hills", "b04a30"},
-                {"rezero:jimuna_volcano", "4a3a38"}, {"rezero:zarestia_bed", "8a5a4a"}, {"rezero:blacksnake_blight", "5a5064"}, {"rezero:lifaus_plains", "9ad858"},
-                {"rezero:castour_fields", "c0d860"}, {"rezero:elven_woods", "58c8a0"}, {"rezero:magolya_plateau", "4a9a4a"}, {"rezero:gairahal_tropics", "3ad86a"},
-                {"rezero:aihiya_swamp", "6a5a7a"}, {"rezero:shamrock_valley", "2a4030"}, {"rezero:buddheim_jungle", "1ec01e"}, {"rezero:crau_crown", "a8d860"},
-                {"rezero:caged_insect_forest", "3a5a20"}, {"rezero:brownlands", "8a7a50"}, {"rezero:kararagi_blossom", "f8b0d0"}, {"rezero:eder_snowfield", "f8fbff"},
-                {"rezero:gusteko_highlands", "b8c8d0"}, {"rezero:virga_peaks", "ffffff"}, {"rezero:great_waterfall", "5aa0f0"}};
+                {"swamp", "4a6a3e"}, {"mangrove_swamp", "3e6a4a"}, {"cherry_grove", "f0a8c8"}};
         for (String[] e : p) C.put(e[0].contains(":") ? e[0] : "minecraft:" + e[0], Integer.parseInt(e[1], 16));
     }
 

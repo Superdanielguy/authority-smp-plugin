@@ -2,19 +2,19 @@
  "replace": false,
  "values": [
   {
-   "id": "rezero:zarestia_bed",
+   "id": "mushoku:strife_barrens",
    "required": false
   },
   {
-   "id": "rezero:rocky_shrubland",
+   "id": "mushoku:rocky_shrubland",
    "required": false
   },
   {
-   "id": "rezero:arid_highlands",
+   "id": "mushoku:arid_highlands",
    "required": false
   },
   {
-   "id": "rezero:ashen_savanna",
+   "id": "mushoku:ashen_savanna",
    "required": false
   }
  ]

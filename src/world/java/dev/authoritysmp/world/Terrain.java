@@ -3,44 +3,37 @@ package dev.authoritysmp.world;
 /**
  * The shape of the land: everything about one column (x, z) worked out from the map plus noise. The map gives the
  * big picture (where the coast, mountains, forests, deserts, snow, lakes and rivers are); noise gives the detail
- * (ridged peaks, rolling hills, dunes, terraced red mesas, wobbly shores).
+ * (ridged peaks, rolling hills, dunes, terraced mesas, wobbly shores). This is the Six-Faced World of Mushoku Tensei.
  */
 final class Terrain {
     static final int SEA = 62;          // water surface (vanilla's sea level 63 = water up to y 62)
-    static final double EDGE = 430;     // how far the sea reaches past the coast before the Great Waterfall
+    static final double EDGE = 1e9;     // the Six-Faced World has no edge waterfall: open sea all round (a world border closes it)
 
     /** what kind of ground a column has on top */
     enum Ground { GRASS, SAND, RED, SNOW, COARSE, PODZOL, MUD, ASH, BLIGHT, STONE, GRAVEL, MOSS }
 
-    /** named areas this generator cares about (indices into the map's area list) */
-    final int aElior, aAugria, aWaste, aCrumbly, aCrimson, aJimuna, aZarestia, aEder, aVirga, aKanai, aBlight,
-            aRedonas, aLifaus, aCastour, aFourtour, aHyelara, aMagolya, aGairahal, aAihiya, aShamrock, aBuddheim,
-            aFaradar, aCrau, aCaged, aRiverlands, aWestern, aGladiator, aGariu, aBanan, aHeartlands, aBrown, aKemaldy,
-            aHighlands, aIslands;
+    /** named areas of the Six-Faced World this generator cares about (indices into the map's area list) */
+    final int aNorth, aSword, aAsura, aFittoa, aStrife, aRedDragon, aHole, aDense, aSouth, aDragonKingRange, aDragonKing,
+            aBegaritt, aCrater, aRapan, aDemon, aDemonHigh, aRikaris, aHeaven, aOrge, aMilis, aGreatForest, aBlueDragon, aZanto, aMilisIsles;
 
     final RzMap map;
     final Noise n1, n2, n3, n4, n5, n6, n7, n8, n9;
-    final double[] jimuna, pardochia, kanai, flugel, pleiades;
+    final double[] hole, fittoa;
 
     Terrain(RzMap map, long seed) {
         this.map = map;
         n1 = new Noise(seed); n2 = new Noise(seed + 11); n3 = new Noise(seed + 23); n4 = new Noise(seed + 37);
         n5 = new Noise(seed + 41); n6 = new Noise(seed + 53); n7 = new Noise(seed + 67); n8 = new Noise(seed + 79);
         n9 = new Noise(seed + 97);
-        aElior = id("elior_forest"); aAugria = id("augria_dunes"); aWaste = id("empty_wasteland"); aCrumbly = id("crumbly_desert");
-        aCrimson = id("crimson_hills"); aJimuna = id("jimuna_volcano"); aZarestia = id("zarestia_bed"); aEder = id("eder_snowfield");
-        aVirga = id("virga_peaks"); aKanai = id("mount_kanai"); aBlight = id("blacksnake_blight"); aRedonas = id("redonas_plateau");
-        aLifaus = id("lifaus_plains"); aCastour = id("castour_fields"); aFourtour = id("fourtour_plains"); aHyelara = id("hyelara_plateau");
-        aMagolya = id("magolya_plateau"); aGairahal = id("gairahal_tropics"); aAihiya = id("aihiya_swamp"); aShamrock = id("shamrock_valley");
-        aBuddheim = id("buddheim_jungle"); aFaradar = id("faradar_savanna"); aCrau = id("crau_crown"); aCaged = id("caged_insects");
-        aRiverlands = id("southern_riverlands"); aWestern = id("western_plains"); aGladiator = id("gladiator_island"); aGariu = id("gariu_plateau");
-        aBanan = id("banan_grasslands"); aHeartlands = id("heartlands"); aBrown = id("brownlands"); aKemaldy = id("kemaldy_forest");
-        aHighlands = id("gustekan_highlands"); aIslands = id("scattered_islands");
-        jimuna = map.points.getOrDefault("jimuna", new double[]{1e9, 1e9});
-        pardochia = map.points.getOrDefault("pardochia", new double[]{1e9, 1e9});
-        kanai = map.points.getOrDefault("kanai", new double[]{1e9, 1e9});
-        flugel = map.points.getOrDefault("flugel", new double[]{1e9, 1e9});
-        pleiades = map.points.getOrDefault("pleiades", new double[]{1e9, 1e9});
+        aNorth = id("northern_territories"); aSword = id("holy_land_of_the_sword"); aAsura = id("asura_kingdom"); aFittoa = id("fittoa_region");
+        aStrife = id("strife_zone"); aRedDragon = id("red_dragon_range"); aHole = id("dragon_gods_hole"); aDense = id("dense_forest");
+        aSouth = id("southern_kingdoms"); aDragonKingRange = id("dragon_king_range"); aDragonKing = id("dragon_king_kingdom");
+        aBegaritt = id("begaritt_desert"); aCrater = id("begaritt_crater"); aRapan = id("labyrinth_rapan"); aDemon = id("demon_wastes");
+        aDemonHigh = id("demon_highlands"); aRikaris = id("rikaris"); aHeaven = id("heaven_continent"); aOrge = id("orge_isles");
+        aMilis = id("holy_milis"); aGreatForest = id("great_forest"); aBlueDragon = id("blue_dragon_range"); aZanto = id("zanto");
+        aMilisIsles = id("milis_isles");
+        hole = map.points.getOrDefault("dragon_gods_hole", new double[]{1e9, 1e9});
+        fittoa = map.points.getOrDefault("fittoa", new double[]{1e9, 1e9});
     }
 
     int id(String name) {
@@ -65,7 +58,8 @@ final class Terrain {
         boolean sea, lake, river;
         double mtn, forest, snow, dry, red, plat;
         int nation, area;
-        double lavaTop = -999; // the volcano's crater
+        double lavaTop = -999; // a lava lake's surface
+        boolean pit;           // the Dragon God's Hole: open air all the way down, no water
     }
 
 
@@ -110,7 +104,7 @@ final class Terrain {
         // rolling hills everywhere, rougher in forests
         double hillAmp = 6 + 5 * c.forest + 6 * c.snow;
         h += n1.fbm(x / 420, z / 420, 4) * hillAmp + n2.fbm(x / 85, z / 85, 3) * 2.2;
-        if (c.area == aLifaus || c.area == aCastour || c.area == aFourtour || c.area == aBanan || c.area == aCrau || c.area == aWestern)
+        if (c.area == aAsura || c.area == aMilis || c.area == aSouth || c.area == aDragonKing)
             h = lerp(h, 66 + n2.fbm(x / 300, z / 300, 3) * 4 + n3.fbm(x / 140, z / 140, 2) * 2.5, 0.4); // wide plains, gently rolling
         // rocky tors and crags on open hills in some regions (sharp little outcrops, Terralith-style)
         double torRegion = n4.at(x / 1100 + 5, z / 1100);
@@ -119,7 +113,7 @@ final class Terrain {
             if (tor > 0.78) h += Math.pow((tor - 0.78) / 0.22, 1.6) * 13 * smooth(0.2, 0.5, torRegion);
         }
         // terraced highlands: the land steps up in shelves
-        if (c.area == aHighlands || c.area == aMagolya || c.area == aGariu) {
+        if (c.area == aDemonHigh || c.area == aRikaris || c.area == aSword) {
             double step = 7, base = h;
             double st = Math.floor(base / step) * step + smooth(0.75, 1, (base % step) / step) * step;
             h = lerp(base, st, 0.75);
@@ -129,7 +123,7 @@ final class Terrain {
             double warp = n3.at(x / 400, z / 400) * 90;
             double ridge = Math.abs(n4.at((x + warp) / 75, (z * 0.6) / 140));
             double dune = Math.pow(1 - ridge, 2.2);
-            double big = (c.area == aAugria) ? 1.6 : 1;
+            double big = (c.area == aBegaritt || c.area == aRapan) ? 1.7 : 1;
             h += dune * 10 * big * smooth(0.25, 0.7, c.dry);
         }
         // red mesas: stepped, flat-topped hills
@@ -153,21 +147,15 @@ final class Terrain {
             double peaks = m * (8 + Math.pow(rg, 1.35) * (150 + 40 * c.snow) * (0.4 + 0.6 * m) + detail * 14 * m);
             h += peaks;
         }
-        // the great peaks
-        h += bump(x, z, pardochia, 420) * 95 + bump(x, z, kanai, 300) * 60;
-        // the volcano: a cone with a crater and a lava lake
-        double vr = Math.hypot(x - jimuna[0], z - jimuna[1]);
-        if (vr < 520) {
-            double cone = 215 - vr * 0.42 + n3.fbm(x / 60, z / 60, 3) * 5;
-            if (vr < 46) {
-                double floor = 186 + n4.at(x / 20, z / 20) * 2;
-                cone = lerp(floor, cone, smooth(30, 46, vr));
-                c.lavaTop = 188;
-            }
-            h = Math.max(h, lerp(h, cone, smooth(520, 300, vr)));
-        }
+        // the Fittoa Region: the land the Displacement Incident scoured flat, a shallow barren scar
+        double fd = Math.hypot(x - fittoa[0], z - fittoa[1]);
+        if (fd < 320) h = lerp(64.5 + n3.fbm(x / 50, z / 50, 2) * 1.5, h, smooth(170, 320, fd));
         // plateaus: raised with cliffs
-        if (c.plat > 0) h += 26 * c.plat + (c.plat > 0.9 ? n2.fbm(x / 60, z / 60, 2) * 2 : 0);
+        // the Heaven Continent: a vast plateau standing high over the sea on sheer cliffs
+        if (c.plat > 0) {
+            double top = smooth(0.15, 0.75, c.plat);
+            h = lerp(h, 175 + n1.fbm(x / 220, z / 220, 3) * 14 + n2.ridge(x / 90, z / 90, 2) * 10, top);
+        }
         // lakes: sunk below the water, shores pulled down to them
         double ls = map.sample(map.lsdf, x, z) + n6.fbm(x / 70, z / 70, 2) * 8;
         if (ls > 0) {
@@ -186,9 +174,13 @@ final class Terrain {
             double t = smooth(width, width + 55, rd);
             h = SEA + 1.5 + (h - SEA - 1.5) * t * t;
         }
-        // Flügel's Tree stands in a wide meadow
-        double fr = Math.hypot(x - flugel[0], z - flugel[1]);
-        if (fr < 230) h = lerp(70 + n2.fbm(x / 60, z / 60, 2) * 1.5, h, smooth(110, 230, fr));
+        // the Dragon God's Hole: a sheer pit plunging deep into the earth, ringed by a raised rim
+        double hd = Math.hypot(x - hole[0], z - hole[1]) + n4.fbm(x / 40, z / 40, 2) * 10;
+        if (hd < 260) {
+            double rim = smooth(260, 90, hd) * 38;
+            h = Math.max(h, h + rim);
+            if (hd < 80) { h = lerp(-44 + n5.fbm(x / 20, z / 20, 2) * 4, h, smooth(62, 80, hd)); c.pit = true; }
+        }
         // beaches: flatten towards the sea
         if (inland < 34) h = lerp(SEA + 0.6 + n2.at(x / 30, z / 30), h, smooth(0, 34, inland));
         c.h = h;
@@ -202,18 +194,17 @@ final class Terrain {
 
     /** the ground on top of a dry-land column */
     Ground ground(Col c, double x, double z, String biome) {
-        double vr = Math.hypot(x - jimuna[0], z - jimuna[1]);
-        if (vr < 240 + n2.fbm(x / 120, z / 120, 2) * 60) return Ground.ASH;
+        if (Math.hypot(x - hole[0], z - hole[1]) < 90) return Ground.STONE;
         switch (biome) {
-            case "minecraft:desert", "rezero:augria_dunes", "minecraft:beach", "rezero:gairahal_tropics_beach" -> { return Ground.SAND; }
-            case "rezero:crimson_hills", "minecraft:badlands", "minecraft:wooded_badlands", "minecraft:eroded_badlands" -> { return Ground.RED; }
-            case "rezero:empty_wasteland", "rezero:zarestia_bed" -> { return Ground.COARSE; }
-            case "rezero:elior_forest", "minecraft:old_growth_spruce_taiga", "minecraft:old_growth_pine_taiga" -> { return Ground.PODZOL; }
-            case "rezero:aihiya_swamp", "minecraft:mangrove_swamp", "minecraft:swamp" -> { return Ground.MUD; }
-            case "rezero:blacksnake_blight" -> { return Ground.BLIGHT; }
+            case "minecraft:desert", "mushoku:begaritt_dunes", "minecraft:beach" -> { return Ground.SAND; }
+            case "mushoku:demon_wastes", "mushoku:demon_highlands", "minecraft:badlands", "minecraft:wooded_badlands", "minecraft:eroded_badlands" -> { return Ground.RED; }
+            case "mushoku:strife_barrens", "mushoku:fittoa_scar" -> { return Ground.COARSE; }
+            case "mushoku:great_forest", "minecraft:old_growth_spruce_taiga", "minecraft:old_growth_pine_taiga" -> { return Ground.PODZOL; }
+            case "minecraft:mangrove_swamp", "minecraft:swamp" -> { return Ground.MUD; }
+            case "mushoku:dragons_abyss" -> { return Ground.STONE; }
             case "minecraft:stony_shore", "minecraft:stony_peaks", "minecraft:windswept_gravelly_hills" -> { return Ground.STONE; }
             case "minecraft:snowy_beach" -> { return Ground.GRAVEL; }
-            case "rezero:shamrock_valley", "rezero:caged_insect_forest", "minecraft:dark_forest" -> { return Ground.MOSS; }
+            case "mushoku:beastfolk_woods", "minecraft:dark_forest" -> { return Ground.MOSS; }
             default -> { return Ground.GRASS; }
         }
     }

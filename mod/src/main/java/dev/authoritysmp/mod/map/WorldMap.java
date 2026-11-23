@@ -15,60 +15,56 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 /**
- * The Re:Zero world map (bindable key, N by default): the whole continent, with everything you haven't been near yet
+ * The Six-Faced World map (bindable key, N by default): the whole continent, with everything you haven't been near yet
  * hidden under grey fog, like a battle-royale map. What you've uncovered is remembered per server in
  * config/authoritysmp/.
  */
 public final class WorldMap {
-    /** the map picture: one pixel per map cell (about 6.8 blocks), the same grid the world was generated from */
-    public static final int W = 1914, H = 1088;
-    public static final double CELL = 6.800793425899689, OX = 957.25, OZ = 535.75;
-    public static final Identifier MAP = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/map/rezero.png");
+    /** the map picture: one pixel per map cell (about 5.9 blocks), the same grid the world was generated from */
+    public static final int W = 2048, H = 1420;
+    public static final double CELL = 5.86, OX = 1024.0, OZ = 710.0;
+    public static final Identifier MAP = Identifier.fromNamespaceAndPath("authoritysmp", "textures/gui/map/world.png");
     public static final Identifier FOG = Identifier.fromNamespaceAndPath("authoritysmp", "worldmap_fog");
     /** how far round you the fog clears, in blocks */
     static final double REVEAL = 96;
 
     /** places named on the map: name, x, z, kind (1 nation, 0 region, 2 landmark) */
     static final String[][] LABELS = {
-		{"Holy Kingdom of Gusteko", "-178", "-2822", "1"},
-		{"Kararagi City-States", "-3784", "-585", "1"},
-		{"Dragon Kingdom of Lugunica", "3203", "-746", "1"},
-		{"Sacred Vollachia Empire", "251", "2196", "1"},
-		{"Elior Forest", "3583", "-1706", "0"},
-		{"Augria Dunes", "5392", "-588", "0"},
-		{"Empty Wasteland", "-2960", "-1681", "0"},
-		{"Crumbly Desert", "-3537", "495", "0"},
-		{"Crimson Hills", "-3950", "-1892", "0"},
-		{"Jimuna Volcano", "-3498", "-2349", "0"},
-		{"Zarestia Bed", "-4987", "-533", "0"},
-		{"Eder Snowfield", "574", "-2426", "0"},
-		{"Virga Peaks", "1812", "-3214", "0"},
-		{"Mount Kanai", "2867", "-2647", "0"},
-		{"Blacksnake Blight", "325", "-771", "0"},
-		{"Redonas Plateau", "65", "-985", "0"},
-		{"Lifaus Plains", "2402", "-791", "0"},
-		{"Castour Fields", "3679", "-422", "0"},
-		{"Fourtour Plains", "978", "-130", "0"},
-		{"Hyelara Plateau", "2332", "-12", "0"},
-		{"Magolya Plateau", "-2078", "-366", "0"},
-		{"Gairahal Tropics", "-357", "641", "0"},
-		{"Aihiya Swamp", "2967", "817", "0"},
-		{"Shamrock Valley", "3737", "637", "0"},
-		{"Buddheim Jungle", "4883", "2052", "0"},
-		{"Faradar Savanna", "2104", "2728", "0"},
-		{"Crau Crown", "2698", "1571", "0"},
-		{"Caged Insects", "781", "2208", "0"},
-		{"Southern Riverlands", "-131", "1711", "0"},
-		{"Western Plains", "-1978", "1579", "0"},
-		{"Gladiator Island", "-4170", "1936", "0"},
-		{"Gariu Plateau", "-3041", "1843", "0"},
-		{"Banan Grasslands", "-4186", "-326", "0"},
-		{"Heartlands", "-605", "-1344", "0"},
-		{"Brownlands", "-1789", "-2156", "0"},
-		{"Kremaldy Forest", "2788", "-1487", "0"},
-		{"Gustekan Highlands", "164", "-1686", "0"},
-		{"Scattered Islands", "4848", "-1965", "0"},
-		{"Flügel's Tree", "1874", "-1007", "2"}
+		{"Central Continent", "-961", "-645", "1"},
+		{"Demon Continent", "2203", "-1231", "1"},
+		{"Milis Continent", "1500", "1758", "1"},
+		{"Begaritt Continent", "-3071", "1934", "1"},
+		{"Heaven Continent", "1172", "-3106", "1"},
+		{"Asura Kingdom", "-3950", "-762", "0"},
+		{"Fittoa Region", "-3774", "-1641", "0"},
+		{"Strife Zone", "-2133", "-645", "0"},
+		{"Northern Territories", "-2485", "-2696", "0"},
+		{"Holy Land of the Sword", "-5122", "-3047", "0"},
+		{"Ranoa Kingdom", "-3832", "-2754", "0"},
+		{"Neris Kingdom", "-4008", "-2989", "0"},
+		{"Basherant Dukedom", "-3399", "-2989", "0"},
+		{"Biheiril Kingdom", "-469", "-2321", "0"},
+		{"Red Dragon Mountain Range", "-1254", "-1406", "0"},
+		{"Dense Forest", "-2309", "1348", "0"},
+		{"Shirone Kingdom", "-1406", "199", "0"},
+		{"Kikka Kingdom", "-1313", "703", "0"},
+		{"Sanakia Kingdom", "-1137", "1195", "0"},
+		{"Dragon King Mountain Range", "-961", "1875", "0"},
+		{"Dragon King Kingdom", "-164", "2696", "0"},
+		{"Labyrinth Town Rapan", "-2485", "3047", "0"},
+		{"Town of Rikaris", "4372", "-2578", "0"},
+		{"Town of Kurasuma", "2262", "-2871", "0"},
+		{"Wind Port", "4313", "129", "0"},
+		{"Zanto Port", "4055", "586", "0"},
+		{"Great Forest", "4079", "1348", "0"},
+		{"Holy Milis Kingdom", "2731", "2754", "0"},
+		{"Blue Dragon Mountain Range", "3375", "1817", "0"},
+		{"Orge Island", "94", "-2168", "0"},
+		{"East Port", "328", "2871", "0"},
+		{"West Port", "1090", "2871", "0"},
+		{"Capital Arusu", "-4360", "-1207", "2"},
+		{"Capital Milishion", "3727", "2262", "2"},
+		{"Dragon God's Hole", "-2074", "-1676", "2"}
     };
 
     static KeyMapping key;
@@ -95,7 +91,7 @@ public final class WorldMap {
 
     public static double bz(double pz) { return (pz - OZ) * CELL; }
 
-    /** the map follows you round the overworld (the Re:Zero world is the server's main world) */
+    /** the map follows you round the overworld (the Six-Faced World is the server's main world) */
     static boolean inRezero() {
         Minecraft mc = Minecraft.getInstance();
         return mc.level != null && mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD;

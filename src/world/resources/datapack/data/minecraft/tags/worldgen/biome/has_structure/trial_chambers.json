@@ -2,175 +2,147 @@
  "replace": false,
  "values": [
   {
-   "id": "rezero:elior_forest",
+   "id": "mushoku:asuran_countryside",
    "required": false
   },
   {
-   "id": "rezero:augria_dunes",
+   "id": "mushoku:fittoa_scar",
    "required": false
   },
   {
-   "id": "rezero:empty_wasteland",
+   "id": "mushoku:strife_barrens",
    "required": false
   },
   {
-   "id": "rezero:crimson_hills",
+   "id": "mushoku:northern_tundra",
    "required": false
   },
   {
-   "id": "rezero:jimuna_volcano",
+   "id": "mushoku:sword_sanctum",
    "required": false
   },
   {
-   "id": "rezero:zarestia_bed",
+   "id": "mushoku:red_dragon_peaks",
    "required": false
   },
   {
-   "id": "rezero:blacksnake_blight",
+   "id": "mushoku:dragons_abyss",
    "required": false
   },
   {
-   "id": "rezero:lifaus_plains",
+   "id": "mushoku:begaritt_dunes",
    "required": false
   },
   {
-   "id": "rezero:castour_fields",
+   "id": "mushoku:begaritt_oasis",
    "required": false
   },
   {
-   "id": "rezero:elven_woods",
+   "id": "mushoku:demon_wastes",
    "required": false
   },
   {
-   "id": "rezero:magolya_plateau",
+   "id": "mushoku:demon_highlands",
    "required": false
   },
   {
-   "id": "rezero:gairahal_tropics",
+   "id": "mushoku:heaven_highlands",
    "required": false
   },
   {
-   "id": "rezero:aihiya_swamp",
+   "id": "mushoku:great_forest",
    "required": false
   },
   {
-   "id": "rezero:shamrock_valley",
+   "id": "mushoku:beastfolk_woods",
    "required": false
   },
   {
-   "id": "rezero:buddheim_jungle",
+   "id": "mushoku:holy_milis_fields",
    "required": false
   },
   {
-   "id": "rezero:crau_crown",
+   "id": "mushoku:orge_isles",
    "required": false
   },
   {
-   "id": "rezero:caged_insect_forest",
+   "id": "mushoku:moonlight_grove",
    "required": false
   },
   {
-   "id": "rezero:brownlands",
+   "id": "mushoku:autumn_woods",
    "required": false
   },
   {
-   "id": "rezero:kararagi_blossom",
+   "id": "mushoku:lavender_fields",
    "required": false
   },
   {
-   "id": "rezero:eder_snowfield",
+   "id": "mushoku:highland_meadow",
    "required": false
   },
   {
-   "id": "rezero:gusteko_highlands",
+   "id": "mushoku:rocky_shrubland",
    "required": false
   },
   {
-   "id": "rezero:virga_peaks",
+   "id": "mushoku:alpine_grove",
    "required": false
   },
   {
-   "id": "rezero:great_waterfall",
+   "id": "mushoku:siberian_taiga",
    "required": false
   },
   {
-   "id": "rezero:moonlight_grove",
+   "id": "mushoku:birch_taiga",
    "required": false
   },
   {
-   "id": "rezero:autumn_woods",
+   "id": "mushoku:white_cliffs",
    "required": false
   },
   {
-   "id": "rezero:lavender_fields",
+   "id": "mushoku:tropical_shore",
    "required": false
   },
   {
-   "id": "rezero:highland_meadow",
+   "id": "mushoku:salt_flats",
    "required": false
   },
   {
-   "id": "rezero:rocky_shrubland",
+   "id": "mushoku:arid_highlands",
    "required": false
   },
   {
-   "id": "rezero:alpine_grove",
+   "id": "mushoku:gravel_desert",
    "required": false
   },
   {
-   "id": "rezero:siberian_taiga",
+   "id": "mushoku:ashen_savanna",
    "required": false
   },
   {
-   "id": "rezero:birch_taiga",
+   "id": "mushoku:hot_springs",
    "required": false
   },
   {
-   "id": "rezero:white_cliffs",
+   "id": "mushoku:lush_valley",
    "required": false
   },
   {
-   "id": "rezero:tropical_shore",
+   "id": "mushoku:fen",
    "required": false
   },
   {
-   "id": "rezero:salt_flats",
+   "id": "mushoku:sakura_valley",
    "required": false
   },
   {
-   "id": "rezero:arid_highlands",
+   "id": "mushoku:sand_sea",
    "required": false
   },
   {
-   "id": "rezero:gravel_desert",
-   "required": false
-  },
-  {
-   "id": "rezero:ashen_savanna",
-   "required": false
-  },
-  {
-   "id": "rezero:hot_springs",
-   "required": false
-  },
-  {
-   "id": "rezero:lush_valley",
-   "required": false
-  },
-  {
-   "id": "rezero:fen",
-   "required": false
-  },
-  {
-   "id": "rezero:sakura_valley",
-   "required": false
-  },
-  {
-   "id": "rezero:sand_sea",
-   "required": false
-  },
-  {
-   "id": "rezero:stony_spires",
+   "id": "mushoku:stony_spires",
    "required": false
   }
  ]

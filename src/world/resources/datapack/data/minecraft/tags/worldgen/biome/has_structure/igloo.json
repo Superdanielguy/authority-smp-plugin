@@ -2,15 +2,15 @@
  "replace": false,
  "values": [
   {
-   "id": "rezero:eder_snowfield",
+   "id": "mushoku:northern_tundra",
    "required": false
   },
   {
-   "id": "rezero:gusteko_highlands",
+   "id": "mushoku:sword_sanctum",
    "required": false
   },
   {
-   "id": "rezero:siberian_taiga",
+   "id": "mushoku:siberian_taiga",
    "required": false
   }
  ]

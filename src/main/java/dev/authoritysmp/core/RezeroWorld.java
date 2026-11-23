@@ -21,7 +21,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /**
- * /rezeroworld: makes the Re:Zero continent the server's main world. It installs the AuthorityWorld generator plugin
+ * /rezeroworld: makes the Six-Faced World continent the server's main world. It installs the AuthorityWorld generator plugin
  * and the biomes datapack into a new world folder, points server.properties and bukkit.yml at it, and copies
  * everyone's inventory, ender chest, advancements and stats over. The old world folder is left exactly as it is (a
  * backup: set level-name back to switch back). Takes effect after a restart; everyone's first join then puts them at
@@ -29,6 +29,8 @@ import java.util.zip.ZipInputStream;
  */
 public final class RezeroWorld implements Listener {
     static final String LEVEL = "rezero_world";
+    /** where new players start: the countryside outside Capital Arusu */
+    static final int SPAWN_X = -4125, SPAWN_Z = -1207;
     static final java.util.Map<String, Long> RESET_ASK = new java.util.HashMap<>();
 
     static File serverDir() { return new File(".").getAbsoluteFile(); }
@@ -41,46 +43,41 @@ public final class RezeroWorld implements Listener {
         return "world";
     }
 
-    /** the unique places of the Re:Zero world (block x, z) for /rzwarp */
+    /** the unique places of the Six-Faced World (block x, z) for /rzwarp */
     record Warp(String name, int x, int z, String label) {}
 
     static final List<Warp> WARPS = List.of(
-            new Warp("capital", 1407, -692, "the Royal Capital region of Lugunica"),
-            new Warp("priestella", -532, -1099, "the Border Lake (Priestella)"),
-            new Warp("flugel_tree", 1874, -922, "Flügel's Tree"),
-            new Warp("augria_heart", 5590, -361, "the heart of the Augria Sand Dunes"),
-            new Warp("jimuna_volcano", -3504, -2308, "the Jimuna Volcano"),
-            new Warp("pardochia", 1798, -3379, "Sacred Mountain Pardochia"),
-            new Warp("mount_kanai", 2878, -2646, "Mount Kanai"),
-            new Warp("eder_snowfield", 578, -2422, "the Eder Snowfield"),
-            new Warp("great_glacier", 17, -2116, "the Great Glacier"),
-            new Warp("elior_forest", 3580, -1710, "the Elior Forest"),
-            new Warp("blacksnake_zone", 322, -768, "the Blacksnake Contamination Zone"),
-            new Warp("lifaus_plains", 2409, -794, "the Lifaus Plains"),
-            new Warp("castour_fields", 3682, -428, "the Castour Fields"),
-            new Warp("hyelara_plateau", 2333, -20, "the Hyelara Plateau (Elven Woods)"),
-            new Warp("magolya_plateau", -2069, -361, "the Magolya Plateau"),
-            new Warp("empty_wasteland", -2960, -1684, "the Empty Wasteland"),
-            new Warp("crimson_hills", -3850, -1862, "the Crimson Hills"),
-            new Warp("crumbly_desert", -3545, 489, "the Crumbly Desert"),
-            new Warp("zarestia_bed", -4995, -529, "Zarestia's Bed"),
-            new Warp("augria_dunes", 5386, -590, "the Augria Sand Dunes"),
-            new Warp("gairahal_tropics", -364, 641, "the Gairahal Tropics"),
-            new Warp("aihiya_swamp", 2969, 820, "the Aihiya Swamp"),
-            new Warp("shamrock_valley", 3733, 641, "Shamrock Valley"),
-            new Warp("buddheim_jungle", 4877, 2056, "the Buddheim Jungle"),
-            new Warp("faradar_savanna", 2104, 2728, "the Faradar Savanna"),
-            new Warp("caged_insects", 781, 2209, "the Forest of Caged Insects"),
-            new Warp("gladiator_island", -4170, 1988, "the Gladiator Island region (Lake Violane)"),
-            new Warp("great_waterfall", 68, 2372, "the Great Waterfall (edge of the world)"));
+            new Warp("capital_arusu", -4360, -1207, "Capital Arusu, Asura Kingdom"),
+            new Warp("fittoa", -3774, -1641, "the Fittoa Region"),
+            new Warp("ranoa", -3832, -2778, "the Ranoa Kingdom (Northern Territories)"),
+            new Warp("neris", -4008, -2989, "the Neris Kingdom"),
+            new Warp("basherant", -3399, -2989, "the Basherant Dukedom"),
+            new Warp("biheiril", -469, -2321, "the Biheiril Kingdom"),
+            new Warp("holy_land_of_the_sword", -5157, -3129, "the Holy Land of the Sword"),
+            new Warp("dragon_gods_hole", -2074, -1536, "the Dragon God's Hole"),
+            new Warp("strife_zone", -2133, -645, "the Strife Zone"),
+            new Warp("shirone", -1406, 199, "the Shirone Kingdom"),
+            new Warp("dragon_king_kingdom", -164, 2696, "the Dragon King Kingdom"),
+            new Warp("east_port", 328, 2848, "East Port"),
+            new Warp("west_port", 1090, 2871, "West Port"),
+            new Warp("begaritt_lake", -4418, 2145, "the heart of the Begaritt Continent"),
+            new Warp("labyrinth_rapan", -2485, 3047, "the Labyrinth Town of Rapan"),
+            new Warp("kurasuma", 2262, -2871, "the Town of Kurasuma (Demon Continent)"),
+            new Warp("rikaris", 4372, -2578, "the Town of Rikaris (Demon Continent)"),
+            new Warp("demon_lake", 3727, -1875, "the great lake of the Demon Continent"),
+            new Warp("wind_port", 4313, 129, "Wind Port"),
+            new Warp("zanto_port", 4055, 586, "Zanto Port"),
+            new Warp("great_forest", 4079, 1348, "the Great Forest"),
+            new Warp("milishion", 3727, 2262, "Capital Milishion, Holy Milis Kingdom"),
+            new Warp("heaven", 1149, -3164, "the Heaven Continent")));
 
-    /** /rzwarp <place>: teleports to one of the Re:Zero world's unique places (loads the spot first, lands on the ground) */
+    /** /rzwarp <place>: teleports to one of the Six-Faced World's unique places (loads the spot first, lands on the ground) */
     static void warp(org.bukkit.command.CommandSender s, String[] a) {
         if (!(s instanceof Player p)) return;
         org.bukkit.World w = Bukkit.getWorld(LEVEL);
-        if (w == null) { Txt.send(s, "&cThe Re:Zero world isn't installed (&f/rezeroworld install&c)."); return; }
+        if (w == null) { Txt.send(s, "&cThe Six-Faced World isn't installed (&f/rezeroworld install&c)."); return; }
         if (a.length == 0) {
-            StringBuilder b = new StringBuilder("&6Re:Zero places: &f");
+            StringBuilder b = new StringBuilder("&6Six-Faced World places: &f");
             for (Warp wp : WARPS) b.append(wp.name()).append("&7, &f");
             Txt.send(p, b.substring(0, b.length() - 6));
             Txt.send(p, "&7Use &f/rzwarp <place>");
@@ -97,23 +94,23 @@ public final class RezeroWorld implements Listener {
     }
 
     public static void enable(AuthorityPlugin pl) {
-        Cmd.register("rezeroworld", List.of(), true, (s, a) -> {
+        Cmd.register("rezeroworld", List.of("sixfaced", "worldsetup"), true, (s, a) -> {
             String sub = a.length == 0 ? "" : a[0].toLowerCase();
             if (sub.equals("install")) {
                 try {
                     Txt.send(s, install(pl));
                 } catch (Exception e) {
-                    Txt.send(s, "&cInstalling the Re:Zero world failed: " + e);
+                    Txt.send(s, "&cInstalling the Six-Faced World failed: " + e);
                 }
                 return;
             }
             if (sub.equals("reset")) {
-                if (!LEVEL.equals(currentLevel())) { Txt.send(s, "&cThe Re:Zero world isn't the main world, nothing to reset."); return; }
+                if (!LEVEL.equals(currentLevel())) { Txt.send(s, "&cThe Six-Faced World isn't the main world, nothing to reset."); return; }
                 String key = s.getName();
                 Long asked = RESET_ASK.get(key);
                 if (a.length < 2 || !a[1].equalsIgnoreCase("confirm") || asked == null || System.currentTimeMillis() - asked > 30_000) {
                     RESET_ASK.put(key, System.currentTimeMillis());
-                    Txt.send(s, "&c&lThis wipes the whole Re:Zero world: &call terrain and everything built in it, in every dimension, is deleted at the next restart and generated fresh.");
+                    Txt.send(s, "&c&lThis wipes the whole Six-Faced World: &call terrain and everything built in it, in every dimension, is deleted at the next restart and generated fresh.");
                     Txt.send(s, "&7Players keep their inventories, ender chests, skills and stats; they start at the new spawn.");
                     Txt.send(s, "&7Type &f/rezeroworld reset confirm &7within 30 seconds to go ahead.");
                     return;
@@ -122,6 +119,7 @@ public final class RezeroWorld implements Listener {
                 try {
                     File dir = new File(serverDir(), LEVEL);
                     Files.writeString(new File(dir, "authority_regenerate.txt").toPath(), "requested by " + key + " at " + java.time.Instant.now());
+                    Files.writeString(new File(dir, "authority_set_spawn.txt").toPath(), "after the reset");
                     Set<String> ids = new HashSet<>();
                     File[] dats = new File(dir, "players/data").listFiles();
                     if (dats != null) for (File f : dats) if (f.getName().endsWith(".dat")) ids.add(f.getName().replace(".dat", ""));
@@ -129,14 +127,14 @@ public final class RezeroWorld implements Listener {
                     if (old != null) for (File f : old) if (f.getName().endsWith(".dat")) ids.add(f.getName().replace(".dat", ""));
                     for (Player op : Bukkit.getOnlinePlayers()) ids.add(op.getUniqueId().toString());
                     Files.write(new File(dir, "authority_move_to_spawn.txt").toPath(), ids);
-                    Txt.send(s, "&aDone: the Re:Zero world will be wiped and regenerated when the server next starts. &fRestart the server now.");
+                    Txt.send(s, "&aDone: the Six-Faced World will be wiped and regenerated when the server next starts. &fRestart the server now.");
                 } catch (Exception e) {
                     Txt.send(s, "&cCouldn't schedule the reset: " + e);
                 }
                 return;
             }
             boolean on = LEVEL.equals(currentLevel());
-            Txt.send(s, "&6Re:Zero world: " + (on ? "&ainstalled &7(main world: " + LEVEL + ")" : "&7not installed (main world: " + currentLevel() + ")"));
+            Txt.send(s, "&6Six-Faced World: " + (on ? "&ainstalled &7(main world: " + LEVEL + ")" : "&7not installed (main world: " + currentLevel() + ")"));
             if (!on) Txt.send(s, "&7Run &f/rezeroworld install&7, then restart the server. The current world is kept as a backup.");
         }, (s, a) -> a.length <= 1 ? List.of("install", "status", "reset") : a.length == 2 && a[0].equalsIgnoreCase("reset") ? List.of("confirm") : List.of());
         Cmd.register("rzwarp", List.of("rzplace"), true, RezeroWorld::warp, (s, a) -> {
@@ -145,19 +143,34 @@ public final class RezeroWorld implements Listener {
             return WARPS.stream().map(Warp::name).filter(n -> n.startsWith(pre)).toList();
         });
         Bukkit.getPluginManager().registerEvents(new RezeroWorld(), pl);
+        // the Six-Faced World: a border round the map, and the spawn moved to Asura after a fresh generation
+        Sched.later(1, () -> {
+            org.bukkit.World w = Bukkit.getWorld(LEVEL);
+            if (w == null) return;
+            w.getWorldBorder().setCenter(0, 0);
+            w.getWorldBorder().setSize(12100);
+            File note = new File(serverDir(), LEVEL + "/authority_set_spawn.txt");
+            if (note.exists()) {
+                w.getChunkAtAsync(SPAWN_X >> 4, SPAWN_Z >> 4).thenAccept(ch -> {
+                    w.setSpawnLocation(SPAWN_X, w.getHighestBlockYAt(SPAWN_X, SPAWN_Z) + 1, SPAWN_Z);
+                    note.delete();
+                    pl.getLogger().info("Six-Faced World: spawn set near Capital Arusu");
+                });
+            }
+        });
         // keep the generator and its biomes up to date with this plugin's build (used from the next restart)
         if (LEVEL.equals(currentLevel())) {
             try {
                 refresh(pl, false);
             } catch (Exception e) {
-                pl.getLogger().warning("couldn't refresh the Re:Zero world files: " + e);
+                pl.getLogger().warning("couldn't refresh the Six-Faced World files: " + e);
             }
         }
     }
 
     static String install(AuthorityPlugin pl) throws Exception {
         String old = currentLevel();
-        if (LEVEL.equals(old)) return "&eThe Re:Zero world is already the main world.";
+        if (LEVEL.equals(old)) return "&eThe Six-Faced World is already the main world.";
         refresh(pl, true);
         // server.properties: the new world becomes the main one
         File props = new File(serverDir(), "server.properties");
@@ -190,7 +203,7 @@ public final class RezeroWorld implements Listener {
         }
         // their saved positions are from the old world: send them to the new spawn on their first join
         Files.write(new File(to, "authority_move_to_spawn.txt").toPath(), moved);
-        return "&aThe Re:Zero world is set up as the main world (&f" + LEVEL + "&a). &fRestart the server&a to generate it.\n"
+        return "&aThe Six-Faced World is set up as the main world (&f" + LEVEL + "&a). &fRestart the server&a to generate it.\n"
                 + "&7The old world (&f" + old + "&7) is kept as it is: set level-name back to " + old + " in server.properties to switch back.\n"
                 + "&7Everyone keeps their inventory and ender chest; on their first join they start at the new spawn.";
     }

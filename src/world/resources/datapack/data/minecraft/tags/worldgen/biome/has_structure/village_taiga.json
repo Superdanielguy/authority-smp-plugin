@@ -2,15 +2,11 @@
  "replace": false,
  "values": [
   {
-   "id": "rezero:brownlands",
+   "id": "mushoku:birch_taiga",
    "required": false
   },
   {
-   "id": "rezero:birch_taiga",
-   "required": false
-  },
-  {
-   "id": "rezero:hot_springs",
+   "id": "mushoku:hot_springs",
    "required": false
   }
  ]

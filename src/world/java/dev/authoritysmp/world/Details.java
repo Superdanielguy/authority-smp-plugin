@@ -11,7 +11,7 @@ import java.util.Random;
  * The small things that make land look lived-in (in the spirit of Terralith): mossy boulders and fallen logs in the
  * woods, leaf litter and wildflower drifts, shrubs on the grassland, dry grass, rock piles and termite mounds on the
  * savanna, sandstone rocks, bones and cactus flowers in the deserts, hoodoos in the badlands, puddles with lily pads in
- * the wetlands, steaming pools in the hot springs, ice boulders in the snow, pale moss and dead trunks in the blight,
+ * the wetlands, steaming pools in the hot springs, ice boulders in the snow, dead trunks and grey moss in the Fittoa scar,
  * driftwood on the beaches. Placed after vanilla's own trees and flowers, only on open ground inside each chunk.
  */
 final class Details extends BlockPopulator {
@@ -71,17 +71,17 @@ final class Details extends BlockPopulator {
 
     void decorate(String biome, Random r, int bx, int bz) {
         boolean forest = biome.contains("forest") || biome.contains("woods") || biome.contains("grove") || biome.contains("taiga") || biome.contains("kemaldy")
-                || biome.equals("rezero:elior_forest") || biome.contains("lush_valley") || biome.contains("caged_insect") || biome.contains("shamrock");
-        boolean grass = biome.contains("plains") || biome.contains("meadow") || biome.contains("fields") || biome.contains("lifaus") || biome.contains("castour")
-                || biome.contains("crau") || biome.contains("heartlands") || biome.contains("lavender");
-        boolean savanna = biome.contains("savanna") || biome.contains("shrubland") || biome.contains("arid") || biome.contains("zarestia") || biome.contains("brownlands");
-        boolean desert = biome.contains("desert") || biome.contains("dunes") || biome.contains("sand_sea") || biome.contains("wasteland") || biome.contains("salt_flats");
-        boolean badlands = biome.contains("badlands") || biome.contains("crimson_hills");
-        boolean wet = biome.contains("swamp") || biome.contains("fen") || biome.contains("aihiya");
-        boolean snowy = biome.contains("snow") || biome.contains("eder") || biome.contains("siberian") || biome.contains("alpine") || biome.contains("ice_spikes")
-                || biome.contains("gusteko") || biome.contains("frozen");
-        boolean jungle = biome.contains("jungle") || biome.contains("tropics") || biome.contains("bamboo");
-        boolean rocky = biome.contains("windswept") || biome.contains("peaks") || biome.contains("spires") || biome.contains("highland") || biome.contains("magolya");
+                || biome.contains("lush_valley") || biome.contains("great_forest") || biome.contains("beastfolk");
+        boolean grass = biome.contains("plains") || biome.contains("meadow") || biome.contains("fields") || biome.contains("countryside")
+                || biome.contains("heaven_highlands") || biome.contains("lavender");
+        boolean savanna = biome.contains("savanna") || biome.contains("shrubland") || biome.contains("arid") || biome.contains("strife") || biome.contains("fittoa") || biome.contains("oasis");
+        boolean desert = biome.contains("desert") || biome.contains("dunes") || biome.contains("sand_sea") || biome.contains("begaritt_dunes") || biome.contains("salt_flats");
+        boolean badlands = biome.contains("badlands") || biome.contains("demon");
+        boolean wet = biome.contains("swamp") || biome.contains("fen");
+        boolean snowy = biome.contains("snow") || biome.contains("tundra") || biome.contains("siberian") || biome.contains("alpine") || biome.contains("ice_spikes")
+                || biome.contains("sword_sanctum") || biome.contains("frozen");
+        boolean jungle = biome.contains("jungle") || biome.contains("orge") || biome.contains("bamboo") || biome.contains("great_forest");
+        boolean rocky = biome.contains("windswept") || biome.contains("peaks") || biome.contains("spires") || biome.contains("highland") || biome.contains("red_dragon") || biome.contains("abyss");
 
         if (forest) {
             if (r.nextInt(3) == 0) fallenLog(r, bx, bz, biome);
@@ -114,20 +114,20 @@ final class Details extends BlockPopulator {
             if (r.nextInt(2) == 0) puddle(r, rx(r, bx, 4), rx(r, bz, 4), false);
             scatter(r, bx, bz, 6, "minecraft:firefly_bush", "minecraft:fern", "minecraft:blue_orchid");
         }
-        if (biome.equals("rezero:hot_springs") && r.nextInt(3) == 0) puddle(r, rx(r, bx, 4), rx(r, bz, 4), true);
+        if (biome.equals("mushoku:hot_springs") && r.nextInt(3) == 0) puddle(r, rx(r, bx, 4), rx(r, bz, 4), true);
         if (snowy && r.nextInt(5) == 0) boulderOf(r, rx(r, bx, 3), rx(r, bz, 3), 1.2 + r.nextDouble() * 1.3, "minecraft:packed_ice", "minecraft:snow_block", "minecraft:packed_ice");
         if (jungle) {
             if (r.nextInt(3) == 0) boulder(r, rx(r, bx, 3), rx(r, bz, 3), 1.5 + r.nextDouble(), true);
             scatter(r, bx, bz, 6, "minecraft:large_fern[half=lower]", "minecraft:fern", "minecraft:firefly_bush");
         }
         if (rocky && r.nextInt(3) == 0) boulder(r, rx(r, bx, 3), rx(r, bz, 3), 1.2 + r.nextDouble() * 1.8, false);
-        if (biome.contains("blight") || biome.contains("pale_garden")) {
+        if (biome.contains("pale_garden") || biome.contains("fittoa")) {
             litter(r, bx, bz, 12, "minecraft:pale_moss_carpet");
             if (r.nextInt(4) == 0) deadTrunk(r, rx(r, bx, 2), rx(r, bz, 2));
             scatter(r, bx, bz, 3, "minecraft:closed_eyeblossom", "minecraft:closed_eyeblossom");
         }
         if ((biome.contains("beach") || biome.contains("shore")) && r.nextInt(6) == 0) driftwood(r, bx, bz);
-        if (biome.contains("sakura") || biome.contains("kararagi_blossom") || biome.contains("cherry")) litter(r, bx, bz, 14, "minecraft:pink_petals");
+        if (biome.contains("sakura") || biome.contains("cherry") || biome.contains("holy_milis")) litter(r, bx, bz, 14, "minecraft:pink_petals");
         if (biome.contains("mushroom")) scatter(r, bx, bz, 6, "minecraft:brown_mushroom", "minecraft:red_mushroom");
     }
 

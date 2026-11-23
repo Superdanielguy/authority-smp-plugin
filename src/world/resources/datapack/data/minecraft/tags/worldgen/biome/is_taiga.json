@@ -2,27 +2,15 @@
  "replace": false,
  "values": [
   {
-   "id": "rezero:elior_forest",
+   "id": "mushoku:siberian_taiga",
    "required": false
   },
   {
-   "id": "rezero:brownlands",
+   "id": "mushoku:birch_taiga",
    "required": false
   },
   {
-   "id": "rezero:gusteko_highlands",
-   "required": false
-  },
-  {
-   "id": "rezero:siberian_taiga",
-   "required": false
-  },
-  {
-   "id": "rezero:birch_taiga",
-   "required": false
-  },
-  {
-   "id": "rezero:hot_springs",
+   "id": "mushoku:hot_springs",
    "required": false
   }
  ]

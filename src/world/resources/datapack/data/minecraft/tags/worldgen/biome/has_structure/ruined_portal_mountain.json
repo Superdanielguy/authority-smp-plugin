@@ -2,55 +2,55 @@
  "replace": false,
  "values": [
   {
-   "id": "rezero:crimson_hills",
+   "id": "mushoku:sword_sanctum",
    "required": false
   },
   {
-   "id": "rezero:jimuna_volcano",
+   "id": "mushoku:red_dragon_peaks",
    "required": false
   },
   {
-   "id": "rezero:zarestia_bed",
+   "id": "mushoku:dragons_abyss",
    "required": false
   },
   {
-   "id": "rezero:castour_fields",
+   "id": "mushoku:demon_wastes",
    "required": false
   },
   {
-   "id": "rezero:kararagi_blossom",
+   "id": "mushoku:demon_highlands",
    "required": false
   },
   {
-   "id": "rezero:virga_peaks",
+   "id": "mushoku:heaven_highlands",
    "required": false
   },
   {
-   "id": "rezero:lavender_fields",
+   "id": "mushoku:lavender_fields",
    "required": false
   },
   {
-   "id": "rezero:highland_meadow",
+   "id": "mushoku:highland_meadow",
    "required": false
   },
   {
-   "id": "rezero:alpine_grove",
+   "id": "mushoku:alpine_grove",
    "required": false
   },
   {
-   "id": "rezero:white_cliffs",
+   "id": "mushoku:white_cliffs",
    "required": false
   },
   {
-   "id": "rezero:arid_highlands",
+   "id": "mushoku:arid_highlands",
    "required": false
   },
   {
-   "id": "rezero:sakura_valley",
+   "id": "mushoku:sakura_valley",
    "required": false
   },
   {
-   "id": "rezero:stony_spires",
+   "id": "mushoku:stony_spires",
    "required": false
   }
  ]

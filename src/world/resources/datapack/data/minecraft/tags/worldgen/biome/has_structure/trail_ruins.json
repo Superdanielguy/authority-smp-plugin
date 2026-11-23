@@ -2,39 +2,23 @@
  "replace": false,
  "values": [
   {
-   "id": "rezero:elior_forest",
+   "id": "mushoku:great_forest",
    "required": false
   },
   {
-   "id": "rezero:elven_woods",
+   "id": "mushoku:moonlight_grove",
    "required": false
   },
   {
-   "id": "rezero:buddheim_jungle",
+   "id": "mushoku:siberian_taiga",
    "required": false
   },
   {
-   "id": "rezero:brownlands",
+   "id": "mushoku:birch_taiga",
    "required": false
   },
   {
-   "id": "rezero:gusteko_highlands",
-   "required": false
-  },
-  {
-   "id": "rezero:moonlight_grove",
-   "required": false
-  },
-  {
-   "id": "rezero:siberian_taiga",
-   "required": false
-  },
-  {
-   "id": "rezero:birch_taiga",
-   "required": false
-  },
-  {
-   "id": "rezero:hot_springs",
+   "id": "mushoku:hot_springs",
    "required": false
   }
  ]

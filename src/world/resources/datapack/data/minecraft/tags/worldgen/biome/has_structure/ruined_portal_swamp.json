@@ -2,11 +2,7 @@
  "replace": false,
  "values": [
   {
-   "id": "rezero:aihiya_swamp",
-   "required": false
-  },
-  {
-   "id": "rezero:fen",
+   "id": "mushoku:fen",
    "required": false
   }
  ]

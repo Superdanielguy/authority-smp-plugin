@@ -2,7 +2,11 @@
  "replace": false,
  "values": [
   {
-   "id": "rezero:buddheim_jungle",
+   "id": "mushoku:great_forest",
+   "required": false
+  },
+  {
+   "id": "mushoku:orge_isles",
    "required": false
   }
  ]

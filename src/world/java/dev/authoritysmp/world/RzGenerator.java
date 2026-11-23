@@ -32,12 +32,7 @@ final class RzGenerator extends ChunkGenerator {
             if (terrain == null) {
                 Terrain nt = new Terrain(map, info.getSeed());
                 biomes = new Biomes(nt);
-                Build bd = new Build();
-                Kit kit = new Kit(nt, bd);
-                for (Runnable r : new Runnable[]{() -> new Wonders(kit).build()}) {
-                    try { r.run(); } catch (RuntimeException e) { Bukkit.getLogger().warning("[AuthorityWorld] a structure failed to plan: " + e); }
-                }
-                build = bd;
+                build = new Build(); // nothing built into this world (kept for landmarks later)
                 terrain = nt;
             }
             t = terrain;
@@ -108,7 +103,7 @@ final class RzGenerator extends ChunkGenerator {
                 String biome = biomes.keyAt(wx, wz);
                 Surface.paint(t, c, wx, wz, top, slope, biome, data, r);
                 // water and lava
-                if (top < Terrain.SEA) data.setRegion(x, top + 1, z, x + 1, Terrain.SEA + 1, z + 1, WATER);
+                if (top < Terrain.SEA && !c.pit) data.setRegion(x, top + 1, z, x + 1, Terrain.SEA + 1, z + 1, WATER);
                 if (c.lavaTop > top) data.setRegion(x, top + 1, z, x + 1, (int) c.lavaTop + 1, z + 1, LAVA);
             }
         }

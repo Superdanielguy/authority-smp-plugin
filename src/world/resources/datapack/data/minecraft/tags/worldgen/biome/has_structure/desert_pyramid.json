@@ -2,23 +2,19 @@
  "replace": false,
  "values": [
   {
-   "id": "rezero:augria_dunes",
+   "id": "mushoku:begaritt_dunes",
    "required": false
   },
   {
-   "id": "rezero:empty_wasteland",
+   "id": "mushoku:salt_flats",
    "required": false
   },
   {
-   "id": "rezero:salt_flats",
+   "id": "mushoku:gravel_desert",
    "required": false
   },
   {
-   "id": "rezero:gravel_desert",
-   "required": false
-  },
-  {
-   "id": "rezero:sand_sea",
+   "id": "mushoku:sand_sea",
    "required": false
   }
  ]

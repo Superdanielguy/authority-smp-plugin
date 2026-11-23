@@ -2,95 +2,71 @@
  "replace": false,
  "values": [
   {
-   "id": "rezero:elior_forest",
+   "id": "mushoku:asuran_countryside",
    "required": false
   },
   {
-   "id": "rezero:blacksnake_blight",
+   "id": "mushoku:fittoa_scar",
    "required": false
   },
   {
-   "id": "rezero:lifaus_plains",
+   "id": "mushoku:strife_barrens",
    "required": false
   },
   {
-   "id": "rezero:elven_woods",
+   "id": "mushoku:northern_tundra",
    "required": false
   },
   {
-   "id": "rezero:magolya_plateau",
+   "id": "mushoku:beastfolk_woods",
    "required": false
   },
   {
-   "id": "rezero:shamrock_valley",
+   "id": "mushoku:holy_milis_fields",
    "required": false
   },
   {
-   "id": "rezero:crau_crown",
+   "id": "mushoku:moonlight_grove",
    "required": false
   },
   {
-   "id": "rezero:caged_insect_forest",
+   "id": "mushoku:autumn_woods",
    "required": false
   },
   {
-   "id": "rezero:brownlands",
+   "id": "mushoku:rocky_shrubland",
    "required": false
   },
   {
-   "id": "rezero:kararagi_blossom",
+   "id": "mushoku:alpine_grove",
    "required": false
   },
   {
-   "id": "rezero:eder_snowfield",
+   "id": "mushoku:siberian_taiga",
    "required": false
   },
   {
-   "id": "rezero:gusteko_highlands",
+   "id": "mushoku:birch_taiga",
    "required": false
   },
   {
-   "id": "rezero:moonlight_grove",
+   "id": "mushoku:tropical_shore",
    "required": false
   },
   {
-   "id": "rezero:autumn_woods",
+   "id": "mushoku:ashen_savanna",
    "required": false
   },
   {
-   "id": "rezero:rocky_shrubland",
+   "id": "mushoku:hot_springs",
    "required": false
   },
   {
-   "id": "rezero:alpine_grove",
+   "id": "mushoku:lush_valley",
    "required": false
   },
   {
-   "id": "rezero:siberian_taiga",
-   "required": false
-  },
-  {
-   "id": "rezero:birch_taiga",
-   "required": false
-  },
-  {
-   "id": "rezero:tropical_shore",
-   "required": false
-  },
-  {
-   "id": "rezero:ashen_savanna",
-   "required": false
-  },
-  {
-   "id": "rezero:hot_springs",
-   "required": false
-  },
-  {
-   "id": "rezero:lush_valley",
-   "required": false
-  },
-  {
-   "id": "rezero:sakura_valley",
+   "id": "mushoku:sakura_valley",
    "required": false
   }
  ]
