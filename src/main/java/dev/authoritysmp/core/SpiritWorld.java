@@ -51,16 +51,15 @@ import java.util.UUID;
 /**
  * The Spirit World: a separate dimension where everything is white and glowing (ground, sky, fog), reached through
  * rifts. Each rift drops you somewhere random; there are no coordinates. Orbs in your authority's colour drift ahead
- * of you towards the nearest shrine, where you can offer items for skill points. The generated ground can be built on
- * but never broken. Now and then a rift home opens somewhere near you: step through it to return to your spawn point.
+ * of you towards a shrine that rises out in the fog for you (and fades when you leave), where you can offer items for
+ * skill points. The flat white ground can be built on but never broken. Now and then a rift home opens somewhere near you: step through it to return to your spawn point.
  *
  * /rift spawn [seconds]: opens an entry rift in front of you (forever, or for that long); /rift remove, clear, list;
  * /rift exit: an exit rift (only does anything in the Spirit World); /rift enter: go through right away.
  */
 public final class SpiritWorld implements Listener {
     public static final String WORLD = "authority_spirit";
-    static final int SHRINE_GRID = 640, SHRINE_Y = 66;
-    static final int ENTRY_RGB = 0xB46CFF, EXIT_RGB = 0xFFD98A, NO_AUTH_RGB = 0xBFE8FF;
+    static final int ENTRY_RGB = 0xCFE4FF, EXIT_RGB = 0xFFE6AE, NO_AUTH_RGB = 0xBFE8FF;
 
     static World world;
     static final List<Rift> RIFTS = new ArrayList<>();
@@ -83,6 +82,7 @@ public final class SpiritWorld implements Listener {
         Bukkit.getPluginManager().registerEvents(new SpiritWorld(), pl);
         writeDatapack(pl);
         Sched.later(1, () -> {
+            wipeOld(pl);
             try {
                 world = new WorldCreator(WORLD).environment(World.Environment.NORMAL).generator(new Gen()).biomeProvider(new OneBiome())
                         .generateStructures(false).createWorld();
@@ -94,7 +94,6 @@ public final class SpiritWorld implements Listener {
             rule("doWeatherCycle", "advance_weather", false);
             rule("doMobSpawning", "spawn_mobs", false);
             rule("doFireTick", "fire_spread", false);
-            rule("reducedDebugInfo", "reduced_debug_info", true);
             rule("doInsomnia", "spawn_phantoms", false);
             rule("doPatrolSpawning", "spawn_patrols", false);
             rule("doTraderSpawning", "spawn_wandering_traders", false);
@@ -105,6 +104,22 @@ public final class SpiritWorld implements Listener {
         });
         Bukkit.getScheduler().runTaskTimer(pl, SpiritWorld::tick, 40, 2);
         registerCommand();
+    }
+
+    /** the first Spirit World (rolling dunes, fixed shrines) is cleared once so the flat plane generates fresh */
+    static void wipeOld(AuthorityPlugin pl) {
+        File done = new File(pl.getDataFolder(), "spirit-flat.done");
+        if (done.exists()) return;
+        File main = new File(Bukkit.getWorldContainer(), Bukkit.getWorlds().get(0).getName());
+        for (File f : new File[]{new File(Bukkit.getWorldContainer(), WORLD), new File(main, "dimensions/minecraft/" + WORLD)}) {
+            if (!f.exists()) continue;
+            try (java.util.stream.Stream<java.nio.file.Path> w = Files.walk(f.toPath())) {
+                for (java.nio.file.Path q : w.sorted(java.util.Comparator.reverseOrder()).toList()) Files.deleteIfExists(q);
+            } catch (Exception e) {
+                pl.getLogger().warning("couldn't clear the old Spirit World: " + e);
+            }
+        }
+        try { done.getParentFile().mkdirs(); Files.writeString(done.toPath(), "flat"); } catch (Exception ignored) {}
     }
 
     /** sets a game rule by its name (old or new spelling) without depending on the constant names */
@@ -132,7 +147,12 @@ public final class SpiritWorld implements Listener {
                       "attributes": {
                         "minecraft:visual/sky_color": "#ffffff",
                         "minecraft:visual/fog_color": "#ffffff",
-                        "minecraft:visual/water_fog_color": "#f4f8ff"
+                        "minecraft:visual/water_fog_color": "#ffffff",
+                        "minecraft:visual/fog_start_distance": 4.0,
+                        "minecraft:visual/fog_end_distance": 30.0,
+                        "minecraft:visual/sky_light_color": "#ffffff",
+                        "minecraft:visual/ambient_light_color": "#ffffff",
+                        "minecraft:visual/cloud_color": "#00ffffff"
                       },
                       "effects": {
                         "water_color": "#f4f8ff",
@@ -171,131 +191,16 @@ public final class SpiritWorld implements Listener {
         @Override public List<Biome> getBiomes(WorldInfo info) { return List.of(biome()); }
     }
 
-    // ------------------------------------------------------------------ the ground: soft white dunes, glowing stones, pale monoliths and shrines
+    // ------------------------------------------------------------------ the ground: one flat, endless, white plane
 
-    static long hash(long x, long z, long salt) {
-        long h = x * 0x9E3779B97F4A7C15L ^ z * 0xC2B2AE3D27D4EB4FL ^ salt * 0x165667B19E3779F9L;
-        h ^= h >>> 31; h *= 0xBF58476D1CE4E5B9L; h ^= h >>> 29; h *= 0x94D049BB133111EBL; h ^= h >>> 32;
-        return h;
-    }
-
-    static double rand(long x, long z, long salt) { return (hash(x, z, salt) >>> 11) / (double) (1L << 53); }
-
-    /** smooth value noise */
-    static double noise(double x, double z, long salt) {
-        long ix = (long) Math.floor(x), iz = (long) Math.floor(z);
-        double fx = x - ix, fz = z - iz;
-        fx = fx * fx * (3 - 2 * fx);
-        fz = fz * fz * (3 - 2 * fz);
-        double a = rand(ix, iz, salt), b = rand(ix + 1, iz, salt), c = rand(ix, iz + 1, salt), d = rand(ix + 1, iz + 1, salt);
-        return (a + (b - a) * fx) + ((c + (d - c) * fx) - (a + (b - a) * fx)) * fz;
-    }
-
-    /** the top of the ground */
-    static int height(int x, int z) {
-        double h = 64 + (noise(x / 90.0, z / 90.0, 1) - 0.5) * 7 + (noise(x / 26.0, z / 26.0, 2) - 0.5) * 2.2;
-        int[] s = nearestShrine(x, z);
-        double d = Math.hypot(x - s[0], z - s[1]);
-        if (d < 30) h = h + (SHRINE_Y - 1 - h) * Math.min(1, (30 - d) / 14);
-        return (int) Math.floor(h);
-    }
-
-    /** the shrine in a grid cell */
-    static int[] shrineIn(int cx, int cz) {
-        return new int[]{cx * SHRINE_GRID + 140 + (int) (rand(cx, cz, 7) * (SHRINE_GRID - 280)), cz * SHRINE_GRID + 140 + (int) (rand(cx, cz, 8) * (SHRINE_GRID - 280))};
-    }
-
-    static int[] nearestShrine(double x, double z) {
-        int cx = Math.floorDiv((int) Math.floor(x), SHRINE_GRID), cz = Math.floorDiv((int) Math.floor(z), SHRINE_GRID);
-        int[] best = null;
-        double bd = 1e18;
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
-            int[] s = shrineIn(cx + dx, cz + dz);
-            double d = (s[0] - x) * (s[0] - x) + (s[1] - z) * (s[1] - z);
-            if (d < bd) { bd = d; best = s; }
-        }
-        return best;
-    }
-
-    /** a monolith in a 48-block cell (some cells have one): {x, z, height} or null */
-    static int[] monolith(int x, int z) {
-        int cx = Math.floorDiv(x, 48), cz = Math.floorDiv(z, 48);
-        if (rand(cx, cz, 11) > 0.2) return null;
-        return new int[]{cx * 48 + 8 + (int) (rand(cx, cz, 12) * 32), cz * 48 + 8 + (int) (rand(cx, cz, 13) * 32), 7 + (int) (rand(cx, cz, 14) * 18)};
-    }
-
-    static final String[] TOP = {"minecraft:smooth_quartz", "minecraft:white_concrete", "minecraft:smooth_quartz", "minecraft:calcite",
-            "minecraft:snow_block", "minecraft:white_concrete", "minecraft:quartz_block", "minecraft:smooth_quartz"};
-
-    /** what the generator puts at x, y, z (null for air); the same answer every time, so it's also how we know a block is "ground" */
-    static String gen(int x, int y, int z) {
-        int[] s = nearestShrine(x, z);
-        double sd = Math.hypot(x + 0.5 - s[0] - 0.5, z + 0.5 - s[1] - 0.5);
-        if (sd < 14) {
-            String b = shrine(x, y, z, x - s[0], z - s[1], sd);
-            if (b != null) return b.isEmpty() ? null : b;
-        }
-        int h = height(x, z);
-        if (y <= h) {
-            if (y < h - 3) return "minecraft:white_concrete";
-            if (y < h) return "minecraft:quartz_block";
-            long k = hash(x, z, 3);
-            if (Math.floorMod(k, 173) == 0) return "minecraft:pearlescent_froglight";
-            if (Math.floorMod(k, 311) == 1) return "minecraft:sea_lantern";
-            int i = (int) Math.floor(noise(x / 7.0, z / 7.0, 4) * 4 + rand(x, z, 5) * 4);
-            return TOP[Math.floorMod(i, TOP.length)];
-        }
-        int[] m = monolith(x, z);
-        if (m != null) {
-            double md = Math.hypot(x - m[0], z - m[1]);
-            int base = height(m[0], m[1]);
-            if (md < 1.6 && y > h && y <= base + m[2]) return y == base + m[2] ? "minecraft:pearlescent_froglight" : (y % 5 == 0 ? "minecraft:chiseled_quartz_block" : "minecraft:quartz_pillar");
-            if (md < 0.8 && y == base + m[2] + 1) return "minecraft:end_rod";
-        }
-        return null;
-    }
-
-    /** a shrine: a round white terrace, eight glowing pillars and the offering altar (a beacon) in the middle. "" = air */
-    static String shrine(int x, int y, int z, int dx, int dz, double d) {
-        int g = SHRINE_Y;
-        if (y < g - 4 || y > g + 14) return null;
-        if (d < 12.5 && y <= g) return y == g ? (d > 11 ? "minecraft:chiseled_quartz_block" : (Math.floorMod(dx + dz, 2) == 0 ? "minecraft:quartz_bricks" : "minecraft:smooth_quartz")) : "minecraft:quartz_block";
-        if (d < 12.5 && y == g + 1 && d > 11.2) return Math.floorMod(dx * 3 + dz, 4) == 0 ? "minecraft:end_rod" : "";
-        // the altar: a beacon on a stepped pedestal (its iron hidden inside the steps)
-        if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && y == g + 1) return "minecraft:iron_block";
-        if (Math.abs(dx) <= 2 && Math.abs(dz) <= 2 && y == g + 1) return "minecraft:quartz_stairs[facing=" + (Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? "west" : "east") : (dz > 0 ? "north" : "south")) + "]";
-        if (dx == 0 && dz == 0 && y == g + 2) return "minecraft:beacon";
-        // eight pillars
-        for (int i = 0; i < 8; i++) {
-            double a = i * Math.PI / 4;
-            double px = Math.cos(a) * 8.5, pz = Math.sin(a) * 8.5;
-            if (Math.hypot(dx - px, dz - pz) < 1.1) {
-                if (y > g && y <= g + 9) return y == g + 9 ? "minecraft:pearlescent_froglight" : "minecraft:quartz_pillar";
-                if (y == g + 10) return "minecraft:end_rod";
-            }
-        }
-        if (d < 12.5 && y > g) return "";
-        return null;
-    }
+    static final int GROUND = 64;
 
     static final class Gen extends ChunkGenerator {
-        final Map<String, BlockData> cache = new java.util.concurrent.ConcurrentHashMap<>();
-
-        BlockData b(String s) { return cache.computeIfAbsent(s, Bukkit::createBlockData); }
-
         @Override
         public void generateNoise(WorldInfo info, Random random, int cx, int cz, ChunkData d) {
-            int bx = cx << 4, bz = cz << 4;
-            for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
-                int wx = bx + x, wz = bz + z;
-                int h = height(wx, wz);
-                d.setRegion(x, 40, z, x + 1, h - 3, z + 1, b("minecraft:white_concrete"));
-                d.setBlock(x, 39, z, b("minecraft:barrier"));
-                for (int y = h - 3; y <= Math.max(h, SHRINE_Y) + 26; y++) {
-                    String s = gen(wx, y, wz);
-                    if (s != null) d.setBlock(x, y, z, b(s));
-                }
-            }
+            // the mod draws this block as pure, untextured white
+            d.setRegion(0, GROUND - 6, 0, 16, GROUND + 1, 16, Material.REINFORCED_DEEPSLATE);
+            d.setRegion(0, GROUND - 7, 0, 16, GROUND - 6, 16, Material.BARRIER);
         }
 
         @Override public boolean shouldGenerateNoise() { return false; }
@@ -306,12 +211,90 @@ public final class SpiritWorld implements Listener {
         @Override public boolean shouldGenerateStructures() { return false; }
 
         @Override
-        public Location getFixedSpawnLocation(World w, Random random) { return new Location(w, 0.5, height(0, 0) + 1, 0.5); }
+        public Location getFixedSpawnLocation(World w, Random random) { return new Location(w, 0.5, GROUND + 1, 0.5); }
+    }
+
+    // ------------------------------------------------------------------ shrines: one appears for each visitor, and fades when they leave
+
+    static final class Shrine {
+        final UUID owner;
+        final Location center;
+        final List<Block> placed = new ArrayList<>();
+        Shrine(UUID owner, Location center) { this.owner = owner; this.center = center; }
+    }
+
+    static final Map<UUID, Shrine> SHRINES = new HashMap<>();
+    static final java.util.Set<Block> SHRINE_BLOCKS = new java.util.HashSet<>();
+
+    /** a shrine somewhere out in the fog, a few hundred blocks from where you arrived */
+    static void raiseShrine(Player p) {
+        if (world == null || SHRINES.containsKey(p.getUniqueId())) return;
+        double a = Math.random() * Math.PI * 2, d = 220 + Math.random() * 200;
+        int cx = (int) Math.floor(p.getLocation().getX() + Math.cos(a) * d), cz = (int) Math.floor(p.getLocation().getZ() + Math.sin(a) * d);
+        Shrine sh = new Shrine(p.getUniqueId(), new Location(world, cx + 0.5, GROUND + 1, cz + 0.5));
+        SHRINES.put(p.getUniqueId(), sh);
+        java.util.concurrent.CompletableFuture<?>[] loads = new java.util.concurrent.CompletableFuture<?>[9];
+        int i = 0;
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) loads[i++] = world.getChunkAtAsync((cx >> 4) + dx, (cz >> 4) + dz);
+        java.util.concurrent.CompletableFuture.allOf(loads).thenRun(() -> Sched.later(1, () -> {
+            if (SHRINES.get(p.getUniqueId()) != sh) return;
+            for (int x = -13; x <= 13; x++) for (int z = -13; z <= 13; z++) {
+                double dd = Math.hypot(x, z);
+                for (int y = GROUND + 1; y <= GROUND + 12; y++) {
+                    String b = shrine(x, y - GROUND - 1, z, dd);
+                    if (b == null) continue;
+                    Block bl = world.getBlockAt(cx + x, y, cz + z);
+                    bl.setBlockData(Bukkit.createBlockData(b), false);
+                    sh.placed.add(bl);
+                    SHRINE_BLOCKS.add(bl);
+                }
+            }
+        }));
+    }
+
+    /** shrines and exit rifts never outlast the server */
+    public static void disable() {
+        for (UUID u : new ArrayList<>(SHRINES.keySet())) lowerShrine(u);
+        if (world != null) for (Player p : world.getPlayers()) goHomeNow(p);
+    }
+
+    static void goHomeNow(Player p) {
+        Location home = p.getRespawnLocation();
+        if (home == null || home.getWorld() == world) home = Bukkit.getWorlds().get(0).getSpawnLocation();
+        p.teleport(home);
+    }
+
+    static void lowerShrine(UUID u) {
+        Shrine sh = SHRINES.remove(u);
+        if (sh == null) return;
+        for (Block b : sh.placed) {
+            SHRINE_BLOCKS.remove(b);
+            b.setType(Material.AIR, false);
+        }
+        sh.center.getWorld().playSound(sh.center, Sound.BLOCK_BEACON_DEACTIVATE, 2f, 0.5f);
+    }
+
+    /** the shrine's shape, from its floor (y 0) up: a round white terrace, eight glowing pillars, a beacon altar */
+    static String shrine(int dx, int y, int dz, double d) {
+        if (d > 12.5) return null;
+        if (y == 0) return d > 11 ? "minecraft:chiseled_quartz_block" : (Math.floorMod(dx + dz, 2) == 0 ? "minecraft:quartz_bricks" : "minecraft:smooth_quartz");
+        if (y == 1 && d > 11.2) return Math.floorMod(dx * 3 + dz, 4) == 0 ? "minecraft:end_rod" : null;
+        if (y == 1 && Math.abs(dx) <= 1 && Math.abs(dz) <= 1) return "minecraft:iron_block";
+        if (y == 1 && Math.abs(dx) <= 2 && Math.abs(dz) <= 2)
+            return "minecraft:quartz_stairs[facing=" + (Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? "west" : "east") : (dz > 0 ? "north" : "south")) + "]";
+        if (y == 2 && dx == 0 && dz == 0) return "minecraft:beacon";
+        for (int i = 0; i < 8; i++) {
+            double a = i * Math.PI / 4;
+            if (Math.hypot(dx - Math.cos(a) * 8.5, dz - Math.sin(a) * 8.5) < 1.1) {
+                if (y >= 1 && y <= 9) return y == 9 ? "minecraft:pearlescent_froglight" : "minecraft:quartz_pillar";
+                if (y == 10) return "minecraft:end_rod";
+            }
+        }
+        return null;
     }
 
     static boolean generated(Block b) {
-        if (b.getY() <= 39) return true;
-        return gen(b.getX(), b.getY(), b.getZ()) != null;
+        return b.getY() <= GROUND || SHRINE_BLOCKS.contains(b);
     }
 
     static boolean inSpirit(Location l) { return world != null && l.getWorld() == world; }
@@ -381,7 +364,7 @@ public final class SpiritWorld implements Listener {
             for (Player p : r.at.getWorld().getPlayers()) {
                 Location l = p.getLocation();
                 double dx = l.getX() - r.at.getX(), dz = l.getZ() - r.at.getZ(), dy = l.getY() + 0.9 - r.at.getY();
-                if (dx * dx + dz * dz > 1.0 || Math.abs(dy) > 1.9) continue;
+                if (dx * dx + dz * dz > 1.7 || Math.abs(dy) > 2.0) continue;
                 if (COOLDOWN.getOrDefault(p.getUniqueId(), 0L) > now) continue;
                 COOLDOWN.put(p.getUniqueId(), now + 4000);
                 if (r.exit) goHome(p);
@@ -397,7 +380,7 @@ public final class SpiritWorld implements Listener {
                 NEXT_EXIT.put(p.getUniqueId(), now + 70_000 + (long) (Math.random() * 100_000));
                 double a = Math.random() * Math.PI * 2, d = 16 + Math.random() * 16;
                 int x = (int) Math.floor(p.getLocation().getX() + Math.cos(a) * d), z = (int) Math.floor(p.getLocation().getZ() + Math.sin(a) * d);
-                open(new Location(world, x + 0.5, world.getHighestBlockYAt(x, z) + 2.1, z + 0.5), true, 45);
+                open(new Location(world, x + 0.5, GROUND + 2.6, z + 0.5), true, 45);
                 p.playSound(p.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1f, 0.6f);
             }
             if (tick % 10 == 0) orbs(p);
@@ -407,8 +390,9 @@ public final class SpiritWorld implements Listener {
     /** the guiding lights: a few orbs in your authority's colour drifting ahead of you towards the nearest shrine */
     static void orbs(Player p) {
         Location l = p.getLocation();
-        int[] s = nearestShrine(l.getX(), l.getZ());
-        double dx = s[0] + 0.5 - l.getX(), dz = s[1] + 0.5 - l.getZ(), dist = Math.hypot(dx, dz);
+        Shrine sh = SHRINES.get(p.getUniqueId());
+        if (sh == null) { raiseShrine(p); return; }
+        double dx = sh.center.getX() - l.getX(), dz = sh.center.getZ() - l.getZ(), dist = Math.hypot(dx, dz);
         int rgb = authRgb(p);
         if (dist < 16) return;
         double ux = dx / dist, uz = dz / dist;
@@ -417,7 +401,7 @@ public final class SpiritWorld implements Listener {
         if (ahead > dist - 4) ahead = dist - 4;
         double side = Math.sin(tick * 0.05 + k) * 1.6;
         double ox = l.getX() + ux * ahead - uz * side, oz = l.getZ() + uz * ahead + ux * side;
-        double oy = world.getHighestBlockYAt((int) Math.floor(ox), (int) Math.floor(oz)) + 2.2 + Math.sin(tick * 0.08 + k) * 0.4;
+        double oy = GROUND + 2.6 + Math.sin(tick * 0.08 + k) * 0.4;
         if (ModNet.hasMod(p)) {
             byte[] data = ModNet.bytes(37, o -> {
                 o.writeDouble(ox); o.writeDouble(oy); o.writeDouble(oz);
@@ -436,13 +420,14 @@ public final class SpiritWorld implements Listener {
         Random r = new Random();
         int x = (r.nextBoolean() ? 1 : -1) * (2000 + r.nextInt(30000)), z = (r.nextBoolean() ? 1 : -1) * (2000 + r.nextInt(30000));
         world.getChunkAtAsync(x >> 4, z >> 4).thenAccept(ch -> {
-            Location to = new Location(world, x + 0.5, world.getHighestBlockYAt(x, z) + 1, z + 0.5, p.getLocation().getYaw(), 0);
+            Location to = new Location(world, x + 0.5, GROUND + 1, z + 0.5, p.getLocation().getYaw(), 0);
             p.teleportAsync(to).thenAccept(ok -> {
                 if (!ok) return;
                 NEXT_EXIT.put(p.getUniqueId(), System.currentTimeMillis() + 60_000 + (long) (Math.random() * 90_000));
                 p.playSound(to, Sound.BLOCK_BEACON_ACTIVATE, 1f, 0.6f);
                 p.playSound(to, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 0.5f);
                 p.showTitle(net.kyori.adventure.title.Title.title(Txt.c("&f&lThe Spirit World"), Txt.c("&7Follow the lights")));
+                Sched.later(40, () -> { if (p.isOnline() && inSpirit(p.getLocation())) raiseShrine(p); });
                 spiritState(p, true);
             });
         });
@@ -468,6 +453,7 @@ public final class SpiritWorld implements Listener {
     @EventHandler
     public void changed(PlayerChangedWorldEvent e) {
         Player p = e.getPlayer();
+        if (e.getFrom() == world) lowerShrine(p.getUniqueId());
         Sched.later(5, () -> { if (p.isOnline()) spiritState(p, inSpirit(p.getLocation())); });
     }
 
@@ -479,6 +465,7 @@ public final class SpiritWorld implements Listener {
 
     @EventHandler
     public void quit(PlayerQuitEvent e) {
+        lowerShrine(e.getPlayer().getUniqueId());
         NEXT_EXIT.remove(e.getPlayer().getUniqueId());
         COOLDOWN.remove(e.getPlayer().getUniqueId());
     }

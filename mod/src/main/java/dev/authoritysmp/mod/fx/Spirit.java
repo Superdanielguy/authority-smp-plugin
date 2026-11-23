@@ -13,9 +13,7 @@ import static dev.authoritysmp.mod.fx.Effects.*;
 /**
  * The Spirit World's visuals.
  * <ul>
- * <li>36 rift: a tear in the air facing you, a void-black core inside a rotating ring of light, sparks spiralling in,
- * arcs of energy cracking off the rim, shards orbiting it, a pulsing flare and a swirl of dust at its foot; your
- * screen trembles and tints as you get close. Collapsing rifts implode; new ones burst open.</li>
+ * <li>36 rift: a round tear of white light (see {@link Rift}).</li>
  * <li>37 guiding orb: a glowing orb in your authority's colour drifting onward, leaving a trail.</li>
  * <li>38 state: entering the Spirit World (a white flash; from then on a soft white glow at the edges of the screen and
  * motes of light drifting all round you), leaving it, or an offering accepted (a burst in your colour).</li>
@@ -109,21 +107,29 @@ final class Spirit {
 
     // ------------------------------------------------------------------ the rift
 
+    /**
+     * A round tear of light, in the Spirit World's own white: a blazing core under a soft bloom, four vortex arms of
+     * sparkles winding into it, three rings turning at different speeds, rays flaring out from the rim, motes of light
+     * drawn in from all round, a pool of light on the ground beneath. It hums and chimes as you near it, and the edges
+     * of your sight go white. It blooms open with a shockwave and folds away to a point when it closes.
+     */
     static final class Rift implements Effect {
         final int id;
         final Vec3 at;
         final int rgb;
         final boolean exit;
-        int keep = 30, t, opening = -1, collapse = -1;
+        int keep = 30, t, opening = -1, collapse = -1, nextSound;
         boolean done;
 
         Rift(int id, Vec3 at, int rgb, boolean exit) { this.id = id; this.at = at; this.rgb = rgb; this.exit = exit; }
+
+        static final double R = 1.7;
 
         @Override
         public boolean tick(ClientLevel level) {
             t++;
             if (collapse < 0 && --keep < 0) collapse = 0;
-            if (collapse >= 0 && ++collapse > 14) {
+            if (collapse >= 0 && ++collapse > 16) {
                 implode();
                 done = true;
                 RIFTS.remove(id);
@@ -133,104 +139,127 @@ final class Spirit {
             if (mc.player == null) return true;
             Vec3 eye = mc.player.getEyePosition();
             double dist = eye.distanceTo(at);
-            if (dist > 96) return true;
-            // the rift's plane faces you (turning only about the vertical)
+            if (dist > 110) return true;
+            // a disc facing you, turning about the vertical
             double nx = eye.x - at.x, nz = eye.z - at.z, nl = Math.max(1e-4, Math.hypot(nx, nz));
             nx /= nl; nz /= nl;
             Vec3 right = new Vec3(-nz, 0, nx), up = new Vec3(0, 1, 0), toward = new Vec3(nx, 0, nz);
-            double grow = opening >= 0 ? Math.min(1, (opening++) / 16.0) : 1;
-            double shrink = collapse >= 0 ? 1 - collapse / 14.0 : 1;
-            double s = grow * shrink;
-            double W = 1.05 * s, H = 1.9 * s;
+            if (opening == 0) shockwave(right, up);
+            double grow = opening >= 0 ? ease(Math.min(1, (opening++) / 18.0)) : 1;
+            double shrink = collapse >= 0 ? 1 - ease(collapse / 16.0) : 1;
+            double s = grow * shrink, rad = R * s;
             float cr = rr(rgb), cg = gg(rgb), cb = bb(rgb);
-            double spin = t * 0.07;
-            // the void at its heart
-            for (int i = 0; i < 2; i++) {
-                FxParticle core = p("core", at.add(toward.scale(-0.05)).add(right.scale(r(-0.25, 0.25) * W)).add(up.scale(r(-0.5, 0.5) * H)));
-                if (core != null) core.color(0.03f, 0.0f, 0.06f).size((float) (1.5 * s), (float) (1.2 * s)).fade(0.9f, 0.6f).life(4).unlit();
-            }
-            FxParticle deep = p("glow", at.add(toward.scale(-0.08)));
-            if (deep != null) deep.color(cr * 0.5f, cg * 0.3f, cb * 0.7f).size((float) (2.4 * s), (float) (2.0 * s)).fade(0.35f, 0f).life(4);
-            // the ring of light, two counter-rotating bands
-            for (int band = 0; band < 2; band++) {
-                int n = 18;
-                for (int i = 0; i < n; i++) {
-                    double a = i * Math.PI * 2 / n + (band == 0 ? spin : -spin * 1.4);
-                    double wob = 1 + 0.06 * Math.sin(t * 0.3 + i * 1.7) + band * 0.12;
-                    Vec3 q = at.add(right.scale(Math.cos(a) * W * wob)).add(up.scale(Math.sin(a) * H * wob));
-                    FxParticle g = p(band == 0 ? "glow" : "spark", q);
+            double spin = t * 0.09;
+            float breathe = (float) (1 + 0.08 * Math.sin(t * 0.15));
+            // the bloom behind everything, then the blazing core
+            FxParticle bloom = p("glow", at.add(toward.scale(-0.2)));
+            if (bloom != null) bloom.color(0.85f + cr * 0.15f, 0.85f + cg * 0.15f, 0.9f + cb * 0.1f).size((float) (6.5 * s * breathe), (float) (6.0 * s)).fade(0.22f, 0.12f).life(3);
+            FxParticle disc = p("glow", at.add(toward.scale(-0.1)));
+            if (disc != null) disc.color(0.7f + cr * 0.3f, 0.7f + cg * 0.3f, 0.75f + cb * 0.25f).size((float) (3.7 * s * breathe), (float) (3.5 * s)).fade(0.5f, 0.35f).life(3);
+            FxParticle core = p("core", at);
+            if (core != null) core.color(1f, 1f, 1f).size((float) (1.5 * s * breathe), (float) (1.3 * s)).fade(1f, 0.8f).life(3);
+            FxParticle hot = p("glow", at.add(toward.scale(0.05)));
+            if (hot != null) hot.color(1f, 1f, 1f).size((float) (0.9 * s), (float) (0.7 * s)).fade(1f, 0.6f).life(3);
+            // the vortex: four arms of sparkles winding inward
+            for (int arm = 0; arm < 4; arm++) {
+                for (int k = 0; k < 3; k++) {
+                    double rho = r(0.18, 1.0);
+                    double ang = arm * Math.PI / 2 + spin * 1.6 + Math.log(rho) * 2.6 + r(-0.12, 0.12);
+                    Vec3 q = at.add(right.scale(Math.cos(ang) * rho * rad)).add(up.scale(Math.sin(ang) * rho * rad)).add(toward.scale(0.02));
+                    Vec3 tangent = right.scale(-Math.sin(ang)).add(up.scale(Math.cos(ang)));
+                    Vec3 v = tangent.scale(0.05 * s).add(at.subtract(q).scale(0.07));
+                    FxParticle g = p(k == 0 ? "spark" : "glow", q, v);
                     if (g != null) {
-                        float w = band == 0 ? 1f : 0.65f;
-                        g.color(Math.min(1, cr * w + 0.35f), Math.min(1, cg * w + 0.35f), Math.min(1, cb * w + 0.35f)).size((float) ((band == 0 ? 0.34 : 0.18) * s), 0.02f).fade(1f, 0f).life(5);
+                        float w = (float) (1 - rho * 0.5);
+                        g.color(Math.min(1, cr * 0.5f + 0.55f * w + 0.2f), Math.min(1, cg * 0.5f + 0.55f * w + 0.2f), Math.min(1, cb * 0.5f + 0.55f * w + 0.25f))
+                                .size((float) ((k == 0 ? 0.12 : 0.2) * s), 0.02f).fade(1f, 0f).life(9);
                     }
                 }
             }
-            // sparks spiralling into the core
-            for (int i = 0; i < 6; i++) {
-                double a = r(0, Math.PI * 2);
-                Vec3 q = at.add(right.scale(Math.cos(a) * W * 1.25)).add(up.scale(Math.sin(a) * H * 1.15));
-                Vec3 in = at.subtract(q).scale(0.09).add(right.scale(Math.sin(a) * 0.05)).add(up.scale(-Math.cos(a) * 0.05));
-                FxParticle g = p("spark", q, in);
-                if (g != null) g.color(cr, cg, cb).size((float) (0.14 * s), 0.01f).fade(1f, 0.2f).life(11);
+            // three rings, turning at different speeds
+            double[][] rings = {{1.0, 1.0, 28, 0.26}, {1.14, -0.6, 22, 0.15}, {0.66, 1.9, 16, 0.12}};
+            for (double[] ring : rings) {
+                int n = (int) ring[2];
+                for (int i = 0; i < n; i++) {
+                    double ang = i * Math.PI * 2 / n + spin * ring[1];
+                    double wob = 1 + 0.025 * Math.sin(t * 0.4 + i * 2.1);
+                    Vec3 q = at.add(right.scale(Math.cos(ang) * rad * ring[0] * wob)).add(up.scale(Math.sin(ang) * rad * ring[0] * wob));
+                    FxParticle g = p(ring[0] == 1.0 ? "glow" : "spark", q);
+                    if (g != null) {
+                        boolean main = ring[0] == 1.0;
+                        g.color(main ? 1f : Math.min(1, cr + 0.3f), main ? 1f : Math.min(1, cg + 0.3f), main ? 1f : Math.min(1, cb + 0.3f))
+                                .size((float) (ring[3] * s), 0.02f).fade(main ? 1f : 0.85f, 0f).life(4);
+                    }
+                }
             }
-            // energy arcs cracking off the rim
-            if (t % 7 == 0) arc(right, up, toward, W, H, cr, cg, cb);
-            // shards orbiting slowly
-            for (int i = 0; i < 6; i++) {
-                double a = i * Math.PI / 3 + t * 0.025;
-                double rad = 2.1 * s + 0.2 * Math.sin(t * 0.05 + i);
-                Vec3 q = at.add(Math.cos(a) * rad, Math.sin(t * 0.04 + i * 2) * 1.1, Math.sin(a) * rad);
-                FxParticle g = p("spark", q);
-                if (g != null) g.color(1f, 1f, 1f).size((float) (0.12 * s), 0.05f).fade(0.9f, 0f).life(3);
+            // rays flaring out from the rim
+            if (t % 5 == 0) {
+                for (int k = 0; k < 3; k++) {
+                    double ang = r(0, Math.PI * 2);
+                    Vec3 dir = right.scale(Math.cos(ang)).add(up.scale(Math.sin(ang)));
+                    double len = r(0.8, 2.2) * s;
+                    for (int j = 0; j < 8; j++) {
+                        double f = j / 8.0;
+                        Vec3 q = at.add(dir.scale(rad * 1.02 + f * len));
+                        FxParticle g = p("glow", q, dir.scale(0.02));
+                        if (g != null) g.color(1f, 1f, Math.min(1, 0.9f + cb * 0.1f)).size((float) (0.22 * (1 - f) * s), 0f).fade((float) (0.8 * (1 - f)), 0f).life(7);
+                    }
+                }
             }
-            // a pulsing flare
-            if (t % 16 == 0) {
-                FxParticle f = p("glow", at);
-                if (f != null) f.color(cr, cg, cb).size((float) (4.5 * s), (float) (2.5 * s)).fade(0.45f, 0f).life(14);
+            // motes of light drawn in from all round
+            for (int i = 0; i < 4; i++) {
+                Vec3 off = new Vec3(r(-1, 1), r(-0.6, 1), r(-1, 1)).normalize().scale(r(3, 6) * s);
+                Vec3 q = at.add(off);
+                FxParticle g = p("glow", q, off.scale(-0.035));
+                if (g != null) g.color(1f, 1f, 1f).size(0.02f, (float) (0.16 * s)).fade(0.1f, 1f).life(26);
             }
-            // dust swirling round its foot, drawn up into it
-            Vec3 foot = at.add(0, -2.0, 0);
-            for (int i = 0; i < 3; i++) {
-                double a = r(0, Math.PI * 2), rad = r(1.2, 2.8) * s;
-                Vec3 q = foot.add(Math.cos(a) * rad, 0.1, Math.sin(a) * rad);
-                Vec3 v = new Vec3(-Math.sin(a) * 0.08 - Math.cos(a) * 0.03, 0.05, Math.cos(a) * 0.08 - Math.sin(a) * 0.03);
-                FxParticle g = p("smoke", q, v);
-                if (g != null) g.color(0.75f + cr * 0.25f, 0.75f + cg * 0.25f, 0.8f + cb * 0.2f).size(0.3f, 0.7f).fade(0.35f, 0f).life(30).unlit();
+            // a pool of light on the ground beneath
+            if (t % 3 == 0) {
+                FxParticle pool = p("glow", at.add(0, -rad - 0.75, 0));
+                if (pool != null) pool.color(1f, 1f, 1f).size((float) (2.8 * s), (float) (3.2 * s)).fade(0.25f, 0f).life(8);
             }
-            // close up: the world trembles and tints
-            if (dist < 7) {
-                float k = (float) (1 - dist / 7);
-                ScreenFx.holdVignette(0.25f + 0.45f * k, rgb);
-                ScreenFx.addShake(0.25f * k);
+            // close by: it hums and chimes, and your sight whitens at the edges
+            if (dist < 18 && --nextSound < 0) {
+                nextSound = 30 + rnd().nextInt(30);
+                float v = (float) Math.max(0.15, 1 - dist / 18);
+                level.playLocalSound(at.x, at.y, at.z, net.minecraft.sounds.SoundEvents.BEACON_AMBIENT, net.minecraft.sounds.SoundSource.AMBIENT, 0.9f * v, exit ? 1.3f : 0.7f, false);
+                level.playLocalSound(at.x, at.y, at.z, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.AMBIENT, 1.2f * v, (float) r(0.5, 1.2), false);
+                if (dist < 8) level.playLocalSound(at.x, at.y, at.z, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE, net.minecraft.sounds.SoundSource.AMBIENT, 1f * v, 0.5f, false);
+            }
+            if (dist < 9) {
+                float k = (float) (1 - dist / 9);
+                ScreenFx.holdVignette(0.2f + 0.55f * k, 0xFFFFFF);
+                if (t % 20 == 0) ScreenFx.flash(0.12f * k, 0xFFFFFF);
+                ScreenFx.addShake(0.12f * k);
             }
             return true;
         }
 
-        void arc(Vec3 right, Vec3 up, Vec3 toward, double W, double H, float cr, float cg, float cb) {
-            double a = r(0, Math.PI * 2);
-            Vec3 p0 = at.add(right.scale(Math.cos(a) * W)).add(up.scale(Math.sin(a) * H));
-            Vec3 dir = p0.subtract(at).normalize();
-            Vec3 cur = p0;
-            for (int k = 0; k < 9; k++) {
-                Vec3 next = cur.add(dir.scale(r(0.15, 0.35))).add(r(-0.18, 0.18), r(-0.18, 0.18), r(-0.18, 0.18));
-                for (int j = 0; j < 3; j++) {
-                    Vec3 q = cur.add(next.subtract(cur).scale(j / 3.0));
-                    FxParticle g = p("spark", q);
-                    if (g != null) g.color(Math.min(1, cr + 0.5f), Math.min(1, cg + 0.5f), Math.min(1, cb + 0.5f)).size(0.09f, 0.02f).fade(1f, 0f).life(4);
-                }
-                cur = next;
-            }
-        }
+        static double ease(double x) { return 1 - Math.pow(1 - x, 3); }
 
-        /** a closing rift folds in on itself and pops */
-        void implode() {
-            for (int i = 0; i < 40; i++) {
-                Vec3 v = new Vec3(r(-1, 1), r(-1, 1), r(-1, 1)).normalize().scale(r(0.1, 0.35));
-                FxParticle g = p(i % 2 == 0 ? "glow" : "spark", at, v);
-                if (g != null) g.color(rr(rgb), gg(rgb), bb(rgb)).size((float) r(0.15, 0.35), 0f).fade(1f, 0f).life((int) r(10, 22)).drag(0.88f);
+        /** a ring of light bursting outward as the rift tears open */
+        void shockwave(Vec3 right, Vec3 up) {
+            for (int i = 0; i < 64; i++) {
+                double ang = i * Math.PI * 2 / 64;
+                Vec3 dir = right.scale(Math.cos(ang)).add(up.scale(Math.sin(ang)));
+                FxParticle g = p(i % 2 == 0 ? "glow" : "spark", at, dir.scale(0.45));
+                if (g != null) g.color(1f, 1f, 1f).size(0.35f, 0f).fade(1f, 0f).life(16).drag(0.86f);
             }
             FxParticle f = p("glow", at);
-            if (f != null) f.color(1f, 1f, 1f).size(4f, 0f).fade(0.8f, 0f).life(10);
+            if (f != null) f.color(1f, 1f, 1f).size(1f, 9f).fade(0.9f, 0f).life(12);
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level != null) mc.level.playLocalSound(at.x, at.y, at.z, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE, net.minecraft.sounds.SoundSource.AMBIENT, 2f, 0.6f, false);
+        }
+
+        /** a closing rift folds in on itself and vanishes in a flash */
+        void implode() {
+            for (int i = 0; i < 50; i++) {
+                Vec3 v = new Vec3(r(-1, 1), r(-1, 1), r(-1, 1)).normalize().scale(r(0.1, 0.35));
+                FxParticle g = p(i % 2 == 0 ? "glow" : "spark", at, v);
+                if (g != null) g.color(1f, 1f, Math.min(1, 0.85f + bb(rgb) * 0.15f)).size((float) r(0.15, 0.35), 0f).fade(1f, 0f).life((int) r(10, 22)).drag(0.88f);
+            }
+            FxParticle f = p("glow", at);
+            if (f != null) f.color(1f, 1f, 1f).size(5f, 0f).fade(0.9f, 0f).life(12);
         }
     }
 

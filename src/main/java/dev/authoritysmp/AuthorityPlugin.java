@@ -48,6 +48,7 @@ public final class AuthorityPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         Core.disable();
+        dev.authoritysmp.core.SpiritWorld.disable();
         dev.authoritysmp.auth.Wrath.unload();
         dev.authoritysmp.auth.Corruption.disable();
         Vars.save(varsFile());
