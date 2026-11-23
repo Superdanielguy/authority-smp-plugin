@@ -1,0 +1,17 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "rezero:blacksnake_blight",
+   "required": false
+  },
+  {
+   "id": "rezero:shamrock_valley",
+   "required": false
+  },
+  {
+   "id": "rezero:caged_insect_forest",
+   "required": false
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "rezero:augria_dunes",
+   "required": false
+  },
+  {
+   "id": "rezero:empty_wasteland",
+   "required": false
+  },
+  {
+   "id": "rezero:salt_flats",
+   "required": false
+  },
+  {
+   "id": "rezero:gravel_desert",
+   "required": false
+  },
+  {
+   "id": "rezero:sand_sea",
+   "required": false
+  }
+ ]
+}

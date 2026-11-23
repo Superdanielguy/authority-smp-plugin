@@ -1,0 +1,25 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "rezero:castour_fields",
+   "required": false
+  },
+  {
+   "id": "rezero:crau_crown",
+   "required": false
+  },
+  {
+   "id": "rezero:lavender_fields",
+   "required": false
+  },
+  {
+   "id": "rezero:highland_meadow",
+   "required": false
+  },
+  {
+   "id": "rezero:lifaus_plains",
+   "required": false
+  }
+ ]
+}

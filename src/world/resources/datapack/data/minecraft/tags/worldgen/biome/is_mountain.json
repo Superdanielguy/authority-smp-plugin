@@ -1,0 +1,37 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "rezero:castour_fields",
+   "required": false
+  },
+  {
+   "id": "rezero:kararagi_blossom",
+   "required": false
+  },
+  {
+   "id": "rezero:virga_peaks",
+   "required": false
+  },
+  {
+   "id": "rezero:lavender_fields",
+   "required": false
+  },
+  {
+   "id": "rezero:highland_meadow",
+   "required": false
+  },
+  {
+   "id": "rezero:alpine_grove",
+   "required": false
+  },
+  {
+   "id": "rezero:sakura_valley",
+   "required": false
+  },
+  {
+   "id": "rezero:stony_spires",
+   "required": false
+  }
+ ]
+}

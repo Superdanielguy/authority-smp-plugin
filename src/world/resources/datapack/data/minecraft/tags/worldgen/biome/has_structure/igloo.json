@@ -1,0 +1,17 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "rezero:eder_snowfield",
+   "required": false
+  },
+  {
+   "id": "rezero:gusteko_highlands",
+   "required": false
+  },
+  {
+   "id": "rezero:siberian_taiga",
+   "required": false
+  }
+ ]
+}

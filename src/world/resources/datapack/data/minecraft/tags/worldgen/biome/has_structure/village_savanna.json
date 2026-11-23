@@ -1,0 +1,17 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "rezero:rocky_shrubland",
+   "required": false
+  },
+  {
+   "id": "rezero:ashen_savanna",
+   "required": false
+  },
+  {
+   "id": "rezero:zarestia_bed",
+   "required": false
+  }
+ ]
+}

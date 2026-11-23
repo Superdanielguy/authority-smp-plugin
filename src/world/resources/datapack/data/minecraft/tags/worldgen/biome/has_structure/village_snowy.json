@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "rezero:eder_snowfield",
+   "required": false
+  }
+ ]
+}

@@ -1,0 +1,85 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "rezero:augria_dunes",
+   "required": false
+  },
+  {
+   "id": "rezero:empty_wasteland",
+   "required": false
+  },
+  {
+   "id": "rezero:castour_fields",
+   "required": false
+  },
+  {
+   "id": "rezero:crau_crown",
+   "required": false
+  },
+  {
+   "id": "rezero:brownlands",
+   "required": false
+  },
+  {
+   "id": "rezero:kararagi_blossom",
+   "required": false
+  },
+  {
+   "id": "rezero:eder_snowfield",
+   "required": false
+  },
+  {
+   "id": "rezero:virga_peaks",
+   "required": false
+  },
+  {
+   "id": "rezero:lavender_fields",
+   "required": false
+  },
+  {
+   "id": "rezero:highland_meadow",
+   "required": false
+  },
+  {
+   "id": "rezero:rocky_shrubland",
+   "required": false
+  },
+  {
+   "id": "rezero:alpine_grove",
+   "required": false
+  },
+  {
+   "id": "rezero:birch_taiga",
+   "required": false
+  },
+  {
+   "id": "rezero:salt_flats",
+   "required": false
+  },
+  {
+   "id": "rezero:gravel_desert",
+   "required": false
+  },
+  {
+   "id": "rezero:ashen_savanna",
+   "required": false
+  },
+  {
+   "id": "rezero:hot_springs",
+   "required": false
+  },
+  {
+   "id": "rezero:sakura_valley",
+   "required": false
+  },
+  {
+   "id": "rezero:sand_sea",
+   "required": false
+  },
+  {
+   "id": "rezero:stony_spires",
+   "required": false
+  }
+ ]
+}

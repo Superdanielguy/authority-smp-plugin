@@ -1,0 +1,13 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "rezero:gairahal_tropics",
+   "required": false
+  },
+  {
+   "id": "rezero:buddheim_jungle",
+   "required": false
+  }
+ ]
+}

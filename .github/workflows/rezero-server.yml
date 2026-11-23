@@ -38,30 +38,30 @@ jobs:
         run: |
           ( sleep 120
             echo "datapack list"
-            echo "forceload add 1748 -1051 1875 -924"; sleep 25
-            echo "forceload add 1748 -923 1875 -796"; sleep 25
-            echo "forceload add 1876 -1051 2003 -924"; sleep 25
-            echo "forceload add 1876 -923 2003 -796"; sleep 25
-            echo "forceload add -838 -1593 -711 -1466"; sleep 25
-            echo "forceload add -838 -1465 -711 -1338"; sleep 25
-            echo "forceload add -710 -1593 -583 -1466"; sleep 25
-            echo "forceload add -710 -1465 -583 -1338"; sleep 25
-            echo "forceload add 2371 -1471 2498 -1344"; sleep 25
-            echo "forceload add 2371 -1343 2498 -1216"; sleep 25
-            echo "forceload add 2499 -1471 2626 -1344"; sleep 25
-            echo "forceload add 2499 -1343 2626 -1216"; sleep 25
-            echo "forceload add 7325 -609 7452 -482"; sleep 25
-            echo "forceload add 7325 -481 7452 -354"; sleep 25
-            echo "forceload add 7453 -609 7580 -482"; sleep 25
-            echo "forceload add 7453 -481 7580 -354"; sleep 25
-            echo "forceload add 3322 -1828 3449 -1701"; sleep 25
-            echo "forceload add 3322 -1700 3449 -1573"; sleep 25
-            echo "forceload add 3450 -1828 3577 -1701"; sleep 25
-            echo "forceload add 3450 -1700 3577 -1573"; sleep 25
-            echo "forceload add 472 2272 599 2399"; sleep 25
-            echo "forceload add 472 2400 599 2527"; sleep 25
-            echo "forceload add 600 2272 727 2399"; sleep 25
-            echo "forceload add 600 2400 727 2527"; sleep 25
+            echo "forceload add 1746 -1135 1873 -1008"; sleep 25
+            echo "forceload add 1746 -1007 1873 -880"; sleep 25
+            echo "forceload add 1874 -1135 2001 -1008"; sleep 25
+            echo "forceload add 1874 -1007 2001 -880"; sleep 25
+            echo "forceload add 1279 -820 1406 -693"; sleep 25
+            echo "forceload add 1279 -692 1406 -565"; sleep 25
+            echo "forceload add 1407 -820 1534 -693"; sleep 25
+            echo "forceload add 1407 -692 1534 -565"; sleep 25
+            echo "forceload add 5258 -718 5385 -591"; sleep 25
+            echo "forceload add 5258 -590 5385 -463"; sleep 25
+            echo "forceload add 5386 -718 5513 -591"; sleep 25
+            echo "forceload add 5386 -590 5513 -463"; sleep 25
+            echo "forceload add -306 -2950 -179 -2823"; sleep 25
+            echo "forceload add -306 -2822 -179 -2695"; sleep 25
+            echo "forceload add -178 -2950 -51 -2823"; sleep 25
+            echo "forceload add -178 -2822 -51 -2695"; sleep 25
+            echo "forceload add 123 2068 250 2195"; sleep 25
+            echo "forceload add 123 2196 250 2323"; sleep 25
+            echo "forceload add 251 2068 378 2195"; sleep 25
+            echo "forceload add 251 2196 378 2323"; sleep 25
+            echo "forceload add -3912 -713 -3785 -586"; sleep 25
+            echo "forceload add -3912 -585 -3785 -458"; sleep 25
+            echo "forceload add -3784 -713 -3657 -586"; sleep 25
+            echo "forceload add -3784 -585 -3657 -458"; sleep 25
             sleep 60; echo "save-all flush"; sleep 30; echo "stop" ) | timeout 2400 java -Xmx6G -jar paper.jar nogui > server.log 2>&1 || true
           grep -iE "error|exception|warn|rezero|AuthorityWorld|datapack|available|enabled|Done" server.log | grep -v "Can't keep up" | head -120
       - name: Render
@@ -70,15 +70,13 @@ jobs:
           mkdir out && cp srv/server.log out/
           R=$(find srv/world -type d -name region | grep -v -e nether -e the_end -e DIM | head -1); echo "region: $R"
           find srv/world -maxdepth 4 -type d | head -40; ls srv/world
-          python3 tools/top_render.py $R out/capital.png 1748 -1051 2004 -795 || true
-          python3 tools/top_render.py $R out/priestella.png -838 -1593 -582 -1337 || true
-          python3 tools/top_render.py $R out/flugel.png 2371 -1471 2627 -1215 || true
-          python3 tools/top_render.py $R out/pleiades.png 7325 -609 7581 -353 || true
-          python3 tools/top_render.py $R out/mansion.png 3322 -1828 3578 -1572 || true
-          python3 tools/top_render.py $R out/lupugana.png 472 2272 728 2528 || true
-          python3 tools/top_render.py $R out/flugel_side.png slice -1343 2371 2627 40 320 || true
-          python3 tools/top_render.py $R out/pleiades_side.png slice -481 7325 7581 40 320 || true
-          python3 tools/top_render.py $R out/capital_side.png slice -923 1748 2004 40 320 || true
+          python3 tools/top_render.py $R out/flugel.png 1746 -1135 2002 -879 || true
+          python3 tools/top_render.py $R out/lugunica_hills.png 1279 -820 1535 -564 || true
+          python3 tools/top_render.py $R out/augria.png 5258 -718 5514 -462 || true
+          python3 tools/top_render.py $R out/gusteko.png -306 -2950 -50 -2694 || true
+          python3 tools/top_render.py $R out/vollachia.png 123 2068 379 2324 || true
+          python3 tools/top_render.py $R out/kararagi.png -3912 -713 -3656 -457 || true
+          python3 tools/top_render.py $R out/flugel_side.png slice -1007 1746 2002 40 320 || true
       - name: Publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

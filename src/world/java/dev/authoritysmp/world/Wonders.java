@@ -2,12 +2,7 @@ package dev.authoritysmp.world;
 
 import java.util.Random;
 
-/**
- * The two wonders the Sage left: Flügel's Tree, towering hundreds of feet over the Lifaus Plains beside the highway to
- * the capital, and the Pleiades Watchtower (the Great Library) in the Augria Sand Dunes, a white tower flanked by two
- * vast curved blades, its floors named for the seven sisters. Past it, the shrine of the Evil Sealing Stone where the
- * Witch of Envy sleeps.
- */
+/** Flügel's Tree, towering hundreds of feet over the Lifaus Plains: the one wonder built into the world. */
 final class Wonders {
     final Kit k;
     final Build b;
@@ -16,10 +11,8 @@ final class Wonders {
     Wonders(Kit k) { this.k = k; this.b = k.b; this.t = k.t; }
 
     void build() {
-        double[] tree = t.map.points.get("flugel"), tower = t.map.points.get("pleiades");
+        double[] tree = t.map.points.get("flugel");
         if (tree != null) flugel(tree[0], tree[1]);
-        if (tower != null) pleiades(tower[0], tower[1]);
-        shrine(Sites.SHR_X, Sites.SHR_Z);
     }
 
     // ------------------------------------------------------------------ Flügel's Tree
@@ -127,156 +120,5 @@ final class Wonders {
             }
             return null;
         });
-    }
-
-    // ------------------------------------------------------------------ the Pleiades Watchtower
-
-    static final String W1 = "minecraft:smooth_quartz", W2 = "minecraft:quartz_bricks", W3 = "minecraft:calcite", SEAM = "minecraft:smooth_stone",
-            GLASS = "minecraft:light_blue_stained_glass";
-    static final int TOWER = 205, WING = 222;
-
-    /** the radius of the central tower at a height above its foot */
-    static double towerR(double up) {
-        if (up < 0) return 30;
-        if (up < 126) return 8.5 + 17 * Math.pow(1 - up / 126, 1.7) + ((int) up % 5 == 0 ? 0.9 : 0);
-        if (up < 168) return 8.5 - (up - 126) * 0.035;
-        return Math.max(0, 7 * (1 - (up - 168) / (TOWER - 168.0)));
-    }
-
-    void pleiades(double px, double pz) {
-        int g = k.ground(px, pz) + 1;
-        // the round stepped plinth, arched all round (Celaeno, the ground floor)
-        b.add((int) px - 38, g - 12, (int) pz - 38, (int) px + 38, g + 9, (int) pz + 38, (x, y, z) -> {
-            double d = Math.hypot(x + 0.5 - px, z + 0.5 - pz), up = y - g;
-            double ang = Math.atan2(z + 0.5 - pz, x + 0.5 - px);
-            if (d > 37) return null;
-            if (up < 0) return d < 37 ? (up == -1 ? "minecraft:cut_sandstone" : "minecraft:sandstone") : null;
-            if (up == 0) return d < 36 ? (d > 33 ? "minecraft:smooth_sandstone" : W2) : null;
-            if (d > 31) return null;
-            if (d > 29) {
-                // the arcade: an arch every so often, pillars between
-                double seg = (ang + Math.PI) / (Math.PI * 2) * 36;
-                double m = seg - Math.floor(seg);
-                boolean pillar = m < 0.28 || m > 0.72;
-                if (up >= 8) return up == 8 ? W1 : W2;
-                if (pillar) return up == 7 ? W1 : W3;
-                double arch = Math.abs(m - 0.5) / 0.22;
-                return up > 5 + (int) Math.round((1 - Math.sqrt(Math.max(0, 1 - arch * arch))) * 2) ? W1 : null;
-            }
-            if (up == 9 && d > 26) return SEAM;
-            return null;
-        });
-        // the central tower
-        b.add((int) px - 28, g, (int) pz - 28, (int) px + 28, g + TOWER + 2, (int) pz + 28, (x, y, z) -> {
-            double dx = x + 0.5 - px, dz = z + 0.5 - pz, d = Math.hypot(dx, dz), up = y - g;
-            double rad = towerR(up);
-            if (d > rad) return null;
-            double ang = Math.atan2(dz, dx);
-            boolean shell = d > rad - 1.6 || up > 168;
-            if (!shell) {
-                // floors: Celaeno, Maia, Taygeta (the library), Electra, Alcyone, then Merope at the top
-                if (up % 30 == 0 && d > 2.2) return W2;
-                if (up >= 60 && up < 68 && d > rad - 3.4) return (up == 63 || up == 66) ? "minecraft:sea_lantern" : "minecraft:bookshelf";
-                if (d < 1.5) return null;
-                return "minecraft:air";
-            }
-            int yy = (int) up;
-            if (yy % 15 == 7 && Math.abs(Math.sin(ang * 4)) < 0.16 && up > 10 && up < 165) return GLASS;
-            if (yy % 5 == 0 && up < 126) return SEAM;
-            if (up >= 126 && yy % 8 == 0) return SEAM;
-            return Build.mix(x, y, z, W1, W1, W2, W3);
-        });
-        // a ladder up the middle (each floor has a hole round it)
-        b.add((int) Math.floor(px), g + 1, (int) Math.floor(pz) - 1, (int) Math.floor(px), g + 166, (int) Math.floor(pz) - 1, (x, y, z) -> "minecraft:ladder[facing=north]");
-        b.box((int) Math.floor(px), g + 1, (int) Math.floor(pz), (int) Math.floor(px), g + 166, (int) Math.floor(pz), W2);
-        // doorway on the south side
-        b.add((int) px - 2, g + 1, (int) pz + 18, (int) px + 2, g + 7, (int) pz + 32, (x, y, z) -> {
-            double dx = x + 0.5 - px;
-            return Math.abs(dx) < 2.2 && y - g <= 5 + (Math.abs(dx) < 1 ? 1 : 0) ? "minecraft:air" : null;
-        });
-        // Merope: the open gallery near the top, where Shaula keeps watch
-        b.ring(px, pz, g + 150, g + 150, 7.5, 13, (x, y, z) -> W1);
-        b.ring(px, pz, g + 151, g + 151, 12, 13, (x, y, z) -> Build.hash(x, 0, z) % 2 == 0 ? W2 : "minecraft:quartz_slab[type=bottom]");
-        b.ring(px, pz, g + 149, g + 149, 7.5, 12.5, (x, y, z) -> "minecraft:sea_lantern");
-        // four slender spires round the upper tower, joined by buttresses, with pendants hanging beneath
-        for (int i = 0; i < 4; i++) {
-            double a = Math.PI / 4 + i * Math.PI / 2;
-            double sx = px + Math.cos(a) * 15, sz = pz + Math.sin(a) * 15;
-            b.add((int) sx - 4, g + 112, (int) sz - 4, (int) sx + 4, g + 188, (int) sz + 4, (x, y, z) -> {
-                double d = Math.hypot(x + 0.5 - sx, z + 0.5 - sz), up = y - g;
-                double rad = up < 124 ? 1.2 + (up - 112) / 12.0 * 1.8 : up < 168 ? 3.0 + ((int) up % 6 == 0 ? 0.8 : 0) : 3.0 * (1 - (up - 168) / 20.0);
-                if (d > rad) return null;
-                if ((int) up % 6 == 0) return SEAM;
-                return Build.mix(x, y, z, W1, W2);
-            });
-            b.box((int) sx, g + 189, (int) sz, (int) sx, g + 190, (int) sz, "minecraft:end_rod[facing=up]");
-            b.tube(new double[][]{{sx, g + 140, sz, 1.4}, {px + Math.cos(a) * 7, g + 146, pz + Math.sin(a) * 7, 1.8}}, (x, y, z) -> W2);
-            b.tube(new double[][]{{sx, g + 112, sz, 1.6}, {sx, g + 98, sz, 0.3}}, (x, y, z) -> W3);
-            for (int j = 0; j < 2; j++) {
-                double pa = a + (j == 0 ? 0.35 : -0.35);
-                double qx = px + Math.cos(pa) * 12, qz = pz + Math.sin(pa) * 12;
-                b.tube(new double[][]{{qx, g + 132, qz, 1.1}, {qx, g + 118, qz, 0.25}}, (x, y, z) -> W3);
-            }
-        }
-        b.box((int) Math.floor(px), g + TOWER + 1, (int) Math.floor(pz), (int) Math.floor(px), g + TOWER + 3, (int) Math.floor(pz), "minecraft:end_rod[facing=up]");
-        // the two great blades either side, sweeping up and inwards over the tower
-        for (int s : new int[]{-1, 1}) {
-            b.add((int) px - 62, g - 6, (int) pz - 9, (int) px + 62, g + WING, (int) pz + 9, (x, y, z) -> {
-                double u = (x + 0.5 - px) * s, up = y - g;
-                if (up < -6 || up > WING) return null;
-                double tt = Math.max(0, up) / WING;
-                double xo = 47 + 11 * Math.sin(Math.PI * tt * 0.8) - 44 * tt * tt * tt;
-                double w = 10.5 * (1 - tt) + 2.2;
-                double xi = xo - w;
-                if (u < xi || u > xo) return null;
-                double half = 6.5 * (1 - 0.65 * tt) + 0.6;
-                double zz = Math.abs(z + 0.5 - pz);
-                if (zz > half) return null;
-                if (up < 0) return "minecraft:sandstone";
-                if (u > xo - 1.3) return W1;
-                int yy = (int) up;
-                if (yy % 11 == 0) return SEAM;
-                if (zz > half - 1.1 && Math.floorMod((int) Math.floor(u * 1.0), 6) == 0) return SEAM;
-                return Build.mix(x, y, z, W1, W2, W1, W3);
-            });
-        }
-        // a sand-swept court round the foot, with lamps
-        for (int a = 0; a < 12; a++) {
-            double an = a * Math.PI / 6 + 0.13;
-            k.lampAt((int) Math.round(px + Math.cos(an) * 44), k.ground(px + Math.cos(an) * 44, pz + Math.sin(an) * 44) + 1, (int) Math.round(pz + Math.sin(an) * 44));
-        }
-    }
-
-    // ------------------------------------------------------------------ the shrine of the Evil Sealing Stone
-
-    void shrine(double px, double pz) {
-        int g = k.ground(px, pz) + 1;
-        int cx = (int) px, cz = (int) pz;
-        b.add(cx - 18, g - 4, cz - 18, cx + 18, g - 1, cz + 18, (x, y, z) -> Math.hypot(x - cx, z - cz) <= 17.5 ? (y == g - 1 ? Build.mix(x, y, z, "minecraft:polished_blackstone_bricks", "minecraft:cracked_polished_blackstone_bricks", "minecraft:polished_blackstone") : "minecraft:blackstone") : null);
-        // eight pillars with chains running to the stone
-        for (int i = 0; i < 8; i++) {
-            double a = i * Math.PI / 4;
-            int x = (int) Math.round(cx + Math.cos(a) * 14), z = (int) Math.round(cz + Math.sin(a) * 14);
-            b.box(x - 1, g, z - 1, x + 1, g + 9, z + 1, "minecraft:polished_blackstone_bricks");
-            b.box(x - 1, g + 10, z - 1, x + 1, g + 10, z + 1, "minecraft:chiseled_polished_blackstone");
-            b.box(x, g + 11, z, x, g + 11, z, "minecraft:soul_lantern[hanging=false]");
-            double ex = cx + Math.cos(a) * 3, ez = cz + Math.sin(a) * 3;
-            int steps = 22;
-            for (int sIdx = 0; sIdx <= steps; sIdx++) {
-                double tt = sIdx / (double) steps;
-                int qx = (int) Math.round(x + (ex - x) * tt), qz = (int) Math.round(z + (ez - z) * tt);
-                int qy = (int) Math.round(g + 8 - 3 * Math.sin(Math.PI * tt));
-                b.box(qx, qy, qz, qx, qy, qz, "minecraft:iron_chain[axis=" + (Math.abs(Math.cos(a)) > 0.7 ? "x" : Math.abs(Math.sin(a)) > 0.7 ? "z" : "y") + "]");
-            }
-        }
-        // the Sealing Stone itself: a black monolith seamed with violet
-        b.add(cx - 3, g, cz - 3, cx + 3, g + 12, cz + 3, (x, y, z) -> {
-            double d = Math.hypot(x - cx, z - cz), up = y - g;
-            double rad = 3.2 - up * 0.12;
-            if (d > rad) return null;
-            return Build.hash(x, y, z) % 7 == 0 ? "minecraft:crying_obsidian" : "minecraft:obsidian";
-        });
-        b.ring(cx + 0.5, cz + 0.5, g - 1, g - 1, 5, 6.5, (x, y, z) -> "minecraft:soul_soil");
-        b.ring(cx + 0.5, cz + 0.5, g, g, 5, 6.5, (x, y, z) -> Build.hash(x, 1, z) % 3 == 0 ? "minecraft:soul_fire" : null);
     }
 }

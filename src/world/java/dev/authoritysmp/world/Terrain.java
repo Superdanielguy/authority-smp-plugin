@@ -41,7 +41,6 @@ final class Terrain {
         kanai = map.points.getOrDefault("kanai", new double[]{1e9, 1e9});
         flugel = map.points.getOrDefault("flugel", new double[]{1e9, 1e9});
         pleiades = map.points.getOrDefault("pleiades", new double[]{1e9, 1e9});
-        sites = new Sites(this);
     }
 
     int id(String name) {
@@ -67,16 +66,12 @@ final class Terrain {
         double mtn, forest, snow, dry, red, plat;
         int nation, area;
         double lavaTop = -999; // the volcano's crater
-        boolean town;          // inside a built place (no trees, its own biome)
     }
 
-    final Sites sites;
 
     /** one column, with the ground shaped for the built places */
     Col col(double x, double z) {
-        Col c = base(x, z);
-        if (!c.voidCol) c.h = sites.shape(c, x, z, c.h);
-        return c;
+        return base(x, z);
     }
 
     /** the height of the land before any town is built on it */
@@ -116,7 +111,19 @@ final class Terrain {
         double hillAmp = 6 + 5 * c.forest + 6 * c.snow;
         h += n1.fbm(x / 420, z / 420, 4) * hillAmp + n2.fbm(x / 85, z / 85, 3) * 2.2;
         if (c.area == aLifaus || c.area == aCastour || c.area == aFourtour || c.area == aBanan || c.area == aCrau || c.area == aWestern)
-            h = lerp(h, 66 + n2.fbm(x / 300, z / 300, 3) * 4, 0.55); // wide flat plains
+            h = lerp(h, 66 + n2.fbm(x / 300, z / 300, 3) * 4 + n3.fbm(x / 140, z / 140, 2) * 2.5, 0.4); // wide plains, gently rolling
+        // rocky tors and crags on open hills in some regions (sharp little outcrops, Terralith-style)
+        double torRegion = n4.at(x / 1100 + 5, z / 1100);
+        if (torRegion > 0.2 && c.dry < 0.6) {
+            double tor = n6.ridge(x / 46, z / 46, 2);
+            if (tor > 0.78) h += Math.pow((tor - 0.78) / 0.22, 1.6) * 13 * smooth(0.2, 0.5, torRegion);
+        }
+        // terraced highlands: the land steps up in shelves
+        if (c.area == aHighlands || c.area == aMagolya || c.area == aGariu) {
+            double step = 7, base = h;
+            double st = Math.floor(base / step) * step + smooth(0.75, 1, (base % step) / step) * step;
+            h = lerp(base, st, 0.75);
+        }
         // sand dunes in the deserts
         if (c.dry > 0.25 && c.red < 0.4) {
             double warp = n3.at(x / 400, z / 400) * 90;
@@ -179,11 +186,9 @@ final class Terrain {
             double t = smooth(width, width + 55, rd);
             h = SEA + 1.5 + (h - SEA - 1.5) * t * t;
         }
-        // the landmarks stand on open ground: a wide meadow round Flügel's Tree, a flat patch of dunes for the tower
+        // Flügel's Tree stands in a wide meadow
         double fr = Math.hypot(x - flugel[0], z - flugel[1]);
-        if (fr < 300) h = lerp(70 + n2.fbm(x / 60, z / 60, 2) * 1.5, h, smooth(150, 300, fr));
-        double pr = Math.hypot(x - pleiades[0], z - pleiades[1]);
-        if (pr < 170) h = lerp(71 + n2.fbm(x / 40, z / 40, 2) * 0.7, h, smooth(70, 170, pr));
+        if (fr < 230) h = lerp(70 + n2.fbm(x / 60, z / 60, 2) * 1.5, h, smooth(110, 230, fr));
         // beaches: flatten towards the sea
         if (inland < 34) h = lerp(SEA + 0.6 + n2.at(x / 30, z / 30), h, smooth(0, 34, inland));
         c.h = h;

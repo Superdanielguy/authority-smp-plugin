@@ -19,7 +19,16 @@ final class Surface {
             COARSE = b(Material.COARSE_DIRT), PODZOL = b(Material.PODZOL), ROOTED = b(Material.ROOTED_DIRT),
             MUD = b(Material.MUD), MOSS = b(Material.MOSS_BLOCK), BASALT = b(Material.BASALT), SMOOTH_BASALT = b(Material.SMOOTH_BASALT),
             BLACKSTONE = b(Material.BLACKSTONE), MAGMA = b(Material.MAGMA_BLOCK), CALCITE = b(Material.CALCITE),
-            PALE_MOSS = b(Material.PALE_MOSS_BLOCK), DRIPSTONE = b(Material.DRIPSTONE_BLOCK), MYCELIUM = b(Material.MYCELIUM);
+            PALE_MOSS = b(Material.PALE_MOSS_BLOCK), DRIPSTONE = b(Material.DRIPSTONE_BLOCK), MYCELIUM = b(Material.MYCELIUM),
+            DIORITE = b(Material.DIORITE), GRANITE = b(Material.GRANITE), DEEPSLATE = b(Material.DEEPSLATE), COBBLE = b(Material.MOSSY_COBBLESTONE),
+            SMOOTH_SAND = b(Material.SMOOTH_SANDSTONE), WHITE_POWDER = b(Material.WHITE_CONCRETE_POWDER), PACKED_MUD = b(Material.PACKED_MUD),
+            DIRT_PATH = b(Material.DIRT_PATH), SUSPICIOUS = b(Material.SAND);
+    /** rock layers for cliffs (Terralith-style strata), by kind of land */
+    static final BlockData[] STRATA = {STONE, STONE, ANDESITE, STONE, TUFF, STONE, ANDESITE, DIORITE, STONE, GRANITE};
+    static final BlockData[] STRATA_COLD = {STONE, CALCITE, STONE, DEEPSLATE, STONE, ANDESITE, STONE, TUFF, CALCITE, STONE};
+    static final BlockData[] STRATA_DRY = {SANDSTONE, SMOOTH_SAND, SANDSTONE, b(Material.TERRACOTTA), SANDSTONE, b(Material.WHITE_TERRACOTTA), SMOOTH_SAND, b(Material.ORANGE_TERRACOTTA)};
+    static final BlockData[] STRATA_WHITE = {CALCITE, DIORITE, CALCITE, b(Material.WHITE_TERRACOTTA), CALCITE, STONE};
+    static final BlockData[] STRATA_LUSH = {STONE, COBBLE, STONE, ANDESITE, b(Material.MOSS_BLOCK), STONE, TUFF};
     static final BlockData[] BANDS = {b(Material.TERRACOTTA), b(Material.ORANGE_TERRACOTTA), b(Material.TERRACOTTA),
             b(Material.YELLOW_TERRACOTTA), b(Material.RED_TERRACOTTA), b(Material.BROWN_TERRACOTTA), b(Material.TERRACOTTA),
             b(Material.WHITE_TERRACOTTA), b(Material.LIGHT_GRAY_TERRACOTTA), b(Material.ORANGE_TERRACOTTA), b(Material.RED_TERRACOTTA)};
@@ -49,13 +58,78 @@ final class Surface {
                 || biome.contains("virga") || biome.contains("ice") || biome.contains("gusteko");
         // rock faces and peaks
         if (g != Terrain.Ground.ASH && (steep || peak)) {
-            BlockData rock = fine > 0.55 ? ANDESITE : fine < -0.6 ? TUFF : STONE;
+            BlockData[] strata = biome.contains("white_cliffs") || biome.contains("salt") ? STRATA_WHITE : cold ? STRATA_COLD
+                    : biome.contains("desert") || biome.contains("dunes") || biome.contains("sand_sea") || biome.contains("savanna") || biome.contains("arid") ? STRATA_DRY
+                    : biome.contains("jungle") || biome.contains("lush") || biome.contains("swamp") || biome.contains("fen") ? STRATA_LUSH : STRATA;
+            BlockData rock = strata[Math.floorMod((int) Math.floor(top / 3.0 + n * 2.5), strata.length)];
+            for (int y = top - 1; y > top - 7; y--) d.setBlock(x, y, z, strata[Math.floorMod((int) Math.floor(y / 3.0 + n * 2.5), strata.length)]);
             if (g == Terrain.Ground.RED) rock = BANDS[Math.floorMod(top + (int) (n * 3), BANDS.length)];
             else if (g == Terrain.Ground.SAND) rock = SANDSTONE;
             if ((peak || cold && top > 150) && slope < 6) rock = n > 0.3 ? PACKED_ICE : SNOW;
             else if (peak && slope < 9) rock = fine > 0 ? SNOW : CALCITE;
             d.setBlock(x, top, z, rock);
             return;
+        }
+        // the newer biomes' own ground
+        switch (biome) {
+            case "rezero:salt_flats" -> {
+                double crack = Math.abs(t.n5.at(wx / 9.0, wz / 9.0));
+                d.setBlock(x, top, z, crack < 0.05 ? SMOOTH_SAND : fine > 0.3 ? WHITE_POWDER : n < -0.5 ? SAND : CALCITE);
+                layer(d, x, top, z, 3, CALCITE);
+                return;
+            }
+            case "rezero:gravel_desert" -> {
+                d.setBlock(x, top, z, n > 0.25 ? GRAVEL : n < -0.3 ? SAND : fine > 0.4 ? ANDESITE : COARSE);
+                layer(d, x, top, z, 3, GRAVEL);
+                return;
+            }
+            case "rezero:ashen_savanna" -> {
+                d.setBlock(x, top, z, n > 0.35 ? COARSE : n < -0.45 ? TUFF : fine > 0.55 ? GRAVEL : GRASS);
+                layer(d, x, top, z, 3, DIRT);
+                return;
+            }
+            case "rezero:hot_springs" -> {
+                d.setBlock(x, top, z, n > 0.45 ? CALCITE : n < -0.5 ? TUFF : fine > 0.5 ? MOSS : GRASS);
+                layer(d, x, top, z, 3, n > 0.3 ? CALCITE : DIRT);
+                return;
+            }
+            case "rezero:stony_spires", "minecraft:stony_peaks" -> {
+                d.setBlock(x, top, z, n > 0.3 ? GRAVEL : fine > 0.2 ? ANDESITE : n < -0.4 ? COARSE : STONE);
+                return;
+            }
+            case "rezero:fen" -> {
+                d.setBlock(x, top, z, n > 0.25 ? MUD : fine > 0.45 ? MOSS : GRASS);
+                layer(d, x, top, z, 3, MUD);
+                return;
+            }
+            case "rezero:tropical_shore", "rezero:sand_sea" -> {
+                d.setBlock(x, top, z, SAND);
+                layer(d, x, top, z, 4, SAND);
+                layer(d, x, top - 4, z, 4, SANDSTONE);
+                return;
+            }
+            case "rezero:white_cliffs" -> {
+                d.setBlock(x, top, z, slope > 1.5 ? CALCITE : GRASS);
+                layer(d, x, top, z, 4, CALCITE);
+                return;
+            }
+            case "rezero:autumn_woods", "rezero:birch_taiga", "minecraft:old_growth_spruce_taiga", "minecraft:old_growth_pine_taiga", "minecraft:taiga" -> {
+                d.setBlock(x, top, z, n > 0.3 ? PODZOL : n < -0.45 ? COARSE : fine > 0.55 ? MOSS : GRASS);
+                layer(d, x, top, z, 3, DIRT);
+                if (cold && top > 120 && slope < 2.5 && n > 0.0) d.setBlock(x, top, z, SNOW);
+                return;
+            }
+            case "rezero:moonlight_grove", "rezero:lush_valley", "minecraft:dark_forest", "minecraft:old_growth_birch_forest", "rezero:lavender_fields", "rezero:highland_meadow" -> {
+                d.setBlock(x, top, z, n > 0.5 ? MOSS : n < -0.55 ? ROOTED : GRASS);
+                layer(d, x, top, z, 3, DIRT);
+                return;
+            }
+            case "rezero:rocky_shrubland", "rezero:arid_highlands" -> {
+                d.setBlock(x, top, z, n > 0.4 ? COARSE : fine > 0.55 ? (n > 0 ? GRAVEL : ANDESITE) : n < -0.5 ? PACKED_MUD : GRASS);
+                layer(d, x, top, z, 3, DIRT);
+                return;
+            }
+            default -> {}
         }
         switch (g) {
             case SAND -> {
@@ -105,6 +179,9 @@ final class Surface {
                 // dry patches of coarse dirt in drier grassland, a gravel path here and there
                 BlockData topB = GRASS;
                 if (c.dry > 0.35 && n > 0.45) topB = COARSE;
+                else if (c.forest > 0.4 && n > 0.55) topB = PODZOL;
+                else if (n < -0.62 && fine > 0.2) topB = MOSS;
+                else if (fine > 0.78 && slope > 1.2) topB = COARSE;
                 d.setBlock(x, top, z, topB);
                 layer(d, x, top, z, 3 + (fine > 0 ? 1 : 0), DIRT);
             }

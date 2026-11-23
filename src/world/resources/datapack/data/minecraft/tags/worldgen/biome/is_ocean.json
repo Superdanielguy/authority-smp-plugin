@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "rezero:great_waterfall",
+   "required": false
+  }
+ ]
+}

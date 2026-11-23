@@ -17,6 +17,8 @@ import java.nio.charset.StandardCharsets;
  */
 final class RzMap {
     final int w, h;
+    /** the continent at 3/4 of the original size: about 12,000 x 6,750 blocks */
+    static final double SCALE = 0.75;
     final double cell, ox, oz, spawnX, spawnZ;
     final String[] areas, nations;
     /** landmarks in block coordinates: name -> {x, z} */
@@ -29,7 +31,7 @@ final class RzMap {
         JsonObject m = JsonParser.parseReader(new InputStreamReader(res("rz_meta.json"), StandardCharsets.UTF_8)).getAsJsonObject();
         w = m.get("w").getAsInt();
         h = m.get("h").getAsInt();
-        cell = m.get("cell").getAsDouble();
+        cell = m.get("cell").getAsDouble() * SCALE;
         ox = m.get("originX").getAsDouble();
         oz = m.get("originZ").getAsDouble();
         JsonArray sp = m.getAsJsonArray("spawn");

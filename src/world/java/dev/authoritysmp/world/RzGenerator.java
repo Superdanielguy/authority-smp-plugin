@@ -34,8 +34,7 @@ final class RzGenerator extends ChunkGenerator {
                 biomes = new Biomes(nt);
                 Build bd = new Build();
                 Kit kit = new Kit(nt, bd);
-                for (Runnable r : new Runnable[]{() -> new Wonders(kit).build(), () -> new Capital(kit).build(), () -> new Priestella(kit).build(),
-                        () -> new Mathers(kit).build(), () -> new Cities(kit).build()}) {
+                for (Runnable r : new Runnable[]{() -> new Wonders(kit).build()}) {
                     try { r.run(); } catch (RuntimeException e) { Bukkit.getLogger().warning("[AuthorityWorld] a structure failed to plan: " + e); }
                 }
                 build = bd;
@@ -52,6 +51,11 @@ final class RzGenerator extends ChunkGenerator {
     @Override public boolean shouldGenerateDecorations() { return true; }
     @Override public boolean shouldGenerateMobs() { return true; }
     @Override public boolean shouldGenerateStructures() { return true; }
+
+    @Override
+    public java.util.List<org.bukkit.generator.BlockPopulator> getDefaultPopulators(World world) {
+        return java.util.List.of(new Details(this));
+    }
 
     @Override
     public BiomeProvider getDefaultBiomeProvider(WorldInfo info) {
@@ -137,7 +141,7 @@ final class RzGenerator extends ChunkGenerator {
                     Terrain.Col c = cols[(z - bz + 1) * 18 + x - bx + 1];
                     if (c.voidCol) continue;
                     int top = (int) Math.floor(c.h);
-                    if (top < Terrain.SEA && !c.town) continue;
+                    if (top < Terrain.SEA) continue;
                     String m = s.f().at(x, z);
                     if (m != null) data.setBlock(x - bx, top, z - bz, block(m));
                 }

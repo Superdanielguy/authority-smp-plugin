@@ -1,0 +1,41 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "rezero:elior_forest",
+   "required": false
+  },
+  {
+   "id": "rezero:elven_woods",
+   "required": false
+  },
+  {
+   "id": "rezero:buddheim_jungle",
+   "required": false
+  },
+  {
+   "id": "rezero:brownlands",
+   "required": false
+  },
+  {
+   "id": "rezero:gusteko_highlands",
+   "required": false
+  },
+  {
+   "id": "rezero:moonlight_grove",
+   "required": false
+  },
+  {
+   "id": "rezero:siberian_taiga",
+   "required": false
+  },
+  {
+   "id": "rezero:birch_taiga",
+   "required": false
+  },
+  {
+   "id": "rezero:hot_springs",
+   "required": false
+  }
+ ]
+}

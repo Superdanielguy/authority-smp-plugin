@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "rezero:tropical_shore",
+   "required": false
+  }
+ ]
+}

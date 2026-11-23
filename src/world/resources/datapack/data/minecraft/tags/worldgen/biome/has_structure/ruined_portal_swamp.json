@@ -1,0 +1,13 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "rezero:aihiya_swamp",
+   "required": false
+  },
+  {
+   "id": "rezero:fen",
+   "required": false
+  }
+ ]
+}

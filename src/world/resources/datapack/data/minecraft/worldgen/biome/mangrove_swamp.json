@@ -14,15 +14,7 @@
   "minecraft:visual/water_fog_end_distance": {
    "argument": 0.85,
    "modifier": "multiply"
-  },
-  "minecraft:visual/ambient_particles": [
-   {
-    "particle": {
-     "type": "minecraft:spore_blossom_air"
-    },
-    "probability": 0.002
-   }
-  ]
+  }
  },
  "carvers": [
   "minecraft:cave",

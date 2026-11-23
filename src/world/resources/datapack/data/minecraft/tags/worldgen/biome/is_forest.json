@@ -1,0 +1,49 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "rezero:blacksnake_blight",
+   "required": false
+  },
+  {
+   "id": "rezero:elven_woods",
+   "required": false
+  },
+  {
+   "id": "rezero:magolya_plateau",
+   "required": false
+  },
+  {
+   "id": "rezero:shamrock_valley",
+   "required": false
+  },
+  {
+   "id": "rezero:caged_insect_forest",
+   "required": false
+  },
+  {
+   "id": "rezero:kararagi_blossom",
+   "required": false
+  },
+  {
+   "id": "rezero:moonlight_grove",
+   "required": false
+  },
+  {
+   "id": "rezero:autumn_woods",
+   "required": false
+  },
+  {
+   "id": "rezero:alpine_grove",
+   "required": false
+  },
+  {
+   "id": "rezero:lush_valley",
+   "required": false
+  },
+  {
+   "id": "rezero:sakura_valley",
+   "required": false
+  }
+ ]
+}
