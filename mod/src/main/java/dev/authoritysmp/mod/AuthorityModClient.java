@@ -42,6 +42,7 @@ public final class AuthorityModClient implements ClientModInitializer {
 		// skill tree clicks back to the plugin
 		PayloadTypeRegistry.serverboundPlay().register(dev.authoritysmp.mod.tree.ActPayload.TYPE, dev.authoritysmp.mod.tree.ActPayload.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(FxPayload.TYPE, (payload, context) -> context.client().execute(() -> Effects.handle(payload.data())));
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((ctx, outline) -> !dev.authoritysmp.mod.fx.Spirit.hideOutline());
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			Effects.tick(client);
 			ScreenFx.tick();

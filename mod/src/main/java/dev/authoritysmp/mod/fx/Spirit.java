@@ -19,7 +19,7 @@ import static dev.authoritysmp.mod.fx.Effects.*;
  * motes of light drifting all round you), leaving it, or an offering accepted (a burst in your colour).</li>
  * </ul>
  */
-final class Spirit {
+public final class Spirit {
     private Spirit() {}
 
     static final Map<Integer, Rift> RIFTS = new HashMap<>();
@@ -80,6 +80,17 @@ final class Spirit {
                 }
             }
         }
+    }
+
+    /** no selection outline on the Spirit World's glowing ground (it should look like endless light, not blocks) */
+    public static boolean hideOutline() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || !(mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit)) return false;
+        net.minecraft.world.level.block.state.BlockState st = mc.level.getBlockState(hit.getBlockPos());
+        if (!st.is(net.minecraft.world.level.block.Blocks.MUSHROOM_STEM)) return false;
+        return st.getValue(net.minecraft.world.level.block.HugeMushroomBlock.UP) && !st.getValue(net.minecraft.world.level.block.HugeMushroomBlock.DOWN)
+                && !st.getValue(net.minecraft.world.level.block.HugeMushroomBlock.NORTH) && !st.getValue(net.minecraft.world.level.block.HugeMushroomBlock.SOUTH)
+                && !st.getValue(net.minecraft.world.level.block.HugeMushroomBlock.EAST) && !st.getValue(net.minecraft.world.level.block.HugeMushroomBlock.WEST);
     }
 
     /** every tick: the Spirit World's air */
