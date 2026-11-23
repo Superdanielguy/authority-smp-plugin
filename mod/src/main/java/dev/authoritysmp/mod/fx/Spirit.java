@@ -162,44 +162,20 @@ public final class Spirit {
             float cr = rr(rgb), cg = gg(rgb), cb = bb(rgb);
             double spin = t * 0.09;
             float breathe = (float) (1 + 0.08 * Math.sin(t * 0.15));
-            // the bloom behind everything, then the blazing core
-            FxParticle bloom = p("glow", at.add(toward.scale(-0.2)));
-            if (bloom != null) bloom.color(0.85f + cr * 0.15f, 0.85f + cg * 0.15f, 0.9f + cb * 0.1f).size((float) (6.5 * s * breathe), (float) (6.0 * s)).fade(0.22f, 0.12f).life(3);
-            FxParticle disc = p("glow", at.add(toward.scale(-0.1)));
-            if (disc != null) disc.color(0.7f + cr * 0.3f, 0.7f + cg * 0.3f, 0.75f + cb * 0.25f).size((float) (3.7 * s * breathe), (float) (3.5 * s)).fade(0.5f, 0.35f).life(3);
-            FxParticle core = p("core", at);
-            if (core != null) core.color(1f, 1f, 1f).size((float) (1.5 * s * breathe), (float) (1.3 * s)).fade(1f, 0.8f).life(3);
-            FxParticle hot = p("glow", at.add(toward.scale(0.05)));
-            if (hot != null) hot.color(1f, 1f, 1f).size((float) (0.9 * s), (float) (0.7 * s)).fade(1f, 0.6f).life(3);
+            // the rift's body (the glowing vortex, rings and halo) is drawn by the server as layered images; these are the sparks round it
             // the vortex: four arms of sparkles winding inward
             for (int arm = 0; arm < 4; arm++) {
-                for (int k = 0; k < 3; k++) {
-                    double rho = r(0.18, 1.0);
+                for (int k = 0; k < 2; k++) {
+                    double rho = r(0.3, 1.05);
                     double ang = arm * Math.PI / 2 + spin * 1.6 + Math.log(rho) * 2.6 + r(-0.12, 0.12);
                     Vec3 q = at.add(right.scale(Math.cos(ang) * rho * rad)).add(up.scale(Math.sin(ang) * rho * rad)).add(toward.scale(0.02));
                     Vec3 tangent = right.scale(-Math.sin(ang)).add(up.scale(Math.cos(ang)));
                     Vec3 v = tangent.scale(0.05 * s).add(at.subtract(q).scale(0.07));
-                    FxParticle g = p(k == 0 ? "spark" : "glow", q, v);
+                    FxParticle g = p("spark", q, v);
                     if (g != null) {
                         float w = (float) (1 - rho * 0.5);
                         g.color(Math.min(1, cr * 0.5f + 0.55f * w + 0.2f), Math.min(1, cg * 0.5f + 0.55f * w + 0.2f), Math.min(1, cb * 0.5f + 0.55f * w + 0.25f))
                                 .size((float) ((k == 0 ? 0.12 : 0.2) * s), 0.02f).fade(1f, 0f).life(9);
-                    }
-                }
-            }
-            // three rings, turning at different speeds
-            double[][] rings = {{1.0, 1.0, 28, 0.26}, {1.14, -0.6, 22, 0.15}, {0.66, 1.9, 16, 0.12}};
-            for (double[] ring : rings) {
-                int n = (int) ring[2];
-                for (int i = 0; i < n; i++) {
-                    double ang = i * Math.PI * 2 / n + spin * ring[1];
-                    double wob = 1 + 0.025 * Math.sin(t * 0.4 + i * 2.1);
-                    Vec3 q = at.add(right.scale(Math.cos(ang) * rad * ring[0] * wob)).add(up.scale(Math.sin(ang) * rad * ring[0] * wob));
-                    FxParticle g = p(ring[0] == 1.0 ? "glow" : "spark", q);
-                    if (g != null) {
-                        boolean main = ring[0] == 1.0;
-                        g.color(main ? 1f : Math.min(1, cr + 0.3f), main ? 1f : Math.min(1, cg + 0.3f), main ? 1f : Math.min(1, cb + 0.3f))
-                                .size((float) (ring[3] * s), 0.02f).fade(main ? 1f : 0.85f, 0f).life(4);
                     }
                 }
             }
