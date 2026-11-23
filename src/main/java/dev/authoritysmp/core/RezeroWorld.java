@@ -69,7 +69,7 @@ public final class RezeroWorld implements Listener {
             new Warp("zanto_port", 4055, 586, "Zanto Port"),
             new Warp("great_forest", 4079, 1348, "the Great Forest"),
             new Warp("milishion", 3727, 2262, "Capital Milishion, Holy Milis Kingdom"),
-            new Warp("heaven", 1149, -3164, "the Heaven Continent")));
+            new Warp("heaven", 1149, -3164, "the Heaven Continent"));
 
     /** /rzwarp <place>: teleports to one of the Six-Faced World's unique places (loads the spot first, lands on the ground) */
     static void warp(org.bukkit.command.CommandSender s, String[] a) {
