@@ -46,6 +46,11 @@ public final class AuthorityPlugin extends JavaPlugin {
     }
 
     @Override
+    public void onLoad() {
+        dev.authoritysmp.core.SpiritWorld.preload(this);
+    }
+
+    @Override
     public void onDisable() {
         Core.disable();
         dev.authoritysmp.core.SpiritWorld.disable();

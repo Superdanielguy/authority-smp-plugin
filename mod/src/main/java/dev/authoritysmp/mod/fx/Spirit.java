@@ -91,27 +91,18 @@ public final class Spirit {
         shrine = on ? new net.minecraft.core.BlockPos(x, y, z) : null;
     }
 
-    static boolean glowGround(net.minecraft.world.level.block.state.BlockState st) {
-        if (!st.is(net.minecraft.world.level.block.Blocks.MUSHROOM_STEM)) return false;
-        return st.getValue(net.minecraft.world.level.block.HugeMushroomBlock.UP) && !st.getValue(net.minecraft.world.level.block.HugeMushroomBlock.DOWN)
-                && !st.getValue(net.minecraft.world.level.block.HugeMushroomBlock.NORTH) && !st.getValue(net.minecraft.world.level.block.HugeMushroomBlock.SOUTH)
-                && !st.getValue(net.minecraft.world.level.block.HugeMushroomBlock.EAST) && !st.getValue(net.minecraft.world.level.block.HugeMushroomBlock.WEST);
-    }
-
-    /** the Spirit World's ground and your shrine can't even begin to break (no cracks, nothing to put back) */
+    /** your shrine can't even begin to break (no cracks, nothing to put back); the barrier ground never can */
     public static boolean unbreakable(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
-        if (glowGround(level.getBlockState(pos))) return true;
         if (!inside) return false;
-        if (pos.getY() <= 63) return true;
         return shrine != null && Math.abs(pos.getX() - shrine.getX()) <= 13 && Math.abs(pos.getZ() - shrine.getZ()) <= 13
                 && pos.getY() >= shrine.getY() && pos.getY() <= shrine.getY() + 11 && !level.getBlockState(pos).isAir();
     }
 
-    /** no selection outline on the Spirit World's glowing ground (it should look like endless light, not blocks) */
+    /** no selection outline on the Spirit World's invisible barrier ground (it should look like endless light) */
     public static boolean hideOutline() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || !(mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit)) return false;
-        return glowGround(mc.level.getBlockState(hit.getBlockPos()));
+        if (!inside || mc.level == null || !(mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit)) return false;
+        return mc.level.getBlockState(hit.getBlockPos()).is(net.minecraft.world.level.block.Blocks.BARRIER);
     }
 
     /** every tick: the Spirit World's air */

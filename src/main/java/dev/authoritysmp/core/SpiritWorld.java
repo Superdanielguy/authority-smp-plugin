@@ -45,7 +45,7 @@ import java.util.UUID;
  * The Spirit World: a separate dimension where everything is white and glowing (ground, sky, fog), reached through
  * rifts. Each rift drops you somewhere random; there are no coordinates. Orbs in your authority's colour drift ahead
  * of you towards a shrine that rises out in the fog for you (and fades when you leave), where you can offer items for
- * skill points. The flat white ground can be built on but never broken. Now and then a rift home opens somewhere near you: step through it to return to your spawn point.
+ * skill points. The ground is one invisible layer of barriers in an all-white void: build on it, never break it. Now and then a rift home opens somewhere near you: step through it to return to your spawn point.
  *
  * /rift spawn [seconds]: opens an entry rift in front of you (forever, or for that long); /rift remove, clear, list;
  * /rift exit: an exit rift (only does anything in the Spirit World); /rift enter: go through right away.
@@ -158,7 +158,6 @@ public final class SpiritWorld implements Listener {
             if (world == null) for (World w : Bukkit.getWorlds()) if (w.getName().endsWith("authority_spirit") || w.getName().endsWith("spirit")) world = w;
             if (world == null) { pl.getLogger().warning("Spirit World: not loaded yet (restart once more after its datapack was written)."); return; }
             pl.getLogger().info("Spirit World ready: " + world.getName());
-            for (org.bukkit.Chunk c : world.getLoadedChunks()) glowChunk(c);
             rule("doMobSpawning", "spawn_mobs", false);
             rule("doFireTick", "fire_spread", false);
             rule("doWeatherCycle", "advance_weather", false);
@@ -166,6 +165,27 @@ public final class SpiritWorld implements Listener {
         });
         Bukkit.getScheduler().runTaskTimer(pl, SpiritWorld::tick, 40, 1);
         registerCommand();
+    }
+
+    /** called while the plugin loads, before any world does: the earlier solid-ground Spirit World is cleared once so
+     *  the barrier plane generates fresh */
+    public static void preload(AuthorityPlugin pl) {
+        File done = new File(pl.getDataFolder(), "spirit-barrier.done");
+        if (done.exists()) return;
+        String level = "world";
+        try {
+            for (String l : Files.readAllLines(new File(Bukkit.getWorldContainer(), "server.properties").toPath()))
+                if (l.startsWith("level-name=")) level = l.substring("level-name=".length()).trim();
+        } catch (Exception ignored) {}
+        File dim = new File(Bukkit.getWorldContainer(), level + "/dimensions/authority/spirit");
+        if (dim.exists()) {
+            try (java.util.stream.Stream<java.nio.file.Path> w = Files.walk(dim.toPath())) {
+                for (java.nio.file.Path q : w.sorted(java.util.Comparator.reverseOrder()).toList()) Files.deleteIfExists(q);
+            } catch (Exception e) {
+                pl.getLogger().warning("couldn't clear the old Spirit World: " + e);
+            }
+        }
+        try { done.getParentFile().mkdirs(); Files.writeString(done.toPath(), "barrier"); } catch (Exception ignored) {}
     }
 
     /** the first Spirit World (rolling dunes, fixed shrines) is cleared once so the flat plane generates fresh */
@@ -222,7 +242,7 @@ public final class SpiritWorld implements Listener {
                     + "  \"min_y\": 0,\n  \"monster_spawn_block_light_limit\": 0,\n  \"monster_spawn_light_level\": 0,\n  \"skybox\": \"none\",\n  \"timelines\": []\n}\n";
             String dim = "{\n  \"type\": \"authority:spirit\",\n  \"generator\": {\n    \"type\": \"minecraft:flat\",\n    \"settings\": {\n"
                     + "      \"biome\": \"authority:spirit\",\n      \"features\": false,\n      \"lakes\": false,\n      \"structure_overrides\": [],\n"
-                    + "      \"layers\": [{\"block\": \"minecraft:barrier\", \"height\": 1}, {\"block\": \"minecraft:white_concrete\", \"height\": " + GROUND + "}]\n"
+                    + "      \"layers\": [{\"block\": \"minecraft:air\", \"height\": " + GROUND + "}, {\"block\": \"minecraft:barrier\", \"height\": 1}]\n"
                     + "    }\n  }\n}\n";
             boolean fresh = !new File(pack, "data/authority/dimension/spirit.json").exists();
             write(new File(pack, "data/authority/worldgen/biome/spirit.json"), biome);
@@ -244,24 +264,6 @@ public final class SpiritWorld implements Listener {
     // ------------------------------------------------------------------ the ground: one flat, endless, white plane
 
     static final int GROUND = 63;
-
-    /** the generated plane's top layer becomes the mod's glowing white block (a mushroom stem state nothing else uses) */
-    static final String GLOW = "minecraft:mushroom_stem[down=false,east=false,north=false,south=false,up=true,west=false]";
-    static BlockData glow;
-
-    @EventHandler
-    public void chunkLoad(org.bukkit.event.world.ChunkLoadEvent e) {
-        if (e.getWorld() == world) glowChunk(e.getChunk());
-    }
-
-    static void glowChunk(org.bukkit.Chunk c) {
-        if (c.getBlock(0, GROUND, 0).getType() != Material.WHITE_CONCRETE && c.getBlock(15, GROUND, 15).getType() != Material.WHITE_CONCRETE) return;
-        if (glow == null) glow = Bukkit.createBlockData(GLOW);
-        for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
-            Block b = c.getBlock(x, GROUND, z);
-            if (b.getType() == Material.WHITE_CONCRETE) b.setBlockData(glow, false);
-        }
-    }
 
     // ------------------------------------------------------------------ shrines: one appears for each visitor, and fades when they leave
 
