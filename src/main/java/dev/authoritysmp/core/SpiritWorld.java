@@ -298,6 +298,7 @@ public final class SpiritWorld implements Listener {
                     SHRINE_BLOCKS.add(bl);
                 }
             }
+            shrineAt(p, sh.center);
         }));
     }
 
@@ -314,9 +315,19 @@ public final class SpiritWorld implements Listener {
         p.teleport(home);
     }
 
+    /** 39: where your shrine stands (or that it's gone), for the mod */
+    static void shrineAt(Player p, Location c) {
+        if (p == null || !p.isOnline() || !ModNet.hasMod(p)) return;
+        p.sendPluginMessage(AuthorityPlugin.get(), ModNet.CHANNEL, ModNet.bytes(39, o -> {
+            o.writeBoolean(c != null);
+            o.writeInt(c == null ? 0 : c.getBlockX()); o.writeInt(c == null ? 0 : c.getBlockY()); o.writeInt(c == null ? 0 : c.getBlockZ());
+        }));
+    }
+
     static void lowerShrine(UUID u) {
         Shrine sh = SHRINES.remove(u);
         if (sh == null) return;
+        shrineAt(Bukkit.getPlayer(u), null);
         for (Block b : sh.placed) {
             SHRINE_BLOCKS.remove(b);
             b.setType(Material.AIR, false);

@@ -122,6 +122,7 @@ public final class Effects {
 				case 36 -> Spirit.rift(b);
 				case 37 -> Spirit.orb(b);
 				case 38 -> Spirit.state(b);
+				case 39 -> Spirit.shrine(b);
 				default -> {}
 			}
 		} catch (RuntimeException ex) {
