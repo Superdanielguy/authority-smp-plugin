@@ -406,12 +406,8 @@ public final class SpiritWorld implements Listener {
                 NEXT_EXIT.put(p.getUniqueId(), System.currentTimeMillis() + 60_000 + (long) (Math.random() * 90_000));
                 p.playSound(dest, Sound.BLOCK_BEACON_ACTIVATE, 1f, 0.6f);
                 p.playSound(dest, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 0.5f);
-                if (to == Realm.SPIRIT) {
-                    p.showTitle(net.kyori.adventure.title.Title.title(Txt.c("&f&lThe Spirit World"), Txt.c("&7Follow the lights")));
+                if (to == Realm.SPIRIT)
                     Sched.later(40, () -> { if (p.isOnline() && inSpirit(p.getLocation())) raiseShrine(p); });
-                } else {
-                    p.showTitle(net.kyori.adventure.title.Title.title(Txt.c("&d&lThe Astral Realm"), Txt.c("&7Above the grey fog")));
-                }
                 realmState(p);
             });
         });
