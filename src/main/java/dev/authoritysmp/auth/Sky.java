@@ -641,7 +641,7 @@ public final class Sky implements Listener {
             if (!valid(p, en)) return false;
             U.damage(en, 4.5, DamageType.LIGHTNING_BOLT);
             U.absoluteDamage(en, p, 3);
-            if (U.chance(90)) paralyze(en, 8);
+            if (U.chance(75)) paralyze(en, 8);
             Shapes.lightningTo(Vec.above(p.getLocation(), 1), Vec.above(en.getLocation(), 1), 15);
             chainShock(en, p, List.of(p), 0);
             Fx.sound("entity.firework_rocket.twinkle", 2, 1.25, en);
