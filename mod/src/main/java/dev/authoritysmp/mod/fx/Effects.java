@@ -40,6 +40,7 @@ public final class Effects {
 	static final java.util.Set<String> LOGGED = new java.util.HashSet<>();
 
 	public static void handle(byte[] data) {
+		dev.authoritysmp.mod.ServerFog.sawServer();
 		// 30 = the skill tree (its own reader)
 		if (data.length > 0 && data[0] == 30) {
 			dev.authoritysmp.mod.tree.SkillScreen.receive(data);

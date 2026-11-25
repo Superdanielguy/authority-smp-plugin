@@ -20,6 +20,7 @@ public final class AuthorityModClient implements ClientModInitializer {
 		dev.authoritysmp.mod.fx.FxParticle.init();
 		dev.authoritysmp.mod.fx.ShaderQuad.init();
 		Keys.init();
+		ServerFog.init();
 		dev.authoritysmp.mod.tree.SkillScreen.warm();
 		ModUpdater.start();
 		// /modupdate: check for a new build of the mod right now
