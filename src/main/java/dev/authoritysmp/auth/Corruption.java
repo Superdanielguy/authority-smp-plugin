@@ -483,7 +483,6 @@ public final class Corruption implements Listener {
         if (Vars.has(k)) return;
         Vars.set(k, true);
         Fx.dust(5, Fx.color("purple"), 1, Vec.above(victim.getLocation(), 1), U.vec(0.3, 0.4, 0.3), 0, false);
-        Txt.send(owner, "&5Cyst planted on &f" + victim.getName());
     }
 
     static void biteCheck(LivingEntity e, Player owner) {
@@ -564,7 +563,6 @@ public final class Corruption implements Listener {
                 Vars.deleteList("-ability..parasite::" + u(p));
                 setCd(p, 3, 90);
                 D.takeElixir(p, 10);
-                Txt.send(p, "&5The cysts burst - &f" + victims.size() + "&5 new parasites.");
                 Stepper.each(victims, 1, ve -> {
                     Fx.dust(5, Fx.color("purple"), 2, ve.getLocation(), U.vec(0.2, 0.2, 0.2), 0, false);
                     spawnParasite(p, ve.getLocation());
