@@ -129,7 +129,15 @@ public final class Corruption implements Listener {
         double n = 0;
         for (Player o : U.nearPlayers(a.getLocation(), 10)) if (o != a && isAuth(o)) n += 0.4;
         e.setDamage(e.getDamage() + n * 2);
-        // "if tags of victim contains minecraft:undead" on a Corruption player can never be true, so that rule never ran
+    }
+
+    /** Friend of Foes: Corruption takes half damage from undead (the script checked the victim's tags, so it never ran) */
+    @EventHandler(ignoreCancelled = true)
+    public void friendOfFoes(EntityDamageByEntityEvent e) {
+        if (!(e.getEntity() instanceof Player v) || !isAuth(v)) return;
+        Entity a = Core.attacker(e);
+        if (a == null || !undead(a.getType())) return;
+        e.setDamage(e.getDamage() * 0.5);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -148,6 +156,8 @@ public final class Corruption implements Listener {
                 && Items.is(tool, Material.ROTTEN_FLESH);
         boolean skeleton = (en.getType() == EntityType.SKELETON || en.getType() == EntityType.STRAY) && Items.is(tool, Material.BONE);
         if (!zombie && !skeleton) return;
+        // Friend of Evil's feeding (the script let anyone do it)
+        if (!isAuth(p) || !D.skill(p, "corruption.skill.evilfriend")) return;
         Player target = null;
         for (Player o : U.nearPlayers(p.getLocation(), 200)) {
             if (o == p || D.trusted(p, o)) continue;
