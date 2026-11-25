@@ -230,6 +230,13 @@ public final class SkillScreen extends Screen {
 	/** the orb a page starts from: the lowest row (nearest the core in the old menu), then the middle */
 	static Node rootOf(List<Node> orbs) {
 		Node best = null;
+		boolean row = true;
+		for (Node n : orbs) if (n.item.slot >= 9) row = false;
+		if (row) {
+			// a one-row menu (like a terminal's upgrades) reads left to right: it starts at the leftmost orb
+			for (Node n : orbs) if (best == null || n.item.slot < best.item.slot) best = n;
+			return best;
+		}
 		for (Node n : orbs) {
 			if (best == null) { best = n; continue; }
 			int r = n.item.slot / 9, br = best.item.slot / 9, c = Math.abs(n.item.slot % 9 - 4), bc = Math.abs(best.item.slot % 9 - 4);
