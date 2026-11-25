@@ -576,7 +576,6 @@ public final class Wrath implements Listener {
         Location eye = p.getEyeLocation();
         Vector v = Vec.between(eye, Vec.infront(eye, 2));
         Vec.setPitch(v, Vec.pitch(v) / 2);
-        Set<UUID> bled = new HashSet<>();
         Sched.repeat(9, 1, i -> {
             Location loc = Vec.add(Vec.above(p.getLocation(), 1.2), v);
             Location ee = randomAround(loc);
@@ -588,7 +587,6 @@ public final class Wrath implements Listener {
                 U.absoluteDamage(en, p, abs);
                 U.damage(en, U.hasPotion(p, PotionEffectType.STRENGTH) ? 1 : 0.75, p);
                 U.setInvulnerable(en, 0);
-                if (bled.add(en.getUniqueId())) bleed(en, 3, p, 0.3);
             }
             p.swingMainHand();
             return true;
@@ -618,7 +616,6 @@ public final class Wrath implements Listener {
             if (!U.alive(victim) || !U.alive(p)) return false;
             if (U.dist(victim.getLocation(), ee) <= 5) {
                 U.absoluteDamage(victim, p, 0.07);
-                if (i == 1) bleed(victim, 3, p, 0.3);
                 if (i < 5) {
                     U.damage(victim, U.hasPotion(p, PotionEffectType.STRENGTH) ? 0.6 : 0.4, p);
                     knock(victim, Vec.between(victim.getLocation(), p.getLocation()), 0.1);
@@ -678,7 +675,6 @@ public final class Wrath implements Listener {
                     drawRedAttack(at, Display.Billboard.FIXED, 3, yaw, 0, 0.025);
                     U.absoluteDamage(t, p, 0.5);
                     U.damage(t, 2, p);
-                    bleed(t, 4, p, 0.45);
                 }
                 Sched.later(10, () -> Vars.delete("-engagement.target::" + u(p)));
             });
@@ -718,7 +714,6 @@ public final class Wrath implements Listener {
                     drawRedAttack(at, Display.Billboard.FIXED, 3, yaw, 70, 0.025);
                     U.absoluteDamage(t, p, 1);
                     U.damage(t, 5, p);
-                    bleed(t, 4, p, 0.45);
                     Sched.later(1, () -> U.push(t, U.down(), 2));
                 });
             });
