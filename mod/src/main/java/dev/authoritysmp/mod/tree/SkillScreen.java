@@ -383,11 +383,18 @@ public final class SkillScreen extends Screen {
 			Map<Integer, Node> orbAt = orbAts.get(pg);
 			boolean usable = pg.open || !mine;
 			if (hopper(pg)) {
-				for (int c = 0; c < 8; c++) {
-					Node p = orbAt.get(c), q = orbAt.get(c + 1);
-					if (p != null && q != null && q != pr && !parent.containsKey(q)) {
-						parent.put(q, p);
-						litIn.put(q, usable && owned(p) && owned(q));
+				// chain outward from where the page starts, both ways (terminal upgrades run right to left from the base)
+				int rc = pr.item.slot % 9;
+				for (int dir = -1; dir <= 1; dir += 2) {
+					Node p = pr;
+					for (int c = rc + dir; c >= 0 && c < 9; c += dir) {
+						Node q = orbAt.get(c);
+						if (q == null) continue;
+						if (!parent.containsKey(q)) {
+							parent.put(q, p);
+							litIn.put(q, usable && owned(p) && owned(q));
+						}
+						p = q;
 					}
 				}
 				continue;
