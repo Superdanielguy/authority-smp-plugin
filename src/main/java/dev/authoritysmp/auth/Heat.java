@@ -464,10 +464,23 @@ public final class Heat implements Listener {
         if (!cdLe(a, 13, 0)) return;
         Color c = Fx.rgb(180, 180, 250);
         if (victim.getFreezeTicks() > 200) {
+            // the script took the elixir and the cooldown first and only then checked the victim stood on the ground,
+            // so hitting someone mid-jump used it up and froze nothing. Now: find the ground up to 2.5 blocks under
+            // them (freeze them there); if there's none, nothing is spent.
+            Location ground = null;
+            for (double dy = 0.35; dy <= 2.5; dy += 0.25) {
+                Location at = Vec.above(victim.getLocation(), -dy);
+                if (Wrath.solid(at)) {
+                    ground = victim.getLocation().clone();
+                    ground.setY(at.getBlock().getBoundingBox().getMaxY());
+                    break;
+                }
+            }
+            if (ground == null) return;
             pay(a, 15);
             setCd(a, 13, 10);
             Fx.dust(20, c, 1, Vec.above(victim.getLocation(), 1), U.vec(0.4, 0.5, 0.4), 0, false);
-            if (!Wrath.solid(Vec.above(victim.getLocation(), -0.35))) return;
+            if (ground.getY() < victim.getLocation().getY() - 0.05) victim.teleport(ground);
             Location vl = victim.getLocation();
             Fx.sound("block.glass.break", 0.7, 1.5, vl);
             Fx.sound("entity.player.hurt_freeze", 1, 0.8, vl);
