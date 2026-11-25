@@ -581,7 +581,7 @@ public final class Corruption implements Listener {
             }
         } else {
             Vars.set(dc, true);
-            Sched.later(8, () -> Vars.delete(dc));
+            Sched.later(4, () -> Vars.delete(dc));
         }
     }
 

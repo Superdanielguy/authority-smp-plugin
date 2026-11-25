@@ -26,7 +26,7 @@ public final class SkyUlt implements Listener {
     // ---------------------------------------------------------------- options: Storm Sovereign
     static final int ZEUS_COST = 35, FINALE_COST = 60, COOLDOWN = 180, SKILL_COST = 100;
     static final int ZEUS_DURATION = 1200, ZEUS_SPEED = 3, ZEUS_HASTE = 3, ZEUS_FLASHES = 2, ZEUS_RECHARGE = 40, ZEUS_FLASH_COST = 10;
-    static final double ZEUS_FLASH_DIST = 10, ZEUS_WINDOW = 0.35, FINALE_ANGLE = 60;
+    static final double ZEUS_FLASH_DIST = 10, ZEUS_WINDOW = 0.2, FINALE_ANGLE = 60;
     static final int DURATION = 400, WINDUP = 10;
     static final double RADIUS = 20, CLOUD_HEIGHT = 22;
     static final int STRIKE_MIN = 28, STRIKE_MAX = 48, STUN_TICKS = 24, FINAL_STUN_TICKS = 50;

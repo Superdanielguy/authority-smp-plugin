@@ -1022,7 +1022,7 @@ public final class Heat implements Listener {
             }.next();
         } else {
             Vars.set("doubleclick::" + u(p), true);
-            Sched.later(8, () -> Vars.delete("doubleclick::" + u(p)));
+            Sched.later(4, () -> Vars.delete("doubleclick::" + u(p)));
         }
     }
 
