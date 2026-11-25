@@ -19,6 +19,7 @@ public final class AuthorityModClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		dev.authoritysmp.mod.fx.FxParticle.init();
 		dev.authoritysmp.mod.fx.ShaderQuad.init();
+		Keys.init();
 		dev.authoritysmp.mod.tree.SkillScreen.warm();
 		ModUpdater.start();
 		// /modupdate: check for a new build of the mod right now
@@ -47,6 +48,7 @@ public final class AuthorityModClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((player, level, hand, pos, dir) ->
 				level.isClientSide() && dev.authoritysmp.mod.fx.Spirit.unbreakable(level, pos) ? net.minecraft.world.InteractionResult.FAIL : net.minecraft.world.InteractionResult.PASS);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			Keys.tick(client);
 			Effects.tick(client);
 			ScreenFx.tick();
 			dev.authoritysmp.mod.tree.ElixirHud.tick();

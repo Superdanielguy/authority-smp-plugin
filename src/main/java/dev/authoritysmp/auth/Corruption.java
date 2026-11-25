@@ -536,10 +536,19 @@ public final class Corruption implements Listener {
         if (!Wrath.rightClick(e)) return;
         Player p = e.getPlayer();
         if (!D.skill(p, "corruption.skill.parasite")) return;
+        // shift + double right-click, so it doesn't go off by accident in a fight
+        if (!p.isSneaking()) return;
         String dc = "doubleclick::" + u(p);
         if (Vars.isTrue(dc)) {
             Vars.delete(dc);
-            if (!Vars.listSet("-ability..cyst::" + u(p))) Txt.send(p, "&7No cysts yet - a parasite has to bite an enemy first.");
+            boolean alive = false;
+            for (World w : Bukkit.getWorlds()) {
+                for (Endermite m : w.getEntitiesByClass(Endermite.class))
+                    if (m.isValid() && u(p).equals(Vars.str("-ability..parasiteowner::" + u(m)))) { alive = true; break; }
+                if (alive) break;
+            }
+            if (!alive) Txt.send(p, "&7You need at least &f1&7 living parasite to burst.");
+            else if (!Vars.listSet("-ability..cyst::" + u(p))) Txt.send(p, "&7No cysts yet - a parasite has to bite an enemy first.");
             else if (Vars.lt("elixir::" + u(p), 10)) Txt.send(p, "&cYou need &f10&c elixir to burst your parasites.");
             else {
                 Fx.sound("entity.endermite.death", 1, 0.7, p);
