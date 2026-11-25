@@ -412,7 +412,8 @@ public final class SkillScreen extends Screen {
 				Node from = orbAt.get(o.item.after);
 				if (from == null) continue;
 				parent.put(o, from);
-				litIn.put(o, usable && (from.item.kind == 2 || from.item.kind == 6) && (o.item.kind == 2 || o.item.kind == 6));
+				// lit once this skill is bought (it may need a skill elsewhere, not the one it hangs off)
+				litIn.put(o, usable && owned(o));
 			}
 			java.util.ArrayDeque<Object[]> q = new java.util.ArrayDeque<>();
 			java.util.Set<Integer> seen = new java.util.HashSet<>();
