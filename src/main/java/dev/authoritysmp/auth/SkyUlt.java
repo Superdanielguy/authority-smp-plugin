@@ -120,8 +120,6 @@ public final class SkyUlt implements Listener {
         String sk = ups[k];
         String need = k == 0 ? base : ups[k - 1];
         List<String> l = new ArrayList<>(lore);
-        l.add("&e&l‹&f↑&e&l› &7Terminal upgrade " + (k + 1) + "/" + ups.length);
-        l.add("");
         if (D.skill(p, sk)) {
             l.add("&a✔ Unlocked");
             l.add("");
@@ -136,8 +134,6 @@ public final class SkyUlt implements Listener {
 
     static ItemStack baseOrb(String name, List<String> lore) {
         List<String> l = new ArrayList<>(lore);
-        l.add("&e&l‹&f※&e&l› &7Base form (comes with the terminal)");
-        l.add("");
         return Items.named(Material.ENCHANTED_BOOK, name, l.toArray(new String[0]));
     }
 
@@ -145,10 +141,10 @@ public final class SkyUlt implements Listener {
         Inventory gui = Wm.hopper(TEMPEST_TITLE);
         String dur = Txt.n(ZEUS_DURATION / 20.0), sd = Txt.n(DURATION / 20.0);
         String base = "sky.skill.judgmenttempest";
-        Gui.set(gui, 0, baseOrb("<##FFE02E>&lᴢᴇᴜs ғᴏʀᴍ", List.of("&7&oLightning coils around every limb of the user.", "&7&oYou move at the speed of the storm and", "&7&oyour critical hits shock your enemies.", "", "&7- &fSpeed III &7and &fHaste III", "&7- &fCritical hits stun", "", "&6&lRMB", "&7Tool: &bLaderite Crystal", "&8Duration: &a⌛ " + dur + "s", "&8Needs: &6a full terminal charge", "&8Cost: <##2BBBE0>🧪 " + ZEUS_COST, "")));
-        Gui.set(gui, 1, upgrade(p, base, STORM_UPS, STORM_COSTS, 0, "<##62D2FF>&lғʟᴀsʜ sᴛᴇᴘ", List.of("&7&oThe user moves faster than thunder can follow.", "&7&oDash forward in a flash of lightning.", "&7&oYou hold &f" + ZEUS_FLASHES + "&7&o steps that slowly come back.", "", "&6&lDOUBLE RMB &7in the Zeus Form", "&8Cost: <##2BBBE0>🧪 " + ZEUS_FLASH_COST + " &7(per step)", "")));
-        Gui.set(gui, 2, upgrade(p, base, STORM_UPS, STORM_COSTS, 1, "<##8FDFFF>&lᴊᴜᴅɢᴍᴇɴᴛ ᴛᴇᴍᴘᴇsᴛ", List.of("&7&oThe sky answers, and nothing beneath it is spared.", "&7&oEnds the Zeus Form and calls down a storm that", "&7&ofollows you, striking and stunning every", "&7&oenemy around you.", "", "&6&lTHROW TRIDENT &7while looking up", "&8Duration: &a⌛ " + sd + "s", "&8Cost: <##2BBBE0>🧪 " + FINALE_COST, "")));
-        Gui.set(gui, 3, upgrade(p, base, STORM_UPS, STORM_COSTS, 2, "<##FFFAE3>&lғɪɴᴀʟ ʙᴀʀʀᴀɢᴇ", List.of("&7&oWhen the storm breaks, the heavens fall.", "&7&oA final, devastating barrage strikes everything", "&7&ostill standing in the storm.", "", "&6&lAUTOMATIC &7when the storm ends", "&8Cost: <##2BBBE0>🧪 Included", "")));
+        Gui.set(gui, 0, baseOrb("<##FFE02E>&lᴢᴇᴜs ғᴏʀᴍ", List.of("&8&oLightning coils around every limb of the user.", "", "&7- &fZeus Form &6&lRMB", "&7 Become the storm. You move with its speed", "&7 and your critical hits stun enemies.", "&7Tool: &bLaderite Crystal", "&8Duration: &a⌛ " + dur + "s", "&8Cost: <##2BBBE0>🧪 " + ZEUS_COST, "")));
+        Gui.set(gui, 1, upgrade(p, base, STORM_UPS, STORM_COSTS, 0, "<##62D2FF>&lғʟᴀsʜ sᴛᴇᴘ", List.of("&8&oFaster than thunder can follow.", "", "&7- &fFlash Step &6&l2x RMB", "&7 In the Zeus Form, dash forward in a flash", "&7 of lightning. Steps come back over time.", "&8Cost: <##2BBBE0>🧪 " + ZEUS_FLASH_COST, "")));
+        Gui.set(gui, 2, upgrade(p, base, STORM_UPS, STORM_COSTS, 1, "<##8FDFFF>&lᴊᴜᴅɢᴍᴇɴᴛ ᴛᴇᴍᴘᴇsᴛ", List.of("&8&oThe sky answers, and nothing beneath it is spared.", "", "&7- &fJudgment Tempest &6&lTHROW TRIDENT UP", "&7 End the Zeus Form and call down a storm", "&7 that follows you, striking every enemy near.", "&8Duration: &a⌛ " + sd + "s", "&8Cost: <##2BBBE0>🧪 " + FINALE_COST, "")));
+        Gui.set(gui, 3, upgrade(p, base, STORM_UPS, STORM_COSTS, 2, "<##FFFAE3>&lғɪɴᴀʟ ʙᴀʀʀᴀɢᴇ", List.of("&8&oWhen the storm breaks, the heavens fall.", "", "&7- &fFinal Barrage", "&7 As the storm ends, it strikes everything", "&7 still standing in it one last time.", "")));
         Gui.set(gui, 4, Items.named(Material.ARROW, "&fLast Page"));
         Gui.open(p, gui);
     }
@@ -157,10 +153,10 @@ public final class SkyUlt implements Listener {
         Inventory gui = Wm.hopper(SERAPH_TITLE);
         String dur = Txt.n(WIND_DURATION / 20.0), gd = Txt.n(Math.round(WIND_DRAIN * WIND_GLIDE_DRAIN * 100) / 100.0);
         String base = "sky.skill.seraphicdescent";
-        Gui.set(gui, 0, baseOrb("<##FFE9A8>&lᴀɴɢᴇʟ ᴡɪɴɢs", List.of("&7&oThe wind lifts the user on wings of light,", "&7&oa halo burning above their head.", "&7&oSpread them to ride the sky.", "", "&7- &fHeavenly Glide &6&lHOLD SNEAK &7in mid-air", "&7 Glide wherever you look (drains <##2BBBE0>🧪 " + gd + "/s&7)", "", "&6&lRMB", "&7Tool: &bLaderite Crystal", "&8Duration: &a⌛ " + dur + "s", "&8Needs: &6a full terminal charge", "&8Cost: <##2BBBE0>🧪 " + WIND_COST + " &f+ <##2BBBE0>🧪 " + Txt.n(WIND_DRAIN) + "/s", "")));
-        Gui.set(gui, 1, upgrade(p, base, SERAPH_UPS, SERAPH_COSTS, 0, "<##B8FFC8>&lsᴜᴘᴇʀ ᴊᴜᴍᴘ", List.of("&7&oA single beat of the wings throws the user", "&7&ohigh into the sky. You get &f" + JUMPS + "&7&o jumps", "&7&obefore you have to land.", "", "&6&lDOUBLE TAP JUMP", "&8Cost: <##2BBBE0>🧪 " + Txt.n(WIND_JUMP_COST) + " &7(per jump)", "")));
-        Gui.set(gui, 3, upgrade(p, base, SERAPH_UPS, SERAPH_COSTS, 2, "<##FFF6C8>&lᴋɪɴɢ's ʀᴜʟᴇ", List.of("&7&oAll who stand before the seraph must kneel.", "&7&oA wave of holy light forces every enemy close", "&7&oto you down to their knees, stunned and", "&7&opinned to the ground.", "", "&7- Radius &f" + Txt.n(KING_RADIUS) + " blocks&7, stun &f" + Txt.n(KING_STUN / 20.0) + "s", "", "&6&lRMB &7in the Angel Form", "&7Tool: &bLaderite Crystal", "&8Cooldown: &a⌛ " + Txt.n(KING_COOLDOWN / 20.0) + "s", "&8Cost: <##2BBBE0>🧪 " + KING_COST, "")));
-        Gui.set(gui, 2, upgrade(p, base, SERAPH_UPS, SERAPH_COSTS, 1, "<##FFB58A>&lᴀxᴇ sᴍᴀsʜ", List.of("&7&oAn axe that falls like a star hits like a mace.", "&7&oThe farther you fall, the harder it hits.", "&7&oEnemies are blasted away, you launch back", "&7&oup and some of your elixir returns.", "", "&6&lATK &7while falling with an axe", "&8Restores: <##2BBBE0>🧪 " + Txt.n(WIND_SMASH_GAIN), "")));
+        Gui.set(gui, 0, baseOrb("<##FFE9A8>&lᴀɴɢᴇʟ ᴡɪɴɢs", List.of("&8&oWings of light lift the user into the sky.", "", "&7- &fAngel Form &6&lRMB", "&7 Spread wings of light, a halo above you.", "&7- &fHeavenly Glide &6&lHOLD SNEAK", "&7 Glide wherever you look while in the air.", "&7Tool: &bLaderite Crystal", "&8Duration: &a⌛ " + dur + "s", "&8Cost: <##2BBBE0>🧪 " + WIND_COST, "")));
+        Gui.set(gui, 1, upgrade(p, base, SERAPH_UPS, SERAPH_COSTS, 0, "<##B8FFC8>&lsᴜᴘᴇʀ ᴊᴜᴍᴘ", List.of("&8&oA single beat of the wings.", "", "&7- &fSuper Jump &6&l2x JUMP", "&7 Throw yourself high into the sky.", "&8Cost: <##2BBBE0>🧪 " + Txt.n(WIND_JUMP_COST), "")));
+        Gui.set(gui, 3, upgrade(p, base, SERAPH_UPS, SERAPH_COSTS, 2, "<##FFF6C8>&lᴋɪɴɢ's ʀᴜʟᴇ", List.of("&8&oAll who stand before the seraph must kneel.", "", "&7- &fKing's Rule &6&lRMB", "&7 In the Angel Form, force every enemy near", "&7 you to their knees, stunned.", "&7Tool: &bLaderite Crystal", "&8Cooldown: &a⌛ " + Txt.n(KING_COOLDOWN / 20.0) + "s", "&8Cost: <##2BBBE0>🧪 " + KING_COST, "")));
+        Gui.set(gui, 2, upgrade(p, base, SERAPH_UPS, SERAPH_COSTS, 1, "<##FFB58A>&lᴀxᴇ sᴍᴀsʜ", List.of("&8&oAn axe that falls like a star hits like a mace.", "", "&7- &fAxe Smash &6&lATK &7while falling", "&7 The farther you fall, the harder it hits.", "&7 You launch back up and regain some elixir.", "&7Tool: &fAxes", "")));
         Gui.set(gui, 4, Items.named(Material.ARROW, "&fLast Page"));
         Gui.open(p, gui);
     }
