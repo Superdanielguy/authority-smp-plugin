@@ -80,7 +80,9 @@ public final class Sky implements Listener {
     static double strafeLeft(Player p) {
         Object o = Vars.get("-sky..strafe::" + u(p));
         if (!(o instanceof Long t0)) return 0;
-        double ticks = Math.floor((System.currentTimeMillis() - t0) / 50.0);
+        // boons: the cooldown runs 5% faster per boon
+        double speed = 1 + dev.authoritysmp.core.SkillTree.boonReduction(p, 3);
+        double ticks = Math.floor((System.currentTimeMillis() - t0) / 50.0 * speed);
         double left = 140 - ticks;
         if (left <= 0) return 0;
         return Math.ceil(left / 20);

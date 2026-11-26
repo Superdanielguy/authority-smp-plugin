@@ -102,7 +102,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
     /** one boon's cut, as a fraction */
     static double boonEach(int auth) { return BOON_EACH; }
 
-    /** how much the boons this player has for their authority cut a new ability cooldown, as a fraction (0.12 = 12%) */
+    /** how much faster this player's ability cooldowns tick down from their boons, as a fraction (0.10 = 10% faster) */
     public static double boonReduction(Player p, Integer auth) {
         if (auth == null) return 0;
         int n = 0;
@@ -142,7 +142,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
             writeText(o, Txt.c("&e&l‹&f✦&e&l› <##" + rgb + ">ʙᴏᴏɴ ᴏғ " + a.name.toLowerCase().chars()
                     .mapToObj(c -> String.valueOf(smallCap((char) c))).reduce("", String::concat)));
             List<String> lore = new ArrayList<>(List.of("&8&oA small blessing of your authority.", "",
-                    "&7- &fAbility cooldowns &a-" + Math.round(boonEach(a.id) * 100) + "%",
+                    "&7- &fAbility cooldowns tick down &a" + Math.round(boonEach(a.id) * 100) + "%&7 faster.",
                     "&7 Stacks with your other boons.", ""));
             if (!b.path.isEmpty()) lore.add("&7Path: &f" + b.path);
             // like the skills: the unlock line only shows when you can actually unlock it

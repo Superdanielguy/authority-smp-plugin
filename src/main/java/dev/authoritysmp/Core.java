@@ -478,17 +478,12 @@ public final class Core implements Listener {
         double boon = SkillTree.boonReduction(p, a);
         for (int i = 1; i <= 16; i++) {
             String k = "-cooldown::" + u + "::" + ak + "::" + i;
-            // boons: a cooldown that just started is cut by the player's boons' percentage
-            double cur = Vars.num(k, 0);
-            Double last = CD_LAST.get(k);
-            if (boon > 0 && last != null && cur > last + 0.5) {
-                double nv = Math.max(1, Math.round(cur * (1 - boon)));
-                Vars.set(k, nv);
-            }
             if (!(a != null && a == 3 && (i == 1 || i == 2))) { // Sky counts Billow/Strafe itself
-                if (Vars.gt(k, 0)) Vars.sub(k, 1);
+                if (boon <= 0) {
+                    REAL_CD.remove(k);
+                    if (Vars.gt(k, 0)) Vars.sub(k, 1);
+                } else tickBoosted(k, 1 + boon);
             }
-            CD_LAST.put(k, Vars.num(k, 0));
         }
         if (Vars.gt(D.ultCdKey(p), 0)) Vars.sub(D.ultCdKey(p), 1);
     }
@@ -569,7 +564,41 @@ public final class Core implements Listener {
     // ================================================================== patron menu
 
     /** each cooldown's value at the last tick, to see when a new one starts (for boons) */
-    static final Map<String, Double> CD_LAST = new HashMap<>();
+    /**
+     * boons: cooldowns count down faster (1.05 seconds a second per boon). The variable keeps whole seconds (what every
+     * display reads); the real time left, with its decimals, is kept here, and a cooldown that runs out between two
+     * seconds is ended right then.
+     */
+    static final Map<String, Double> REAL_CD = new HashMap<>();
+
+    static void tickBoosted(String k, double step) {
+        double cur = Vars.num(k, 0);
+        if (!(cur > 0)) { REAL_CD.remove(k); return; }
+        Double r = REAL_CD.get(k);
+        // the variable was set again since (a new cooldown): start from it
+        double real = r != null && Math.ceil(r - 1e-9) == cur ? r : cur;
+        real -= step;
+        if (real <= 1e-9) {
+            Vars.set(k, 0);
+            REAL_CD.remove(k);
+            return;
+        }
+        double shown = Math.ceil(real - 1e-9);
+        Vars.set(k, shown);
+        REAL_CD.put(k, real);
+        if (real < step) {
+            // runs out before the next second: end it exactly then
+            final double left = real;
+            long ticks = Math.max(1, Math.round(left / step * 20));
+            Sched.later(ticks, () -> {
+                Double now = REAL_CD.get(k);
+                if (now != null && now == left && Vars.num(k, 0) == shown) {
+                    Vars.set(k, 0);
+                    REAL_CD.remove(k);
+                }
+            });
+        }
+    }
 
     public static void selectPatron(Player p) { selectPatron(p, false); }
 
