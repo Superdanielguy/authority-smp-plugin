@@ -70,8 +70,8 @@ public final class SkillTree implements Listener, PluginMessageListener {
     record Boon(int auth, int idx, String need, String anchor, String path) {}
 
     static final int BOON_COST = 10;
-    /** all of an authority's boons together cut cooldowns by this much, split evenly between them (5 boons: 4% each, 3 boons: 7% each) */
-    static final double BOON_TOTAL = 0.20;
+    /** each boon cuts ability cooldowns by this much */
+    static final double BOON_EACH = 0.05;
 
     static final List<Boon> BOONS = List.of(
             new Boon(1, 1, "wrath.skill.offensiveengagement", "ᴏғғᴇɴsɪᴠᴇ ᴇɴɢᴀɢᴇᴍᴇɴᴛ", ""),
@@ -99,11 +99,8 @@ public final class SkillTree implements Listener, PluginMessageListener {
     static String boonKey(Boon b) { return "boon." + b.auth + "." + b.idx; }
 
 
-    /** one boon's cut for this authority, as a fraction (rounded to a whole percent) */
-    static double boonEach(int auth) {
-        long n = BOONS.stream().filter(b -> b.auth == auth).count();
-        return n == 0 ? 0 : Math.round(BOON_TOTAL / n * 100) / 100.0;
-    }
+    /** one boon's cut, as a fraction */
+    static double boonEach(int auth) { return BOON_EACH; }
 
     /** how much the boons this player has for their authority cut a new ability cooldown, as a fraction (0.12 = 12%) */
     public static double boonReduction(Player p, Integer auth) {
