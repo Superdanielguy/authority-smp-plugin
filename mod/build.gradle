@@ -40,6 +40,13 @@ tasks.register('probe') {
 			proc.inputStream.text.eachLine { println "PROBE| " + it }
 			proc.waitFor()
 		}
+		def code = (project.findProperty('probeCode') ?: '').split(',').findAll { it }
+		code.each { c ->
+			def pb = new ProcessBuilder('javap', '-cp', cp, '-c', '-p', c).redirectErrorStream(true)
+			def proc = pb.start()
+			proc.inputStream.text.eachLine { println "PROBE|C " + it }
+			proc.waitFor()
+		}
 		def pat = (project.findProperty('probeFind') ?: '').split(',').findAll { it }
 		jars.each { j ->
 			if (!j.endsWith('.jar')) return

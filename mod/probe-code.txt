@@ -1,0 +1,3 @@
+net.minecraft.client.renderer.fog.FogRenderer
+net.minecraft.client.renderer.fog.environment.AtmosphericFogEnvironment
+net.minecraft.client.renderer.fog.FogData
