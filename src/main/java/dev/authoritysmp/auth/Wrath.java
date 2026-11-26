@@ -101,31 +101,31 @@ public final class Wrath implements Listener {
         boolean shown = false;
         if (hoe(tool)) {
             shown = true;
-            if (U.onCooldown(p, tool)) Txt.actionbar(p, "<##FF5050>Transmission &a" + Txt.n(U.cooldownSeconds(p, tool)) + "s");
+            if (U.onCooldown(p, tool)) Txt.actionbar(p, "<##FF5050>Transmission &a" + Shapes.cdSeconds(U.cooldownSeconds(p, tool), 25));
             else Txt.actionbar(p, "<##FF5050>Transmission <##2BBBE0>🧪 25");
         } else if (axe(tool)) {
             if (D.skill(p, "wrath.skill.onslaught") && D.enabled(p, "wrath.skill.onslaught")) {
-                Txt.actionbar(p, "<##732E28>Onslaught &a" + Shapes.returnElixir(cdInt(p, 13), 15) + " &7| &a" + Shapes.returnElixir(cdInt(p, 14), 35));
+                Txt.actionbar(p, "<##732E28>Onslaught &a" + Shapes.cd(D.cdKey(p, 1, 13), 15) + " &7| &a" + Shapes.cd(D.cdKey(p, 1, 14), 35));
                 shown = true;
             }
         } else if (Items.isAir(tool)) {
             if (D.skill(p, "wrath.skill.offensiveengagement") && D.enabled(p, "wrath.offensiveengagement")) {
-                Txt.actionbar(p, "&eOffensive Engagement &a" + Shapes.returnElixir(cdInt(p, 11), 20) + " &7| &a" + Shapes.returnElixir(cdInt(p, 12), 20));
+                Txt.actionbar(p, "&eOffensive Engagement &a" + Shapes.cd(D.cdKey(p, 1, 11), 20) + " &7| &a" + Shapes.cd(D.cdKey(p, 1, 12), 20));
                 shown = true;
             }
         } else if (Items.is(tool, Material.COMPASS)) {
             if (D.skill(p, "wrath.path.indignation") && D.enabled(p, "wrath.retribution")) {
-                Txt.actionbar(p, "<##FF5050>Retribution &a" + Shapes.returnElixir(cdInt(p, 10), 65));
+                Txt.actionbar(p, "<##FF5050>Retribution &a" + Shapes.cd(D.cdKey(p, 1, 10), 65));
                 shown = true;
             }
         } else if (sword(tool)) {
             if (D.skill(p, "wrath.skill.slashingrebound") && D.enabled(p, "wrath.skill.slashingrebound")) {
-                Txt.actionbar(p, "<##FF5050>Slashing Rebound &a" + Shapes.returnElixir(cdInt(p, 15), 20));
+                Txt.actionbar(p, "<##FF5050>Slashing Rebound &a" + Shapes.cd(D.cdKey(p, 1, 15), 20));
                 shown = true;
             }
         } else if (Items.is(tool, Material.GOLD_NUGGET)) {
             if (D.skill(p, "wrath.skill.ichor") && D.enabled(p, "wrath.skill.ichor")) {
-                Txt.actionbar(p, "<##FFBA00>Ichor Conversion &a" + Shapes.returnElixir(cdInt(p, 16), 5));
+                Txt.actionbar(p, "<##FFBA00>Ichor Conversion &a" + Shapes.cd(D.cdKey(p, 1, 16), 5));
                 shown = true;
             }
         }
@@ -161,12 +161,12 @@ public final class Wrath implements Listener {
         if (t1 != null) {
             display = display.replace("<none>", "");
             int cost1 = Core.getTechniqueCost(t1, p);
-            display += Core.getTechnique(t1, p) + " &a" + Shapes.returnElixir(Vars.integer(D.cdKey(p, a, t1)), cost1) + " ";
+            display += Core.getTechnique(t1, p) + " &a" + Shapes.cd(D.cdKey(p, a, t1), cost1) + " ";
         }
         if (t2 != null) {
             int cost2 = Core.getTechniqueCost(t2, p);
             display = display.replace("<none>", "");
-            display += " " + Core.getTechnique(t2, p) + " &a" + Shapes.returnElixir(Vars.integer(D.cdKey(p, a, t2)), cost2);
+            display += " " + Core.getTechnique(t2, p) + " &a" + Shapes.cd(D.cdKey(p, a, t2), cost2);
         }
         if (!display.contains("<none>")) Txt.actionbar(p, display);
     }

@@ -153,7 +153,7 @@ public final class SkyUlt implements Listener {
         Inventory gui = Wm.hopper(SERAPH_TITLE);
         String dur = Txt.n(WIND_DURATION / 20.0), gd = Txt.n(Math.round(WIND_DRAIN * WIND_GLIDE_DRAIN * 100) / 100.0);
         String base = "sky.skill.seraphicdescent";
-        Gui.set(gui, 0, baseOrb("<##BFE8FF>&l‹&f※<##BFE8FF>&l› <##FFE9A8>&lᴀɴɢᴇʟ ᴡɪɴɢs", List.of("&8&oWings of light lift the user into the sky.", "", "&7- &fAngel Form &6&lRMB", "&7 Spread wings of light, a halo above you.", "&7- &fHeavenly Glide &6&lHOLD SNEAK", "&7 Glide wherever you look while in the air.", "&7Tool: &bLaderite Crystal", "&8Duration: &a⌛ " + dur + "s", "&8Cost: <##2BBBE0>🧪 " + WIND_COST, "")));
+        Gui.set(gui, 0, baseOrb("<##BFE8FF>&l‹&f※<##BFE8FF>&l› <##FFE9A8>&lᴀɴɢᴇʟ ᴡɪɴɢs", List.of("&8&oWings of light lift the user into the sky.", "", "&7- &fAngel Form &6&lRMB", "&7 Spread wings of light, a halo above you.", "&7- &fHeavenly Glide &6&lHOLD SNEAK", "&7 Glide wherever you look while in the air.", "&7 Gliding drains elixir.", "&7Tool: &bLaderite Crystal", "&8Duration: &a⌛ " + dur + "s", "&8Cost: <##2BBBE0>🧪 " + WIND_COST, "")));
         Gui.set(gui, 1, upgrade(p, base, SERAPH_UPS, SERAPH_COSTS, 0, "<##BFE8FF>&l‹&f※<##BFE8FF>&l› <##B8FFC8>&lsᴜᴘᴇʀ ᴊᴜᴍᴘ", List.of("&8&oA single beat of the wings.", "", "&7- &fSuper Jump &6&l2x JUMP", "&7 Throw yourself high into the sky.", "&8Cost: <##2BBBE0>🧪 " + Txt.n(WIND_JUMP_COST), "")));
         Gui.set(gui, 3, upgrade(p, base, SERAPH_UPS, SERAPH_COSTS, 2, "<##BFE8FF>&l‹&f※<##BFE8FF>&l› <##FFF6C8>&lᴋɪɴɢ's ʀᴜʟᴇ", List.of("&8&oAll who stand before the seraph must kneel.", "", "&7- &fKing's Rule &6&lRMB", "&7 In the Angel Form, force every enemy near", "&7 you to their knees, stunned.", "&7Tool: &bLaderite Crystal", "&8Cooldown: &a⌛ " + Txt.n(KING_COOLDOWN / 20.0) + "s", "&8Cost: <##2BBBE0>🧪 " + KING_COST, "")));
         Gui.set(gui, 2, upgrade(p, base, SERAPH_UPS, SERAPH_COSTS, 1, "<##BFE8FF>&l‹&f※<##BFE8FF>&l› <##FFB58A>&lᴀxᴇ sᴍᴀsʜ", List.of("&8&oAn axe that falls like a star hits like a mace.", "", "&7- &fAxe Smash &6&lATK &7while falling", "&7 The farther you fall, the harder it hits.", "&7 You launch back up and regain some elixir.", "&7Tool: &fAxes", "")));
@@ -1437,7 +1437,8 @@ public final class SkyUlt implements Listener {
             if (fl > 0) Vars.sub("-sky..flap::" + uid, 1);
 
             boolean wasGlide = gliding[0], glide = false;
-            if (!p.isOnGround() && p.isSneaking() && Vars.le("-sky..jumpcd::" + uid, 0)) {
+            // gliding is the only thing that costs elixir now, so it needs some
+            if (!p.isOnGround() && p.isSneaking() && Vars.le("-sky..jumpcd::" + uid, 0) && Vars.gt("elixir::" + uid, 0)) {
                 if (gliding[0]) glide = true;
                 else if (p.getFallDistance() > 0.4) glide = true;
             }
@@ -1460,19 +1461,17 @@ public final class SkyUlt implements Listener {
                 p.setVelocity(v(lv[0] * GLIDE_EXIT, lv[1] * 0.5, lv[2] * GLIDE_EXIT));
             }
 
-            double rate = WIND_DRAIN / 20;
-            if (glide) rate *= WIND_GLIDE_DRAIN;
-            acc[0] += rate;
-            if (acc[0] >= 1) {
-                double pts = Math.floor(acc[0]);
-                D.takeElixir(p, pts);
-                acc[0] -= pts;
+            // the form itself is free; only gliding drains (at the form's old drain rate), and running dry just
+            // stops the glide, never the form
+            if (glide) {
+                acc[0] += WIND_DRAIN / 20;
+                if (acc[0] >= 1) {
+                    double pts = Math.floor(acc[0]);
+                    D.takeElixir(p, pts);
+                    acc[0] -= pts;
+                }
             }
-            if (Vars.le("elixir::" + uid, 0)) {
-                Vars.set("elixir::" + uid, 0);
-                why[0] = "elixir";
-                return false;
-            }
+            if (Vars.lt("elixir::" + uid, 0)) Vars.set("elixir::" + uid, 0);
 
             double sc = i < 20 ? i / 20.0 : 1;
             if (i % 2 == 0) {

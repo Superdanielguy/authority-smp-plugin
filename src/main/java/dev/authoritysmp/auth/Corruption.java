@@ -96,21 +96,20 @@ public final class Corruption implements Listener {
         if (shard(tool)) {
             if (conc) {
                 f[0] = true;
-                if (U.onCooldown(p, tool)) Txt.actionbar(p, "<##9945AB>Deceitful Concoctions &a" + (int) Math.floor(U.cooldownSeconds(p, tool)) + "s");
+                if (U.onCooldown(p, tool)) Txt.actionbar(p, "<##9945AB>Deceitful Concoctions &a" + Shapes.cdSeconds(U.cooldownSeconds(p, tool), 0));
                 else Txt.actionbar(p, "<##9945AB>Deceitful Concoctions <##2BBBE0>🧪 " + concCost(tool));
             }
         } else if (shard(off)) {
             if (Items.is(tool, Material.CROSSBOW) && conc) {
                 f[0] = true;
-                if (U.onCooldown(p, tool)) Txt.actionbar(p, "<##9945AB>Deceitful Concoctions &a" + (int) Math.floor(U.cooldownSeconds(p, tool)) + "s");
+                if (U.onCooldown(p, tool)) Txt.actionbar(p, "<##9945AB>Deceitful Concoctions &a" + Shapes.cdSeconds(U.cooldownSeconds(p, tool), 0));
                 else Txt.actionbar(p, "<##9945AB>Deceitful Concoctions <##2BBBE0>🧪 " + concCost(off));
             }
         } else if (Items.is(tool, Material.ENDER_EYE)) {
             if (D.skill(p, "corruption.skill.subversion") && D.enabled(p, "corruption.subversion")) {
                 f[0] = true;
                 if (U.onCooldown(p, tool)) {
-                    Integer cd = Vars.integer(cdKey(p, 11));
-                    Txt.actionbar(p, "<##3A0064>Subversion &a" + (cd == null ? "" : Shapes.returnTime(cd)));
+                    Txt.actionbar(p, "<##3A0064>Subversion &a" + (Vars.num(cdKey(p, 11)) == null ? "" : Shapes.cd(cdKey(p, 11), 40)));
                 } else Txt.actionbar(p, "<##3A0064>Subversion <##2BBBE0>🧪 40");
             }
         }

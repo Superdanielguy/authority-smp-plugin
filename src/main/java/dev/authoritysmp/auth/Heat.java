@@ -137,13 +137,13 @@ public final class Heat implements Listener {
         boolean shown = false;
         ItemStack tool = U.tool(p);
         if (Items.isAir(tool) && D.skill(p, "heat.path.flame") && D.enabled(p, "heat.flamehit")) {
-            Txt.actionbar(p, "&6Spontaneous Combustion &a" + Shapes.returnElixir(Vars.integer(cdKey(p, 11)), 15) + " &7| &a"
-                    + Shapes.returnElixir(Vars.integer(cdKey(p, 12)), 15));
+            Txt.actionbar(p, "&6Spontaneous Combustion &a" + Shapes.cd(cdKey(p, 11), 15) + " &7| &a"
+                    + Shapes.cd(cdKey(p, 12), 15));
             shown = true;
         }
         if (Items.isAir(tool) && D.skill(p, "heat.path.frost") && D.enabled(p, "heat.frosthit")) {
-            Txt.actionbar(p, "&bFrosted Touch &a" + Shapes.returnElixir(Vars.integer(cdKey(p, 13)), 15) + " &7| &a"
-                    + Shapes.returnElixir(Vars.integer(cdKey(p, 14)), 4));
+            Txt.actionbar(p, "&bFrosted Touch &a" + Shapes.cd(cdKey(p, 13), 15) + " &7| &a"
+                    + Shapes.cd(cdKey(p, 14), 4));
             shown = true;
         }
         if (!shown && Items.model(tool) != 11) Wrath.techniqueBar(p, 2);
