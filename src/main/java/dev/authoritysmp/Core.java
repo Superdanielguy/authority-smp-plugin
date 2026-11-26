@@ -130,6 +130,7 @@ public final class Core implements Listener {
         registerRecipes();
         commands();
         // one main loop for everyone (Skript ran one per player, every second)
+        Sched.timer(1, 1, Core::cdTick);
         Sched.timer(2, 20, () -> {
             for (Player p : Bukkit.getOnlinePlayers()) {
                 try { authorityTick(p); } catch (Throwable t) {
@@ -474,17 +475,7 @@ public final class Core implements Listener {
         AttributeInstance armor = p.getAttribute(Attribute.ARMOR);
         if (armor != null && armor.getValue() < 0 && Vars.eq(D.fxKey(p, "ichor"), 0)) armor.setBaseValue(0);
 
-        String ak = a == null ? "<none>" : String.valueOf(a);
-        double boon = SkillTree.boonReduction(p, a);
-        for (int i = 1; i <= 16; i++) {
-            String k = "-cooldown::" + u + "::" + ak + "::" + i;
-            if (!(a != null && a == 3 && (i == 1 || i == 2))) { // Sky counts Billow/Strafe itself
-                if (boon <= 0) {
-                    REAL_CD.remove(k);
-                    if (Vars.gt(k, 0)) Vars.sub(k, 1);
-                } else tickBoosted(k, 1 + boon);
-            }
-        }
+        // (ability cooldowns count down every tick in cdTick)
         if (Vars.gt(D.ultCdKey(p), 0)) Vars.sub(D.ultCdKey(p), 1);
     }
 
@@ -563,40 +554,36 @@ public final class Core implements Listener {
 
     // ================================================================== patron menu
 
-    /** each cooldown's value at the last tick, to see when a new one starts (for boons) */
     /**
-     * boons: cooldowns count down faster (1.05 seconds a second per boon). The variable keeps whole seconds (what every
-     * display reads); the real time left, with its decimals, is kept here, and a cooldown that runs out between two
-     * seconds is ended right then.
+     * Ability cooldowns count down a little every tick, like Strafe: 1 a second normally, 5% faster per boon. The
+     * number shown stays whole and is checked every tick, so it never skips a number; with boons it just goes down
+     * a bit faster. Entry: [the exact amount left, the whole number last written].
      */
-    static final Map<String, Double> REAL_CD = new HashMap<>();
+    static final Map<String, double[]> CD_LEFT = new HashMap<>();
 
-    static void tickBoosted(String k, double step) {
-        double cur = Vars.num(k, 0);
-        if (!(cur > 0)) { REAL_CD.remove(k); return; }
-        Double r = REAL_CD.get(k);
-        // the variable was set again since (a new cooldown): start from it
-        double real = r != null && Math.ceil(r - 1e-9) == cur ? r : cur;
-        real -= step;
-        if (real <= 1e-9) {
-            Vars.set(k, 0);
-            REAL_CD.remove(k);
-            return;
-        }
-        double shown = Math.ceil(real - 1e-9);
-        Vars.set(k, shown);
-        REAL_CD.put(k, real);
-        if (real < step) {
-            // runs out before the next second: end it exactly then
-            final double left = real;
-            long ticks = Math.max(1, Math.round(left / step * 20));
-            Sched.later(ticks, () -> {
-                Double now = REAL_CD.get(k);
-                if (now != null && now == left && Vars.num(k, 0) == shown) {
+    static void cdTick() {
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            Integer a = D.auth(p);
+            double step = (1 + SkillTree.boonReduction(p, a)) / 20.0;
+            String ak = a == null ? "<none>" : String.valueOf(a), u = D.u(p);
+            for (int i = 1; i <= 16; i++) {
+                if (a != null && a == 3 && (i == 1 || i == 2)) continue; // Sky counts Billow/Strafe itself
+                String k = "-cooldown::" + u + "::" + ak + "::" + i;
+                double cur = Vars.num(k, 0);
+                if (!(cur > 0)) { CD_LEFT.remove(k); continue; }
+                double[] e = CD_LEFT.get(k);
+                // set (again) since the last tick: start from it
+                if (e == null || cur != e[1]) { e = new double[]{cur, cur}; CD_LEFT.put(k, e); }
+                e[0] -= step;
+                if (e[0] <= 1e-9) {
                     Vars.set(k, 0);
-                    REAL_CD.remove(k);
+                    CD_LEFT.remove(k);
+                    continue;
                 }
-            });
+                double shown = Math.ceil(e[0] - 1e-9);
+                if (shown != cur) Vars.set(k, shown);
+                e[1] = shown;
+            }
         }
     }
 
