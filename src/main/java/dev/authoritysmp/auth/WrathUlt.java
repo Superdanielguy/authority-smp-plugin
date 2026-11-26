@@ -460,7 +460,7 @@ public final class WrathUlt implements Listener {
         Sched.repeat(20, 1, i -> {
             if (!Vars.isTrue(k) || !p.isOnline()) return false;
             p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 2, 2, false, false, false));
-            p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 2, 1, false, false, false));
+            p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 2, 2, false, false, false));
             p.addPotionEffect(new PotionEffect(PotionEffectType.HASTE, 2, 0, false, false, false));
             Location at = Vec.infront(Vec.right(p.getEyeLocation(), 0.11), 0.27);
             Fx.dust(1, c, 0.7, at, null, 0, true);
