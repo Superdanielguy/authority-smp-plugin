@@ -881,11 +881,8 @@ public final class Wrath implements Listener {
         }, () -> Sched.now(() -> {
             // the two textured orbs (red dye model 16) start 1 block above you and circle you with the dust
             Location start = Vec.above(p.getLocation(), 1);
-            // with the mod the orbs are drawn by its blood-orb shader, on the same orbit; otherwise the textured items
-            boolean mod = ModNet.visuals();
-            ItemDisplay d = mod ? null : Disp.item(start, Disp.dye(16), 0.3, 0.3, 0.01, Display.Billboard.CENTER, null, null, 2);
-            ItemDisplay d1 = mod ? null : Disp.item(start, Disp.dye(16), 0.3, 0.3, 0.01, Display.Billboard.CENTER, null, null, 2);
-            if (mod) ModNet.mirror(p, null, null, 200);
+            ItemDisplay d = Disp.item(start, Disp.dye(16), 0.3, 0.3, 0.01, Display.Billboard.CENTER, null, null, 2);
+            ItemDisplay d1 = Disp.item(start, Disp.dye(16), 0.3, 0.3, 0.01, Display.Billboard.CENTER, null, null, 2);
             double[] yaw = {0, 180};
             Color red = Fx.rgb(255, 0, 0);
             Sched.repeat(200, 1, i -> {
