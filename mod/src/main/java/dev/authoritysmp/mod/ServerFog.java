@@ -5,7 +5,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 
 /**
- * On the Authority SMP server, fog can't be switched off: Sodium Extra's fog settings (atmospheric fog, water/lava/
+ * On the Authority SMP server, fog and brightness can't be changed past vanilla: Sodium Extra's fog settings (atmospheric fog, water/lava/
  * blindness fog) are treated as vanilla there. On any other server, or in singleplayer, they work as normal.
  */
 public final class ServerFog {

@@ -1,3 +1,0 @@
-LightTexture
-Lightmap
-FogEnvironment
