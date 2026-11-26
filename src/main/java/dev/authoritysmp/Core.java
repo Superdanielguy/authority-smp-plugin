@@ -478,11 +478,11 @@ public final class Core implements Listener {
         double boon = SkillTree.boonReduction(p, a);
         for (int i = 1; i <= 16; i++) {
             String k = "-cooldown::" + u + "::" + ak + "::" + i;
-            // boons: a cooldown that just started is cut by the player's boons (never below half)
+            // boons: a cooldown that just started is cut by the player's boons' percentage
             double cur = Vars.num(k, 0);
             Double last = CD_LAST.get(k);
             if (boon > 0 && last != null && cur > last + 0.5) {
-                double nv = Math.max(Math.ceil(cur / 2), cur - boon);
+                double nv = Math.max(1, Math.round(cur * (1 - boon)));
                 Vars.set(k, nv);
             }
             if (!(a != null && a == 3 && (i == 1 || i == 2))) { // Sky counts Billow/Strafe itself

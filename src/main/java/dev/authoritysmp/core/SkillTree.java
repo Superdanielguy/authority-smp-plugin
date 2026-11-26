@@ -66,11 +66,12 @@ public final class SkillTree implements Listener, PluginMessageListener {
 
     // ------------------------------------------------------------------ boons
 
-    /** a boon: needs `need` (a skill), sits next to the orb whose name has `anchor`; each one takes 2s off ability cooldowns */
+    /** a boon: needs `need` (a skill), sits next to the orb whose name has `anchor`; each one cuts ability cooldowns by a percentage */
     record Boon(int auth, int idx, String need, String anchor, String path) {}
 
     static final int BOON_COST = 10;
-    static final double BOON_SECONDS = 2;
+    /** all of an authority's boons together cut cooldowns by this much, split evenly between them (5 boons: 4% each, 3 boons: 7% each) */
+    static final double BOON_TOTAL = 0.20;
 
     static final List<Boon> BOONS = List.of(
             new Boon(1, 1, "wrath.skill.offensiveengagement", "ᴏғғᴇɴsɪᴠᴇ ᴇɴɢᴀɢᴇᴍᴇɴᴛ", ""),
@@ -98,12 +99,18 @@ public final class SkillTree implements Listener, PluginMessageListener {
     static String boonKey(Boon b) { return "boon." + b.auth + "." + b.idx; }
 
 
-    /** seconds taken off a new ability cooldown by the boons this player has for their authority */
+    /** one boon's cut for this authority, as a fraction (rounded to a whole percent) */
+    static double boonEach(int auth) {
+        long n = BOONS.stream().filter(b -> b.auth == auth).count();
+        return n == 0 ? 0 : Math.round(BOON_TOTAL / n * 100) / 100.0;
+    }
+
+    /** how much the boons this player has for their authority cut a new ability cooldown, as a fraction (0.12 = 12%) */
     public static double boonReduction(Player p, Integer auth) {
         if (auth == null) return 0;
         int n = 0;
         for (Boon b : BOONS) if (b.auth == auth && D.skill(p, boonKey(b))) n++;
-        return n * BOON_SECONDS;
+        return n * boonEach(auth);
     }
 
     static void buyBoon(Player p, int auth, int idx) {
@@ -138,14 +145,16 @@ public final class SkillTree implements Listener, PluginMessageListener {
             writeText(o, Txt.c("&e&l‹&f✦&e&l› <##" + rgb + ">ʙᴏᴏɴ ᴏғ " + a.name.toLowerCase().chars()
                     .mapToObj(c -> String.valueOf(smallCap((char) c))).reduce("", String::concat)));
             List<String> lore = new ArrayList<>(List.of("&8&oA small blessing of your authority.", "",
-                    "&7- &fAbility cooldowns &a-" + Txt.n(BOON_SECONDS) + "s",
-                    "&7 (stacks with other boons, never below half)", ""));
+                    "&7- &fAbility cooldowns &a-" + Math.round(boonEach(a.id) * 100) + "%",
+                    "&7 Stacks with your other boons.", ""));
             if (!b.path.isEmpty()) lore.add("&7Path: &f" + b.path);
+            // like the skills: the unlock line only shows when you can actually unlock it
             if (has) lore.add("&a✔ Unlocked");
-            else {
+            else if (can) {
                 lore.add("&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ");
                 lore.add("&8Cost: &e⌀ " + BOON_COST);
             }
+            while (!lore.isEmpty() && lore.get(lore.size() - 1).isEmpty()) lore.remove(lore.size() - 1);
             o.writeShort(lore.size());
             for (String l : lore) writeText(o, Txt.c(l));
         }
