@@ -103,12 +103,12 @@ public final class Life implements Listener {
         ItemStack tool = U.tool(p);
         if (Items.isAir(tool)) {
             if (D.skill(p, "life.skill.germination") && D.enabled(p, "life.germination")) {
-                Txt.actionbar(p, "<##B6E962>Germination &a" + Shapes.cd(cdKey(p, 11), 15) + " &7| &a" + Shapes.cd(cdKey(p, 12), 15));
+                Txt.actionbar(p, "<##B6E962>Germination &a" + Shapes.returnElixir(Vars.integer(cdKey(p, 11)), 15) + " &7| &a" + Shapes.returnElixir(Vars.integer(cdKey(p, 12)), 15));
                 f[0] = true;
             }
         } else if (Items.is(tool, Material.AMETHYST_SHARD)) {
             if (D.skill(p, "life.path.vitality") && D.enabled(p, "life.fracture")) {
-                Txt.actionbar(p, "<##DE367A>Heart Fracture &a" + Shapes.cdSeconds(U.cooldownSeconds(p, tool), 35));
+                Txt.actionbar(p, "<##DE367A>Heart Fracture &a" + Shapes.returnElixir((int) Math.floor(U.cooldownSeconds(p, tool)), 35));
                 f[0] = true;
             }
         }

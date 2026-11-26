@@ -74,7 +74,7 @@ public final class Sky implements Listener {
 
     static String skyLabel(Player p, int t, int cost) {
         if (t == 1 && Vars.le("-sky..billow::" + u(p), 0)) return "<##2BBBE0>🧪 " + cost + " &7| &e0";
-        return Shapes.cd(cdKey(p, t), cost);
+        return Shapes.returnElixir(Vars.integer(cdKey(p, t)), cost);
     }
 
     static double strafeLeft(Player p) {
@@ -85,8 +85,7 @@ public final class Sky implements Listener {
         double ticks = Math.floor((System.currentTimeMillis() - t0) / 50.0 * speed);
         double left = 140 - ticks;
         if (left <= 0) return 0;
-        // real seconds left (shown in tenths)
-        return left / 20.0 / speed;
+        return Math.ceil(left / 20);
     }
 
     public static void actionbar(Player p) {
@@ -144,12 +143,12 @@ public final class Sky implements Listener {
         ItemStack tool = U.tool(p);
         if (Items.isAir(tool)) {
             if (D.skill(p, "sky.skill.whirlwind") && D.enabled(p, "sky.skill.whirlwind")) {
-                Txt.actionbar(p, "<##C7EFFF>Whirlwind &a" + Shapes.cd(cdKey(p, 11), 10) + " &7| &a" + Shapes.cd(cdKey(p, 12), 15));
+                Txt.actionbar(p, "<##C7EFFF>Whirlwind &a" + Shapes.returnElixir(Vars.integer(cdKey(p, 11)), 10) + " &7| &a" + Shapes.returnElixir(Vars.integer(cdKey(p, 12)), 15));
                 f[0] = true;
             }
         } else if (Items.is(tool, Material.FEATHER)) {
             if (D.skill(p, "sky.skill.aspirus") && D.enabled(p, "sky.skill.aspirus")) {
-                Txt.actionbar(p, "&fAspirus &a" + Shapes.cd(cdKey(p, 13), 20));
+                Txt.actionbar(p, "&fAspirus &a" + Shapes.returnElixir(Vars.integer(cdKey(p, 13)), 20));
                 f[0] = true;
             }
         }

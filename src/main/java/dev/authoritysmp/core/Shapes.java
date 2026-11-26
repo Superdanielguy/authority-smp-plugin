@@ -244,25 +244,6 @@ public final class Shapes {
     }
 
     /** returnElixir(s, i): the cooldown when there is one, the elixir cost when ready */
-    /** a cooldown for the action bar: tenths of a second under a minute (8.7s), the elixir cost when it's ready */
-    /** the same for a cooldown given in seconds (item cooldowns) */
-    public static String cdSeconds(double sec, int cost) {
-        if (sec <= 0) return returnElixir(0, cost);
-        if (sec < 60) return String.format(java.util.Locale.ROOT, "%.1fs", Math.max(0.1, Math.ceil(sec * 10 - 1e-6) / 10.0));
-        return returnElixir((int) Math.ceil(sec), cost);
-    }
-
-    public static String cd(String key, int cost) {
-        Double v = Vars.num(key);
-        if (v == null) return returnElixir(null, cost);
-        if (v > 0) {
-            double sec = dev.authoritysmp.Core.cdSeconds(key, v);
-            if (sec < 60) return String.format(java.util.Locale.ROOT, "%.1fs", Math.max(0.1, Math.ceil(sec * 10 - 1e-6) / 10.0));
-            return returnElixir((int) Math.ceil(sec), cost);
-        }
-        return returnElixir((int) Math.round(v), cost);
-    }
-
     public static String returnElixir(Integer s0, int cost) {
         if (s0 == null) return "<##2BBBE0>🧪 " + cost;
         int s = s0, m = 0, h = 0, d = 0;
