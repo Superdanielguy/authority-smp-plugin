@@ -18,7 +18,7 @@ import net.minecraft.resources.Identifier;
  * (rgb) and one byte of data (alpha) for the shader. It lives until removed.
  */
 public final class ShaderQuad extends SingleQuadParticle {
-    static Layer RIFT, NEBULA;
+    static Layer RIFT, NEBULA, MISERY;
 
     static Layer layer(String name) {
         try {
@@ -38,6 +38,7 @@ public final class ShaderQuad extends SingleQuadParticle {
     public static void init() {
         RIFT = layer("rift");
         NEBULA = layer("nebula");
+        MISERY = layer("misery");
     }
 
     final Layer layer;

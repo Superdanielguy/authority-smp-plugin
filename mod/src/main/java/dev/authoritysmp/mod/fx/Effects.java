@@ -120,6 +120,7 @@ public final class Effects {
 				case 32 -> { int sid = b.getInt(); Nature.sporePop(sid, vec(b), b.get() != 0); }
 				case 29 -> ACTIVE.add(new Nature.Spike(vec(b), new Vec3(b.getFloat(), b.getFloat(), b.getFloat()), b.getFloat(), b.getFloat(), b.getInt()));
 				case 11 -> { Effect e = Fire.jets(b.getInt(), b.getInt()); if (e != null) ACTIVE.add(e); }
+				case 40 -> ACTIVE.add(new Misery(b.getInt(), skipInt(b, 2)));
 				case 36 -> Spirit.rift(b);
 				case 37 -> Spirit.orb(b);
 				case 38 -> Spirit.state(b);
@@ -134,6 +135,9 @@ public final class Effects {
 			}
 		}
 	}
+
+	/** skips n ints, then reads one */
+	static int skipInt(ByteBuffer b, int n) { for (int i = 0; i < n; i++) b.getInt(); return b.getInt(); }
 
 	static Vec3 vec(ByteBuffer b) { return new Vec3(b.getDouble(), b.getDouble(), b.getDouble()); }
 

@@ -881,8 +881,11 @@ public final class Wrath implements Listener {
         }, () -> Sched.now(() -> {
             // the two textured orbs (red dye model 16) start 1 block above you and circle you with the dust
             Location start = Vec.above(p.getLocation(), 1);
-            ItemDisplay d = Disp.item(start, Disp.dye(16), 0.3, 0.3, 0.01, Display.Billboard.CENTER, null, null, 2);
-            ItemDisplay d1 = Disp.item(start, Disp.dye(16), 0.3, 0.3, 0.01, Display.Billboard.CENTER, null, null, 2);
+            // with the mod the orbs are drawn by its blood-orb shader, on the same orbit; otherwise the textured items
+            boolean mod = ModNet.visuals();
+            ItemDisplay d = mod ? null : Disp.item(start, Disp.dye(16), 0.3, 0.3, 0.01, Display.Billboard.CENTER, null, null, 2);
+            ItemDisplay d1 = mod ? null : Disp.item(start, Disp.dye(16), 0.3, 0.3, 0.01, Display.Billboard.CENTER, null, null, 2);
+            if (mod) ModNet.mirror(p, null, null, 200);
             double[] yaw = {0, 180};
             Color red = Fx.rgb(255, 0, 0);
             Sched.repeat(200, 1, i -> {
@@ -894,13 +897,13 @@ public final class Wrath implements Listener {
                 Location at = Vec.above(p.getLocation(), 1);
                 Fx.dust(1, red, 1.25, Vec.add(at, v), null, 0, true);
                 Fx.dust(1, red, 1.25, Vec.add(at, v1), null, 0, true);
-                Disp.move(d, Vec.add(at, v));
-                Disp.move(d1, Vec.add(at, v1));
+                if (d != null) Disp.move(d, Vec.add(at, v));
+                if (d1 != null) Disp.move(d1, Vec.add(at, v1));
                 return true;
             }, () -> {
                 Fx.sound("block.respawn_anchor.deplete", 1, 1.2, p);
-                Disp.kill(d);
-                Disp.kill(d1);
+                if (d != null) Disp.kill(d);
+                if (d1 != null) Disp.kill(d1);
             });
         }));
     }

@@ -130,6 +130,7 @@ public final class Core implements Listener {
         registerRecipes();
         commands();
         // one main loop for everyone (Skript ran one per player, every second)
+        Sched.timer(1, 1, Core::boostTick);
         Sched.timer(2, 20, () -> {
             for (Player p : Bukkit.getOnlinePlayers()) {
                 try { authorityTick(p); } catch (Throwable t) {
@@ -479,10 +480,10 @@ public final class Core implements Listener {
         for (int i = 1; i <= 16; i++) {
             String k = "-cooldown::" + u + "::" + ak + "::" + i;
             if (!(a != null && a == 3 && (i == 1 || i == 2))) { // Sky counts Billow/Strafe itself
+                // with boons the every-tick loop (boostTick) counts it down instead
                 if (boon <= 0) {
-                    REAL_CD.remove(k);
                     if (Vars.gt(k, 0)) Vars.sub(k, 1);
-                } else tickBoosted(k, 1 + boon);
+                }
             }
         }
         if (Vars.gt(D.ultCdKey(p), 0)) Vars.sub(D.ultCdKey(p), 1);
@@ -565,38 +566,35 @@ public final class Core implements Listener {
 
     /** each cooldown's value at the last tick, to see when a new one starts (for boons) */
     /**
-     * boons: cooldowns count down faster (1.05 seconds a second per boon). The variable keeps whole seconds (what every
-     * display reads); the real time left, with its decimals, is kept here, and a cooldown that runs out between two
-     * seconds is ended right then.
+     * boons: cooldowns run faster (5% per boon). A cooldown that's just been set (say 10) is turned into a real end
+     * time (10 / 1.15 seconds from now with 3 boons) and from then on the number shown is simply the whole seconds
+     * left, so it goes down one a second without skipping and ends exactly on time. Checked every tick.
      */
-    static final Map<String, Double> REAL_CD = new HashMap<>();
+    static final Map<String, double[]> BOOST_END = new HashMap<>();
 
-    static void tickBoosted(String k, double step) {
-        double cur = Vars.num(k, 0);
-        if (!(cur > 0)) { REAL_CD.remove(k); return; }
-        Double r = REAL_CD.get(k);
-        // the variable was set again since (a new cooldown): start from it
-        double real = r != null && Math.ceil(r - 1e-9) == cur ? r : cur;
-        real -= step;
-        if (real <= 1e-9) {
-            Vars.set(k, 0);
-            REAL_CD.remove(k);
-            return;
-        }
-        double shown = Math.ceil(real - 1e-9);
-        Vars.set(k, shown);
-        REAL_CD.put(k, real);
-        if (real < step) {
-            // runs out before the next second: end it exactly then
-            final double left = real;
-            long ticks = Math.max(1, Math.round(left / step * 20));
-            Sched.later(ticks, () -> {
-                Double now = REAL_CD.get(k);
-                if (now != null && now == left && Vars.num(k, 0) == shown) {
-                    Vars.set(k, 0);
-                    REAL_CD.remove(k);
+    static void boostTick() {
+        long now = System.currentTimeMillis();
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            Integer a = D.auth(p);
+            double boon = SkillTree.boonReduction(p, a);
+            String ak = a == null ? "<none>" : String.valueOf(a);
+            String u = D.u(p);
+            for (int i = 1; i <= 16; i++) {
+                if (a != null && a == 3 && (i == 1 || i == 2)) continue; // Sky counts Billow/Strafe itself
+                String k = "-cooldown::" + u + "::" + ak + "::" + i;
+                double cur = Vars.num(k, 0);
+                double[] e = BOOST_END.get(k);
+                if (!(cur > 0) || boon <= 0) { BOOST_END.remove(k); continue; }
+                // [end time in ms, the number last shown]
+                if (e == null || cur != e[1]) {
+                    e = new double[]{now + cur / (1 + boon) * 1000.0, cur};
+                    BOOST_END.put(k, e);
                 }
-            });
+                double left = (e[0] - now) / 1000.0;
+                double shown = left <= 0 ? 0 : Math.ceil(left - 1e-6);
+                if (shown != cur) Vars.set(k, shown);
+                if (shown <= 0) BOOST_END.remove(k); else e[1] = shown;
+            }
         }
     }
 
