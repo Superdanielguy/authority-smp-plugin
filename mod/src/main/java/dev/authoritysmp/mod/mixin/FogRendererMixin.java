@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * had its turn), the world fog is put back to at least the vanilla amount: never thinner than the dimension's own fog,
  * and render-distance fog that a mod switched off comes back. Stronger fog (rain, water, a boss) is left alone.
  */
-@Mixin(FogRenderer.class)
+@Mixin(value = FogRenderer.class, priority = 2000)
 public abstract class FogRendererMixin {
 	@Shadow private static boolean fogEnabled;
 
@@ -34,9 +34,20 @@ public abstract class FogRendererMixin {
 		authority$chunks = chunks;
 	}
 
+	/** as setupFog hands its result out (after the other mods' changes, so anything that reads it sees the fog) */
+	@Inject(method = "setupFog", at = @At("RETURN"))
+	private void authority$forceFogOut(Camera camera, int chunks, DeltaTracker delta, float darken, ClientLevel level, CallbackInfoReturnable<FogData> cir) {
+		authority$force(cir.getReturnValue());
+	}
+
+	/** and once more right before it goes to the GPU */
 	@Inject(method = "updateBuffer(Lnet/minecraft/client/renderer/fog/FogData;)V", at = @At("HEAD"))
 	private void authority$forceFog(FogData fog, CallbackInfo ci) {
-		if (!ServerFog.forced()) return;
+		authority$force(fog);
+	}
+
+	private static void authority$force(FogData fog) {
+		if (fog == null || !ServerFog.forced()) return;
 		fogEnabled = true;
 		Camera cam = authority$camera;
 		if (cam == null) return;
