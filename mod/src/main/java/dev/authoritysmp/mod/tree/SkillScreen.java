@@ -321,8 +321,10 @@ public final class SkillScreen extends Screen {
 				nd.size = sizeOf(nd.shape, it.plainName);
 				nd.special = it.plainName.contains("‹※›") || it.plainName.contains("‹ɪ›") || it.plainName.contains("💹");
 				if (hopper(pg)) {
+					// a terminal's upgrades: plain stones (only the terminals themselves get the galaxy)
 					nd.shape = "hexagon";
 					nd.size = 19;
+					nd.special = false;
 				}
 				orbAt.put(it.slot, nd);
 				po.add(nd);
@@ -1085,7 +1087,7 @@ public final class SkillScreen extends Screen {
 	void drawStone(GuiGraphicsExtractor g, Node n, double x, double y, double s, int st, double a, double t) {
 		int c = n.rgb, hot = mix(c, 0xFFFFFF, 0.55);
 		boolean auth = n.item.plainName.contains("💹"), path = n.item.plainName.contains("‹ζ›");
-		boolean ult = !auth && (n.item.plainName.contains("‹※›") || n.item.plainName.contains("‹ɪ›"));
+		boolean ult = !auth && n.special && (n.item.plainName.contains("‹※›") || n.item.plainName.contains("‹ɪ›"));
 		double seed = n.x * 0.013 + n.y * 0.007;
 		double p = 0.5 + 0.5 * Math.sin(t * 0.07 + seed);
 		if (ult) {
