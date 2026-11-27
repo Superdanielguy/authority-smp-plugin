@@ -113,6 +113,16 @@ public final class Corruption implements Listener {
                     Txt.actionbar(p, "<##3A0064>Subversion &a" + (cd == null ? "" : Shapes.returnTime(cd)));
                 } else Txt.actionbar(p, "<##3A0064>Subversion <##2BBBE0>🧪 40");
             }
+        } else if (CorruptionPaths.CURSES.containsKey(tool.getType())) {
+            if (D.skill(p, CorruptionMenu.ROT) && D.skill(p, "corruption.skill.blightbloom") && D.enabled(p, "corruption.blightbloom")) {
+                f[0] = true;
+                Txt.actionbar(p, "<##C266E0>Blight Bloom &a" + Shapes.returnElixir(Vars.integer(cdKey(p, 5)), 10));
+            }
+        } else if (Items.is(tool, Material.CHORUS_FRUIT)) {
+            if (D.skill(p, CorruptionMenu.DECEIT) && D.skill(p, "corruption.skill.stolenstep") && D.enabled(p, "corruption.stolenstep")) {
+                f[0] = true;
+                Txt.actionbar(p, "<##6B5A8E>Stolen Step &a" + Shapes.returnElixir(Vars.integer(cdKey(p, 8)), 25));
+            }
         }
         if (!f[0] && Items.model(tool) != 11) Wrath.techniqueBar(p, 5);
     }

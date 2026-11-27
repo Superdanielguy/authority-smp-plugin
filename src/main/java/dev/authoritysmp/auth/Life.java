@@ -111,6 +111,11 @@ public final class Life implements Listener {
                 Txt.actionbar(p, "<##DE367A>Heart Fracture &a" + Shapes.returnElixir((int) Math.floor(U.cooldownSeconds(p, tool)), 35));
                 f[0] = true;
             }
+        } else if (Items.is(tool, Material.SWEET_BERRIES)) {
+            if (D.skill(p, "life.skill.berrysnare") && D.enabled(p, "life.berrysnare")) {
+                Txt.actionbar(p, "<##B5333B>Berry Snare <##2BBBE0>🧪 5");
+                f[0] = true;
+            }
         }
         if (!f[0] && Items.model(tool) != 11) Wrath.techniqueBar(p, 4);
     }
