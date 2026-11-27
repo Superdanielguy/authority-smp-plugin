@@ -73,7 +73,7 @@ public final class CorruptionMenu implements Listener {
                             "&7 Your parasites inside the clouds grow stronger.", "&7Tool: &fFlowers", "&8Cost: <##2BBBE0>🧪 10"),
                     35, "corruption.skill.parasite", ROT, 0, "corruption.blightbloom"),
             new Skill("corruption.skill.eyeofdecay", 2, 29, TECH + "<##B04FE0>ᴛʜᴇ ᴜɴʙʟɪɴᴋɪɴɢ",
-                    List.of("&8&oIt has always been watching. It never blinks.", "",
+                    List.of("&8&oIt has always been watching.", "",
                             "&7- &fBase Technique", "&7 A giant eye opens behind and above you for &f10s&7",
                             "&7 and follows you wherever you go.",
                             "&7 Whoever meets its gaze has their sight corrupted:", "&7 static, tearing, veins of black and whispers,",

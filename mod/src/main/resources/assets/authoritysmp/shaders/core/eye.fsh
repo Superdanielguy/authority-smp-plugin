@@ -1,8 +1,8 @@
 #version 330
 
-// The Unblinking: a round, dark eye hanging in the air. texCoord0 runs 0..1 across a camera-facing quad.
-// vertexColor.rg = where it looks (0.5 = straight at you), vertexColor.b = fury (when someone meets its gaze),
-// vertexColor.a = how open it is (0 shut .. 1 wide).
+// A rift, drawn on a camera-facing quad. texCoord0 runs 0..1 across the quad.
+// vertexColor.rgb = the rift's tint; vertexColor.a (one byte) = style * 64 + openness * 63
+// (style 0: the Spirit World's white light, 1: the gold way home, 2: the Astral Realm's starry violet).
 
 layout(std140) uniform Globals {
     ivec3 CameraBlockPos;
@@ -20,78 +20,65 @@ in vec2 texCoord0;
 in vec4 vertexColor;
 
 out vec4 fragColor;
-
-const vec3 PALE = vec3(0.96, 0.84, 1.0);
-const vec3 VIOLET = vec3(0.72, 0.32, 0.95);
+// The Eye of Decay: a huge eye hanging in the air, always staring at whoever looks at it (it's drawn facing the
+// camera, so its pupil is always on you). texCoord0 runs 0..1 across the quad; vertexColor.rgb = tint,
+// vertexColor.a = how open it is (0 shut .. 1 wide).
 
 float hash(vec2 p) {
-    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-    p3 += dot(p3, p3.yzx + 33.33);
-    return fract((p3.x + p3.y) * p3.z);
+    p = fract(p * vec2(127.1, 311.7));
+    p += dot(p, p + 34.5);
+    return fract(p.x * p.y);
 }
-float noise(vec2 x) {
-    vec2 i = floor(x), f = fract(x);
+float noise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
     f = f * f * (3.0 - 2.0 * f);
     return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
 float fbm(vec2 p) {
-    float v = 0.0, a = 0.5;
-    for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.07 + vec2(5.3, 1.7); a *= 0.5; }
-    return v;
+    float s = 0.0, a = 0.5;
+    for (int i = 0; i < 5; i++) { s += a * noise(p); p = p * 2.03 + vec2(17.1, 9.2); a *= 0.5; }
+    return s;
 }
 
 void main() {
-    vec2 p = vec2(texCoord0.x - 0.5, 0.5 - texCoord0.y) * 2.0;   // -1..1, y up
-    float t = GameTime * 24000.0 / 20.0;                         // seconds
-    vec2 gaze = (vertexColor.rg - 0.5) * 2.0 * 0.22;
-    float fury = vertexColor.b;
+    vec2 p = (texCoord0 - 0.5) * 2.0;
+    float T = GameTime * 24000.0;
+    vec3 tint = vertexColor.rgb;
     float open = vertexColor.a;
+    float r = length(p), ang = atan(p.y, p.x);
 
-    float rOuter = length(p);
-    if (rOuter > 1.0) discard;
+    // the lids: an almond opening that blinks shut
+    float lidH = 0.62 * open;
+    float lid = abs(p.y) - lidH * (1.0 - pow(abs(p.x) / 0.92, 2.0));
+    float inside = smoothstep(0.03, -0.03, lid) * step(abs(p.x), 0.92);
 
-    // the lids close in from above and below as it shuts
-    float lidY = mix(0.02, 0.86, open) * (1.06 - 0.16 * abs(p.x));
-    float lid = 1.0 - smoothstep(lidY - 0.06, lidY + 0.08, abs(p.y));
-    if (lid <= 0.001) discard;
+    // the eyeball: bruised, veined flesh
+    float veins = pow(1.0 - abs(fbm(vec2(ang * 3.0, r * 6.0 - T * 0.01)) * 2.0 - 1.0), 8.0);
+    vec3 flesh = mix(vec3(0.10, 0.03, 0.12), vec3(0.32, 0.12, 0.30), smoothstep(0.9, 0.2, r));
+    flesh += vec3(0.9, 0.15, 0.4) * veins * smoothstep(0.2, 0.8, r) * 0.6;
 
-    vec2 q = p - gaze;
-    float r = length(q);
-    float ang = atan(q.y, q.x);
+    // the iris: violet with radial streaks, slowly turning; the pupil a slit that breathes
+    float irisR = 0.42;
+    float streak = fbm(vec2(ang * 8.0 + T * 0.004, r * 10.0));
+    vec3 iris = mix(tint * 0.5, mix(tint, vec3(1.0, 0.6, 1.0), 0.4), streak);
+    iris *= 0.7 + 0.6 * smoothstep(irisR, 0.1, r);
+    float ring = exp(-pow((r - irisR) / 0.025, 2.0));
+    float pw = 0.05 + 0.04 * sin(T * 0.08);
+    float pupil = smoothstep(0.02, -0.02, abs(p.x) / pw + pow(abs(p.y) / 0.3, 2.0) - 1.0);
+    vec3 col = mix(flesh, iris, smoothstep(irisR + 0.01, irisR - 0.01, r));
+    col += vec3(1.0, 0.7, 1.0) * ring * 0.8;
+    col = mix(col, vec3(0.0), pupil);
+    // a wet glint
+    col += vec3(1.0) * pow(max(0.0, 1.0 - length(p - vec2(-0.16, 0.14)) / 0.07), 3.0) * 0.9;
+    // the lid edge burns
+    float edge = exp(-pow(lid / 0.035, 2.0)) * step(abs(p.x), 0.95);
 
-    float dilate = 0.19 + 0.04 * sin(t * 1.7) + 0.07 * fury;
-    float irisR = 0.56;
+    // shadow tendrils writhing off it
+    float tend = pow(fbm(vec2(ang * 5.0, r * 3.0 - T * 0.02)), 2.5) * smoothstep(1.0, 0.55, r) * (1.0 - inside);
+    float halo = exp(-r * 3.0) * 0.7 * (1.0 - inside);
 
-    // the white of the eye is near black, with violet veins creeping in from the edge
-    float vein = fbm(vec2(ang * 2.6, r * 5.0 - t * 0.35) * 1.4);
-    float veins = pow(smoothstep(0.52, 0.86, vein), 2.0);
-    vec3 sclera = vec3(0.022, 0.008, 0.03);
-    sclera += VIOLET * veins * (0.6 + 0.4 * fury) * smoothstep(irisR, 1.0, r);
-
-    // the iris: churning violet fibres, a bright ring round the pupil
-    float fibre = fbm(vec2(ang * 9.0, r * 3.0 + t * 0.5));
-    float churn = fbm(q * 4.5 + vec2(t * 0.22, -t * 0.17));
-    float irisMix = smoothstep(0.25, 0.95, fibre * 0.65 + churn * 0.5);
-    vec3 iris = mix(vec3(0.07, 0.02, 0.12), VIOLET * 1.05, irisMix);
-    float collar = 1.0 - smoothstep(0.0, 0.10, abs(r - dilate - 0.06));
-    iris += PALE * collar * (0.55 + 0.45 * sin(t * 3.1 + ang * 3.0));
-    iris *= 1.0 - 0.75 * smoothstep(irisR - 0.10, irisR, r);
-
-    vec3 col = mix(iris, sclera, smoothstep(irisR - 0.02, irisR + 0.03, r));
-
-    // the pupil: deep, with a faint light far down in it
-    float pupil = 1.0 - smoothstep(dilate - 0.025, dilate + 0.02, r);
-    vec3 depth = vec3(0.006, 0.002, 0.01)
-            + vec3(0.36, 0.1, 0.5) * pow(clamp(1.0 - r / max(dilate, 0.001), 0.0, 1.0), 3.0) * (0.25 + 0.2 * sin(t * 2.3));
-    col = mix(col, depth, pupil);
-
-    // a wet glint, the roundness of the ball, and a glowing rim
-    float spec = pow(clamp(1.0 - length(p - vec2(-0.30, 0.34)) / 0.30, 0.0, 1.0), 2.0);
-    col += PALE * spec * 0.55;
-    col *= 0.35 + 0.65 * sqrt(clamp(1.0 - rOuter * rOuter, 0.0, 1.0));
-    col += VIOLET * 0.7 * pow(smoothstep(0.72, 1.0, rOuter), 2.0) * (1.1 + 0.6 * fury);
-
-    float alpha = lid * smoothstep(1.0, 0.94, rOuter);
-    if (alpha < 0.03) discard;
-    fragColor = vec4(col, clamp(alpha, 0.0, 1.0));
+    vec3 outCol = col * inside + tint * 1.3 * edge + vec3(0.25, 0.05, 0.35) * tend * 2.0 + tint * halo;
+    float alpha = clamp(inside + edge + tend * 1.6 + halo, 0.0, 1.0) * smoothstep(1.0, 0.9, r);
+    if (alpha < 0.004) discard;
+    fragColor = vec4(outCol, alpha);
 }
