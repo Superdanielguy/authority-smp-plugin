@@ -785,6 +785,8 @@ public final class Corruption implements Listener {
     static void fakeGround(Location p) {
         ItemDisplay d = Disp.item(Vec.above(p, 0.7), new ItemStack(Material.PURPLE_WOOL), 2, 1, 2, Display.Billboard.FIXED,
                 (float) U.rnd(0, 360), (float) U.rnd(-10, 10), 4);
+        // the puddle sits half inside the ground, where the light is 0: light it itself so it never goes black
+        if (d != null) d.setBrightness(new Display.Brightness(12, 15));
         var t1 = Fx.dustT(Fx.rgb(165, 90, 175), Fx.rgb(185, 0, 205), 1.5);
         var t2 = Fx.dustT(Fx.rgb(185, 0, 205), Fx.rgb(165, 90, 175), 1.5);
         Sched.repeat(57, 2, i -> {
