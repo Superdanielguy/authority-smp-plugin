@@ -11,7 +11,7 @@ import static dev.authoritysmp.mod.fx.Effects.r;
  * stares, blinks now and then, and closes; shadow and violet motes are drawn into it, and dark smoke curls off it.
  */
 final class EyeOfDecay implements Effects.Effect {
-	static final int TINT = 0xB04FE0;
+	static final int TINT = 0x8A34C0;
 	Vec3 c;
 	final int life, owner;
 	int age;

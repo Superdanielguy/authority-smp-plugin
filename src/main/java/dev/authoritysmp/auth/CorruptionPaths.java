@@ -41,7 +41,7 @@ public final class CorruptionPaths implements Listener {
     static void setCd(Player p, int slot, double s) { Vars.set(D.cdKey(p, 5, slot), s); }
 
     // Decay: Corruption's purple: a near-black plum, a vivid violet glow and a deep bruised purple
-    static final Color ROT_DARK = Fx.rgb(42, 20, 54), ROT_LIGHT = Fx.rgb(176, 80, 220), BLIGHT = Fx.rgb(96, 28, 120),
+    static final Color ROT_DARK = Fx.rgb(28, 12, 38), ROT_LIGHT = Fx.rgb(118, 44, 156), BLIGHT = Fx.rgb(66, 18, 88),
             DECEIT_C = Fx.rgb(142, 122, 168), SHADOW = Fx.rgb(40, 28, 56);
 
     // ================================================================== Path of Rot: passives
@@ -901,7 +901,7 @@ public final class CorruptionPaths implements Listener {
         if (back <= 0) return;
         Vars.add("points::" + u, back);
         if (D.isAuth(p, 5)) Vars.deleteList("technique::" + u);
-        Txt.send(p, "<##A967BC>Corruption now has two paths: <##A43FD0>Decay &7and <##8E7AA8>Deceit&7. Your Corruption skills were reset and &e" + back + "⌀ <##A967BC>refunded.");
+        Txt.send(p, "<##A967BC>Corruption now has two paths: <##6C2391>Decay &7and <##8E7AA8>Deceit&7. Your Corruption skills were reset and &e" + back + "⌀ <##A967BC>refunded.");
     }
 
     /** Blight Bloom became an extension: switch it on for those who already had it, and drop it from their abilities */

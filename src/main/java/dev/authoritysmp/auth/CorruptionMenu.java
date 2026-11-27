@@ -64,7 +64,7 @@ public final class CorruptionMenu implements Listener {
                             "&7- &fTechnique Burst &6&lSHIFT + 2x RMB", "&7 Kills the parasite; all cysts form new parasites.",
                             "&7 Atleast 1 parasite must be alive to work.", "&8Cooldown: &a⌛ 1m 30s", "&8Cost: <##2BBBE0>🧪 35"),
                     30, "corruption.skill.corrosion", ROT, 3, null),
-            new Skill("corruption.skill.blightbloom", 2, 13, ENH + "<##C266E0>ʙʟɪɢʜᴛ ʙʟᴏᴏᴍ",
+            new Skill("corruption.skill.blightbloom", 2, 13, ENH + "<##8A3DB0>ʙʟɪɢʜᴛ ʙʟᴏᴏᴍ",
                     List.of("&8&oFlowers that should never have grown.", "",
                             "&7- &fCursed Garden &6&lPLACE", "&7 Any flower you plant rots on the spot and breathes",
                             "&7 out a cloud for &f10s&7. Each kind of flower carries",
@@ -72,7 +72,7 @@ public final class CorruptionMenu implements Listener {
                             "&7 cornflowers darken, and so on for every flower.",
                             "&7 Your parasites inside the clouds grow stronger.", "&7Tool: &fFlowers", "&8Cost: <##2BBBE0>🧪 10 &7(per flower), &a⌛ 2s"),
                     35, "corruption.skill.parasite", ROT, 0, "corruption.blightbloom"),
-            new Skill("corruption.skill.eyeofdecay", 2, 29, TECH + "<##B04FE0>ᴇʏᴇ ᴏғ ᴅᴇᴄᴀʏ",
+            new Skill("corruption.skill.eyeofdecay", 2, 29, TECH + "<##7E2EA8>ᴇʏᴇ ᴏғ ᴅᴇᴄᴀʏ",
                     List.of("&8&oIt has always been watching.", "",
                             "&7- &fBase Technique", "&7 A giant eye opens behind and above you for &f10s&7",
                             "&7 and follows you wherever you go.",
@@ -116,11 +116,11 @@ public final class CorruptionMenu implements Listener {
             new Pane(3, 40, "corruption.skill.disguise"), new Pane(3, 22, "corruption.skill.mirrorself"),
             new Pane(3, 30, "corruption.skill.unveiled"), new Pane(3, 32, "corruption.skill.stolenstep"));
 
-    static final String ROT_NAME = "&e&l‹&fζ&e&l› <##A43FD0>ᴘᴀᴛʜ ᴏғ ᴅᴇᴄᴀʏ", DECEIT_NAME = "&e&l‹&fζ&e&l› <##8E7AA8>ᴘᴀᴛʜ ᴏғ ᴅᴇᴄᴇɪᴛ";
+    static final String ROT_NAME = "&e&l‹&fζ&e&l› <##6C2391>ᴘᴀᴛʜ ᴏғ ᴅᴇᴄᴀʏ", DECEIT_NAME = "&e&l‹&fζ&e&l› <##8E7AA8>ᴘᴀᴛʜ ᴏғ ᴅᴇᴄᴇɪᴛ";
     static final List<String> ROT_LORE = List.of("&8&oAll things wither in the end:", "&8&oplague, rot and the restless dead.", "",
-            "<##EDADFF>&l‹&fᴘ<##EDADFF>&l› <##A43FD0>Festering Wounds: &7Milk can't cure the", "&7 poison and wither you inflict, and now and then",
+            "<##EDADFF>&l‹&fᴘ<##EDADFF>&l› <##6C2391>Festering Wounds: &7Milk can't cure the", "&7 poison and wither you inflict, and now and then",
             "&7 they spread to an enemy close by.", "",
-            "<##EDADFF>&l‹&fᴘ<##EDADFF>&l› <##A43FD0>Carrion Feast: &7When an enemy you've", "&7 hurt dies near you, you heal and regain elixir.");
+            "<##EDADFF>&l‹&fᴘ<##EDADFF>&l› <##6C2391>Carrion Feast: &7When an enemy you've", "&7 hurt dies near you, you heal and regain elixir.");
     static final List<String> DECEIT_LORE = List.of("&8&oNothing you see is real:", "&8&oillusions, stolen faces and the reversed plane.", "",
             "<##EDADFF>&l‹&fᴘ<##EDADFF>&l› <##8E7AA8>Two Faces: &7When a hit drops you low, you", "&7 vanish and leave a decoy of yourself behind, &a⌛ 1m",
             "",
