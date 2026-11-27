@@ -7,23 +7,36 @@ import static dev.authoritysmp.mod.fx.Effects.p;
 import static dev.authoritysmp.mod.fx.Effects.r;
 
 /**
- * 46: the Eye of Decay. A huge eye (the eye shader) opens in the air, stares, blinks now and then, and closes;
- * shadow and violet motes are drawn into it, and dark smoke curls off it.
+ * 46: the Eye of Decay. A huge eye (the eye shader) opens in the air behind and above its caster and follows them,
+ * stares, blinks now and then, and closes; shadow and violet motes are drawn into it, and dark smoke curls off it.
  */
 final class EyeOfDecay implements Effects.Effect {
 	static final int TINT = 0xB04FE0;
-	final Vec3 c;
-	final int life;
+	Vec3 c;
+	final int life, owner;
 	int age;
 	ShaderQuad quad;
 
-	EyeOfDecay(Vec3 c, int life) {
+	EyeOfDecay(Vec3 c, int life, int owner) {
 		this.c = c;
 		this.life = Math.max(20, life);
+		this.owner = owner;
+	}
+
+	/** where it hangs: behind its caster's back and above their head */
+	static Vec3 behind(net.minecraft.world.entity.Entity e) {
+		double yaw = Math.toRadians(e.getYRot());
+		return e.position().add(Math.sin(yaw) * 2.4, 3.3, -Math.cos(yaw) * 2.4);
 	}
 
 	@Override
 	public boolean tick(ClientLevel level) {
+		net.minecraft.world.entity.Entity o = owner >= 0 ? level.getEntity(owner) : null;
+		if (o != null) {
+			Vec3 want = behind(o);
+			// it drifts after them, a little behind
+			c = age == 0 ? want : c.add(want.subtract(c).scale(0.35));
+		}
 		if (age > life) {
 			if (quad != null) quad.remove();
 			// it snaps shut in a burst
@@ -38,6 +51,7 @@ final class EyeOfDecay implements Effects.Effect {
 		int bl = age % 70;
 		if (age > 20 && bl < 6) open *= Math.abs(bl - 3) / 3.0;
 		if (quad == null || !quad.isAlive()) quad = ShaderQuad.spawn(ShaderQuad.EYE, c.x, c.y, c.z);
+		else quad.moveTo(c.x, c.y, c.z);
 		if (quad != null) quad.data(TINT, (int) Math.round(open * 255)).size(2.6f);
 		// motes pulled into it from all around
 		for (int i = 0; i < 3; i++) {

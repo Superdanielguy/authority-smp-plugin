@@ -131,8 +131,11 @@ public final class ModNet implements Listener {
     }
 
     /** Path of Decay: the Eye of Decay opens at l for `ticks` */
-    public static void eye(Location l, int ticks) {
-        send(l, bytes(46, o -> { loc(o, l); o.writeInt(ticks); }));
+    public static void eye(Location l, int ticks) { eye(l, ticks, null); }
+
+    /** the Eye of Decay at l for `ticks`; with an owner it hangs behind and above them and follows them */
+    public static void eye(Location l, int ticks, org.bukkit.entity.Entity owner) {
+        send(l, bytes(46, o -> { loc(o, l); o.writeInt(ticks); o.writeInt(owner == null ? -1 : owner.getEntityId()); }));
     }
 
     /** this player is staring into the eye, this deep (0..1) */

@@ -272,25 +272,34 @@ public final class CorruptionPaths implements Listener {
 
     // ================================================================== Path of Decay: Eye of Decay (technique 6)
 
+    /** behind your back and above your head */
+    static Location behind(Player p) {
+        Location l = p.getLocation();
+        double yaw = Math.toRadians(l.getYaw());
+        return l.clone().add(Math.sin(yaw) * 2.4, 3.3, -Math.cos(yaw) * 2.4);
+    }
+
     public static void eyeOfDecay(Player p) {
         if (!rot(p) || !D.skill(p, "corruption.skill.eyeofdecay")) return;
         if (!D.elixirGt(p, 34) || !cdReady(p, 6)) return;
         setCd(p, 6, 45);
         D.takeElixir(p, 35);
-        Location eye = p.getEyeLocation();
-        Vector dir = eye.getDirection();
-        RayTraceResult hit = p.getWorld().rayTraceBlocks(eye, dir, 18);
-        Location at = hit != null ? hit.getHitPosition().toLocation(p.getWorld()).subtract(dir.clone().multiply(2)) : eye.clone().add(dir.clone().multiply(14));
-        at.add(0, 1.5, 0);
-        final Location c = at;
+        // it hangs behind and above you and follows you
+        final Location c = behind(p);
         int life = 200;
         boolean mod = ModNet.visuals();
-        if (mod) ModNet.eye(c, life);
+        if (mod) ModNet.eye(c, life, p);
         Fx.sound("entity.warden.emerge", 0.8, 1.4, c);
         Fx.sound("entity.elder_guardian.curse", 0.6, 0.6, c);
         Fx.sound("block.sculk_shrieker.shriek", 0.8, 0.5, c);
         Map<UUID, double[]> stare = new HashMap<>();
         Sched.repeat(life / 2, 2, i -> {
+            if (!p.isOnline() || p.isDead()) return false;
+            Location now = behind(p);
+            c.setWorld(now.getWorld());
+            c.setX(c.getX() + (now.getX() - c.getX()) * 0.5);
+            c.setY(c.getY() + (now.getY() - c.getY()) * 0.5);
+            c.setZ(c.getZ() + (now.getZ() - c.getZ()) * 0.5);
             if (!mod) {
                 Fx.dust(6, BLIGHT, 2, c, U.vec(0.8, 0.5, 0.8), 0, true);
                 Fx.dust(3, ROT_LIGHT, 1.2, c, U.vec(0.4, 0.3, 0.4), 0, true);
