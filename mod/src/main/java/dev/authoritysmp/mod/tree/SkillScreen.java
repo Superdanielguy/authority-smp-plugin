@@ -208,6 +208,14 @@ public final class SkillScreen extends Screen {
 	}
 
 	/** a path's own colour, bright enough to glow on the dark map */
+	/** a dark colour lifted only enough to show on the map, without washing it out */
+	static int dim(int rgb) {
+		int r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255, m = Math.max(r, Math.max(g, b));
+		if (m < 1) return 0x40104F;
+		double k = m < 150 ? 150.0 / m : 1;
+		return ((int) Math.min(255, r * k) << 16) | ((int) Math.min(255, g * k) << 8) | (int) Math.min(255, b * k);
+	}
+
 	static int bright(int rgb) {
 		int r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255, m = Math.max(r, Math.max(g, b));
 		if (m < 1) return 0xFFFFFF;
@@ -377,7 +385,9 @@ public final class SkillScreen extends Screen {
 			parent.put(r, from);
 			litIn.put(r, mine && pg.open && owned(r) && owned(from));
 			Node p0 = pathOrb.get(pg.side);
-			int col = bright(p0 != null && p0.item.rgb >= 0 ? p0.item.rgb : a.rgb);
+			int base = p0 != null && p0.item.rgb >= 0 ? p0.item.rgb : a.rgb;
+			// the Path of Decay keeps its dark purple instead of being brightened like the others
+			int col = p0 != null && p0.item.plainName.contains("ᴅᴇᴄᴀʏ") ? dim(base) : bright(base);
 			for (Node o : po) o.rgb = col;
 			if (p0 != null) {
 				p0.rgb = col;
