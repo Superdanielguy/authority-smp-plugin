@@ -116,7 +116,7 @@ public final class CorruptionMenu implements Listener {
             new Pane(3, 40, "corruption.skill.disguise"), new Pane(3, 22, "corruption.skill.mirrorself"),
             new Pane(3, 30, "corruption.skill.unveiled"), new Pane(3, 32, "corruption.skill.stolenstep"));
 
-    static final String ROT_NAME = "&e&l‹&fζ&e&l› <##B0307A>ᴘᴀᴛʜ ᴏғ ᴅᴇᴄᴀʏ", DECEIT_NAME = "&e&l‹&fζ&e&l› <##8E7AA8>ᴘᴀᴛʜ ᴏғ ᴅᴇᴄᴇɪᴛ";
+    static final String ROT_NAME = "&e&l‹&fζ&e&l› <##3D0A66>ᴘᴀᴛʜ ᴏғ ᴅᴇᴄᴀʏ", DECEIT_NAME = "&e&l‹&fζ&e&l› <##8E7AA8>ᴘᴀᴛʜ ᴏғ ᴅᴇᴄᴇɪᴛ";
     static final List<String> ROT_LORE = List.of("&8&oAll things wither in the end:", "&8&oplague, rot and the restless dead.", "",
             "<##EDADFF>&l‹&fᴘ<##EDADFF>&l› <##A43FD0>Festering Wounds: &7Milk can't cure the", "&7 poison and wither you inflict, and now and then",
             "&7 they spread to an enemy close by.", "",
