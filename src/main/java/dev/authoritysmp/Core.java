@@ -555,7 +555,7 @@ public final class Core implements Listener {
     // ================================================================== patron menu
 
     /**
-     * Ability cooldowns count down a little every tick, like Strafe: 1 a second normally, 5% faster per boon. The
+     * Ability cooldowns count down a little every tick, like Strafe: 1 a second normally, 10% faster per boon. The
      * number shown stays whole and is checked every tick, so it never skips a number; with boons it just goes down
      * a bit faster. Entry: [the exact amount left, the whole number last written].
      */
