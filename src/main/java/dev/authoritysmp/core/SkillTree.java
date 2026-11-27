@@ -92,9 +92,10 @@ public final class SkillTree implements Listener, PluginMessageListener {
             new Boon(4, 3, "life.skill.briarprison", "ʙʀɪᴀʀ ᴘʀɪsᴏɴ", "Verdancy"),
             new Boon(4, 4, "life.skill.lifechain", "sᴏᴜʟ ᴄʜᴀɪɴ", "Vitality"),
             new Boon(4, 5, "life.skill.lifedrainer", "ʟɪғᴇ ᴅʀᴀɪɴᴇʀ", "Vitality"),
-            new Boon(5, 1, "corruption.skill.corrosion", "ᴄᴏʀʀᴏsɪᴏɴ", ""),
-            new Boon(5, 2, "corruption.skill.subversion", "sᴜʙᴠᴇʀsɪᴏɴ", ""),
-            new Boon(5, 3, "corruption.skill.unveiled", "ᴜɴᴠᴇɪʟᴇᴅ", ""));
+            new Boon(5, 1, "corruption.skill.corrosion", "ᴄᴏʀʀᴏsɪᴏɴ", "Rot"),
+            new Boon(5, 2, "corruption.skill.subversion", "sᴜʙᴠᴇʀsɪᴏɴ", "Deceit"),
+            new Boon(5, 3, "corruption.skill.unveiled", "ᴜɴᴠᴇɪʟᴇᴅ", "Deceit"),
+            new Boon(5, 4, "corruption.skill.blightbloom", "ʙʟɪɢʜᴛ ʙʟᴏᴏᴍ", "Rot"));
 
     static String boonKey(Boon b) { return "boon." + b.auth + "." + b.idx; }
 
@@ -282,7 +283,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
                 if (D.skill(p, "sky.skill.judgmenttempest")) l.add(102);
             }
             case 4 -> { if (D.skill(p, "life.path.verdancy")) l.add(2); else if (D.skill(p, "life.path.vitality")) l.add(3); }
-            case 5 -> { if (D.skill(p, "corruption.skill.concoctions")) l.add(2); }
+            case 5 -> { if (D.skill(p, "corruption.path.rot")) l.add(2); else if (D.skill(p, "corruption.path.deceit")) l.add(3); }
             default -> {}
         }
         return l;
@@ -291,7 +292,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
     /** every page of an authority's tree (paths you didn't pick included, so the whole tree can be seen) */
     static int[] allPages(int auth) {
         return switch (auth) {
-            case 1, 2, 4 -> new int[]{1, 2, 3};
+            case 1, 2, 4, 5 -> new int[]{1, 2, 3};
             case 3 -> new int[]{1, 2, 101, 102};
             default -> new int[]{1, 2};
         };
@@ -302,7 +303,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
         if (page == 1) return 0;
         return switch (auth) {
             case 1 -> page == 3 ? -1 : 1;   // passion (left) / indignation (right)
-            case 2, 4 -> page == 2 ? -1 : 1; // flame, verdancy (left) / frost, vitality (right)
+            case 2, 4, 5 -> page == 2 ? -1 : 1; // flame, verdancy, rot (left) / frost, vitality, deceit (right)
             case 3 -> page == 101 ? -1 : page == 102 ? 1 : 0; // wind (left) / lightning (right), after page 2
             default -> 0;
         };
@@ -316,8 +317,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
             "4:3:13", 29,  // Coming Soon at the end of Vitality
             "2:2:11", 15,  // Coming Soon at the end of Flame (after Infernal Body, not Remote Detonation)
             "2:2:29", 31,  // Remote Detonation branches off Hestia's Domain, before Blazing Jets (keeps Flame short)
-            "2:3:33", 31,  // Frozen Serum branches off Habitual Cold (its pane doesn't touch the rest of the page)
-            "5:2:29", 31); // Unveiled branches off Festering Parasite (same)
+            "2:3:33", 31); // Frozen Serum branches off Habitual Cold (its pane doesn't touch the rest of the page)
 
     /** every skill of each authority (to see what the menu hides behind its placeholders) */
     static final Map<Integer, List<String>> ALL_SKILLS = Map.of(
@@ -333,7 +333,8 @@ public final class SkillTree implements Listener, PluginMessageListener {
                     "sky.ult.storm.flashstep", "sky.ult.storm.tempest", "sky.ult.storm.barrage", "sky.ult.seraph.superjump", "sky.ult.seraph.axesmash", "sky.ult.seraph.kingsrule"),
             4, List.of("life.path.verdancy", "life.path.vitality", "life.skill.bloomcycle", "life.skill.briarprison", "life.skill.germination",
                     "life.skill.lifechain", "life.skill.lifedrainer", "life.skill.persistence", "life.skill.vinegrasp"),
-            5, List.of("corruption.skill.concoctions", "corruption.skill.corrosion", "corruption.skill.disguise", "corruption.skill.evilfriend",
+            5, List.of("corruption.path.rot", "corruption.path.deceit", "corruption.skill.blightbloom", "corruption.skill.gravetendrils",
+                    "corruption.skill.mirrorself", "corruption.skill.stolenstep", "corruption.skill.concoctions", "corruption.skill.corrosion", "corruption.skill.disguise", "corruption.skill.evilfriend",
                     "corruption.skill.parasite", "corruption.skill.subversion", "corruption.skill.unveiled"));
 
     /**
@@ -345,7 +346,8 @@ public final class SkillTree implements Listener, PluginMessageListener {
             1, new String[]{"wrath.path.passion", "wrath.path.indignation"},
             2, new String[]{"heat.path.flame", "heat.path.frost"},
             3, new String[]{"sky.path.wind", "sky.path.lightning"},
-            4, new String[]{"life.path.verdancy", "life.path.vitality"});
+            4, new String[]{"life.path.verdancy", "life.path.vitality"},
+            5, new String[]{"corruption.path.rot", "corruption.path.deceit"});
 
     /** the page with everything unlocked: once down each path */
     static List<Inventory> reveals(Player p, Auth a, int n) {
@@ -650,12 +652,15 @@ public final class SkillTree implements Listener, PluginMessageListener {
             "sky.path.wind", List.of("sky.skill.seraphicdescent", "sky.ult.seraph.superjump", "sky.ult.seraph.axesmash", "sky.ult.seraph.kingsrule"),
             "sky.path.lightning", List.of("sky.skill.judgmenttempest", "sky.ult.storm.flashstep", "sky.ult.storm.tempest", "sky.ult.storm.barrage"),
             "life.path.verdancy", List.of("life.skill.vinegrasp", "life.skill.bloomcycle", "life.skill.briarprison", "life.skill.thorngaol"),
-            "life.path.vitality", List.of("life.skill.lifedrainer", "life.skill.persistence", "life.skill.lifechain", "life.skill.sanctuary"));
+            "life.path.vitality", List.of("life.skill.lifedrainer", "life.skill.persistence", "life.skill.lifechain", "life.skill.sanctuary"),
+            "corruption.path.rot", dev.authoritysmp.auth.CorruptionMenu.pathSkills("corruption.path.rot"),
+            "corruption.path.deceit", dev.authoritysmp.auth.CorruptionMenu.pathSkills("corruption.path.deceit"));
 
     /** the two paths of each authority */
     static final String[][] PATH_PAIRS = {
             {"wrath.path.passion", "wrath.path.indignation"}, {"heat.path.flame", "heat.path.frost"},
-            {"sky.path.wind", "sky.path.lightning"}, {"life.path.verdancy", "life.path.vitality"}};
+            {"sky.path.wind", "sky.path.lightning"}, {"life.path.verdancy", "life.path.vitality"},
+            {"corruption.path.rot", "corruption.path.deceit"}};
 
     /** drops anything left over from a path you've swapped away from (skills, terminal upgrades, boons), and boons
      *  whose skill you no longer have, so a swap really starts the new path clean */
