@@ -96,25 +96,8 @@ public final class Core implements Listener {
             AuthorityPlugin.get().getLogger().warning("could not add the splash elixir brewing recipe: " + t);
         }
 
-        // Elixir Fragment: diamond block / sculk catalyst / diamond block, netherite ingot / ominous bottle / netherite ingot, ...
-        NamespacedKey fragKey = new NamespacedKey("authority", "elixir_fragment");
-        Bukkit.removeRecipe(fragKey);
-        ShapedRecipe frag = new ShapedRecipe(fragKey, ELIXIR_FRAG.clone());
-        frag.shape("dcd", "nbn", "dcd");
-        frag.setIngredient('d', new RecipeChoice.MaterialChoice(Material.DIAMOND_BLOCK));
-        frag.setIngredient('c', new RecipeChoice.MaterialChoice(Material.SCULK_CATALYST));
-        frag.setIngredient('n', new RecipeChoice.MaterialChoice(Material.NETHERITE_INGOT));
-        frag.setIngredient('b', new RecipeChoice.MaterialChoice(Material.OMINOUS_BOTTLE));
-        Bukkit.addRecipe(frag);
-
-        // Elixir Crystal: 4 Elixir Fragments around a heavy core (must be the custom fragment)
-        NamespacedKey crystalKey = new NamespacedKey("authority", "elixir_crystal");
-        Bukkit.removeRecipe(crystalKey);
-        ShapedRecipe crystal = new ShapedRecipe(crystalKey, ELIXIR_CRYSTAL.clone());
-        crystal.shape(" f ", "fhf", " f ");
-        crystal.setIngredient('f', new RecipeChoice.ExactChoice(ELIXIR_FRAG.clone()));
-        crystal.setIngredient('h', new RecipeChoice.MaterialChoice(Material.HEAVY_CORE));
-        Bukkit.addRecipe(crystal);
+        // the crafting recipes (Elixir Fragment, Elixir Crystal, Laderite): ops can change them in /recipes
+        Recipes.registerAll();
     }
 
     static boolean isAwkward(ItemStack s) {
@@ -128,6 +111,7 @@ public final class Core implements Listener {
         killItemDisplays();
         buildItems();
         registerRecipes();
+        Recipes.command();
         commands();
         // one main loop for everyone (Skript ran one per player, every second)
         Sched.timer(1, 1, Core::cdTick);

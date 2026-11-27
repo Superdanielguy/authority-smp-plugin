@@ -456,6 +456,9 @@ public final class CorruptionPaths implements Listener {
         final Zombie brain;
         final int side;
         int strafe = 1;
+        /** tick of its next swing, when it switches strafing direction, and whether it jumped for a crit */
+        int nextHit, flipAt, lastPath;
+        boolean critJump;
 
         Clone(Mannequin body, Zombie brain, int side) { this.body = body; this.brain = brain; this.side = side; }
 
@@ -551,6 +554,8 @@ public final class CorruptionPaths implements Listener {
             dev.authoritysmp.Core.setBase(z, org.bukkit.attribute.Attribute.FOLLOW_RANGE, 40);
             dev.authoritysmp.Core.setBase(z, org.bukkit.attribute.Attribute.KNOCKBACK_RESISTANCE, 0.1);
             z.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, PotionEffect.INFINITE_DURATION, 0, false, false, false));
+            // no zombie mind at all: cloneTick does all its moving and fighting
+            try { Bukkit.getMobGoals().removeAllGoals(z); } catch (Throwable t) { warn("goals", t); }
         });
     }
 
@@ -599,44 +604,52 @@ public final class CorruptionPaths implements Listener {
         });
     }
 
-    /** one tick of a clone's mind */
+    /** one tick of a clone's mind: it moves and fights like a player would */
     static void cloneTick(Player p, Clone c, int t) {
         Zombie z = c.brain;
-        Entity tgt = FOCUS.containsKey(p.getUniqueId()) ? Bukkit.getEntity(FOCUS.get(p.getUniqueId())) : null;
+        UUID f = FOCUS.get(p.getUniqueId());
+        Entity tgt = f != null ? Bukkit.getEntity(f) : null;
         if (tgt != null && (!U.alive(tgt) || !tgt.getWorld().equals(z.getWorld()) || tgt.getLocation().distance(z.getLocation()) > 32 || !Life.valid(p, tgt))) {
             FOCUS.remove(p.getUniqueId());
             tgt = null;
         }
-        if (tgt instanceof LivingEntity lt) {
-            if (z.getTarget() != lt) z.setTarget(lt);
-            double d = z.getLocation().distance(lt.getLocation());
-            // sprint-jump in, then strafe and jump for crits once close
-            if (z.isOnGround()) {
-                Vector to = lt.getLocation().toVector().subtract(z.getLocation().toVector()).setY(0);
-                if (to.lengthSquared() > 1e-4) to.normalize();
-                if (d > 5 && t % 12 == 0) z.setVelocity(to.clone().multiply(0.45).setY(0.42));
-                else if (d <= 3.4 && U.chance(18)) z.setVelocity(z.getVelocity().add(new Vector(0, 0.42, 0)));
-                else if (d <= 4 && t % 10 == 0) {
-                    if (U.chance(35)) c.strafe = -c.strafe;
-                    Vector side = new Vector(-to.getZ(), 0, to.getX()).multiply(0.28 * c.strafe);
-                    z.setVelocity(z.getVelocity().add(side));
-                }
+        // nobody to fight yet: it guards you from anything that's after you
+        if (tgt == null && t % 10 == 0) {
+            Entity threat = null;
+            double best = 144;
+            for (Entity en : p.getNearbyEntities(12, 6, 12)) {
+                if (!(en instanceof org.bukkit.entity.Mob mob) || COPY_OF.containsKey(en.getUniqueId()) || !U.alive(en)) continue;
+                LivingEntity mt = mob.getTarget();
+                if (mt == null || !(mt.equals(p) || COPY_OF.containsKey(mt.getUniqueId())) || !Life.valid(p, en)) continue;
+                double d = en.getLocation().distanceSquared(p.getLocation());
+                if (d < best) { best = d; threat = en; }
             }
-        } else {
-            if (z.getTarget() != null) z.setTarget(null);
-            // it walks back to you like a player would (it never just appears next to you)
+            if (threat != null) { FOCUS.put(p.getUniqueId(), threat.getUniqueId()); tgt = threat; }
+        }
+        Location zl = z.getLocation();
+        if (tgt instanceof LivingEntity lt) fight(p, c, lt, t);
+        else {
+            c.critJump = false;
+            // it walks back to you like a player would (it never just appears next to you), sprinting when far
             if (z.getWorld().equals(p.getWorld())) {
                 Location home = offset(p, c.side);
-                double d = z.getLocation().distance(home);
-                if (d > 1.5 && t % 5 == 0) z.getPathfinder().moveTo(home, d > 10 ? 1.7 : 1.3);
+                double d = zl.distance(home);
+                if (d > 1.4) {
+                    if (t - c.lastPath >= 4) { z.getPathfinder().moveTo(home, d > 8 ? 1.45 : d > 3 ? 1.15 : 0.8); c.lastPath = t; }
+                    if (d > 8 && z.isOnGround() && t % 14 == 0 && z.hasLineOfSight(p)) sprintJump(z, home.toVector().subtract(zl.toVector()));
+                } else z.getPathfinder().stopPathfinding();
             }
         }
         if (t % 20 == 0) mirrorStats(z, p, false);
-        // the body rides the brain, looking where it looks (at its target when fighting)
+        // the body rides the brain, looking at its target when fighting, where it's going when it runs, and like you otherwise
         Location at = z.getLocation();
+        Vector vel = z.getVelocity().setY(0);
         if (tgt != null) {
             Vector look = tgt.getLocation().add(0, tgt.getHeight() * 0.8, 0).toVector().subtract(at.clone().add(0, 1.6, 0).toVector());
-            at.setDirection(look);
+            if (look.lengthSquared() > 1e-4) at.setDirection(look);
+        } else if (vel.lengthSquared() > 0.012) {
+            at.setDirection(vel);
+            at.setPitch(0);
         } else {
             at.setYaw(p.getLocation().getYaw());
             at.setPitch(p.getLocation().getPitch());
@@ -644,6 +657,60 @@ public final class CorruptionPaths implements Listener {
         c.body.teleport(at);
         try { c.body.setSneaking(tgt == null && p.isSneaking()); } catch (Throwable ignored) {}
         if (t % 10 == 0) Fx.dust(1, SHADOW, 0.9, at.clone().add(0, 0.1, 0), U.vec(0.2, 0, 0.2), 0, false);
+    }
+
+    /** chase, circle, jump for crits and swing on its owner's weapon timing */
+    static void fight(Player p, Clone c, LivingEntity lt, int t) {
+        Zombie z = c.brain;
+        Location zl = z.getLocation();
+        Vector to = lt.getLocation().toVector().subtract(zl.toVector()).setY(0);
+        double d = to.length();
+        if (d > 1e-3) to.multiply(1 / d);
+        boolean sight = z.hasLineOfSight(lt);
+        boolean ground = z.isOnGround();
+        // swing timing: the owner's attack speed (with whatever they're holding)
+        double speed = 1.6;
+        try { speed = p.getAttribute(org.bukkit.attribute.Attribute.ATTACK_SPEED).getValue(); } catch (Throwable ignored) {}
+        int cd = (int) Math.max(6, Math.round(20 / Math.max(0.25, speed)));
+        int ready = c.nextHit - t;   // ticks until it can swing again
+
+        if (d > 2.9 || !sight) {
+            // closing in: the pathfinder round walls, a sprint-jump on open ground
+            c.critJump = false;
+            if (t - c.lastPath >= 3) { z.getPathfinder().moveTo(lt, d > 7 ? 1.45 : 1.25); c.lastPath = t; }
+            if (sight && ground && d > 5 && t % 12 == 0) sprintJump(z, to);
+        } else {
+            z.getPathfinder().stopPathfinding();
+            if (t >= c.flipAt) { c.strafe = -c.strafe; c.flipAt = t + 15 + (int) (Math.random() * 30); }
+            if (ground) {
+                // circle round them at about sword's length, stepping in when it's about to swing
+                double want = ready <= 4 ? 2.0 : 2.6;
+                Vector side = new Vector(-to.getZ(), 0, to.getX()).multiply(0.17 * c.strafe);
+                Vector radial = to.clone().multiply(Math.max(-0.2, Math.min(0.2, (d - want) * 0.35)));
+                Vector v = side.add(radial);
+                // jump so the swing comes on the way down (a crit), most of the time
+                if (ready <= 5 && ready >= 2 && !c.critJump && Math.random() < 0.75) {
+                    c.critJump = true;
+                    v.add(to.clone().multiply(0.12));
+                    v.setY(0.42);
+                } else v.setY(z.getVelocity().getY());
+                z.setVelocity(v);
+            }
+        }
+        // the swing: in reach, cooldown up; it holds a jump's swing until it starts falling
+        boolean falling = !ground && z.getVelocity().getY() < -0.05;
+        if (ready <= 0 && sight && d <= 3.0 && (!c.critJump || falling || ground)) {
+            c.nextHit = t + cd;
+            c.critJump = false;
+            try { z.attack(lt); } catch (Throwable e) { warn("attack", e); }
+        }
+    }
+
+    static void sprintJump(Zombie z, Vector dir) {
+        Vector h = dir.clone().setY(0);
+        if (h.lengthSquared() < 1e-4) return;
+        h.normalize().multiply(0.5);
+        z.setVelocity(h.setY(0.42));
     }
 
     /** Technique Burst: use Mirror Self again while your clones stand to swap places with the one you look at */
@@ -786,7 +853,7 @@ public final class CorruptionPaths implements Listener {
         if (!(e.getDamager() instanceof Zombie z) || !COPY_OF.containsKey(z.getUniqueId())) return;
         Clone c = cloneOf(z);
         if (c == null) { e.setCancelled(true); return; }
-        boolean crit = !z.isOnGround() && z.getVelocity().getY() < 0;
+        boolean crit = !z.isOnGround() && z.getVelocity().getY() < -0.05;
         Player owner = Bukkit.getPlayer(COPY_OF.get(z.getUniqueId()));
         double base = 5;
         try { if (owner != null) base = owner.getAttribute(org.bukkit.attribute.Attribute.ATTACK_DAMAGE).getValue(); } catch (Throwable ignored) {}
