@@ -26,6 +26,7 @@ public final class Spirit {
     static boolean inside, astral;
     static int authRgb = 0xBFE8FF;
     static int age;
+    static boolean hidCoords;
 
     static float rr(int rgb) { return ((rgb >> 16) & 255) / 255f; }
     static float gg(int rgb) { return ((rgb >> 8) & 255) / 255f; }
@@ -116,7 +117,12 @@ public final class Spirit {
 
     /** every tick: the Spirit World's air */
     static void tick(Minecraft mc) {
-        if (mc.level == null) { inside = false; astral = false; RIFTS.clear(); clearSky(); return; }
+        if (mc.level == null) { inside = false; astral = false; hidCoords = false; RIFTS.clear(); clearSky(); return; }
+        // no coordinates in the Spirit World: F3 shows the reduced screen while you're inside
+        if (mc.player != null) {
+            if (inside) { mc.player.setReducedDebugInfo(true); hidCoords = true; }
+            else if (hidCoords) { mc.player.setReducedDebugInfo(false); hidCoords = false; }
+        }
         if (mc.isPaused()) return;
         age++;
         if (astral && mc.player != null) { astralTick(mc); return; }

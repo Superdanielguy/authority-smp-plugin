@@ -92,6 +92,7 @@ public final class SpiritWorld implements Listener {
                 rule(w, "doFireTick", "fire_spread", false);
                 rule(w, "doWeatherCycle", "advance_weather", false);
             }
+            if (spirit != null) rule(spirit, "reducedDebugInfo", "reduced_debug_info", true);
             if (spirit == null || astral == null) pl.getLogger().warning("Realms: a dimension isn't loaded yet (restart once more after its datapack was written).");
             else pl.getLogger().info("Realms ready: " + spirit.getName() + ", " + astral.getName());
             loadRifts();
@@ -346,7 +347,7 @@ public final class SpiritWorld implements Listener {
                 if (dx * dx + dz * dz > 1.7 || Math.abs(dy) > 2.0) continue;
                 if (COOLDOWN.getOrDefault(p.getUniqueId(), 0L) > now) continue;
                 COOLDOWN.put(p.getUniqueId(), now + 4000);
-                if (r.to == Realm.HOME) goHome(p);
+                if (r.to == Realm.HOME) { if (inSpirit(p.getLocation())) exitSpirit(p); else goHome(p); }
                 else enter(p, r.to);
             }
         }
@@ -394,11 +395,23 @@ public final class SpiritWorld implements Listener {
         }
     }
 
+    /** the Spirit World is 1:16: one block in there is a 16×16 patch out here (the Nether counts ×8 first) */
+    static final int SCALE = 16;
+
     static void enter(Player p, Realm to) {
         World w = to == Realm.ASTRAL ? astral : spirit;
         if (w == null) { Txt.send(p, "&cThat realm isn't open yet (the server needs one more restart)."); return; }
-        Random r = new Random();
-        int x = (r.nextBoolean() ? 1 : -1) * (2000 + r.nextInt(30000)), z = (r.nextBoolean() ? 1 : -1) * (2000 + r.nextInt(30000));
+        int x, z;
+        if (to == Realm.SPIRIT) {
+            Location from = p.getLocation();
+            double k = from.getWorld().getEnvironment() == World.Environment.NETHER ? 8.0 / SCALE : 1.0 / SCALE;
+            x = (int) Math.floor(from.getX() * k);
+            z = (int) Math.floor(from.getZ() * k);
+        } else {
+            Random r = new Random();
+            x = (r.nextBoolean() ? 1 : -1) * (2000 + r.nextInt(30000));
+            z = (r.nextBoolean() ? 1 : -1) * (2000 + r.nextInt(30000));
+        }
         w.getChunkAtAsync(x >> 4, z >> 4).thenAccept(ch -> {
             Location dest = new Location(w, x + 0.5, GROUND + 1, z + 0.5, p.getLocation().getYaw(), 0);
             p.teleportAsync(dest).thenAccept(ok -> {
@@ -411,6 +424,61 @@ public final class SpiritWorld implements Listener {
                 realmState(p);
             });
         });
+    }
+
+    /** leaving the Spirit World through a rift: back to the overworld at ×16, on solid ground somewhere in that patch */
+    static void exitSpirit(Player p) {
+        World main = Bukkit.getWorlds().get(0);
+        Location at = p.getLocation();
+        int cx = (int) Math.floor(at.getX()), cz = (int) Math.floor(at.getZ());
+        main.getChunkAtAsync(cx, cz).thenAccept(ch -> {
+            Location to = safeIn(main, cx * SCALE, cz * SCALE, at.getYaw());
+            if (to == null) to = safeNear(main, cx, cz, at.getYaw());
+            if (to == null) { goHome(p); return; }
+            Location dest = to;
+            p.teleportAsync(dest).thenAccept(ok -> {
+                if (!ok) return;
+                p.playSound(dest, Sound.BLOCK_BEACON_DEACTIVATE, 1f, 1.2f);
+                realmState(p);
+            });
+        });
+    }
+
+    /** a safe spot in the 16×16 patch starting at (x0, z0), searched from the middle out; null if it's all sea or lava */
+    static Location safeIn(World w, int x0, int z0, float yaw) {
+        for (int ring = 0; ring <= 8; ring++)
+            for (int dx = -ring; dx <= ring; dx++)
+                for (int dz = -ring; dz <= ring; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) continue;
+                    int x = x0 + 8 + dx, z = z0 + 8 + dz;
+                    if (x < x0 || z < z0 || x >= x0 + SCALE || z >= z0 + SCALE) continue;
+                    Location l = safeColumn(w, x, z, yaw);
+                    if (l != null) return l;
+                }
+        return null;
+    }
+
+    /** the patch was water or lava: try the patches round it (those chunks load on the spot) */
+    static Location safeNear(World w, int cx, int cz, float yaw) {
+        for (int ring = 1; ring <= 4; ring++)
+            for (int dx = -ring; dx <= ring; dx++)
+                for (int dz = -ring; dz <= ring; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) continue;
+                    Location l = safeIn(w, (cx + dx) * SCALE, (cz + dz) * SCALE, yaw);
+                    if (l != null) return l;
+                }
+        return null;
+    }
+
+    static Location safeColumn(World w, int x, int z, float yaw) {
+        org.bukkit.block.Block top = w.getHighestBlockAt(x, z, org.bukkit.HeightMap.MOTION_BLOCKING_NO_LEAVES);
+        Material m = top.getType();
+        if (!m.isSolid() || top.isLiquid() || m == Material.MAGMA_BLOCK || m == Material.CACTUS || m == Material.CAMPFIRE
+                || m == Material.SOUL_CAMPFIRE || m == Material.POWDER_SNOW || m.name().contains("FIRE")) return null;
+        org.bukkit.block.Block a = top.getRelative(0, 1, 0), b = top.getRelative(0, 2, 0);
+        if (!a.isPassable() || !b.isPassable() || a.isLiquid() || b.isLiquid()) return null;
+        if (!w.getWorldBorder().isInside(top.getLocation())) return null;
+        return new Location(w, x + 0.5, top.getY() + 1, z + 0.5, yaw, 0);
     }
 
     static Location home(Player p) {
