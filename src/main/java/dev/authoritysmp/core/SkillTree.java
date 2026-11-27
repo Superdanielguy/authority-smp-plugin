@@ -71,7 +71,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
 
     static final int BOON_COST = 10;
     /** each boon cuts ability cooldowns by this much */
-    static final double BOON_EACH = 0.05;
+    static final double BOON_EACH = 0.10;
 
     static final List<Boon> BOONS = List.of(
             new Boon(1, 1, "wrath.skill.offensiveengagement", "ᴏғғᴇɴsɪᴠᴇ ᴇɴɢᴀɢᴇᴍᴇɴᴛ", ""),
