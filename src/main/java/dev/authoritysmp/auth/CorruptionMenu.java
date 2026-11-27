@@ -70,12 +70,12 @@ public final class CorruptionMenu implements Listener {
                             "&7 breathes out a plague cloud that grows wider,", "&7 poisoning and withering everything in it.",
                             "&7 Your parasites inside it grow faster and stronger.", "&8Cooldown: &a⌛ 45s", "&8Cost: <##2BBBE0>🧪 30"),
                     35, "corruption.skill.parasite", ROT, 5, null),
-            new Skill("corruption.skill.gravetendrils", 2, 29, TECH + "<##5B4A3A>ɢʀᴀᴠᴇ ᴛᴇɴᴅʀɪʟs",
+            new Skill("corruption.skill.gravetendrils", 2, 15, TECH + "<##5B4A3A>ɢʀᴀᴠᴇ ᴛᴇɴᴅʀɪʟs",
                     List.of("&8&oThe roots of the dead reach for the living.", "",
                             "&7- &fBase Technique", "&7 Rotting roots burst from the ground in a line,",
                             "&7 dragging enemies down and slowing them.", "&7 Undead allies they touch are filled with strength.",
                             "&8Cooldown: &a⌛ 25s", "&8Cost: <##2BBBE0>🧪 25"),
-                    30, "corruption.skill.parasite", ROT, 6, null),
+                    30, "corruption.skill.blightbloom", ROT, 6, null),
             // ---------------------------------------------------------------- page 3: the Path of Deceit
             new Skill("corruption.skill.disguise", 3, 31, TECH + "<##C19BA9>ғᴀʟsᴇ ʙᴏᴅʏ",
                     List.of("&8&oAllows the user to cover themselves in", "&8&othe skin of the last killed enemy.", "",
@@ -95,20 +95,21 @@ public final class CorruptionMenu implements Listener {
                             "&7- &fBase Technique", "&7 Travel through blocks like a ghost.",
                             "&7 You cannot change your direction while dashing.", "&8Cooldown: &a⌛ 14s", "&8Cost: <##2BBBE0>🧪 30"),
                     20, "corruption.skill.disguise", DECEIT, 2, null),
-            new Skill("corruption.skill.stolenstep", 3, 33, TECH + "<##6B5A8E>sᴛᴏʟᴇɴ sᴛᴇᴘ",
+            new Skill("corruption.skill.stolenstep", 3, 15, TECH + "<##6B5A8E>sᴛᴏʟᴇɴ sᴛᴇᴘ",
                     List.of("&8&oYour place is theirs. Theirs is yours.", "",
                             "&7- &fBase Technique", "&7 Mark the enemy you look at. Use it again", "&7 within &f6s&7 to swap places with them.",
                             "&8Cooldown: &a⌛ 25s", "&8Cost: <##2BBBE0>🧪 25"),
-                    30, "corruption.skill.disguise", DECEIT, 8, null));
+                    30, "corruption.skill.mirrorself", DECEIT, 8, null));
 
     static final List<Pane> PANES = List.of(
             new Pane(1, 41, "corruption.skill.evilfriend"),
             new Pane(1, 31, "corruption.skill.concoctions"), new Pane(1, 13, "corruption.skill.concoctions"),
             new Pane(1, 21, ROT), new Pane(1, 11, ROT), new Pane(1, 19, "corruption.skill.corrosion"), new Pane(1, 9, "corruption.skill.corrosion"),
             new Pane(1, 23, DECEIT), new Pane(1, 15, DECEIT), new Pane(1, 25, "corruption.skill.subversion"), new Pane(1, 17, "corruption.skill.subversion"),
-            new Pane(2, 40, "corruption.skill.parasite"), new Pane(2, 22, "corruption.skill.blightbloom"), new Pane(2, 30, "corruption.skill.gravetendrils"),
-            new Pane(3, 40, "corruption.skill.disguise"), new Pane(3, 22, "corruption.skill.mirrorself"),
-            new Pane(3, 30, "corruption.skill.unveiled"), new Pane(3, 32, "corruption.skill.stolenstep"));
+            new Pane(2, 40, "corruption.skill.parasite"), new Pane(2, 22, "corruption.skill.blightbloom"), new Pane(2, 14, "corruption.skill.gravetendrils"),
+            new Pane(2, 12, null),
+            new Pane(3, 40, "corruption.skill.disguise"), new Pane(3, 22, "corruption.skill.mirrorself"), new Pane(3, 14, "corruption.skill.stolenstep"),
+            new Pane(3, 30, "corruption.skill.unveiled"), new Pane(3, 12, null));
 
     static final String ROT_NAME = "&e&l‹&fζ&e&l› <##6E8B3D>ᴘᴀᴛʜ ᴏғ ʀᴏᴛ", DECEIT_NAME = "&e&l‹&fζ&e&l› <##8E7AA8>ᴘᴀᴛʜ ᴏғ ᴅᴇᴄᴇɪᴛ";
     static final List<String> ROT_LORE = List.of("&8&oThe plague that spreads and never dies:", "&8&odisease, decay and the dead.", "",
@@ -141,6 +142,8 @@ public final class CorruptionMenu implements Listener {
                 ? Items.named(Material.LIME_STAINED_GLASS_PANE, "&a✔ Unlocked")
                 : Items.named(Material.RED_STAINED_GLASS_PANE, "<##FF0000>❌ Not Unlocked"));
         for (Skill s : SKILLS) if (s.page == i) Gui.set(gui, s.slot, item(p, s));
+        // the end of each path, where its terminal will go
+        if (i == 2 && owns(p, ROT) || i == 3 && owns(p, DECEIT)) Gui.set(gui, 11, Items.named(Material.BOOK, "&cComing Soon..."));
         Gui.open(p, gui);
     }
 

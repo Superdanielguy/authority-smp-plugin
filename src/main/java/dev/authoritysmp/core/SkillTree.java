@@ -317,7 +317,9 @@ public final class SkillTree implements Listener, PluginMessageListener {
             "4:3:13", 29,  // Coming Soon at the end of Vitality
             "2:2:11", 15,  // Coming Soon at the end of Flame (after Infernal Body, not Remote Detonation)
             "2:2:29", 31,  // Remote Detonation branches off Hestia's Domain, before Blazing Jets (keeps Flame short)
-            "2:3:33", 31); // Frozen Serum branches off Habitual Cold (its pane doesn't touch the rest of the page)
+            "2:3:33", 31,  // Frozen Serum branches off Habitual Cold (its pane doesn't touch the rest of the page)
+            "5:2:11", 15,  // Coming Soon at the end of Rot (after Grave Tendrils)
+            "5:3:11", 15); // Coming Soon at the end of Deceit (after Stolen Step)
 
     /** every skill of each authority (to see what the menu hides behind its placeholders) */
     static final Map<Integer, List<String>> ALL_SKILLS = Map.of(
