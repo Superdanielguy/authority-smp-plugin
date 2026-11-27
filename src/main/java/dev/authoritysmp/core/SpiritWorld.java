@@ -301,6 +301,7 @@ public final class SpiritWorld implements Listener {
 
     // ------------------------------------------------------------------ the Rite of the Veil: a way into the Spirit World that anyone can make
     //
+    //   works both ways: out here it opens into the Spirit World, in the Spirit World it opens back home (×16).
     //   a Chiseled Quartz Block as the altar, a lit candle two blocks out on each side (north, east, south, west),
     //   then right-click the altar with an Echo Shard. The candles go out one by one as their flames are drawn in,
     //   and a rift tears open above the altar for 30 seconds.
@@ -317,7 +318,8 @@ public final class SpiritWorld implements Listener {
         org.bukkit.inventory.ItemStack hand = p.getInventory().getItemInMainHand();
         if (hand.getType() != Material.ECHO_SHARD) return;
         e.setCancelled(true);
-        if (inRealm(altar.getLocation())) { Txt.send(p, "&7You're already beyond the veil."); return; }
+        if (astral != null && altar.getWorld() == astral) { Txt.send(p, "&7The veil doesn't answer here."); return; }
+        Realm to = inSpirit(altar.getLocation()) ? Realm.HOME : Realm.SPIRIT;
         if (RITES.contains(altar)) return;
         for (Rift r : RIFTS) if (r.at.getWorld() == altar.getWorld() && r.at.distanceSquared(altar.getLocation()) < 16) {
             Txt.send(p, "&7The veil is already open here."); return;
@@ -384,7 +386,7 @@ public final class SpiritWorld implements Listener {
             w.spawnParticle(Particle.SCULK_SOUL, at, 40, 0.6, 0.6, 0.6, 0.05);
             w.playSound(at, Sound.BLOCK_SCULK_SHRIEKER_SHRIEK, 1.5f, 1.2f);
             w.playSound(at, Sound.ENTITY_ALLAY_ITEM_THROWN, 1.5f, 0.5f);
-            open(at, Realm.SPIRIT, 30);
+            open(at, to, 30);
         });
     }
 
@@ -481,9 +483,9 @@ public final class SpiritWorld implements Listener {
             if (w == null) continue;
             for (Player p : w.getPlayers()) {
                 // now and then a way home opens somewhere near
-                long next = NEXT_EXIT.computeIfAbsent(p.getUniqueId(), u -> now + 60_000 + (long) (Math.random() * 90_000));
+                long next = NEXT_EXIT.computeIfAbsent(p.getUniqueId(), u -> now + exitWait(w == spirit));
                 if (now > next) {
-                    NEXT_EXIT.put(p.getUniqueId(), now + 70_000 + (long) (Math.random() * 100_000));
+                    NEXT_EXIT.put(p.getUniqueId(), now + exitWait(w == spirit));
                     double a = Math.random() * Math.PI * 2, d = 16 + Math.random() * 16;
                     int x = (int) Math.floor(p.getLocation().getX() + Math.cos(a) * d), z = (int) Math.floor(p.getLocation().getZ() + Math.sin(a) * d);
                     open(new Location(w, x + 0.5, GROUND + 3.0, z + 0.5), Realm.HOME, 45);
@@ -521,6 +523,12 @@ public final class SpiritWorld implements Listener {
         }
     }
 
+    /** how long until a way home opens by itself: in the Spirit World it's rare (30-60 minutes; the Rite of the Veil is
+     *  the real way out), in the Astral Realm a minute or two as before */
+    static long exitWait(boolean spiritWorld) {
+        return spiritWorld ? 30 * 60_000L + (long) (Math.random() * 30 * 60_000L) : 60_000 + (long) (Math.random() * 90_000);
+    }
+
     /** the Spirit World is 1:16: one block in there is a 16×16 patch out here (the Nether counts ×8 first) */
     static final int SCALE = 16;
 
@@ -542,7 +550,7 @@ public final class SpiritWorld implements Listener {
             Location dest = new Location(w, x + 0.5, GROUND + 1, z + 0.5, p.getLocation().getYaw(), 0);
             p.teleportAsync(dest).thenAccept(ok -> {
                 if (!ok) return;
-                NEXT_EXIT.put(p.getUniqueId(), System.currentTimeMillis() + 60_000 + (long) (Math.random() * 90_000));
+                NEXT_EXIT.put(p.getUniqueId(), System.currentTimeMillis() + exitWait(to == Realm.SPIRIT));
                 p.playSound(dest, Sound.BLOCK_BEACON_ACTIVATE, 1f, 0.6f);
                 p.playSound(dest, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 0.5f);
                 if (to == Realm.SPIRIT)
