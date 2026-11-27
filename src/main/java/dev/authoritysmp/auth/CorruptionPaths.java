@@ -22,7 +22,7 @@ import org.bukkit.util.Vector;
 import java.util.*;
 
 /**
- * Corruption's two paths: the Path of Rot (Festering Wounds, Carrion Feast, Blight Bloom, Grave Tendrils) and the
+ * Corruption's two paths: the Path of Decay (Festering Wounds, Carrion Feast, Blight Bloom, Grave Tendrils) and the
  * Path of Deceit (Two Faces, Whispering Doubt, Mirror Self, Stolen Step), plus the one-time refund of the skills that
  * moved into the paths.
  */
@@ -39,7 +39,8 @@ public final class CorruptionPaths implements Listener {
 
     static void setCd(Player p, int slot, double s) { Vars.set(D.cdKey(p, 5, slot), s); }
 
-    static final Color ROT_DARK = Fx.rgb(62, 78, 30), ROT_LIGHT = Fx.rgb(130, 160, 60), BLIGHT = Fx.rgb(96, 40, 110),
+    // Decay: charcoal ash, smouldering rust embers and a bruised wine colour
+    static final Color ROT_DARK = Fx.rgb(52, 46, 54), ROT_LIGHT = Fx.rgb(214, 112, 58), BLIGHT = Fx.rgb(118, 34, 58),
             DECEIT_C = Fx.rgb(142, 122, 168), SHADOW = Fx.rgb(40, 28, 56);
 
     // ================================================================== Path of Rot: passives
@@ -226,16 +227,19 @@ public final class CorruptionPaths implements Listener {
         Fx.sound("block.sculk_vein.place", 1, 0.6, cl);
         Fx.sound("entity.zombie_villager.converted", 0.4, 1.4, cl);
         Fx.draw(12, Particle.BLOCK, cl, U.vec(0.3, 0.2, 0.3), 0, Material.ROOTED_DIRT.createBlockData(), false);
+        // with the mod, the mod draws the smoke; the vanilla haze is only for those without it
+        boolean mod = ModNet.visuals();
+        if (mod) ModNet.decay(cl, c.color.asRGB(), 200);
         Sched.repeat(40, 5, i -> {
             if (b.getType() != kind) return false;
             double r = 3;
-            // the cloud: the flower's colour, rotting into dark green at the edges
-            for (int k = 0; k < 6; k++) {
+            // the cloud: the flower's colour, crumbling to ash at the edges
+            for (int k = 0; k < (mod ? 0 : 6); k++) {
                 double ang = U.rnd(0, Math.PI * 2), dd = Math.sqrt(U.rnd(0, 1)) * r;
                 Location at = cl.clone().add(Math.cos(ang) * dd, U.rnd(0, 1.4) * (1 - dd / (r + 0.5)), Math.sin(ang) * dd);
                 Fx.dust(1, U.chance(55) ? c.color : ROT_DARK, U.rnd(1.2, 2.0), at, null, 0, true);
             }
-            Fx.dust(2, c.color, 0.8, cl.clone().add(0, 0.5, 0), U.vec(0.1, 0.2, 0.1), 0, false);
+            if (!mod) Fx.dust(2, c.color, 0.8, cl.clone().add(0, 0.5, 0), U.vec(0.1, 0.2, 0.1), 0, false);
             if (i % 2 == 0) {
                 for (Entity en : U.near(cl, r)) {
                     if (Math.abs(en.getLocation().getY() - cl.getY()) > 2.5) continue;
@@ -363,12 +367,28 @@ public final class CorruptionPaths implements Listener {
 
     // ================================================================== Path of Deceit: Mirror Self (technique 7)
 
-    /** copies of each player: hitting one breaks it, hitting the player breaks all */
-    static final Map<UUID, List<Mannequin>> COPIES = new HashMap<>();
-    static final Map<UUID, UUID> COPY_OF = new HashMap<>();
-    static final Map<UUID, Integer> SIDE = new HashMap<>();
+    /**
+     * A clone: a mannequin wearing your skin and gear (what everyone sees) riding on an invisible zombie (its legs
+     * and brain). It follows you, and fights whoever you hit like a player would: sprinting in, strafing, jumping for
+     * crits. A hit on a clone breaks it.
+     */
+    static final class Clone {
+        final Mannequin body;
+        final Zombie brain;
+        final int side;
+        int strafe = 1;
 
-    /** a stand-in that looks exactly like p (skin, armour, held items) */
+        Clone(Mannequin body, Zombie brain, int side) { this.body = body; this.brain = brain; this.side = side; }
+
+        boolean valid() { return body != null && body.isValid() && brain != null && brain.isValid(); }
+    }
+
+    static final Map<UUID, List<Clone>> COPIES = new HashMap<>();
+    /** body or brain -> owner */
+    static final Map<UUID, UUID> COPY_OF = new HashMap<>();
+    /** owner -> who their clones are fighting */
+    static final Map<UUID, UUID> FOCUS = new HashMap<>();
+
     static Mannequin copy(Player p, Location at) {
         Mannequin m;
         try {
@@ -400,42 +420,138 @@ public final class CorruptionPaths implements Listener {
         if (WARNED.add(what)) dev.authoritysmp.AuthorityPlugin.get().getLogger().warning("Corruption copy: " + what + " failed: " + t);
     }
 
+    static Zombie brain(Location at) {
+        return at.getWorld().spawn(at, Zombie.class, z -> {
+            z.setAdult();
+            z.setSilent(true);
+            z.setInvisible(true);
+            z.setShouldBurnInDay(false);
+            z.setCanPickupItems(false);
+            z.setPersistent(false);
+            z.setRemoveWhenFarAway(false);
+            z.getEquipment().clear();
+            for (EquipmentSlot s : EquipmentSlot.values()) try { z.getEquipment().setDropChance(s, 0); } catch (Throwable ignored) {}
+            dev.authoritysmp.Core.setBase(z, org.bukkit.attribute.Attribute.MOVEMENT_SPEED, 0.33);
+            dev.authoritysmp.Core.setBase(z, org.bukkit.attribute.Attribute.FOLLOW_RANGE, 40);
+            dev.authoritysmp.Core.setBase(z, org.bukkit.attribute.Attribute.KNOCKBACK_RESISTANCE, 0.1);
+            z.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, PotionEffect.INFINITE_DURATION, 0, false, false, false));
+        });
+    }
+
     public static void mirrorSelf(Player p) {
         if (!deceit(p) || !D.skill(p, "corruption.skill.mirrorself")) return;
+        List<Clone> live = COPIES.get(p.getUniqueId());
+        if (live != null) {
+            live.removeIf(c -> !c.valid());
+            if (!live.isEmpty()) { swapWithClone(p, live); return; }
+        }
         if (!D.elixirGt(p, 34) || !cdReady(p, 7)) return;
         setCd(p, 7, 40);
         D.takeElixir(p, 35);
         breakCopies(p, false);
-        List<Mannequin> list = new ArrayList<>();
+        List<Clone> list = new ArrayList<>();
         for (int side : new int[]{-1, 1}) {
             Location at = offset(p, side);
             Mannequin m = copy(p, at);
             if (m == null) continue;
-            list.add(m);
-            SIDE.put(m.getUniqueId(), side);
+            Zombie z = brain(at);
+            Clone c = new Clone(m, z, side);
+            list.add(c);
             COPY_OF.put(m.getUniqueId(), p.getUniqueId());
+            COPY_OF.put(z.getUniqueId(), p.getUniqueId());
             Fx.draw(15, Particle.LARGE_SMOKE, at.clone().add(0, 1, 0), U.vec(0.2, 0.5, 0.2), 0.02, false);
+            Fx.dust(10, DECEIT_C, 1.2, at.clone().add(0, 1, 0), U.vec(0.3, 0.6, 0.3), 0, false);
         }
-        if (list.isEmpty()) Txt.send(p, "&cYour copies couldn't form (the server log says why).");
+        if (list.isEmpty()) { Txt.send(p, "&cYour copies couldn't form (the server log says why)."); return; }
         COPIES.put(p.getUniqueId(), list);
         Fx.sound("entity.illusioner.mirror_move", 1, 1, p);
         Fx.sound("entity.illusioner.cast_spell", 1, 0.8, p);
-        Sched.repeat(200, 1, i -> {
-            List<Mannequin> l = COPIES.get(p.getUniqueId());
+        Sched.repeat(300, 1, i -> {
+            List<Clone> l = COPIES.get(p.getUniqueId());
             if (l != list || !p.isOnline() || p.isDead()) return false;
-            l.removeIf(m -> !m.isValid());
+            l.removeIf(c -> {
+                if (c.valid()) return false;
+                breakClone(c, true);
+                return true;
+            });
             if (l.isEmpty()) return false;
-            for (int k = 0; k < l.size(); k++) {
-                Mannequin m = l.get(k);
-                Location to = offset(p, SIDE.getOrDefault(m.getUniqueId(), 1));
-                m.teleport(to);
-                m.setSneaking(p.isSneaking());
-                if (i % 10 == 0) Fx.dust(1, SHADOW, 0.9, to.clone().add(0, 0.1, 0), U.vec(0.2, 0, 0.2), 0, false);
-            }
+            for (Clone c : l) cloneTick(p, c, i);
             return true;
         }, () -> {
             if (COPIES.get(p.getUniqueId()) == list) breakCopies(p, true);
         });
+    }
+
+    /** one tick of a clone's mind */
+    static void cloneTick(Player p, Clone c, int t) {
+        Zombie z = c.brain;
+        Entity tgt = FOCUS.containsKey(p.getUniqueId()) ? Bukkit.getEntity(FOCUS.get(p.getUniqueId())) : null;
+        if (tgt != null && (!U.alive(tgt) || !tgt.getWorld().equals(z.getWorld()) || tgt.getLocation().distance(z.getLocation()) > 32 || !Life.valid(p, tgt))) {
+            FOCUS.remove(p.getUniqueId());
+            tgt = null;
+        }
+        if (tgt instanceof LivingEntity lt) {
+            if (z.getTarget() != lt) z.setTarget(lt);
+            double d = z.getLocation().distance(lt.getLocation());
+            // sprint-jump in, then strafe and jump for crits once close
+            if (z.isOnGround()) {
+                Vector to = lt.getLocation().toVector().subtract(z.getLocation().toVector()).setY(0);
+                if (to.lengthSquared() > 1e-4) to.normalize();
+                if (d > 5 && t % 12 == 0) z.setVelocity(to.clone().multiply(0.45).setY(0.42));
+                else if (d <= 3.4 && U.chance(18)) z.setVelocity(z.getVelocity().add(new Vector(0, 0.42, 0)));
+                else if (d <= 4 && t % 10 == 0) {
+                    if (U.chance(35)) c.strafe = -c.strafe;
+                    Vector side = new Vector(-to.getZ(), 0, to.getX()).multiply(0.28 * c.strafe);
+                    z.setVelocity(z.getVelocity().add(side));
+                }
+            }
+        } else {
+            if (z.getTarget() != null) z.setTarget(null);
+            Location home = offset(p, c.side);
+            double d = z.getLocation().distance(home);
+            if (d > 24 || !z.getWorld().equals(p.getWorld())) z.teleport(home);
+            else if (d > 1.5 && t % 5 == 0) z.getPathfinder().moveTo(home, 1.3);
+        }
+        // the body rides the brain, looking where it looks (at its target when fighting)
+        Location at = z.getLocation();
+        if (tgt != null) {
+            Vector look = tgt.getLocation().add(0, tgt.getHeight() * 0.8, 0).toVector().subtract(at.clone().add(0, 1.6, 0).toVector());
+            at.setDirection(look);
+        } else {
+            at.setYaw(p.getLocation().getYaw());
+            at.setPitch(p.getLocation().getPitch());
+        }
+        c.body.teleport(at);
+        try { c.body.setSneaking(tgt == null && p.isSneaking()); } catch (Throwable ignored) {}
+        if (t % 10 == 0) Fx.dust(1, SHADOW, 0.9, at.clone().add(0, 0.1, 0), U.vec(0.2, 0, 0.2), 0, false);
+    }
+
+    /** Technique Burst: use Mirror Self again while your clones stand to swap places with the one you look at */
+    static void swapWithClone(Player p, List<Clone> live) {
+        Clone best = null;
+        double bestDot = -2;
+        Vector look = p.getEyeLocation().getDirection();
+        for (Clone c : live) {
+            Vector to = c.body.getLocation().add(0, 1, 0).toVector().subtract(p.getEyeLocation().toVector());
+            if (to.lengthSquared() < 1e-4) continue;
+            double dot = look.dot(to.normalize());
+            if (dot > bestDot) { bestDot = dot; best = c; }
+        }
+        if (best == null) return;
+        Location a = p.getLocation(), b = best.brain.getLocation();
+        Location na = b.clone(), nb = a.clone();
+        na.setYaw(a.getYaw()); na.setPitch(a.getPitch());
+        Vector va = p.getVelocity();
+        for (Location l : new Location[]{a, b}) {
+            Fx.draw(20, Particle.LARGE_SMOKE, l.clone().add(0, 1, 0), U.vec(0.3, 0.6, 0.3), 0.02, false);
+            Fx.dust(12, DECEIT_C, 1.2, l.clone().add(0, 1, 0), U.vec(0.3, 0.6, 0.3), 0, false);
+        }
+        Fx.sound("entity.illusioner.mirror_move", 1, 1.3, a);
+        Fx.sound("entity.enderman.teleport", 0.7, 1.4, b);
+        p.teleport(na);
+        p.setVelocity(va);
+        best.brain.teleport(nb);
+        best.body.teleport(nb);
     }
 
     /** the copy stands 2 blocks to one side of you, facing the same way */
@@ -448,35 +564,84 @@ public final class CorruptionPaths implements Listener {
         return at;
     }
 
+    static void breakClone(Clone c, boolean sound) {
+        Location at = c.body != null && c.body.isValid() ? c.body.getLocation() : c.brain != null ? c.brain.getLocation() : null;
+        if (c.body != null) { COPY_OF.remove(c.body.getUniqueId()); c.body.remove(); }
+        if (c.brain != null) { COPY_OF.remove(c.brain.getUniqueId()); c.brain.remove(); }
+        if (at == null) return;
+        Fx.draw(20, Particle.LARGE_SMOKE, at.clone().add(0, 1, 0), U.vec(0.3, 0.5, 0.3), 0.02, false);
+        Fx.dust(10, DECEIT_C, 1, at.clone().add(0, 1, 0), U.vec(0.3, 0.5, 0.3), 0, false);
+        if (sound) Fx.sound("entity.illusioner.cast_spell", 0.8, 1.4, at);
+    }
+
     static void breakCopies(Player p, boolean sound) {
-        List<Mannequin> l = COPIES.remove(p.getUniqueId());
+        List<Clone> l = COPIES.remove(p.getUniqueId());
+        FOCUS.remove(p.getUniqueId());
         if (l == null) return;
-        for (Mannequin m : l) {
-            COPY_OF.remove(m.getUniqueId());
-            SIDE.remove(m.getUniqueId());
-            if (!m.isValid()) continue;
-            Fx.draw(20, Particle.LARGE_SMOKE, m.getLocation().add(0, 1, 0), U.vec(0.3, 0.5, 0.3), 0.02, false);
-            Fx.dust(10, DECEIT_C, 1, m.getLocation().add(0, 1, 0), U.vec(0.3, 0.5, 0.3), 0, false);
-            if (sound) Fx.sound("entity.illusioner.cast_spell", 0.8, 1.4, m.getLocation());
-            m.remove();
-        }
+        for (Clone c : l) breakClone(c, sound);
+    }
+
+    static Clone cloneOf(Entity e) {
+        UUID owner = COPY_OF.get(e.getUniqueId());
+        if (owner == null) return null;
+        List<Clone> l = COPIES.get(owner);
+        if (l != null) for (Clone c : l) if (c.body == e || c.brain == e) return c;
+        return null;
     }
 
     @EventHandler(priority = EventPriority.HIGH)
     public void hitCopy(EntityDamageEvent e) {
         Entity v = e.getEntity();
-        if (v instanceof Mannequin m && COPY_OF.containsKey(m.getUniqueId())) {
-            e.setCancelled(true);
-            if (!(e instanceof EntityDamageByEntityEvent)) return;
-            UUID owner = COPY_OF.remove(m.getUniqueId());
-            List<Mannequin> l = COPIES.get(owner);
-            if (l != null) l.remove(m);
-            Fx.draw(20, Particle.LARGE_SMOKE, m.getLocation().add(0, 1, 0), U.vec(0.3, 0.5, 0.3), 0.02, false);
-            Fx.sound("entity.illusioner.mirror_move", 1, 1.5, m.getLocation());
-            m.remove();
-            return;
-        }
-        if (v instanceof Player p && e instanceof EntityDamageByEntityEvent && COPIES.containsKey(p.getUniqueId())) breakCopies(p, true);
+        UUID owner = COPY_OF.get(v.getUniqueId());
+        if (owner == null) return;
+        e.setCancelled(true);
+        if (!(e instanceof EntityDamageByEntityEvent be)) return;
+        Entity a = dev.authoritysmp.Core.attacker(e);
+        if (a != null && a.getUniqueId().equals(owner)) return;
+        if (a != null && COPY_OF.containsKey(a.getUniqueId())) return;
+        Clone c = cloneOf(v);
+        if (c == null) { v.remove(); return; }
+        List<Clone> l = COPIES.get(owner);
+        if (l != null) l.remove(c);
+        Fx.sound("entity.illusioner.mirror_move", 1, 1.5, v.getLocation());
+        breakClone(c, false);
+    }
+
+    /** the clones fight whoever you hit (or whoever hits you, if they aren't fighting yet) */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void focus(EntityDamageByEntityEvent e) {
+        Entity a = dev.authoritysmp.Core.attacker(e), v = e.getEntity();
+        if (a instanceof Player p && COPIES.containsKey(p.getUniqueId()) && !COPY_OF.containsKey(v.getUniqueId()) && Life.valid(p, v))
+            FOCUS.put(p.getUniqueId(), v.getUniqueId());
+        else if (v instanceof Player p && COPIES.containsKey(p.getUniqueId()) && a != null && !FOCUS.containsKey(p.getUniqueId())
+                && !COPY_OF.containsKey(a.getUniqueId()) && Life.valid(p, a))
+            FOCUS.put(p.getUniqueId(), a.getUniqueId());
+    }
+
+    /** a clone's hit: like a player's, a crit when it lands one falling */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void cloneHits(EntityDamageByEntityEvent e) {
+        if (!(e.getDamager() instanceof Zombie z) || !COPY_OF.containsKey(z.getUniqueId())) return;
+        Clone c = cloneOf(z);
+        if (c == null) { e.setCancelled(true); return; }
+        boolean crit = !z.isOnGround() && z.getVelocity().getY() < 0;
+        double dmg = 5 * (crit ? 1.5 : 1);
+        e.setDamage(dmg);
+        try { c.body.swingMainHand(); } catch (Throwable ignored) {}
+        Location at = e.getEntity().getLocation().add(0, e.getEntity().getHeight() * 0.6, 0);
+        if (crit) {
+            Fx.draw(12, Particle.CRIT, at, U.vec(0.3, 0.3, 0.3), 0.3, false);
+            Fx.sound("entity.player.attack.crit", 1, 1, at);
+        } else Fx.sound("entity.player.attack.strong", 1, 1, at);
+    }
+
+    /** the brains only ever go after who you're fighting */
+    @EventHandler(ignoreCancelled = true)
+    public void cloneTarget(EntityTargetEvent e) {
+        UUID owner = COPY_OF.get(e.getEntity().getUniqueId());
+        if (owner == null) return;
+        UUID f = FOCUS.get(owner);
+        if (e.getTarget() == null || f == null || !e.getTarget().getUniqueId().equals(f)) e.setCancelled(true);
     }
 
     // ================================================================== Path of Deceit: Stolen Step (technique 8)
@@ -567,7 +732,7 @@ public final class CorruptionPaths implements Listener {
         if (back <= 0) return;
         Vars.add("points::" + u, back);
         if (D.isAuth(p, 5)) Vars.deleteList("technique::" + u);
-        Txt.send(p, "<##A967BC>Corruption now has two paths: &aRot &7and <##8E7AA8>Deceit&7. Your Corruption skills were reset and &e" + back + "⌀ <##A967BC>refunded.");
+        Txt.send(p, "<##A967BC>Corruption now has two paths: <##C4643A>Decay &7and <##8E7AA8>Deceit&7. Your Corruption skills were reset and &e" + back + "⌀ <##A967BC>refunded.");
     }
 
     /** Blight Bloom became an extension: switch it on for those who already had it, and drop it from their abilities */
@@ -594,9 +759,7 @@ public final class CorruptionPaths implements Listener {
     }
 
     public static void disable() {
-        for (UUID u : new ArrayList<>(COPIES.keySet())) {
-            Player p = Bukkit.getPlayer(u);
-            if (p != null) breakCopies(p, false);
-        }
+        for (List<Clone> l : COPIES.values()) for (Clone c : l) breakClone(c, false);
+        COPIES.clear();
     }
 }

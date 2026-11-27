@@ -130,6 +130,11 @@ public final class ModNet implements Listener {
         send(l, bytes(31, o -> { o.writeInt(id); loc(o, l); o.writeInt(life); }));
     }
 
+    /** Path of Decay: a cursed flower's smoke cloud at l, in its colour, for `ticks` */
+    public static void decay(Location l, int rgb, int ticks) {
+        send(l, bytes(45, o -> { loc(o, l); o.writeInt(rgb); o.writeInt(ticks); }));
+    }
+
     /** that spore popped (hit = on someone) */
     public static void sporePop(int id, Location l, boolean hit) {
         send(l, bytes(32, o -> { o.writeInt(id); loc(o, l); o.writeBoolean(hit); }));

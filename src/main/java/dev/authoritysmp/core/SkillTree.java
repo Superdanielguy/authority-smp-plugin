@@ -92,10 +92,10 @@ public final class SkillTree implements Listener, PluginMessageListener {
             new Boon(4, 3, "life.skill.briarprison", "ʙʀɪᴀʀ ᴘʀɪsᴏɴ", "Verdancy"),
             new Boon(4, 4, "life.skill.lifechain", "sᴏᴜʟ ᴄʜᴀɪɴ", "Vitality"),
             new Boon(4, 5, "life.skill.lifedrainer", "ʟɪғᴇ ᴅʀᴀɪɴᴇʀ", "Vitality"),
-            new Boon(5, 1, "corruption.skill.corrosion", "ᴄᴏʀʀᴏsɪᴏɴ", "Rot"),
+            new Boon(5, 1, "corruption.skill.corrosion", "ᴄᴏʀʀᴏsɪᴏɴ", "Decay"),
             new Boon(5, 2, "corruption.skill.subversion", "sᴜʙᴠᴇʀsɪᴏɴ", "Deceit"),
             new Boon(5, 3, "corruption.skill.unveiled", "ᴜɴᴠᴇɪʟᴇᴅ", "Deceit"),
-            new Boon(5, 4, "corruption.skill.blightbloom", "ʙʟɪɢʜᴛ ʙʟᴏᴏᴍ", "Rot"));
+            new Boon(5, 4, "corruption.skill.blightbloom", "ʙʟɪɢʜᴛ ʙʟᴏᴏᴍ", "Decay"));
 
     static String boonKey(Boon b) { return "boon." + b.auth + "." + b.idx; }
 
