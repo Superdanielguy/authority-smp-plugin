@@ -438,6 +438,25 @@ public final class CorruptionPaths implements Listener {
         if (WARNED.add(what)) dev.authoritysmp.AuthorityPlugin.get().getLogger().warning("Corruption copy: " + what + " failed: " + t);
     }
 
+    /** the brain takes on its owner: their health, armour, toughness and potion effects */
+    static void mirrorStats(Zombie z, Player p, boolean health) {
+        try {
+            double max = p.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH).getValue();
+            dev.authoritysmp.Core.setBase(z, org.bukkit.attribute.Attribute.MAX_HEALTH, max);
+            if (health) z.setHealth(Math.min(max, Math.max(1, p.getHealth())));
+            dev.authoritysmp.Core.setBase(z, org.bukkit.attribute.Attribute.ARMOR, p.getAttribute(org.bukkit.attribute.Attribute.ARMOR).getValue());
+            dev.authoritysmp.Core.setBase(z, org.bukkit.attribute.Attribute.ARMOR_TOUGHNESS, p.getAttribute(org.bukkit.attribute.Attribute.ARMOR_TOUGHNESS).getValue());
+            var kb = p.getAttribute(org.bukkit.attribute.Attribute.KNOCKBACK_RESISTANCE);
+            if (kb != null) dev.authoritysmp.Core.setBase(z, org.bukkit.attribute.Attribute.KNOCKBACK_RESISTANCE, kb.getValue());
+            try { dev.authoritysmp.Core.setBase(z, org.bukkit.attribute.Attribute.SPAWN_REINFORCEMENTS, 0); } catch (Throwable ignored) {}
+        } catch (Throwable t) { warn("stats", t); }
+        // your potion effects (its own invisibility stays)
+        for (PotionEffect pe : p.getActivePotionEffects()) {
+            if (pe.getType() == PotionEffectType.INVISIBILITY) continue;
+            z.addPotionEffect(new PotionEffect(pe.getType(), Math.min(pe.getDuration(), 400), pe.getAmplifier(), pe.isAmbient(), false, false));
+        }
+    }
+
     static Zombie brain(Location at) {
         return at.getWorld().spawn(at, Zombie.class, z -> {
             z.setAdult();
@@ -473,6 +492,7 @@ public final class CorruptionPaths implements Listener {
             Mannequin m = copy(p, at);
             if (m == null) continue;
             Zombie z = brain(at);
+            mirrorStats(z, p, true);
             Clone c = new Clone(m, z, side);
             list.add(c);
             COPY_OF.put(m.getUniqueId(), p.getUniqueId());
@@ -525,11 +545,14 @@ public final class CorruptionPaths implements Listener {
             }
         } else {
             if (z.getTarget() != null) z.setTarget(null);
-            Location home = offset(p, c.side);
-            double d = z.getLocation().distance(home);
-            if (d > 24 || !z.getWorld().equals(p.getWorld())) z.teleport(home);
-            else if (d > 1.5 && t % 5 == 0) z.getPathfinder().moveTo(home, 1.3);
+            // it walks back to you like a player would (it never just appears next to you)
+            if (z.getWorld().equals(p.getWorld())) {
+                Location home = offset(p, c.side);
+                double d = z.getLocation().distance(home);
+                if (d > 1.5 && t % 5 == 0) z.getPathfinder().moveTo(home, d > 10 ? 1.7 : 1.3);
+            }
         }
+        if (t % 20 == 0) mirrorStats(z, p, false);
         // the body rides the brain, looking where it looks (at its target when fighting)
         Location at = z.getLocation();
         if (tgt != null) {
@@ -607,22 +630,40 @@ public final class CorruptionPaths implements Listener {
         return null;
     }
 
+    /** clones have your health: hits on the body go to the brain; it breaks when that runs out */
     @EventHandler(priority = EventPriority.HIGH)
     public void hitCopy(EntityDamageEvent e) {
         Entity v = e.getEntity();
         UUID owner = COPY_OF.get(v.getUniqueId());
         if (owner == null) return;
-        e.setCancelled(true);
-        if (!(e instanceof EntityDamageByEntityEvent be)) return;
-        Entity a = dev.authoritysmp.Core.attacker(e);
-        if (a != null && a.getUniqueId().equals(owner)) return;
-        if (a != null && COPY_OF.containsKey(a.getUniqueId())) return;
+        Entity a = e instanceof EntityDamageByEntityEvent ? dev.authoritysmp.Core.attacker(e) : null;
+        // you and your other clones can't hurt it
+        if (a != null && (a.getUniqueId().equals(owner) || COPY_OF.containsKey(a.getUniqueId()))) { e.setCancelled(true); return; }
         Clone c = cloneOf(v);
-        if (c == null) { v.remove(); return; }
+        if (c == null) { e.setCancelled(true); v.remove(); return; }
+        if (v == c.body) {
+            e.setCancelled(true);
+            if (a == null) return;
+            if (c.brain.getNoDamageTicks() > 10) return;
+            c.brain.damage(e.getDamage(), a);
+            return;
+        }
+        // the brain takes it; show the hurt on the body
+        try { c.body.playHurtAnimation(0); } catch (Throwable ignored) {}
+    }
+
+    @EventHandler
+    public void cloneDies(EntityDeathEvent e) {
+        UUID owner = COPY_OF.get(e.getEntity().getUniqueId());
+        if (owner == null) return;
+        e.getDrops().clear();
+        e.setDroppedExp(0);
+        Clone c = cloneOf(e.getEntity());
+        if (c == null) return;
         List<Clone> l = COPIES.get(owner);
         if (l != null) l.remove(c);
-        Fx.sound("entity.illusioner.mirror_move", 1, 1.5, v.getLocation());
-        breakClone(c, false);
+        Fx.sound("entity.illusioner.mirror_move", 1, 1.5, e.getEntity().getLocation());
+        breakClone(c, true);
     }
 
     /** the clones fight whoever you hit (or whoever hits you, if they aren't fighting yet) */
@@ -643,7 +684,10 @@ public final class CorruptionPaths implements Listener {
         Clone c = cloneOf(z);
         if (c == null) { e.setCancelled(true); return; }
         boolean crit = !z.isOnGround() && z.getVelocity().getY() < 0;
-        double dmg = 5 * (crit ? 1.5 : 1);
+        Player owner = Bukkit.getPlayer(COPY_OF.get(z.getUniqueId()));
+        double base = 5;
+        try { if (owner != null) base = owner.getAttribute(org.bukkit.attribute.Attribute.ATTACK_DAMAGE).getValue(); } catch (Throwable ignored) {}
+        double dmg = base * (crit ? 1.5 : 1);
         e.setDamage(dmg);
         try { c.body.swingMainHand(); } catch (Throwable ignored) {}
         Location at = e.getEntity().getLocation().add(0, e.getEntity().getHeight() * 0.6, 0);

@@ -90,7 +90,7 @@ public final class CorruptionMenu implements Listener {
                     List.of("&8&oWhich one of you is real?", "",
                             "&7- &fBase Technique", "&7 Two copies of you step out of your shadow for &f15s&7.",
                             "&7 They follow you and fight whoever you hit,", "&7 strafing and landing crits like a real player.",
-                            "&7 A hit breaks a copy.",
+                            "&7 They have your health, armour, effects and gear.",
                             "&7- &fTechnique Burst &6&lRECAST", "&7 Swap places with the copy you're looking at.",
                             "&8Cooldown: &a⌛ 40s", "&8Cost: <##2BBBE0>🧪 35"),
                     35, "corruption.skill.disguise", DECEIT, 7, null),
