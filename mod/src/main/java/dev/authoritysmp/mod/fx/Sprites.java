@@ -9,7 +9,7 @@ import java.util.Map;
 
 /** The mod's particle textures. */
 public final class Sprites {
-	public static final String[] NAMES = {"glow", "core", "spark", "drop", "smoke", "ring"};
+	public static final String[] NAMES = {"glow", "core", "spark", "drop", "smoke", "ring", "glyph"};
 	public static final Map<String, SimpleParticleType> TYPES = new HashMap<>();
 	public static final Map<String, SpriteSet> SETS = new HashMap<>();
 

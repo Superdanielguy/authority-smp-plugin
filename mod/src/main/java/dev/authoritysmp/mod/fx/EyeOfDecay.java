@@ -65,12 +65,10 @@ final class EyeOfDecay implements Effects.Effect {
 				FxParticle q = p("smoke", c, new Vec3(r(-1, 1), r(-1, 1), r(-1, 1)).normalize().scale(r(0.05, 0.22)));
 				if (q != null) q.color(0.2f, 0.06f, 0.26f).size(0.6f, 1.8f).fade(0.7f, 0f).life((int) r(16, 30)).drag(0.88f).unlit();
 			}
-			ring(0.35, 40);
 			return false;
 		}
 		double open = Math.min(1, age / 16.0) * Math.min(1, (life - age) / 12.0);
 		open = open * open * (3 - 2 * open);
-		if (age == 0) ring(0.3, 48);
 
 		// its gaze, turned into the quad's own right/up (the quad always faces the camera)
 		net.minecraft.world.entity.Entity cam = mc.getCameraEntity();
@@ -106,51 +104,35 @@ final class EyeOfDecay implements Effects.Effect {
 		if (quad != null) {
 			int rr = (int) Math.round((lx * 0.5 + 0.5) * 255), gg = (int) Math.round((ly * 0.5 + 0.5) * 255), bb = (int) Math.round(fury * 255);
 			quad.data((Math.max(0, Math.min(255, rr)) << 16) | (Math.max(0, Math.min(255, gg)) << 8) | Math.max(0, Math.min(255, bb)),
-					(int) Math.round(open * 255)).size(3.2f);
+					(int) Math.round(open * 255)).size(1.5f);
 		}
 
-		// motes pulled into it from all around, spiralling
-		for (int i = 0; i < 3; i++) {
+		// motes drawn into it
+		for (int i = 0; i < 2; i++) {
 			Vec3 d = new Vec3(r(-1, 1), r(-1, 1), r(-1, 1)).normalize();
-			Vec3 at = c.add(d.scale(r(3.5, 7)));
-			Vec3 swirl = d.cross(new Vec3(0, 1, 0)).scale(0.06);
-			FxParticle q = p(i == 0 ? "spark" : "glow", at, d.scale(-r(0.14, 0.22)).add(swirl));
-			if (q != null) q.color(0.75f, 0.32f, 1f).size(i == 0 ? 0.06f : 0.1f, 0f).fade(0.9f, 0f).life((int) r(18, 28));
+			Vec3 at = c.add(d.scale(r(1.8, 3.5)));
+			FxParticle q = p(i == 0 ? "spark" : "glow", at, d.scale(-r(0.08, 0.13)));
+			if (q != null) q.color(0.75f, 0.32f, 1f).size(i == 0 ? 0.05f : 0.08f, 0f).fade(0.9f, 0f).life((int) r(16, 24));
 		}
-		// shards of shadow orbiting it
-		if (age % 2 == 0) {
-			double a = age * 0.12 + r(0, 0.3);
-			for (int k = 0; k < 2; k++) {
-				double aa = a + k * Math.PI;
-				Vec3 at = c.add(Math.cos(aa) * 3.4, Math.sin(aa * 0.5) * 0.6, Math.sin(aa) * 3.4);
-				FxParticle q = p("glow", at, new Vec3(-Math.sin(aa) * 0.08, 0, Math.cos(aa) * 0.08));
-				if (q != null) q.color(0.35f, 0.08f, 0.5f).size(0.18f, 0.02f).fade(0.9f, 0f).life(14);
-			}
+		// little eye glyphs drifting up off it and fading
+		if (open > 0.5 && age % 5 == 0) {
+			Vec3 at = c.add(r(-1.1, 1.1), r(-0.6, 0.6), r(-1.1, 1.1));
+			FxParticle q = p("glyph", at, new Vec3(r(-0.01, 0.01), r(0.02, 0.04), r(-0.01, 0.01)));
+			if (q != null) q.color(0.8f, 0.45f, 1f).size(0.16f, 0.1f).fade(0.95f, 0f).life((int) r(26, 40)).drag(0.96f);
 		}
 		// tears: dark violet drops falling from under it
-		if (open > 0.6 && age % 6 == 0) {
-			Vec3 at = c.add(r(-0.8, 0.8), -0.9, r(-0.3, 0.3));
+		if (open > 0.6 && age % 7 == 0) {
+			Vec3 at = c.add(r(-0.4, 0.4), -1.1, r(-0.2, 0.2));
 			FxParticle q = p("glow", at, new Vec3(0, -0.02, 0));
-			if (q != null) q.color(0.55f, 0.1f, 0.7f).size(0.09f, 0.05f).fade(1f, 0.4f).life((int) r(30, 45)).gravity(0.25f);
+			if (q != null) q.color(0.55f, 0.1f, 0.7f).size(0.07f, 0.04f).fade(1f, 0.4f).life((int) r(30, 45)).gravity(0.25f);
 		}
-		// dark smoke curling off its edge
-		if (age % 2 == 0) {
-			double a = r(0, Math.PI * 2);
-			Vec3 at = c.add(Math.cos(a) * 2.6, Math.sin(a) * 1.4, 0);
-			FxParticle q = p("smoke", at, new Vec3(Math.cos(a) * 0.03, r(0.0, 0.03), Math.sin(a) * 0.03));
-			if (q != null) q.color(0.12f, 0.04f, 0.16f).size(0.9f, 2f).fade(0.5f, 0f).life((int) r(25, 40)).drag(0.92f).unlit();
+		// dark smoke curling off it
+		if (age % 3 == 0) {
+			Vec3 at = c.add(r(-1.2, 1.2), r(-1.2, 1.2), r(-1.2, 1.2));
+			FxParticle q = p("smoke", at, new Vec3(r(-0.02, 0.02), r(0.0, 0.03), r(-0.02, 0.02)));
+			if (q != null) q.color(0.12f, 0.04f, 0.16f).size(0.6f, 1.3f).fade(0.45f, 0f).life((int) r(25, 40)).drag(0.92f).unlit();
 		}
 		age++;
 		return true;
-	}
-
-	/** a flat ring of sparks bursting out from it */
-	void ring(double speed, int n) {
-		for (int i = 0; i < n; i++) {
-			double a = i * Math.PI * 2 / n;
-			Vec3 v = new Vec3(Math.cos(a), r(-0.05, 0.05), Math.sin(a)).scale(speed);
-			FxParticle q = p(i % 2 == 0 ? "spark" : "glow", c, v);
-			if (q != null) q.color(0.9f, 0.4f, 1f).size(0.12f, 0f).fade(1f, 0f).life((int) r(14, 22)).drag(0.9f);
-		}
 	}
 }
