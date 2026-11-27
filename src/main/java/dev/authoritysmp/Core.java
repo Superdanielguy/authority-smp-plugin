@@ -740,7 +740,6 @@ public final class Core implements Listener {
                 case 4: return "<##C19BA9>&lғᴀʟsᴇ ʙᴏᴅʏ";
                 case 6: return "<##B04FE0>&lᴇʏᴇ ᴏғ ᴅᴇᴄᴀʏ";
                 case 7: return "<##8E7AA8>&lᴍɪʀʀᴏʀ sᴇʟғ";
-                case 8: return "<##6B5A8E>&lsᴛᴏʟᴇɴ sᴛᴇᴘ";
             } break;
             default: return "Unset";
         }
@@ -795,7 +794,7 @@ public final class Core implements Listener {
                     case 1 -> Corruption.corrosion(p); case 2 -> Corruption.unveiled(p);
                     case 3 -> Corruption.parasite(p); case 4 -> Corruption.disguise(p);
                     case 6 -> CorruptionPaths.eyeOfDecay(p);
-                    case 7 -> CorruptionPaths.mirrorSelf(p); case 8 -> CorruptionPaths.stolenStep(p); default -> {} }
+                    case 7 -> CorruptionPaths.mirrorSelf(p); default -> {} }
             }
             default -> {}
         }

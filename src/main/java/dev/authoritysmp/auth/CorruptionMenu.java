@@ -99,11 +99,12 @@ public final class CorruptionMenu implements Listener {
                             "&7- &fBase Technique", "&7 Travel through blocks like a ghost.",
                             "&7 You cannot change your direction while dashing.", "&8Cooldown: &a⌛ 14s", "&8Cost: <##2BBBE0>🧪 30"),
                     20, "corruption.skill.disguise", DECEIT, 2, null),
-            new Skill("corruption.skill.stolenstep", 3, 33, TECH + "<##6B5A8E>sᴛᴏʟᴇɴ sᴛᴇᴘ",
+            new Skill("corruption.skill.stolenstep", 3, 33, ENH + "<##6B5A8E>sᴛᴏʟᴇɴ sᴛᴇᴘ",
                     List.of("&8&oYour place is theirs. Theirs is yours.", "",
-                            "&7- &fBase Technique", "&7 Mark the enemy you look at. Use it again", "&7 within &f6s&7 to swap places with them.",
-                            "&8Cooldown: &a⌛ 25s", "&8Cost: <##2BBBE0>🧪 25"),
-                    30, "corruption.skill.disguise", DECEIT, 8, null));
+                            "&7- &fTwisted Fruit &6&lEAT", "&7 Eat a chorus fruit while looking at an enemy",
+                            "&7 to swap places with them, keeping your speed.", "&7 Looking at no one, the fruit works as normal.",
+                            "&7Tool: &fChorus Fruit", "&8Cost: <##2BBBE0>🧪 25 &7, &a⌛ 20s"),
+                    30, "corruption.skill.disguise", DECEIT, 0, "corruption.stolenstep"));
 
     static final List<Pane> PANES = List.of(
             new Pane(1, 41, "corruption.skill.evilfriend"),

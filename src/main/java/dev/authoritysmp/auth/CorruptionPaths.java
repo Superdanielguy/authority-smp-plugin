@@ -12,6 +12,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.*;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
@@ -800,63 +801,66 @@ public final class CorruptionPaths implements Listener {
         if (e.getTarget() == null || f == null || !e.getTarget().getUniqueId().equals(f)) e.setCancelled(true);
     }
 
-    // ================================================================== Path of Deceit: Stolen Step (technique 8)
+    // ================================================================== Path of Deceit: Stolen Step (an extension: chorus fruit)
 
-    static final Map<UUID, Object[]> MARK = new HashMap<>();
+    /** players whose next chorus-fruit teleport is replaced by a swap */
+    static final Set<UUID> SWAPPING = new HashSet<>();
 
-    public static void stolenStep(Player p) {
-        if (!deceit(p) || !D.skill(p, "corruption.skill.stolenstep")) return;
-        Object[] mk = MARK.get(p.getUniqueId());
-        if (mk != null && System.currentTimeMillis() - (Long) mk[1] < 6000) {
-            Entity t = Bukkit.getEntity((UUID) mk[0]);
-            MARK.remove(p.getUniqueId());
-            if (t == null || !U.alive(t) || !t.getWorld().equals(p.getWorld()) || t.getLocation().distance(p.getLocation()) > 40) {
-                Txt.actionbar(p, "<##8E7AA8>Your mark slipped away.");
-                return;
-            }
-            Location a = p.getLocation(), b = t.getLocation();
-            Vector va = p.getVelocity(), vb = t.getVelocity();
-            Location na = b.clone(), nb = a.clone();
-            na.setYaw(a.getYaw()); na.setPitch(a.getPitch());
-            nb.setYaw(b.getYaw()); nb.setPitch(b.getPitch());
-            for (Location l : new Location[]{a, b}) {
-                Fx.draw(25, Particle.LARGE_SMOKE, l.clone().add(0, 1, 0), U.vec(0.3, 0.6, 0.3), 0.02, false);
-                Fx.dust(15, DECEIT_C, 1.2, l.clone().add(0, 1, 0), U.vec(0.3, 0.6, 0.3), 0, false);
-                Fx.sound("entity.enderman.teleport", 1, 0.6, l);
-            }
+    @EventHandler(ignoreCancelled = true)
+    public void stolenStep(PlayerItemConsumeEvent e) {
+        Player p = e.getPlayer();
+        if (e.getItem().getType() != Material.CHORUS_FRUIT) return;
+        if (!deceit(p) || !D.skill(p, "corruption.skill.stolenstep") || !D.enabled(p, "corruption.stolenstep")) return;
+        if (!D.elixirGt(p, 24) || !cdReady(p, 8)) return;
+        RayTraceResult r = p.getWorld().rayTraceEntities(p.getEyeLocation(), p.getEyeLocation().getDirection(), 30, 0.6,
+                en -> en != p && en instanceof LivingEntity && Life.valid(p, en) && !COPY_OF.containsKey(en.getUniqueId()));
+        if (r == null || r.getHitEntity() == null) return;
+        Entity t = r.getHitEntity();
+        // nothing in the way
+        RayTraceResult wall = p.getWorld().rayTraceBlocks(p.getEyeLocation(), p.getEyeLocation().getDirection(), p.getEyeLocation().distance(t.getLocation()), FluidCollisionMode.NEVER, true);
+        if (wall != null) return;
+        D.takeElixir(p, 25);
+        setCd(p, 8, 20);
+        SWAPPING.add(p.getUniqueId());
+        Sched.later(2, () -> SWAPPING.remove(p.getUniqueId()));
+        Location a = p.getLocation(), b = t.getLocation();
+        Vector va = p.getVelocity(), vb = t.getVelocity();
+        Location na = b.clone(), nb = a.clone();
+        na.setYaw(a.getYaw()); na.setPitch(a.getPitch());
+        nb.setYaw(b.getYaw()); nb.setPitch(b.getPitch());
+        for (Location l : new Location[]{a, b}) {
+            Fx.draw(25, Particle.LARGE_SMOKE, l.clone().add(0, 1, 0), U.vec(0.3, 0.6, 0.3), 0.02, false);
+            Fx.dust(15, DECEIT_C, 1.2, l.clone().add(0, 1, 0), U.vec(0.3, 0.6, 0.3), 0, false);
+            Fx.draw(12, Particle.PORTAL, l.clone().add(0, 1, 0), U.vec(0.3, 0.6, 0.3), 0.6, false);
+            Fx.sound("entity.enderman.teleport", 1, 0.6, l);
+        }
+        Fx.sound("item.chorus_fruit.teleport", 1, 0.7, a);
+        Sched.later(1, () -> {
+            if (!p.isOnline() || !U.alive(t)) return;
             p.teleport(na);
             t.teleport(nb);
             p.setVelocity(va);
             t.setVelocity(vb);
-            setCd(p, 8, 25);
-            return;
-        }
-        if (!D.elixirGt(p, 24) || !cdReady(p, 8)) return;
-        RayTraceResult r = p.getWorld().rayTraceEntities(p.getEyeLocation(), p.getEyeLocation().getDirection(), 25, 0.6,
-                en -> en != p && en instanceof LivingEntity && Life.valid(p, en));
-        if (r == null || r.getHitEntity() == null) {
-            Txt.actionbar(p, "<##8E7AA8>Look at an enemy to mark them.");
-            return;
-        }
-        Entity t = r.getHitEntity();
-        D.takeElixir(p, 25);
-        MARK.put(p.getUniqueId(), new Object[]{t.getUniqueId(), System.currentTimeMillis()});
-        Fx.sound("entity.illusioner.prepare_mirror", 1, 1.3, p);
-        Fx.soundTo("block.amethyst_block.resonate", 1, 0.6, p);
-        Sched.repeat(30, 4, i -> {
-            Object[] m = MARK.get(p.getUniqueId());
-            if (m == null || !m[0].equals(t.getUniqueId()) || !U.alive(t)) return false;
-            Location at = t.getLocation().add(0, t.getHeight() + 0.4, 0);
-            Fx.dust(3, DECEIT_C, 1, at, U.vec(0.15, 0.05, 0.15), 0, false);
-            Fx.dust(1, SHADOW, 1.4, at, null, 0, false);
-            return true;
-        }, () -> {
-            Object[] m = MARK.get(p.getUniqueId());
-            if (m != null && m[0].equals(t.getUniqueId())) {
-                MARK.remove(p.getUniqueId());
-                setCd(p, 8, 10);
-            }
         });
+    }
+
+    /** the fruit's own random teleport is replaced by the swap */
+    @EventHandler(ignoreCancelled = true)
+    public void noChorusHop(org.bukkit.event.player.PlayerTeleportEvent e) {
+        if (!SWAPPING.contains(e.getPlayer().getUniqueId())) return;
+        String c = e.getCause().name();
+        if (c.contains("CHORUS") || c.contains("CONSUMABLE")) e.setCancelled(true);
+    }
+
+    /** Stolen Step became a chorus-fruit extension: switch it on for those who had it, and drop it from their abilities */
+    static void stepToExtension(Player p) {
+        String u = u(p);
+        if (Vars.isTrue("corruption.stepext::" + u)) return;
+        Vars.set("corruption.stepext::" + u, true);
+        if (!D.skill(p, "corruption.skill.stolenstep")) return;
+        Vars.listRemove("enabled::" + u, "corruption.stolenstep");
+        Vars.listAdd("enabled::" + u, "corruption.stolenstep");
+        for (int n = 1; n <= 2; n++) if (Vars.eq("technique::" + u + "::" + n, 8)) Vars.delete("technique::" + u + "::" + n);
     }
 
     // ================================================================== the move to paths: refund once
@@ -913,11 +917,11 @@ public final class CorruptionPaths implements Listener {
     @EventHandler
     public void join(PlayerJoinEvent e) {
         Player p = e.getPlayer();
-        Sched.later(10, () -> { if (p.isOnline()) { refund(p); bloomToExtension(p); tendrilsToEye(p); } });
+        Sched.later(10, () -> { if (p.isOnline()) { refund(p); bloomToExtension(p); tendrilsToEye(p); stepToExtension(p); } });
     }
 
     public static void enable() {
-        for (Player p : Bukkit.getOnlinePlayers()) { refund(p); bloomToExtension(p); tendrilsToEye(p); }
+        for (Player p : Bukkit.getOnlinePlayers()) { refund(p); bloomToExtension(p); tendrilsToEye(p); stepToExtension(p); }
         Sched.timer(40, 40, CorruptionPaths::spreadTick);
         Sched.timer(60, 60, CorruptionPaths::doubtTick);
     }
