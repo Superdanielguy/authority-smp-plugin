@@ -302,8 +302,8 @@ public final class SpiritWorld implements Listener {
     // ------------------------------------------------------------------ the Rite of the Veil: a way into the Spirit World that anyone can make
     //
     //   works both ways: out here it opens into the Spirit World, in the Spirit World it opens back home (×16).
-    //   a Chiseled Quartz Block as the altar, a lit candle two blocks out on each side (north, east, south, west),
-    //   then right-click the altar with an Echo Shard. The candles go out one by one as their flames are drawn in,
+    //   a Chiseled Quartz Block as the altar, a soul torch two blocks out on each side (north, east, south, west),
+    //   then right-click the altar with an Elixir Fragment. The torches burn out one by one as their flames are drawn in,
     //   and a rift tears open above the altar for 30 seconds.
 
     static final java.util.Set<Block> RITES = new java.util.HashSet<>();
@@ -316,7 +316,7 @@ public final class SpiritWorld implements Listener {
         if (altar == null || altar.getType() != Material.CHISELED_QUARTZ_BLOCK) return;
         Player p = e.getPlayer();
         org.bukkit.inventory.ItemStack hand = p.getInventory().getItemInMainHand();
-        if (hand.getType() != Material.ECHO_SHARD) return;
+        if (hand.getType() != Material.ECHO_SHARD || !hand.isSimilar(dev.authoritysmp.Core.ELIXIR_FRAG)) return;
         e.setCancelled(true);
         if (astral != null && altar.getWorld() == astral) { Txt.send(p, "&7The veil doesn't answer here."); return; }
         Realm to = inSpirit(altar.getLocation()) ? Realm.HOME : Realm.SPIRIT;
@@ -326,7 +326,7 @@ public final class SpiritWorld implements Listener {
         }
         List<Block> candles = candles(altar);
         if (candles == null) {
-            Txt.send(p, "&7The altar needs a &flit candle &7two blocks out on each side: north, east, south and west.");
+            Txt.send(p, "&7The altar needs a &bsoul torch &7two blocks out on each side: north, east, south and west.");
             p.playSound(altar.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_HIT, 1f, 0.6f);
             return;
         }
@@ -345,15 +345,12 @@ public final class SpiritWorld implements Listener {
             int lit = 0;
             for (int k = 0; k < 4; k++) {
                 Block cb = candles.get(k);
-                boolean burning = cb.getBlockData() instanceof org.bukkit.block.data.Lightable l && l.isLit();
-                if (!burning) continue;
+                if (!soulTorch(cb.getType())) continue;
                 lit++;
                 if (i >= 16 + k * 14) {
-                    org.bukkit.block.data.Lightable lt = (org.bukkit.block.data.Lightable) cb.getBlockData();
-                    lt.setLit(false);
-                    cb.setBlockData(lt);
+                    cb.setType(Material.AIR);   // the torch is spent: its flame goes into the altar
                     Location f = cb.getLocation().add(0.5, 0.6, 0.5);
-                    w.playSound(f, Sound.BLOCK_CANDLE_EXTINGUISH, 1.2f, 0.7f);
+                    w.playSound(f, Sound.BLOCK_FIRE_EXTINGUISH, 0.8f, 0.7f);
                     w.playSound(f, Sound.BLOCK_SCULK_CATALYST_BLOOM, 1f, 0.8f + k * 0.15f);
                     for (int j = 0; j <= 12; j++) {
                         Location q = f.clone().add(c.clone().subtract(f).toVector().multiply(j / 12.0));
@@ -363,7 +360,7 @@ public final class SpiritWorld implements Listener {
                     w.spawnParticle(Particle.SOUL, cb.getLocation().add(0.5, 0.7, 0.5), 1, 0.1, 0.1, 0.1, 0.01);
                 }
             }
-            if (lit == 0 && i < 16 + 3 * 14) { ok[0] = false; return false; }   // someone put the candles out early
+            if (lit == 0 && i < 16 + 3 * 14) { ok[0] = false; return false; }   // someone took the torches early
             // a slow spiral of souls rising off the altar, tighter and faster as it builds
             double rad = 2.2 * (1 - t) + 0.3;
             for (int k = 0; k < 3; k++) {
@@ -390,14 +387,16 @@ public final class SpiritWorld implements Listener {
         });
     }
 
-    /** the four lit candles round the altar (on the same level, or one up or down), or null if any side is missing */
+    static boolean soulTorch(Material m) { return m == Material.SOUL_TORCH || m == Material.SOUL_WALL_TORCH; }
+
+    /** the four soul torches round the altar (on the same level, or one up or down), or null if any side is missing */
     static List<Block> candles(Block altar) {
         List<Block> out = new ArrayList<>();
         for (int[] d : SIDES) {
             Block found = null;
             for (int dy = -1; dy <= 1 && found == null; dy++) {
                 Block b = altar.getRelative(d[0], dy, d[1]);
-                if (org.bukkit.Tag.CANDLES.isTagged(b.getType()) && b.getBlockData() instanceof org.bukkit.block.data.Lightable l && l.isLit()) found = b;
+                if (soulTorch(b.getType())) found = b;
             }
             if (found == null) return null;
             out.add(found);
