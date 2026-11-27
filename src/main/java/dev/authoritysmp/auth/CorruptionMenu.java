@@ -70,7 +70,7 @@ public final class CorruptionMenu implements Listener {
                             "&7 out a cloud for &f10s&7. Each kind of flower carries",
                             "&7 its own curse: lily of the valley poisons, wither", "&7 roses wither, azure bluets blind, alliums lift,",
                             "&7 cornflowers darken, and so on for every flower.",
-                            "&7 Your parasites inside the clouds grow stronger.", "&7Tool: &fFlowers", "&8Cost: <##2BBBE0>🧪 10 &7(per flower), &a⌛ 2s"),
+                            "&7 Your parasites inside the clouds grow stronger.", "&7Tool: &fFlowers", "&8Cost: <##2BBBE0>🧪 10"),
                     35, "corruption.skill.parasite", ROT, 0, "corruption.blightbloom"),
             new Skill("corruption.skill.eyeofdecay", 2, 29, TECH + "<##B04FE0>ᴇʏᴇ ᴏғ ᴅᴇᴄᴀʏ",
                     List.of("&8&oIt has always been watching.", "",

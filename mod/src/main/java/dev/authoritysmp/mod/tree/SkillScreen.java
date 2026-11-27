@@ -64,6 +64,8 @@ public final class SkillScreen extends Screen {
 		TreeData.Boon boon;
 		/** a boon sitting in the chain itself (skill, boon, next skill) instead of off to the side */
 		boolean inline;
+		/** the orb it hangs off */
+		Node up;
 
 		boolean isOrb() { return item.kind == 1 || item.kind == 2 || item.kind == 3 || item.kind == 6; }
 
@@ -566,6 +568,7 @@ public final class SkillScreen extends Screen {
 		nodes.addAll(orbs);
 		for (Map.Entry<Node, Node> e : parent.entrySet()) {
 			Node c = e.getKey(), p = e.getValue();
+			c.up = p;
 			links.add(new Link(p, c, litIn.getOrDefault(c, false), mine, c.rgb, (p.item.slot * 0.37 + c.item.slot * 0.11) % 1));
 		}
 		trunks.add(new Trunk(Math.cos(axis) * 48, Math.sin(axis) * 48, root.x - Math.cos(axis) * 17, root.y - Math.sin(axis) * 17, a.rgb, mine, false));
@@ -1481,6 +1484,19 @@ public final class SkillScreen extends Screen {
 				lines.add(Component.empty());
 				lines.add(Component.literal(hovered.page.side != 0 ? "Pick this path (and its skills) to open this branch." : "Unlock the skill before it to open this branch.")
 						.withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x888888)).withItalic(true)));
+			} else if (hovered.item.kind == 3) {
+				// locked: say what opens it (a path that isn't picked, or the skill it hangs off)
+				String hint = "Unlock the skill it hangs off first.";
+				if (!hovered.item.plainName.contains("‹ζ›")) {
+					for (Node q = hovered.up; q != null; q = q.up) {
+						if (q.item.plainName.contains("‹ζ›")) {
+							if (!(q.item.kind == 2 || q.item.kind == 6)) hint = "Pick this path (and its skills) to open this branch.";
+							break;
+						}
+					}
+				}
+				lines.add(Component.empty());
+				lines.add(Component.literal(hint).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x888888)).withItalic(true)));
 			}
 			g.setComponentTooltipForNextFrame(font, lines, mx, my);
 		}

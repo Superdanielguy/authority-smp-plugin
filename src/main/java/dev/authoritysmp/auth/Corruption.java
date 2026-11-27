@@ -116,7 +116,7 @@ public final class Corruption implements Listener {
         } else if (CorruptionPaths.CURSES.containsKey(tool.getType())) {
             if (D.skill(p, CorruptionMenu.ROT) && D.skill(p, "corruption.skill.blightbloom") && D.enabled(p, "corruption.blightbloom")) {
                 f[0] = true;
-                Txt.actionbar(p, "<##C266E0>Blight Bloom &a" + Shapes.returnElixir(Vars.integer(cdKey(p, 5)), 10));
+                Txt.actionbar(p, "<##C266E0>Blight Bloom <##2BBBE0>🧪 10");
             }
         } else if (Items.is(tool, Material.CHORUS_FRUIT)) {
             if (D.skill(p, CorruptionMenu.DECEIT) && D.skill(p, "corruption.skill.stolenstep") && D.enabled(p, "corruption.stolenstep")) {

@@ -220,8 +220,7 @@ public final class CorruptionPaths implements Listener {
         Block b = e.getBlockPlaced();
         Curse c = CURSES.get(b.getType());
         if (c == null || !rot(p) || !D.skill(p, "corruption.skill.blightbloom") || !D.enabled(p, "corruption.blightbloom")) return;
-        if (!D.elixirGt(p, 9) || !cdReady(p, 5)) return;
-        setCd(p, 5, 2);
+        if (!D.elixirGt(p, 9)) return;
         D.takeElixir(p, 10);
         Material kind = b.getType();
         Location cl = b.getLocation().add(0.5, 0.3, 0.5);
