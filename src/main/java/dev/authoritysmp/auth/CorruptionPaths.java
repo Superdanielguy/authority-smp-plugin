@@ -39,8 +39,8 @@ public final class CorruptionPaths implements Listener {
 
     static void setCd(Player p, int slot, double s) { Vars.set(D.cdKey(p, 5, slot), s); }
 
-    // Decay: charcoal ash, smouldering rust embers and a bruised wine colour
-    static final Color ROT_DARK = Fx.rgb(52, 46, 54), ROT_LIGHT = Fx.rgb(214, 112, 58), BLIGHT = Fx.rgb(118, 34, 58),
+    // Decay: Corruption's purple: a near-black plum, a vivid violet glow and a deep bruised purple
+    static final Color ROT_DARK = Fx.rgb(42, 20, 54), ROT_LIGHT = Fx.rgb(176, 80, 220), BLIGHT = Fx.rgb(96, 28, 120),
             DECEIT_C = Fx.rgb(142, 122, 168), SHADOW = Fx.rgb(40, 28, 56);
 
     // ================================================================== Path of Rot: passives
@@ -412,8 +412,26 @@ public final class CorruptionPaths implements Listener {
                 eq.setDropChance(s, 0);
             }
         } catch (Throwable t) { warn("equipment", t); }
+        Sched.later(2, () -> dress(m, p));
         return m;
     }
+
+    /** puts your armour, held item and offhand on the copy */
+    static void dress(Mannequin m, Player p) {
+        if (m == null || !m.isValid() || !p.isOnline()) return;
+        try {
+            var eq = m.getEquipment();
+            var pe = p.getEquipment();
+            eq.setHelmet(clone(pe.getHelmet()));
+            eq.setChestplate(clone(pe.getChestplate()));
+            eq.setLeggings(clone(pe.getLeggings()));
+            eq.setBoots(clone(pe.getBoots()));
+            eq.setItemInMainHand(clone(pe.getItemInMainHand()));
+            eq.setItemInOffHand(clone(pe.getItemInOffHand()));
+        } catch (Throwable t) { warn("dress", t); }
+    }
+
+    static ItemStack clone(ItemStack i) { return i == null ? null : i.clone(); }
 
     static final Set<String> WARNED = new HashSet<>();
     static void warn(String what, Throwable t) {
@@ -732,7 +750,7 @@ public final class CorruptionPaths implements Listener {
         if (back <= 0) return;
         Vars.add("points::" + u, back);
         if (D.isAuth(p, 5)) Vars.deleteList("technique::" + u);
-        Txt.send(p, "<##A967BC>Corruption now has two paths: <##C4643A>Decay &7and <##8E7AA8>Deceit&7. Your Corruption skills were reset and &e" + back + "⌀ <##A967BC>refunded.");
+        Txt.send(p, "<##A967BC>Corruption now has two paths: <##A43FD0>Decay &7and <##8E7AA8>Deceit&7. Your Corruption skills were reset and &e" + back + "⌀ <##A967BC>refunded.");
     }
 
     /** Blight Bloom became an extension: switch it on for those who already had it, and drop it from their abilities */

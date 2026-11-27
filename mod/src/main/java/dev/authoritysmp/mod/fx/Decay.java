@@ -9,7 +9,7 @@ import static dev.authoritysmp.mod.fx.Effects.r;
 
 /**
  * 45: a cursed flower of the Path of Decay. A column of heavy smoke in the flower's colour boils up out of it and
- * rolls outward into a low, churning cloud that darkens to ash at its edges; embers drift up through it, a sickly
+ * rolls outward into a low, churning cloud that darkens to plum at its edges; violet sparks drift up through it, a sickly
  * light throbs at its heart, rot creeps outward along the ground, and standing in it tints your screen.
  */
 final class Decay implements Effects.Effect {
@@ -40,7 +40,7 @@ final class Decay implements Effects.Effect {
 			Vec3 at = c.add(Math.cos(a) * rr, r(0, 0.3), Math.sin(a) * rr);
 			FxParticle q = p("smoke", at, new Vec3(Math.cos(a + 1.6) * 0.02, r(0.05, 0.09), Math.sin(a + 1.6) * 0.02));
 			float t = (float) r(0.1, 0.4);
-			if (q != null) q.color(mix(cr, 0.2f, t), mix(cg, 0.18f, t), mix(cb, 0.2f, t)).size((float) r(0.4, 0.6), (float) r(1.4, 2.0))
+			if (q != null) q.color(mix(cr, 0.2f, t), mix(cg, 0.1f, t), mix(cb, 0.26f, t)).size((float) r(0.4, 0.6), (float) r(1.4, 2.0))
 					.fade((float) (0.6 * k), 0f).life((int) r(28, 40)).drag(0.9f).unlit();
 		}
 		// the cloud: low rolling smoke spreading out, ash-dark at the rim
@@ -50,14 +50,14 @@ final class Decay implements Effects.Effect {
 			Vec3 v = new Vec3(Math.cos(a) * 0.012 - Math.sin(a) * 0.02, r(0.0, 0.012), Math.sin(a) * 0.012 + Math.cos(a) * 0.02);
 			float edge = (float) Math.min(1, d / R) * 0.85f;
 			FxParticle q = p("smoke", at, v);
-			if (q != null) q.color(mix(cr, 0.16f, edge), mix(cg, 0.14f, edge), mix(cb, 0.17f, edge)).size((float) r(0.6, 1.0), (float) r(1.8, 2.8))
+			if (q != null) q.color(mix(cr, 0.17f, edge), mix(cg, 0.08f, edge), mix(cb, 0.22f, edge)).size((float) r(0.6, 1.0), (float) r(1.8, 2.8))
 					.fade((float) (0.42 * k), 0f).life((int) r(40, 60)).drag(0.94f).unlit();
 		}
 		// embers drifting up through it
 		if (r(0, 1) < 0.55) {
 			double a = r(0, Math.PI * 2), d = r(0, R * 0.8);
 			FxParticle q = p("spark", c.add(Math.cos(a) * d, r(0, 0.6), Math.sin(a) * d), new Vec3(r(-0.01, 0.01), r(0.02, 0.05), r(-0.01, 0.01)));
-			if (q != null) q.color(1f, (float) r(0.45, 0.65), 0.2f).size(0.07f, 0f).fade(1f, 0f).life((int) r(25, 45));
+			if (q != null) q.color((float) r(0.7, 0.9), 0.35f, 1f).size(0.07f, 0f).fade(1f, 0f).life((int) r(25, 45));
 		}
 		// motes of the flower's light
 		if (age % 2 == 0) {
@@ -75,7 +75,7 @@ final class Decay implements Effects.Effect {
 		if (age % 3 == 0) {
 			double a = r(0, Math.PI * 2);
 			FxParticle q = p("smoke", c.add(Math.cos(a) * R * 0.95, 0.02, Math.sin(a) * R * 0.95), new Vec3(Math.cos(a) * 0.01, 0, Math.sin(a) * 0.01));
-			if (q != null) q.color(0.14f, 0.11f, 0.13f).size(0.5f, 1.0f).fade((float) (0.5 * k), 0f).life(30).drag(0.9f).unlit();
+			if (q != null) q.color(0.16f, 0.07f, 0.2f).size(0.5f, 1.0f).fade((float) (0.5 * k), 0f).life(30).drag(0.9f).unlit();
 		}
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player != null && mc.player.position().distanceToSqr(c) < R * R) ScreenFx.holdVignette((float) (0.25 * k), ((int) (cr * 120) << 16) | ((int) (cg * 120) << 8) | (int) (cb * 120));
