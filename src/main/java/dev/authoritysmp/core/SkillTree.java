@@ -334,7 +334,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
                     "sky.ult.storm.flashstep", "sky.ult.storm.tempest", "sky.ult.storm.barrage", "sky.ult.seraph.superjump", "sky.ult.seraph.axesmash", "sky.ult.seraph.kingsrule"),
             4, List.of("life.path.verdancy", "life.path.vitality", "life.skill.berrysnare", "life.skill.bloomcycle", "life.skill.briarprison", "life.skill.germination",
                     "life.skill.lifechain", "life.skill.lifedrainer", "life.skill.persistence", "life.skill.vinegrasp"),
-            5, List.of("corruption.path.rot", "corruption.path.deceit", "corruption.skill.blightbloom", "corruption.skill.gravetendrils",
+            5, List.of("corruption.path.rot", "corruption.path.deceit", "corruption.skill.blightbloom", "corruption.skill.eyeofdecay",
                     "corruption.skill.mirrorself", "corruption.skill.stolenstep", "corruption.skill.concoctions", "corruption.skill.corrosion", "corruption.skill.disguise", "corruption.skill.evilfriend",
                     "corruption.skill.parasite", "corruption.skill.subversion", "corruption.skill.unveiled"));
 

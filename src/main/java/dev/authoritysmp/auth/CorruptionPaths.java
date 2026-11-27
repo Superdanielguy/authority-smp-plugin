@@ -269,6 +269,76 @@ public final class CorruptionPaths implements Listener {
         });
     }
 
+    // ================================================================== Path of Decay: Eye of Decay (technique 6)
+
+    public static void eyeOfDecay(Player p) {
+        if (!rot(p) || !D.skill(p, "corruption.skill.eyeofdecay")) return;
+        if (!D.elixirGt(p, 34) || !cdReady(p, 6)) return;
+        setCd(p, 6, 45);
+        D.takeElixir(p, 35);
+        Location eye = p.getEyeLocation();
+        Vector dir = eye.getDirection();
+        RayTraceResult hit = p.getWorld().rayTraceBlocks(eye, dir, 18);
+        Location at = hit != null ? hit.getHitPosition().toLocation(p.getWorld()).subtract(dir.clone().multiply(2)) : eye.clone().add(dir.clone().multiply(14));
+        at.add(0, 1.5, 0);
+        final Location c = at;
+        int life = 200;
+        boolean mod = ModNet.visuals();
+        if (mod) ModNet.eye(c, life);
+        Fx.sound("entity.warden.emerge", 0.8, 1.4, c);
+        Fx.sound("entity.elder_guardian.curse", 0.6, 0.6, c);
+        Fx.sound("block.sculk_shrieker.shriek", 0.8, 0.5, c);
+        Map<UUID, double[]> stare = new HashMap<>();
+        Sched.repeat(life / 2, 2, i -> {
+            if (!mod) {
+                Fx.dust(6, BLIGHT, 2, c, U.vec(0.8, 0.5, 0.8), 0, true);
+                Fx.dust(3, ROT_LIGHT, 1.2, c, U.vec(0.4, 0.3, 0.4), 0, true);
+            }
+            if (i % 20 == 0) Fx.sound("entity.warden.heartbeat", 1.5, 0.6, c);
+            for (Player o : c.getWorld().getPlayers()) {
+                if (o == p || !Life.valid(p, o)) continue;
+                Location oe = o.getEyeLocation();
+                Vector to = c.toVector().subtract(oe.toVector());
+                double d = to.length();
+                double[] s0 = stare.computeIfAbsent(o.getUniqueId(), k -> new double[]{0, 0});
+                boolean looking = false;
+                if (d < 40 && d > 0.5) {
+                    double dot = oe.getDirection().dot(to.clone().normalize());
+                    if (dot > 0.9 && o.getWorld().rayTraceBlocks(oe, to.clone().normalize(), d, FluidCollisionMode.NEVER, true) == null) looking = true;
+                }
+                if (looking) s0[0] = Math.min(1, s0[0] + 0.08);
+                else s0[0] = Math.max(0, s0[0] - 0.12);
+                if (s0[0] <= 0) continue;
+                ModNet.gaze(o, (float) s0[0]);
+                if (!ModNet.hasMod(o)) {
+                    U.potion(o, PotionEffectType.NAUSEA, 1, 60);
+                    U.potion(o, PotionEffectType.DARKNESS, 1, 40);
+                }
+                if (s0[0] > 0.3) {
+                    U.potion(o, PotionEffectType.SLOWNESS, s0[0] > 0.7 ? 2 : 1, 30);
+                    U.potion(o, PotionEffectType.WEAKNESS, s0[0] > 0.7 ? 2 : 1, 30);
+                }
+                // its voice, only for the one staring
+                if (looking && s0[1] <= 0) {
+                    o.playSound(oe, Sound.ENTITY_ENDERMAN_STARE, SoundCategory.HOSTILE, 1f, 0.6f);
+                    s0[1] = 1;
+                }
+                if (i % 5 == 0) {
+                    o.playSound(oe, Sound.AMBIENT_SOUL_SAND_VALLEY_MOOD, SoundCategory.HOSTILE, (float) (0.6 * s0[0]), 0.7f);
+                    o.playSound(oe, Sound.BLOCK_SCULK_CATALYST_BLOOM, SoundCategory.HOSTILE, (float) (0.8 * s0[0]), 0.5f);
+                }
+                if (i % 7 == 0) o.playSound(oe, Sound.ENTITY_WARDEN_HEARTBEAT, SoundCategory.HOSTILE, (float) (1.2 * s0[0]), 0.7f);
+                if (s0[0] >= 1 && i % 12 == 0) o.playSound(oe, Sound.ENTITY_ILLUSIONER_PREPARE_BLINDNESS, SoundCategory.HOSTILE, 0.8f, 0.5f);
+                if (!looking) s0[1] = 0;
+            }
+            return true;
+        }, () -> {
+            Fx.sound("entity.warden.dig", 0.8, 1.6, c);
+            Fx.sound("entity.illusioner.cast_spell", 0.8, 0.6, c);
+            if (!mod) Fx.draw(20, Particle.LARGE_SMOKE, c, U.vec(0.8, 0.6, 0.8), 0.02, true);
+        });
+    }
+
     // ================================================================== Path of Rot: Grave Tendrils (technique 6)
 
     public static void graveTendrils(Player p) {
@@ -488,7 +558,7 @@ public final class CorruptionPaths implements Listener {
         breakCopies(p, false);
         List<Clone> list = new ArrayList<>();
         for (int side : new int[]{-1, 1}) {
-            Location at = offset(p, side);
+            Location at = safeBeside(p, side);
             Mannequin m = copy(p, at);
             if (m == null) continue;
             Zombie z = brain(at);
@@ -593,6 +663,30 @@ public final class CorruptionPaths implements Listener {
         p.setVelocity(va);
         best.brain.teleport(nb);
         best.body.teleport(nb);
+    }
+
+    /** a clear spot for a clone to one side of you: closer in, or a block up, if there's a wall; your own spot if nothing fits */
+    static Location safeBeside(Player p, int side) {
+        for (double dist : new double[]{2.2, 1.6, 1.0}) {
+            Location l = p.getLocation();
+            Vector right = new Vector(-Math.cos(Math.toRadians(l.getYaw())), 0, -Math.sin(Math.toRadians(l.getYaw()))).multiply(-dist * side);
+            Location at = l.clone().add(right);
+            for (int up = 0; up <= 1; up++) {
+                Location t = at.clone().add(0, up, 0);
+                if (clear(t) && p.getWorld().rayTraceBlocks(p.getEyeLocation(), t.clone().add(0, 1, 0).toVector().subtract(p.getEyeLocation().toVector()).normalize(),
+                        p.getEyeLocation().distance(t.clone().add(0, 1, 0)), FluidCollisionMode.NEVER, true) == null) {
+                    t.setYaw(l.getYaw());
+                    t.setPitch(l.getPitch());
+                    return t;
+                }
+            }
+        }
+        return p.getLocation();
+    }
+
+    /** room for a player-sized body here */
+    static boolean clear(Location t) {
+        return t.getBlock().isPassable() && t.clone().add(0, 1, 0).getBlock().isPassable();
     }
 
     /** the copy stands 2 blocks to one side of you, facing the same way */
@@ -808,14 +902,22 @@ public final class CorruptionPaths implements Listener {
         for (int n = 1; n <= 2; n++) if (Vars.eq("technique::" + u + "::" + n, 5)) Vars.delete("technique::" + u + "::" + n);
     }
 
+    /** Grave Tendrils became the Eye of Decay: whoever had it has the eye now */
+    static void tendrilsToEye(Player p) {
+        String u = u(p);
+        if (!D.skill(p, "corruption.skill.gravetendrils")) return;
+        Vars.listRemove("skills::" + u, "corruption.skill.gravetendrils");
+        if (!D.skill(p, "corruption.skill.eyeofdecay")) Vars.listAdd("skills::" + u, "corruption.skill.eyeofdecay");
+    }
+
     @EventHandler
     public void join(PlayerJoinEvent e) {
         Player p = e.getPlayer();
-        Sched.later(10, () -> { if (p.isOnline()) { refund(p); bloomToExtension(p); } });
+        Sched.later(10, () -> { if (p.isOnline()) { refund(p); bloomToExtension(p); tendrilsToEye(p); } });
     }
 
     public static void enable() {
-        for (Player p : Bukkit.getOnlinePlayers()) { refund(p); bloomToExtension(p); }
+        for (Player p : Bukkit.getOnlinePlayers()) { refund(p); bloomToExtension(p); tendrilsToEye(p); }
         Sched.timer(40, 40, CorruptionPaths::spreadTick);
         Sched.timer(60, 60, CorruptionPaths::doubtTick);
     }

@@ -72,11 +72,11 @@ public final class CorruptionMenu implements Listener {
                             "&7 cornflowers darken, and so on for every flower.",
                             "&7 Your parasites inside the clouds grow stronger.", "&7Tool: &fFlowers", "&8Cost: <##2BBBE0>🧪 10 &7(per flower), &a⌛ 2s"),
                     35, "corruption.skill.parasite", ROT, 0, "corruption.blightbloom"),
-            new Skill("corruption.skill.gravetendrils", 2, 29, TECH + "<##7A3E96>ɢʀᴀᴠᴇ ᴛᴇɴᴅʀɪʟs",
-                    List.of("&8&oThe roots of the dead reach for the living.", "",
-                            "&7- &fBase Technique", "&7 Rotting roots burst from the ground in a line,",
-                            "&7 dragging enemies down and slowing them.", "&7 Undead allies they touch are filled with strength.",
-                            "&8Cooldown: &a⌛ 25s", "&8Cost: <##2BBBE0>🧪 25"),
+            new Skill("corruption.skill.eyeofdecay", 2, 29, TECH + "<##B04FE0>ᴇʏᴇ ᴏғ ᴅᴇᴄᴀʏ",
+                    List.of("&8&oIt has always been watching.", "",
+                            "&7- &fBase Technique", "&7 Open a giant eye in the air where you look for &f10s&7.",
+                            "&7 Whoever meets its gaze has their sight corrupted:", "&7 static, tearing, veins of black and whispers,",
+                            "&7 and they grow slow and weak the longer they stare.", "&8Cooldown: &a⌛ 45s", "&8Cost: <##2BBBE0>🧪 35"),
                     30, "corruption.skill.parasite", ROT, 6, null),
             // ---------------------------------------------------------------- page 3: the Path of Deceit
             new Skill("corruption.skill.disguise", 3, 31, TECH + "<##C19BA9>ғᴀʟsᴇ ʙᴏᴅʏ",
@@ -110,7 +110,7 @@ public final class CorruptionMenu implements Listener {
             new Pane(1, 31, "corruption.skill.concoctions"), new Pane(1, 13, "corruption.skill.concoctions"),
             new Pane(1, 21, ROT), new Pane(1, 11, ROT), new Pane(1, 19, "corruption.skill.corrosion"), new Pane(1, 9, "corruption.skill.corrosion"),
             new Pane(1, 23, DECEIT), new Pane(1, 15, DECEIT), new Pane(1, 25, "corruption.skill.subversion"), new Pane(1, 17, "corruption.skill.subversion"),
-            new Pane(2, 40, "corruption.skill.parasite"), new Pane(2, 22, "corruption.skill.blightbloom"), new Pane(2, 30, "corruption.skill.gravetendrils"),
+            new Pane(2, 40, "corruption.skill.parasite"), new Pane(2, 22, "corruption.skill.blightbloom"), new Pane(2, 30, "corruption.skill.eyeofdecay"),
             new Pane(3, 40, "corruption.skill.disguise"), new Pane(3, 22, "corruption.skill.mirrorself"),
             new Pane(3, 30, "corruption.skill.unveiled"), new Pane(3, 32, "corruption.skill.stolenstep"));
 

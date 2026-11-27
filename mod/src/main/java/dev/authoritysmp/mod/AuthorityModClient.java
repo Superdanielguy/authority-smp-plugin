@@ -51,6 +51,7 @@ public final class AuthorityModClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			Keys.tick(client);
 			Effects.tick(client);
+			dev.authoritysmp.mod.fx.Corrupt.tick();
 			ScreenFx.tick();
 			dev.authoritysmp.mod.tree.ElixirHud.tick();
 			dev.authoritysmp.mod.tree.ThermoHud.tick();
@@ -69,5 +70,6 @@ public final class AuthorityModClient implements ClientModInitializer {
 		HudElementRegistry.attachElementAfter(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.FOOD_BAR,
 				Identifier.fromNamespaceAndPath(AuthorityMod.ID, "thermometer"), dev.authoritysmp.mod.tree.ThermoHud::render);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(AuthorityMod.ID, "screen_fx"), ScreenFx::render);
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(AuthorityMod.ID, "corrupt"), dev.authoritysmp.mod.fx.Corrupt::render);
 	}
 }

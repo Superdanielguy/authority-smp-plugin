@@ -130,6 +130,16 @@ public final class ModNet implements Listener {
         send(l, bytes(31, o -> { o.writeInt(id); loc(o, l); o.writeInt(life); }));
     }
 
+    /** Path of Decay: the Eye of Decay opens at l for `ticks` */
+    public static void eye(Location l, int ticks) {
+        send(l, bytes(46, o -> { loc(o, l); o.writeInt(ticks); }));
+    }
+
+    /** this player is staring into the eye, this deep (0..1) */
+    public static void gaze(Player p, float k) {
+        if (hasMod(p)) p.sendPluginMessage(AuthorityPlugin.get(), CHANNEL, bytes(47, o -> o.writeFloat(k)));
+    }
+
     /** Path of Decay: a cursed flower's smoke cloud at l, in its colour, for `ticks` */
     public static void decay(Location l, int rgb, int ticks) {
         send(l, bytes(45, o -> { loc(o, l); o.writeInt(rgb); o.writeInt(ticks); }));

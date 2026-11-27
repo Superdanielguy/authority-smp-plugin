@@ -738,7 +738,7 @@ public final class Core implements Listener {
                 case 2: return "<##A967BC>&lᴜɴᴠᴇɪʟᴇᴅ";
                 case 3: return "<##47394A>&lғᴇsᴛᴇʀɪɴɢ ᴘᴀʀᴀsɪᴛᴇ";
                 case 4: return "<##C19BA9>&lғᴀʟsᴇ ʙᴏᴅʏ";
-                case 6: return "<##7A3E96>&lɢʀᴀᴠᴇ ᴛᴇɴᴅʀɪʟs";
+                case 6: return "<##B04FE0>&lᴇʏᴇ ᴏғ ᴅᴇᴄᴀʏ";
                 case 7: return "<##8E7AA8>&lᴍɪʀʀᴏʀ sᴇʟғ";
                 case 8: return "<##6B5A8E>&lsᴛᴏʟᴇɴ sᴛᴇᴘ";
             } break;
@@ -761,7 +761,7 @@ public final class Core implements Listener {
             case 2: return switch (i) { case 1 -> 25; case 2 -> 40; case 3 -> 30; case 4 -> 25; case 5 -> 30; case 6 -> 15; case 7 -> 30; default -> 0; };
             case 3: return switch (i) { case 1 -> 10; case 2 -> 12; case 3 -> 20; default -> 0; };
             case 4: return switch (i) { case 1 -> 30; case 2 -> 30; case 3 -> 20; case 4 -> Life.chainCost(); case 5 -> 50; case 6 -> 6; case 7 -> Life.briarCost(); default -> 0; };
-            case 5: return switch (i) { case 1 -> 25; case 2 -> 30; case 3 -> 35; case 4 -> 60; case 5 -> 30; case 6 -> 25; case 7 -> 35; case 8 -> 25; default -> 0; };
+            case 5: return switch (i) { case 1 -> 25; case 2 -> 30; case 3 -> 35; case 4 -> 60; case 5 -> 30; case 6 -> 35; case 7 -> 35; case 8 -> 25; default -> 0; };
             default: return 0;
         }
     }
@@ -794,7 +794,7 @@ public final class Core implements Listener {
                 switch (t) {
                     case 1 -> Corruption.corrosion(p); case 2 -> Corruption.unveiled(p);
                     case 3 -> Corruption.parasite(p); case 4 -> Corruption.disguise(p);
-                    case 6 -> CorruptionPaths.graveTendrils(p);
+                    case 6 -> CorruptionPaths.eyeOfDecay(p);
                     case 7 -> CorruptionPaths.mirrorSelf(p); case 8 -> CorruptionPaths.stolenStep(p); default -> {} }
             }
             default -> {}

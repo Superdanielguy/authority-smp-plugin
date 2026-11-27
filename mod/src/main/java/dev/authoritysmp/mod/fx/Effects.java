@@ -122,6 +122,8 @@ public final class Effects {
 				case 11 -> { Effect e = Fire.jets(b.getInt(), b.getInt()); if (e != null) ACTIVE.add(e); }
 				case 40 -> ACTIVE.add(new Misery(b.getInt(), skipInt(b, 2)));
 				case 45 -> ACTIVE.add(new Decay(vec(b), b.getInt(), b.getInt()));
+				case 46 -> ACTIVE.add(new EyeOfDecay(vec(b), b.getInt()));
+				case 47 -> Corrupt.gaze(b.getFloat());
 				case 36 -> Spirit.rift(b);
 				case 37 -> Spirit.orb(b);
 				case 38 -> Spirit.state(b);
