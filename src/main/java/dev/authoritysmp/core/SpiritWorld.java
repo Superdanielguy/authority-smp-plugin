@@ -191,6 +191,7 @@ public final class SpiritWorld implements Listener {
     static final class Shrine {
         final Location center;
         final List<Block> placed = new ArrayList<>();
+        boolean ready;
         Shrine(Location center) { this.center = center; }
     }
 
@@ -199,15 +200,25 @@ public final class SpiritWorld implements Listener {
 
     static void raiseShrine(Player p) {
         if (spirit == null || SHRINES.containsKey(p.getUniqueId())) return;
+        Shrine sh = new Shrine(p.getLocation());
+        SHRINES.put(p.getUniqueId(), sh);
+        tryShrine(p, sh, 0);
+    }
+
+    /** picks a spot 220-420 blocks off; if anything has been built there (or another shrine stands there) it looks again */
+    static void tryShrine(Player p, Shrine sh, int attempt) {
+        if (SHRINES.get(p.getUniqueId()) != sh || !p.isOnline() || !inSpirit(p.getLocation())) return;
+        if (attempt >= 16) { SHRINES.remove(p.getUniqueId()); return; }   // all built over: the orbs try again in a bit
         double a = Math.random() * Math.PI * 2, d = 220 + Math.random() * 200;
         int cx = (int) Math.floor(p.getLocation().getX() + Math.cos(a) * d), cz = (int) Math.floor(p.getLocation().getZ() + Math.sin(a) * d);
-        Shrine sh = new Shrine(new Location(spirit, cx + 0.5, GROUND + 1, cz + 0.5));
-        SHRINES.put(p.getUniqueId(), sh);
         java.util.concurrent.CompletableFuture<?>[] loads = new java.util.concurrent.CompletableFuture<?>[9];
         int i = 0;
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) loads[i++] = spirit.getChunkAtAsync((cx >> 4) + dx, (cz >> 4) + dz);
         java.util.concurrent.CompletableFuture.allOf(loads).thenRun(() -> Sched.later(1, () -> {
             if (SHRINES.get(p.getUniqueId()) != sh) return;
+            if (!clear(cx, cz)) { tryShrine(p, sh, attempt + 1); return; }
+            sh.center.setX(cx + 0.5); sh.center.setY(GROUND + 1); sh.center.setZ(cz + 0.5); sh.center.setWorld(spirit);
+            sh.ready = true;
             for (int x = -13; x <= 13; x++) for (int z = -13; z <= 13; z++) {
                 double dd = Math.hypot(x, z);
                 for (int y = GROUND + 1; y <= GROUND + 12; y++) {
@@ -221,6 +232,16 @@ public final class SpiritWorld implements Listener {
             }
             shrineAt(p, sh.center);
         }));
+    }
+
+    /** nothing at all above the floor where the shrine would stand (with a block of space round it) */
+    static boolean clear(int cx, int cz) {
+        for (int x = -14; x <= 14; x++) for (int z = -14; z <= 14; z++) {
+            if (Math.hypot(x, z) > 13.6) continue;
+            for (int y = GROUND + 1; y <= GROUND + 13; y++)
+                if (!spirit.getBlockAt(cx + x, y, cz + z).getType().isAir()) return false;
+        }
+        return true;
     }
 
     /** 39: where your shrine stands (or that it's gone), for the mod */
@@ -240,7 +261,7 @@ public final class SpiritWorld implements Listener {
             SHRINE_BLOCKS.remove(b);
             b.setType(Material.AIR, false);
         }
-        sh.center.getWorld().playSound(sh.center, Sound.BLOCK_BEACON_DEACTIVATE, 2f, 0.5f);
+        if (sh.ready) sh.center.getWorld().playSound(sh.center, Sound.BLOCK_BEACON_DEACTIVATE, 2f, 0.5f);
     }
 
     /** the shrine's shape, from its floor (y 0) up: a round white terrace, eight glowing pillars, a beacon altar */
@@ -276,6 +297,110 @@ public final class SpiritWorld implements Listener {
     public static void offered(Player p) {
         if (ModNet.hasMod(p)) p.sendPluginMessage(AuthorityPlugin.get(), ModNet.CHANNEL, ModNet.bytes(38, o -> { o.writeByte(2); o.writeInt(authRgb(p)); }));
         p.playSound(p.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 1f, 0.8f);
+    }
+
+    // ------------------------------------------------------------------ the Rite of the Veil: a way into the Spirit World that anyone can make
+    //
+    //   a Chiseled Quartz Block as the altar, a lit candle two blocks out on each side (north, east, south, west),
+    //   then right-click the altar with an Echo Shard. The candles go out one by one as their flames are drawn in,
+    //   and a rift tears open above the altar for 30 seconds.
+
+    static final java.util.Set<Block> RITES = new java.util.HashSet<>();
+    static final int[][] SIDES = {{0, -2}, {2, 0}, {0, 2}, {-2, 0}};
+
+    @EventHandler
+    public void rite(PlayerInteractEvent e) {
+        if (e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) return;
+        Block altar = e.getClickedBlock();
+        if (altar == null || altar.getType() != Material.CHISELED_QUARTZ_BLOCK) return;
+        Player p = e.getPlayer();
+        org.bukkit.inventory.ItemStack hand = p.getInventory().getItemInMainHand();
+        if (hand.getType() != Material.ECHO_SHARD) return;
+        e.setCancelled(true);
+        if (inRealm(altar.getLocation())) { Txt.send(p, "&7You're already beyond the veil."); return; }
+        if (RITES.contains(altar)) return;
+        for (Rift r : RIFTS) if (r.at.getWorld() == altar.getWorld() && r.at.distanceSquared(altar.getLocation()) < 16) {
+            Txt.send(p, "&7The veil is already open here."); return;
+        }
+        List<Block> candles = candles(altar);
+        if (candles == null) {
+            Txt.send(p, "&7The altar needs a &flit candle &7two blocks out on each side: north, east, south and west.");
+            p.playSound(altar.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_HIT, 1f, 0.6f);
+            return;
+        }
+        if (spirit == null) { Txt.send(p, "&cThat realm isn't open yet (the server needs one more restart)."); return; }
+        if (p.getGameMode() != org.bukkit.GameMode.CREATIVE) hand.setAmount(hand.getAmount() - 1);
+        RITES.add(altar);
+        World w = altar.getWorld();
+        Location c = altar.getLocation().add(0.5, 1.2, 0.5);
+        w.playSound(c, Sound.BLOCK_SCULK_SHRIEKER_SHRIEK, 1.2f, 0.6f);
+        w.playSound(c, Sound.BLOCK_BEACON_ACTIVATE, 1f, 0.5f);
+        boolean[] ok = {true};
+        Sched.repeat(80, 2, i -> {
+            if (altar.getType() != Material.CHISELED_QUARTZ_BLOCK) { ok[0] = false; return false; }
+            double t = i / 80.0;
+            // the candles' flames are drawn in to the altar, one after another
+            int lit = 0;
+            for (int k = 0; k < 4; k++) {
+                Block cb = candles.get(k);
+                boolean burning = cb.getBlockData() instanceof org.bukkit.block.data.Lightable l && l.isLit();
+                if (!burning) continue;
+                lit++;
+                if (i >= 16 + k * 14) {
+                    org.bukkit.block.data.Lightable lt = (org.bukkit.block.data.Lightable) cb.getBlockData();
+                    lt.setLit(false);
+                    cb.setBlockData(lt);
+                    Location f = cb.getLocation().add(0.5, 0.6, 0.5);
+                    w.playSound(f, Sound.BLOCK_CANDLE_EXTINGUISH, 1.2f, 0.7f);
+                    w.playSound(f, Sound.BLOCK_SCULK_CATALYST_BLOOM, 1f, 0.8f + k * 0.15f);
+                    for (int j = 0; j <= 12; j++) {
+                        Location q = f.clone().add(c.clone().subtract(f).toVector().multiply(j / 12.0));
+                        w.spawnParticle(Particle.SOUL_FIRE_FLAME, q, 2, 0.03, 0.03, 0.03, 0.01);
+                    }
+                } else {
+                    w.spawnParticle(Particle.SOUL, cb.getLocation().add(0.5, 0.7, 0.5), 1, 0.1, 0.1, 0.1, 0.01);
+                }
+            }
+            if (lit == 0 && i < 16 + 3 * 14) { ok[0] = false; return false; }   // someone put the candles out early
+            // a slow spiral of souls rising off the altar, tighter and faster as it builds
+            double rad = 2.2 * (1 - t) + 0.3;
+            for (int k = 0; k < 3; k++) {
+                double a = i * (0.25 + t * 0.4) + k * Math.PI * 2 / 3;
+                w.spawnParticle(Particle.SCULK_SOUL, c.clone().add(Math.cos(a) * rad, t * 2.2, Math.sin(a) * rad), 1, 0, 0, 0, 0);
+            }
+            w.spawnParticle(Particle.REVERSE_PORTAL, c.clone().add(0, 1.3, 0), 4 + (int) (t * 12), 0.3, 0.3, 0.3, 0.05);
+            if (i % 10 == 0) w.playSound(c, Sound.BLOCK_SCULK_SENSOR_CLICKING, 0.8f, 0.5f + (float) t);
+            if (i % 20 == 0) w.playSound(c, Sound.ENTITY_WARDEN_HEARTBEAT, 1f, 0.8f + (float) t * 0.4f);
+            return true;
+        }, () -> {
+            RITES.remove(altar);
+            if (!ok[0]) {
+                w.playSound(c, Sound.BLOCK_BEACON_DEACTIVATE, 1f, 0.5f);
+                w.spawnParticle(Particle.SMOKE, c, 30, 0.4, 0.3, 0.4, 0.02);
+                return;
+            }
+            Location at = altar.getLocation().add(0.5, 2.5, 0.5);
+            w.spawnParticle(Particle.END_ROD, at, 60, 0.2, 0.2, 0.2, 0.25);
+            w.spawnParticle(Particle.SCULK_SOUL, at, 40, 0.6, 0.6, 0.6, 0.05);
+            w.playSound(at, Sound.BLOCK_SCULK_SHRIEKER_SHRIEK, 1.5f, 1.2f);
+            w.playSound(at, Sound.ENTITY_ALLAY_ITEM_THROWN, 1.5f, 0.5f);
+            open(at, Realm.SPIRIT, 30);
+        });
+    }
+
+    /** the four lit candles round the altar (on the same level, or one up or down), or null if any side is missing */
+    static List<Block> candles(Block altar) {
+        List<Block> out = new ArrayList<>();
+        for (int[] d : SIDES) {
+            Block found = null;
+            for (int dy = -1; dy <= 1 && found == null; dy++) {
+                Block b = altar.getRelative(d[0], dy, d[1]);
+                if (org.bukkit.Tag.CANDLES.isTagged(b.getType()) && b.getBlockData() instanceof org.bukkit.block.data.Lightable l && l.isLit()) found = b;
+            }
+            if (found == null) return null;
+            out.add(found);
+        }
+        return out;
     }
 
     // ------------------------------------------------------------------ the floor can't be broken
@@ -373,7 +498,8 @@ public final class SpiritWorld implements Listener {
     static void orbs(Player p) {
         Location l = p.getLocation();
         Shrine sh = SHRINES.get(p.getUniqueId());
-        if (sh == null) { raiseShrine(p); return; }
+        if (sh == null) { if (tick % 200 == 0) raiseShrine(p); return; }
+        if (!sh.ready) return;
         double dx = sh.center.getX() - l.getX(), dz = sh.center.getZ() - l.getZ(), dist = Math.hypot(dx, dz);
         int rgb = authRgb(p);
         if (dist < 16) return;
