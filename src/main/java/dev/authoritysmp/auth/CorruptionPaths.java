@@ -370,26 +370,34 @@ public final class CorruptionPaths implements Listener {
 
     /** a stand-in that looks exactly like p (skin, armour, held items) */
     static Mannequin copy(Player p, Location at) {
+        Mannequin m;
         try {
-            return at.getWorld().spawn(at, Mannequin.class, m -> {
-                PlayerProfile prof = p.getPlayerProfile();
-                m.setProfile(ResolvableProfile.resolvableProfile(prof));
-                m.customName(Component.text(p.getName()));
-                m.setCustomNameVisible(true);
-                m.setDescription(null);
-                m.setImmovable(true);
-                m.setPersistent(false);
-                var eq = m.getEquipment();
-                var pe = p.getEquipment();
-                for (EquipmentSlot s : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.HAND, EquipmentSlot.OFF_HAND}) {
-                    ItemStack it = pe.getItem(s);
-                    eq.setItem(s, it == null ? null : it.clone());
-                    eq.setDropChance(s, 0);
-                }
-            });
+            m = at.getWorld().spawn(at, Mannequin.class);
         } catch (Throwable t) {
+            dev.authoritysmp.AuthorityPlugin.get().getLogger().warning("Corruption copy: couldn't spawn a mannequin: " + t);
             return null;
         }
+        // each part on its own, so one that fails doesn't stop the rest
+        try { m.setProfile(ResolvableProfile.resolvableProfile(p.getPlayerProfile())); } catch (Throwable t) { warn("skin", t); }
+        try { m.customName(Component.text(p.getName())); m.setCustomNameVisible(true); } catch (Throwable t) { warn("name", t); }
+        try { m.setDescription(Component.empty()); } catch (Throwable t) { warn("description", t); }
+        try { m.setImmovable(true); } catch (Throwable t) { warn("immovable", t); }
+        try { m.setPersistent(false); m.setInvulnerable(false); } catch (Throwable t) { warn("persistent", t); }
+        try {
+            var eq = m.getEquipment();
+            var pe = p.getEquipment();
+            for (EquipmentSlot s : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.HAND, EquipmentSlot.OFF_HAND}) {
+                ItemStack it = pe.getItem(s);
+                eq.setItem(s, it == null ? null : it.clone());
+                eq.setDropChance(s, 0);
+            }
+        } catch (Throwable t) { warn("equipment", t); }
+        return m;
+    }
+
+    static final Set<String> WARNED = new HashSet<>();
+    static void warn(String what, Throwable t) {
+        if (WARNED.add(what)) dev.authoritysmp.AuthorityPlugin.get().getLogger().warning("Corruption copy: " + what + " failed: " + t);
     }
 
     public static void mirrorSelf(Player p) {
@@ -408,6 +416,7 @@ public final class CorruptionPaths implements Listener {
             COPY_OF.put(m.getUniqueId(), p.getUniqueId());
             Fx.draw(15, Particle.LARGE_SMOKE, at.clone().add(0, 1, 0), U.vec(0.2, 0.5, 0.2), 0.02, false);
         }
+        if (list.isEmpty()) Txt.send(p, "&cYour copies couldn't form (the server log says why).");
         COPIES.put(p.getUniqueId(), list);
         Fx.sound("entity.illusioner.mirror_move", 1, 1, p);
         Fx.sound("entity.illusioner.cast_spell", 1, 0.8, p);
