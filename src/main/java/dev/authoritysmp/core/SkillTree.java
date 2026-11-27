@@ -318,8 +318,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
             "2:2:11", 15,  // Coming Soon at the end of Flame (after Infernal Body, not Remote Detonation)
             "2:2:29", 31,  // Remote Detonation branches off Hestia's Domain, before Blazing Jets (keeps Flame short)
             "2:3:33", 31,  // Frozen Serum branches off Habitual Cold (its pane doesn't touch the rest of the page)
-            "5:2:11", 15,  // Coming Soon at the end of Rot (after Grave Tendrils)
-            "5:3:11", 15); // Coming Soon at the end of Deceit (after Stolen Step)
+            "4:2:24", 31); // Berry Snare, an extension of Vine Grasp
 
     /** every skill of each authority (to see what the menu hides behind its placeholders) */
     static final Map<Integer, List<String>> ALL_SKILLS = Map.of(
@@ -333,7 +332,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
             3, List.of("sky.path.lightning", "sky.path.wind", "sky.skill.aspirus", "sky.skill.billow", "sky.skill.judgmenttempest",
                     "sky.skill.seraphicdescent", "sky.skill.strafe", "sky.skill.whirlwind", "sky.skill.windmanipulation", "sky.skill.windpreservation",
                     "sky.ult.storm.flashstep", "sky.ult.storm.tempest", "sky.ult.storm.barrage", "sky.ult.seraph.superjump", "sky.ult.seraph.axesmash", "sky.ult.seraph.kingsrule"),
-            4, List.of("life.path.verdancy", "life.path.vitality", "life.skill.bloomcycle", "life.skill.briarprison", "life.skill.germination",
+            4, List.of("life.path.verdancy", "life.path.vitality", "life.skill.berrysnare", "life.skill.bloomcycle", "life.skill.briarprison", "life.skill.germination",
                     "life.skill.lifechain", "life.skill.lifedrainer", "life.skill.persistence", "life.skill.vinegrasp"),
             5, List.of("corruption.path.rot", "corruption.path.deceit", "corruption.skill.blightbloom", "corruption.skill.gravetendrils",
                     "corruption.skill.mirrorself", "corruption.skill.stolenstep", "corruption.skill.concoctions", "corruption.skill.corrosion", "corruption.skill.disguise", "corruption.skill.evilfriend",
@@ -653,7 +652,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
             "heat.path.frost", List.of("heat.skill.frostpiercer", "heat.skill.habitualcold", "heat.skill.frozenserum", "heat.skill.frostring"),
             "sky.path.wind", List.of("sky.skill.seraphicdescent", "sky.ult.seraph.superjump", "sky.ult.seraph.axesmash", "sky.ult.seraph.kingsrule"),
             "sky.path.lightning", List.of("sky.skill.judgmenttempest", "sky.ult.storm.flashstep", "sky.ult.storm.tempest", "sky.ult.storm.barrage"),
-            "life.path.verdancy", List.of("life.skill.vinegrasp", "life.skill.bloomcycle", "life.skill.briarprison", "life.skill.thorngaol"),
+            "life.path.verdancy", List.of("life.skill.vinegrasp", "life.skill.bloomcycle", "life.skill.briarprison", "life.skill.thorngaol", "life.skill.berrysnare"),
             "life.path.vitality", List.of("life.skill.lifedrainer", "life.skill.persistence", "life.skill.lifechain", "life.skill.sanctuary"),
             "corruption.path.rot", dev.authoritysmp.auth.CorruptionMenu.pathSkills("corruption.path.rot"),
             "corruption.path.deceit", dev.authoritysmp.auth.CorruptionMenu.pathSkills("corruption.path.deceit"));

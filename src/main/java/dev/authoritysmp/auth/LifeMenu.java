@@ -86,6 +86,7 @@ public final class LifeMenu implements Listener {
                     Gui.set(gui, 29, Items.named(Material.ENCHANTED_BOOK, "&b&l‹&fᴛ&b&l› <##6A8F00>ʙʟᴏᴏᴍ ᴄʏᴄʟᴇ", "&8&oAllows the user to dig up fruits from the", "&8&onearby land, with the ability to cycle seasons.", "", "&7- &fBase Technique", "&7 Dig and eat a fruit from the ground, which&7", "&7 has various effects depending on the biome.", "&7- &fTechnique Reroll <##2BBBE0>🧪 10", "&7 Randomizes the fruit you have.", "&7 Rerolls do not depend on biome.", "&8Cooldown: &a⌛ 50s", "&8Cost: <##2BBBE0>🧪 20", "", "&fLMB &7to select as &fAbility 1", "&fRMB &7to select as &fAbility 2", ""));
                 }
             }
+            berrySnare(gui, p);
         }
         if (i == 3) {
             Gui.set(gui, 13, Items.named(Material.BARRIER, "<##FF0000>❌ ᴘʀᴇᴠɪᴏᴜs ᴍᴜsᴛ ʙᴇ ᴜɴʟᴏᴄᴋᴇᴅ ғɪʀsᴛ!"));
@@ -117,6 +118,64 @@ public final class LifeMenu implements Listener {
             Gui.set(gui, 49, Items.named(Material.ARROW, "&eLast Page"));
         }
         Gui.open(p, gui);
+    }
+
+    static final String SNARE_NAME = "<##FFB000>&l‹&fᴇ<##FFB000>&l› <##B5333B>ʙᴇʀʀʏ sɴᴀʀᴇ";
+    static final String[] SNARE_LORE = {"&8&oEvery bush becomes a trap.", "",
+            "&7- &fBramble Trap &6&lPLACE", "&7 Sweet berries you plant grow into full bushes", "&7 that hold enemies like cobwebs and poison",
+            "&7 them while they're stuck inside. They wither", "&7 away after &f30s&7.", "&7Tool: &fSweet Berries", "&8Cost: <##2BBBE0>🧪 5 &7(per bush)"};
+
+    /** Berry Snare: an extension of Vine Grasp on the Path of Verdancy (slot 24, hangs off Vine Grasp) */
+    static void berrySnare(Inventory gui, Player p) {
+        if (!D.skill(p, "life.skill.vinegrasp")) {
+            Gui.set(gui, 24, Items.named(Material.BARRIER, "<##FF0000>❌ ᴘʀᴇᴠɪᴏᴜs ᴍᴜsᴛ ʙᴇ ᴜɴʟᴏᴄᴋᴇᴅ ғɪʀsᴛ!"));
+            return;
+        }
+        java.util.List<String> l = new java.util.ArrayList<>(java.util.List.of(SNARE_LORE));
+        l.add("");
+        if (D.skill(p, "life.skill.berrysnare")) {
+            l.add("&fClick &7to &fToggle");
+            l.add(D.enabled(p, "life.berrysnare") ? "&7Currently: &a&lON" : "&7Currently: &c&lOFF");
+            l.add("");
+            Gui.set(gui, 24, Items.named(Material.ENCHANTED_BOOK, SNARE_NAME, l.toArray(new String[0])));
+        } else {
+            l.add("&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ");
+            l.add("&8Cost: &e⌀ 30");
+            l.add("");
+            Gui.set(gui, 24, Items.named(Material.BOOK, SNARE_NAME, l.toArray(new String[0])));
+        }
+    }
+
+    @EventHandler
+    public void snareClick(InventoryClickEvent e) {
+        Inventory top = e.getView().getTopInventory();
+        if (!Gui.is(top, "<##50FF2B>Life")) return;
+        if (!(e.getWhoClicked() instanceof Player p) || e.getClickedInventory() != top || e.getSlot() != 24) return;
+        if (!Wm.nameIs(e.getCurrentItem(), SNARE_NAME) || !D.skill(p, "life.skill.vinegrasp")) return;
+        e.setCancelled(true);
+        if (!D.skill(p, "life.skill.berrysnare")) {
+            if (!Vars.gt("points::" + D.u(p), 29)) {
+                Fx.soundTo("block.anvil.land", 0.3, 1, p);
+                Txt.send(p, "<##FF0000>You do not have the required &e⌀ Skill Points");
+                return;
+            }
+            Vars.sub("points::" + D.u(p), 30);
+            Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e30⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
+            Vars.listAdd("skills::" + D.u(p), "life.skill.berrysnare");
+            Vars.listRemove("enabled::" + D.u(p), "life.berrysnare");
+            Vars.listAdd("enabled::" + D.u(p), "life.berrysnare");
+            Gui.close(p);
+            Sched.later(1, () -> {
+                Fx.sound("entity.player.levelup", 1, 1, p);
+                LifeMenu.menu(p, 2);
+            });
+            return;
+        }
+        Fx.soundTo("entity.experience_orb.pickup", 1, 1.1, p);
+        boolean on = D.enabled(p, "life.berrysnare");
+        Vars.listRemove("enabled::" + D.u(p), "life.berrysnare");
+        if (!on) Vars.listAdd("enabled::" + D.u(p), "life.berrysnare");
+        Sched.later(1, () -> LifeMenu.menu(p, 2));
     }
 
     /** on inventory click (line 145) */
@@ -454,6 +513,7 @@ public final class LifeMenu implements Listener {
                             Vars.listRemove("skills::" + D.u(p), "life.skill.bloomcycle");
                             Vars.listRemove("skills::" + D.u(p), "life.skill.briarprison");
                             Vars.listRemove("skills::" + D.u(p), "life.skill.thorngaol");
+                            Vars.listRemove("skills::" + D.u(p), "life.skill.berrysnare");
                             Vars.deleteList("technique::" + D.u(p));
                             Vars.listAdd("skills::" + D.u(p), "life.path.vitality");
                             Vars.listRemove("enabled::" + D.u(p), "life.fracture");

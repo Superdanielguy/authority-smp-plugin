@@ -738,7 +738,6 @@ public final class Core implements Listener {
                 case 2: return "<##A967BC>&lᴜɴᴠᴇɪʟᴇᴅ";
                 case 3: return "<##47394A>&lғᴇsᴛᴇʀɪɴɢ ᴘᴀʀᴀsɪᴛᴇ";
                 case 4: return "<##C19BA9>&lғᴀʟsᴇ ʙᴏᴅʏ";
-                case 5: return "<##6E8B3D>&lʙʟɪɢʜᴛ ʙʟᴏᴏᴍ";
                 case 6: return "<##5B4A3A>&lɢʀᴀᴠᴇ ᴛᴇɴᴅʀɪʟs";
                 case 7: return "<##8E7AA8>&lᴍɪʀʀᴏʀ sᴇʟғ";
                 case 8: return "<##6B5A8E>&lsᴛᴏʟᴇɴ sᴛᴇᴘ";
@@ -795,7 +794,7 @@ public final class Core implements Listener {
                 switch (t) {
                     case 1 -> Corruption.corrosion(p); case 2 -> Corruption.unveiled(p);
                     case 3 -> Corruption.parasite(p); case 4 -> Corruption.disguise(p);
-                    case 5 -> CorruptionPaths.blightBloom(p); case 6 -> CorruptionPaths.graveTendrils(p);
+                    case 6 -> CorruptionPaths.graveTendrils(p);
                     case 7 -> CorruptionPaths.mirrorSelf(p); case 8 -> CorruptionPaths.stolenStep(p); default -> {} }
             }
             default -> {}

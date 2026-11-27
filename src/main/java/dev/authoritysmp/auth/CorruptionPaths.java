@@ -173,6 +173,98 @@ public final class CorruptionPaths implements Listener {
         });
     }
 
+    // ================================================================== Path of Rot: Blight Bloom (an extension: cursed flowers)
+
+    /** a flower's curse: the effect, its level, the colour of its cloud */
+    record Curse(PotionEffectType type, int tier, Color color, String special) {}
+
+    static final Map<Material, Curse> CURSES = new HashMap<>();
+    static void curse(String material, PotionEffectType t, int tier, Color c) { curse(material, t, tier, c, null); }
+    static void curse(String material, PotionEffectType t, int tier, Color c, String special) {
+        Material m = Material.matchMaterial(material);
+        if (m != null) CURSES.put(m, new Curse(t, tier, c, special));
+    }
+    static {
+        curse("DANDELION", PotionEffectType.HUNGER, 2, Fx.rgb(240, 210, 40));
+        curse("POPPY", PotionEffectType.WEAKNESS, 1, Fx.rgb(200, 30, 30));
+        curse("BLUE_ORCHID", PotionEffectType.SLOWNESS, 2, Fx.rgb(40, 160, 230));
+        curse("ALLIUM", PotionEffectType.LEVITATION, 1, Fx.rgb(180, 90, 220));
+        curse("AZURE_BLUET", PotionEffectType.BLINDNESS, 1, Fx.rgb(220, 230, 240));
+        curse("RED_TULIP", PotionEffectType.WITHER, 1, Fx.rgb(190, 30, 40));
+        curse("ORANGE_TULIP", null, 0, Fx.rgb(240, 120, 30), "fire");
+        curse("WHITE_TULIP", PotionEffectType.GLOWING, 1, Fx.rgb(235, 235, 235));
+        curse("PINK_TULIP", PotionEffectType.NAUSEA, 1, Fx.rgb(240, 150, 190));
+        curse("OXEYE_DAISY", PotionEffectType.MINING_FATIGUE, 2, Fx.rgb(240, 240, 200));
+        curse("CORNFLOWER", PotionEffectType.DARKNESS, 1, Fx.rgb(60, 80, 200));
+        curse("LILY_OF_THE_VALLEY", PotionEffectType.POISON, 2, Fx.rgb(200, 240, 200));
+        curse("WITHER_ROSE", PotionEffectType.WITHER, 2, Fx.rgb(40, 30, 30));
+        curse("TORCHFLOWER", PotionEffectType.GLOWING, 1, Fx.rgb(255, 150, 40), "fire");
+        curse("SUNFLOWER", PotionEffectType.HUNGER, 3, Fx.rgb(250, 200, 30));
+        curse("LILAC", PotionEffectType.NAUSEA, 1, Fx.rgb(200, 150, 210));
+        curse("ROSE_BUSH", PotionEffectType.WEAKNESS, 2, Fx.rgb(210, 40, 50));
+        curse("PEONY", PotionEffectType.SLOWNESS, 1, Fx.rgb(235, 170, 210));
+        curse("PITCHER_PLANT", PotionEffectType.OOZING, 1, Fx.rgb(90, 160, 170));
+        curse("PINK_PETALS", PotionEffectType.WEAVING, 1, Fx.rgb(250, 180, 210));
+        curse("WILDFLOWERS", PotionEffectType.INFESTED, 1, Fx.rgb(240, 220, 120));
+        curse("SPORE_BLOSSOM", PotionEffectType.POISON, 1, Fx.rgb(220, 90, 170));
+        curse("OPEN_EYEBLOSSOM", PotionEffectType.UNLUCK, 1, Fx.rgb(240, 150, 40));
+        curse("CLOSED_EYEBLOSSOM", PotionEffectType.BLINDNESS, 1, Fx.rgb(110, 110, 120));
+        curse("CACTUS_FLOWER", null, 0, Fx.rgb(240, 120, 180), "thorns");
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void plantCurse(org.bukkit.event.block.BlockPlaceEvent e) {
+        Player p = e.getPlayer();
+        Block b = e.getBlockPlaced();
+        Curse c = CURSES.get(b.getType());
+        if (c == null || !rot(p) || !D.skill(p, "corruption.skill.blightbloom") || !D.enabled(p, "corruption.blightbloom")) return;
+        if (!D.elixirGt(p, 9) || !cdReady(p, 5)) return;
+        setCd(p, 5, 2);
+        D.takeElixir(p, 10);
+        Material kind = b.getType();
+        Location cl = b.getLocation().add(0.5, 0.3, 0.5);
+        Fx.sound("block.sculk_vein.place", 1, 0.6, cl);
+        Fx.sound("entity.zombie_villager.converted", 0.4, 1.4, cl);
+        Fx.draw(12, Particle.BLOCK, cl, U.vec(0.3, 0.2, 0.3), 0, Material.ROOTED_DIRT.createBlockData(), false);
+        Sched.repeat(40, 5, i -> {
+            if (b.getType() != kind) return false;
+            double r = 3;
+            // the cloud: the flower's colour, rotting into dark green at the edges
+            for (int k = 0; k < 6; k++) {
+                double ang = U.rnd(0, Math.PI * 2), dd = Math.sqrt(U.rnd(0, 1)) * r;
+                Location at = cl.clone().add(Math.cos(ang) * dd, U.rnd(0, 1.4) * (1 - dd / (r + 0.5)), Math.sin(ang) * dd);
+                Fx.dust(1, U.chance(55) ? c.color : ROT_DARK, U.rnd(1.2, 2.0), at, null, 0, true);
+            }
+            Fx.dust(2, c.color, 0.8, cl.clone().add(0, 0.5, 0), U.vec(0.1, 0.2, 0.1), 0, false);
+            if (i % 2 == 0) {
+                for (Entity en : U.near(cl, r)) {
+                    if (Math.abs(en.getLocation().getY() - cl.getY()) > 2.5) continue;
+                    if (en instanceof Endermite m && u(p).equals(Vars.str("-ability..parasiteowner::" + u(m)))) {
+                        U.potion(m, PotionEffectType.SPEED, 2, 40);
+                        U.potion(m, PotionEffectType.STRENGTH, 1, 40);
+                        continue;
+                    }
+                    if (!Life.valid(p, en) || !(en instanceof LivingEntity)) continue;
+                    if (c.type != null) U.potion(en, c.type, c.tier, c.type == PotionEffectType.LEVITATION ? 15 : 50);
+                    if ("fire".equals(c.special)) en.setFireTicks(Math.max(en.getFireTicks(), 50));
+                    if ("thorns".equals(c.special)) U.damage(en, 1, p);
+                    HURT_BY.put(en.getUniqueId(), new Object[]{p.getUniqueId(), System.currentTimeMillis()});
+                }
+            }
+            if (i % 8 == 0) Fx.sound("block.sculk_vein.place", 0.4, 0.5, cl);
+            return true;
+        }, () -> {
+            if (b.getType() != kind) return;
+            // it rots away
+            Block up = b.getRelative(0, 1, 0);
+            if (up.getType() == kind) up.setType(Material.AIR);
+            b.setType(Material.AIR);
+            Fx.dust(15, ROT_DARK, 1.6, cl.clone().add(0, 0.4, 0), U.vec(0.4, 0.3, 0.4), 0, false);
+            Fx.draw(8, Particle.BLOCK, cl, U.vec(0.3, 0.2, 0.3), 0, Material.ROOTED_DIRT.createBlockData(), false);
+            Fx.sound("block.big_dripleaf.break", 0.8, 0.6, cl);
+        });
+    }
+
     // ================================================================== Path of Rot: Grave Tendrils (technique 6)
 
     public static void graveTendrils(Player p) {
@@ -469,14 +561,25 @@ public final class CorruptionPaths implements Listener {
         Txt.send(p, "<##A967BC>Corruption now has two paths: &aRot &7and <##8E7AA8>Deceit&7. Your Corruption skills were reset and &e" + back + "⌀ <##A967BC>refunded.");
     }
 
+    /** Blight Bloom became an extension: switch it on for those who already had it, and drop it from their abilities */
+    static void bloomToExtension(Player p) {
+        String u = u(p);
+        if (Vars.isTrue("corruption.bloomext::" + u)) return;
+        Vars.set("corruption.bloomext::" + u, true);
+        if (!D.skill(p, "corruption.skill.blightbloom")) return;
+        Vars.listRemove("enabled::" + u, "corruption.blightbloom");
+        Vars.listAdd("enabled::" + u, "corruption.blightbloom");
+        for (int n = 1; n <= 2; n++) if (Vars.eq("technique::" + u + "::" + n, 5)) Vars.delete("technique::" + u + "::" + n);
+    }
+
     @EventHandler
     public void join(PlayerJoinEvent e) {
         Player p = e.getPlayer();
-        Sched.later(10, () -> { if (p.isOnline()) refund(p); });
+        Sched.later(10, () -> { if (p.isOnline()) { refund(p); bloomToExtension(p); } });
     }
 
     public static void enable() {
-        for (Player p : Bukkit.getOnlinePlayers()) refund(p);
+        for (Player p : Bukkit.getOnlinePlayers()) { refund(p); bloomToExtension(p); }
         Sched.timer(40, 40, CorruptionPaths::spreadTick);
         Sched.timer(60, 60, CorruptionPaths::doubtTick);
     }
