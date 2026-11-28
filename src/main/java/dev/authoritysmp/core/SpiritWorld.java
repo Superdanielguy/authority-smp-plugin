@@ -196,6 +196,12 @@ public final class SpiritWorld implements Listener {
     }
 
     static final Map<UUID, Shrine> SHRINES = new HashMap<>();
+
+    /** the middle of this player's Spirit World shrine (null if none stands) */
+    public static Location shrineCenter(Player p) {
+        Shrine sh = SHRINES.get(p.getUniqueId());
+        return sh == null || !sh.ready ? null : sh.center.clone();
+    }
     static final java.util.Set<Block> SHRINE_BLOCKS = new java.util.HashSet<>();
 
     static void raiseShrine(Player p) {

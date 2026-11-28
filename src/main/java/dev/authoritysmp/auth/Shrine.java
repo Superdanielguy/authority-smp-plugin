@@ -114,6 +114,16 @@ public final class Shrine implements Listener {
         return total;
     }
 
+    /** the stacks that count (what the shrine takes), before they're taken */
+    static List<ItemStack> offered(Player p, Inventory inv) {
+        List<ItemStack> out = new ArrayList<>();
+        for (int k = 1; k <= 21; k++) {
+            ItemStack i = inv.getItem(offerSlot(k));
+            if (stackWorth(p, i) != null) out.add(i.clone());
+        }
+        return out;
+    }
+
     static void consume(Player p, Inventory inv) {
         for (int k = 1; k <= 21; k++) if (stackWorth(p, inv.getItem(offerSlot(k))) != null) inv.setItem(offerSlot(k), null);
     }
@@ -417,6 +427,7 @@ public final class Shrine implements Listener {
         Fx.sound("entity.experience_orb.pickup", p);
         Double mood = Vars.num("shrine.random");
         if (mood != null) total += moodFor(p, inv, mood);
+        List<ItemStack> given = offered(p, inv);
         consume(p, inv);
         Location loc = location();
         if (total >= THRESHOLD) {
@@ -425,10 +436,13 @@ public final class Shrine implements Listener {
             p.closeInventory();
             Txt.send(p, "<##A1FFFF>The &eShrine<##A1FFFF> accepted your offering.");
             if (loc != null) {
-                Fx.draw(30, Particle.FIREWORK, loc, null, 0.1, false);
                 strikeFake(loc);
-                awardSkillPoints(p, sp);
-                Shapes.firework(Vec.above(loc, 0.5), Fx.color("black"));
+                // the shrine holds the reward back for a trial (or gives it now if trials are off)
+                if (!Trial.begin(p, sp, loc, mood == null ? 0 : mood, given, false)) {
+                    Fx.draw(30, Particle.FIREWORK, loc, null, 0.1, false);
+                    awardSkillPoints(p, sp);
+                    Shapes.firework(Vec.above(loc, 0.5), Fx.color("black"));
+                }
             } else awardSkillPoints(p, sp);
         } else {
             Vars.set("shrine.cooldown", cdFail());
@@ -460,16 +474,21 @@ public final class Shrine implements Listener {
         }
         double total = total(p, inv);
         Vars.add("spirit.worth::" + D.u(p), total); // kept for the trials to come
-        total += moodFor(p, inv, U.rnd(RAND_MIN, RAND_MAX));
+        double sMood = U.rnd(RAND_MIN, RAND_MAX);
+        total += moodFor(p, inv, sMood);
         Fx.sound("entity.experience_orb.pickup", p);
+        List<ItemStack> given = offered(p, inv);
         consume(p, inv);
         p.closeInventory();
         if (total >= THRESHOLD) {
             int sp = (int) Math.ceil(total / THRESHOLD);
             Txt.send(p, "<##A1FFFF>The &eSpirit Shrine<##A1FFFF> accepted your offering.");
-            Fx.draw(30, Particle.END_ROD, p.getLocation(), null, 0.1, false);
-            awardSkillPoints(p, sp);
             dev.authoritysmp.core.SpiritWorld.offered(p);
+            Location sc = dev.authoritysmp.core.SpiritWorld.shrineCenter(p);
+            if (sc == null || !Trial.begin(p, sp, sc, sMood, given, true)) {
+                Fx.draw(30, Particle.END_ROD, p.getLocation(), null, 0.1, false);
+                awardSkillPoints(p, sp);
+            }
         } else {
             Txt.send(p, "&cThe shrine rejects your offering.");
             Fx.sound("block.beacon.deactivate", p);
@@ -789,6 +808,13 @@ public final class Shrine implements Listener {
                     Vars.set("shrine.cooldown", 1);
                 }
                 case "tiers" -> { if (p != null) openTiers(p); }
+                case "trials" -> {
+                    String m = a.length > 1 ? a[1].toLowerCase() : "";
+                    if (m.equals("off")) Vars.set("shrine.trials.off", true);
+                    else if (m.equals("on")) Vars.delete("shrine.trials.off");
+                    Txt.send(s, "<##A1FFFF>Shrine trials are " + (Vars.isTrue("shrine.trials.off") ? "&coff&7 (rewards are given straight away)" : "&aon")
+                            + "<##A1FFFF>. &7/shrine trials on|off");
+                }
                 case "mode" -> {
                     String m = a.length > 1 ? a[1].toLowerCase() : "";
                     if (m.equals("old")) Vars.set("shrine.mode", "old");
@@ -817,12 +843,13 @@ public final class Shrine implements Listener {
                     }
                 }
                 default -> {
-                    if (a.length == 0) { Txt.send(s, "&cUsage: /shrine <set|cooldown|delete|tiers|mode|success|fail>"); return; }
+                    if (a.length == 0) { Txt.send(s, "&cUsage: /shrine <set|cooldown|delete|tiers|mode|trials|success|fail>"); return; }
                     Txt.send(s, "<##A1FFFF>Deleted the &eShrine");
                     Vars.delete("shrine.location");
                 }
             }
-        }, (s, a) -> a.length <= 1 ? Cmd.opts(a.length == 0 ? "" : a[0], "set", "cooldown", "delete", "tiers", "mode", "success", "fail")
-                : a.length == 2 && a[0].equalsIgnoreCase("mode") ? Cmd.opts(a[1], "old", "tiers") : List.of());
+        }, (s, a) -> a.length <= 1 ? Cmd.opts(a.length == 0 ? "" : a[0], "set", "cooldown", "delete", "tiers", "mode", "trials", "success", "fail")
+                : a.length == 2 && a[0].equalsIgnoreCase("mode") ? Cmd.opts(a[1], "old", "tiers")
+                : a.length == 2 && a[0].equalsIgnoreCase("trials") ? Cmd.opts(a[1], "on", "off") : List.of());
     }
 }
