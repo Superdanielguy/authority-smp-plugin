@@ -1,3 +1,0 @@
-attribute/EnvironmentAttribute
-renderer/SkyRenderer
-renderer/CloudRenderer

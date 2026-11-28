@@ -44,82 +44,12 @@ public final class TrialHud {
 		if (skyK < 0.01f) {
 			skyK = 0;
 			for (int i = 0; i < SKYQ.length; i++) if (SKYQ[i] != null) { SKYQ[i].remove(); SKYQ[i] = null; }
-			return;
 		}
-		Vec3 cam = mc.player.getEyePosition();
-		double R = 150;
-		int fadeB = Math.max(0, Math.min(255, (int) (skyK * 255)));
-		for (int i = 0; i < SKYQ.length; i++) {
-			double y = 1 - (i + 0.5) * 2.0 / SKYQ.length, rad = Math.sqrt(Math.max(0, 1 - y * y)), phi = i * 2.39996323;
-			Vec3 d = new Vec3(Math.cos(phi) * rad, y, Math.sin(phi) * rad);
-			ShaderQuad q = SKYQ[i];
-			if (q == null || !q.isAlive()) {
-				q = ShaderQuad.spawn(ShaderQuad.TRIALSKY, cam.x + d.x * R, cam.y + d.y * R, cam.z + d.z * R);
-				if (q == null) break;
-				q.size((float) (R * 0.62));
-				SKYQ[i] = q;
-			}
-			q.data((skyShown << 16) | (fadeB << 8), i);
-			q.jumpTo(cam.x + d.x * R, cam.y + d.y * R, cam.z + d.z * R);
-		}
+		TrialSky.tick(mc);
 	}
-	/** how strongly the world is tinted (0..1), and towards which colour; read by the lightmap mixin */
-	public static float tintK;
-	public static float tr = 1, tg = 1, tb = 1;
-
-	static String readUtf(ByteBuffer b) {
-		int n = b.getShort() & 0xFFFF;
-		byte[] s = new byte[n];
-		b.get(s);
-		return new String(s, StandardCharsets.UTF_8);
-	}
-
-	static void state(ByteBuffer b) {
-		int newRole = b.get() & 0xFF;
-		Vec3 c = Effects.vec(b);
-		float rad = b.getFloat();
-		int st = b.get();
-		int pal = b.getInt();
-		int sg = b.get();
-		int ph = b.get(), phs = b.get();
-		String ti = readUtf(b), su = readUtf(b);
-		int el = b.getInt(), pr = b.getInt(), lim = b.getInt();
-		int left = b.getShort();
-		float bf = b.getFloat();
-		String bn = readUtf(b);
-		int brgb = b.getInt();
-		int rw = b.getInt(), gt = b.getInt(), bo = b.getInt();
-		int aid = b.getInt();
-		String al = readUtf(b);
-		String ow = readUtf(b);
-		float lo = b.getFloat();
-		int sk = b.remaining() >= 1 ? b.get() : 0;
-		lastPacket = System.currentTimeMillis();
-		if (newRole == 3) {
-			// it's over (for us)
-			if (role <= 1 && endAt < age - 200) { endAt = age; endStage = sg == 4 ? 4 : 5; }
-			role = 3;
-			return;
-		}
-		if (role == 3 && newRole <= 1) { phaseShownAt = age; lastPhase = -1; }
-		role = newRole; center = c; radius = rad; style = st; palette = pal; stage = sg; phase = ph; phases = phs;
-		title = ti; sub = su; elapsed = el; par = pr; limit = lim; mobs = left; bossFrac = bf; bossName = bn; bossRgb = brgb;
-		reward = rw; got = gt; bonus = bo; owner = ow; lost = lo; sky = sk;
-		if (ph != lastPhase) { lastPhase = ph; phaseShownAt = age; }
-		if (aid != alertId) {
-			boolean first = alertId == -1;
-			alertId = aid;
-			alert = al;
-			if (!first && !al.isEmpty() && role <= 1) alertAt = age;
-		}
-		if ((sg == 4 || sg == 5) && endAt < age - 200 && role <= 1) { endAt = age; endStage = sg; }
-	}
-
-	static boolean sealed() { return role <= 1 && center != null && System.currentTimeMillis() - lastPacket < 3000; }
-
-	static float[] rgb(int c) { return new float[]{((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f}; }
 
 	// ------------------------------------------------------------------ the veil (75): the world dissolving round you
+
 
 	static int veilPhase, veilRgb = 0xFFFFFF, veilAge, veilLen = 30;
 	static float white;
@@ -188,7 +118,7 @@ public final class TrialHud {
 		if (!near && role != 3 && System.currentTimeMillis() - lastPacket > 3000) role = 3;
 		presence += ((near ? 1 : 0) - presence) * 0.05f;
 		// the world's colour: only for those sealed in
-		float want = sealed() && stage < 4 ? 1 : 0;
+		float want = sealed() && stage < 4 && sky == 0 ? 1 : 0;
 		tintK += (want - tintK) * (want > tintK ? 0.03f : 0.02f);
 		if (tintK < 0.002f) tintK = 0;
 		float[] t = switch (style) {
@@ -198,7 +128,7 @@ public final class TrialHud {
 			default -> new float[]{1.1f, 0.9f, 0.6f};
 		};
 		tr += (t[0] - tr) * 0.05f; tg += (t[1] - tg) * 0.05f; tb += (t[2] - tb) * 0.05f;
-		if (sealed() && stage < 4) ScreenFx.holdVignette(style == 3 ? 0.38f : 0.22f, style == 3 ? 0xB01A10 : palette);
+		if (sealed() && stage < 4 && sky == 0) ScreenFx.holdVignette(style == 3 ? 0.38f : 0.22f, style == 3 ? 0xB01A10 : palette);
 		if (mc.level == null || mc.player == null || mc.isPaused() || presence < 0.05f || center == null) return;
 		wall(mc);
 		if (sealed() && stage < 4) air(mc);

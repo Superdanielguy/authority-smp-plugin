@@ -51,9 +51,9 @@ public abstract class FogRendererMixin {
 		// under a trial meadow's sky the Spirit World's white fog opens out (the server asks for it, so it's allowed)
 		float k = dev.authoritysmp.mod.fx.TrialHud.skyK;
 		if (k > 0) {
-			fog.environmentalStart = fog.environmentalStart + (60f - fog.environmentalStart) * k;
-			fog.environmentalEnd = fog.environmentalEnd + (240f - fog.environmentalEnd) * k;
-			fog.skyEnd = fog.skyEnd + (400f - fog.skyEnd) * k;
+			fog.environmentalStart = fog.environmentalStart + (120f - fog.environmentalStart) * k;
+			fog.environmentalEnd = fog.environmentalEnd + (420f - fog.environmentalEnd) * k;
+			fog.skyEnd = fog.skyEnd + (640f - fog.skyEnd) * k;
 			return;
 		}
 		if (!ServerFog.fogLocked()) return;
