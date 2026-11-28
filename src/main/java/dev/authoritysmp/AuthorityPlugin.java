@@ -27,7 +27,7 @@ public final class AuthorityPlugin extends JavaPlugin {
         dev.authoritysmp.core.DeepCleanup.run(this);
         dev.authoritysmp.auth.Scythe.init();
         dev.authoritysmp.auth.Shrine.enable();
-        dev.authoritysmp.auth.Trial.enable();
+        dev.authoritysmp.auth.TrialCleanup.enable();
         dev.authoritysmp.auth.Heat.enable();
         dev.authoritysmp.auth.Corruption.enable();
         var pm = getServer().getPluginManager();
@@ -38,7 +38,7 @@ public final class AuthorityPlugin extends JavaPlugin {
                 new dev.authoritysmp.auth.Scythe(), new dev.authoritysmp.auth.Shrine(), new dev.authoritysmp.auth.WrathMenu(), new dev.authoritysmp.auth.HeatMenu(),
                 new dev.authoritysmp.auth.SkyUlt(), new dev.authoritysmp.auth.SkyMenu(),
                 new dev.authoritysmp.auth.LifeBriar(), new dev.authoritysmp.auth.LifeMenu(),
-                new dev.authoritysmp.auth.CorruptionMenu(), new dev.authoritysmp.auth.CorruptionPaths(), new dev.authoritysmp.auth.LifeSnare(), new dev.authoritysmp.core.UltCharge(), new Recipes(), new Admin(), new dev.authoritysmp.auth.Trial.Events()}) pm.registerEvents(l, this);
+                new dev.authoritysmp.auth.CorruptionMenu(), new dev.authoritysmp.auth.CorruptionPaths(), new dev.authoritysmp.auth.LifeSnare(), new dev.authoritysmp.core.UltCharge(), new Recipes(), new Admin(), new dev.authoritysmp.auth.TrialCleanup()}) pm.registerEvents(l, this);
         dev.authoritysmp.auth.CorruptionPaths.enable();
         dev.authoritysmp.auth.LifeSnare.enable();
         dev.authoritysmp.core.UltCharge.start();
@@ -56,7 +56,6 @@ public final class AuthorityPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         Core.disable();
-        dev.authoritysmp.auth.Trial.shutdown();
         dev.authoritysmp.core.SpiritWorld.disable();
         dev.authoritysmp.auth.Wrath.unload();
         dev.authoritysmp.auth.Corruption.disable();
