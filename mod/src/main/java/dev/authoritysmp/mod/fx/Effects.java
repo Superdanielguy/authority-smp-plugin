@@ -130,6 +130,7 @@ public final class Effects {
 				case 39 -> Spirit.shrine(b);
 				case 70 -> TrialHud.state(b);
 				case 74 -> dev.authoritysmp.mod.ServerFog.locks(b.get());
+				case 75 -> TrialHud.veil(b);
 				case 71 -> TrialFx.fx(b);
 				case 72 -> TrialFx.aura(b);
 				case 73 -> TrialFx.mobState(b);

@@ -2,6 +2,7 @@ package dev.authoritysmp.auth;
 
 import dev.authoritysmp.AuthorityPlugin;
 import dev.authoritysmp.core.*;
+import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -54,8 +55,17 @@ public final class Trial {
 
     final UUID owner;
     final String ownerName;
-    final Location center;
-    final double radius = RADIUS;
+    /** where the fight is: the shrine at first, the arena once everyone has been carried there */
+    Location center;
+    double radius = RADIUS;
+    /** the shrine the trial began at, the arena it's fought in (null: fought where the shrine stands) */
+    final Location origin;
+    Location arena;
+    TrialRealm.Theme theme;
+    double arenaRadius;
+    boolean arenaReady, moved;
+    /** where each one sealed in stood, to be put back there */
+    final Map<UUID, Location> back = new HashMap<>();
     final int reward;
     final boolean spirit;
     final double mood;
@@ -79,6 +89,7 @@ public final class Trial {
         this.owner = p.getUniqueId();
         this.ownerName = p.getName();
         this.center = shrine.clone();
+        this.origin = shrine.clone();
         this.reward = reward;
         this.spirit = spirit;
         this.mood = mood;
@@ -97,6 +108,70 @@ public final class Trial {
             }
         }
         plan();
+        boolean keeper = phases.stream().anyMatch(ph -> ph.id.equals("keeper"));
+        theme = keeper ? TrialRealm.ECLIPSE : style == S_CORRUPT ? TrialRealm.ROT : spirit ? TrialRealm.SPIRIT : TrialRealm.DAWN;
+        arenaRadius = Math.min(50, 25 + 3 * reward);
+    }
+
+    /** the colour the world dissolves into on the way there and back */
+    int veilRgb() {
+        return theme == TrialRealm.ROT ? 0x2A0A3A : theme == TrialRealm.ECLIPSE ? 0xFF9A50 : theme == TrialRealm.SPIRIT ? 0xF0F8FF : 0xFFF2D2;
+    }
+
+    List<Player> sealedPlayers() {
+        List<Player> out = new ArrayList<>();
+        for (UUID u : party) { Player p = Bukkit.getPlayer(u); if (p != null && p.isOnline() && !p.isDead()) out.add(p); }
+        for (UUID u : intruders) { Player p = Bukkit.getPlayer(u); if (p != null && p.isOnline() && !p.isDead()) out.add(p); }
+        return out;
+    }
+
+    /** everyone sealed in is carried to the arena (keeping where they stood round the shrine, spread out) */
+    void transport() {
+        moved = true;
+        Location from = origin.clone().add(0.5, 0, 0.5);
+        TrialMobs.fx(TrialMobs.F_PILLAR, from, palette, 3f, 0, 0);
+        Fx.sound("block.end_portal.spawn", 1.5, 1.4, from);
+        List<Player> who = sealedPlayers();
+        center = arena.clone().subtract(0.5, 0, 0.5);
+        radius = arenaRadius;
+        double spread = Math.min(2.2, (arenaRadius * 0.45) / RADIUS);
+        for (Player p : who) {
+            Location l = p.getLocation();
+            back.put(p.getUniqueId(), l.clone());
+            Vars.set("trial.return::" + D.u(p), l.clone());
+            TrialMobs.fx(TrialMobs.F_POP, l.clone().add(0, 1, 0), palette, 1.2f, 0, 0);
+            Vector off = l.toVector().subtract(from.toVector()).setY(0).multiply(spread);
+            if (off.length() < 6) off = off.lengthSquared() < 1e-3 ? new Vector(0, 0, 6) : off.normalize().multiply(6);
+            Location to = arena.clone().add(off.getX(), 0, off.getZ());
+            to.setY(TrialRealm.SURFACE + 1);
+            to.setYaw(l.getYaw()); to.setPitch(l.getPitch());
+            p.teleport(to);
+            p.setFallDistance(0);
+            ModNet.veil(p, 2, veilRgb(), 40);
+        }
+        Location c = arena.clone();
+        TrialMobs.fx(TrialMobs.F_AWAKEN, c, palette, (float) radius, 0, 0);
+        Fx.sound("block.beacon.activate", 3, 0.6, c);
+        Fx.sound("block.trial_spawner.ominous_activate", 3, 0.8, c);
+    }
+
+    /** and carried back, to where each of them stood */
+    void returnHome() {
+        if (!moved) return;
+        for (UUID u : new ArrayList<>(back.keySet())) {
+            Player p = Bukkit.getPlayer(u);
+            if (p == null || !p.isOnline() || p.isDead() || !TrialRealm.isArena(p.getWorld())) continue;
+            Location l = back.get(u);
+            p.teleport(l == null ? origin.clone().add(0.5, 1, 0.5) : l);
+            p.setFallDistance(0);
+            Vars.delete("trial.return::" + D.u(p));
+            ModNet.veil(p, 2, veilRgb(), 40);
+        }
+    }
+
+    void veilOut(int ticks) {
+        if (!moved) return;
+        for (Player p : sealedPlayers()) if (TrialRealm.isArena(p.getWorld())) ModNet.veil(p, 1, veilRgb(), ticks);
     }
 
     // ------------------------------------------------------------------ starting one
@@ -109,6 +184,12 @@ public final class Trial {
         for (Trial t : ACTIVE) if (t.center.getWorld() == shrine.getWorld() && TrialMobs.flat(t.center, shrine) < RADIUS * 2.5) return false;
         Trial t = new Trial(p, reward, shrine, mood, offered, spirit);
         ACTIVE.add(t);
+        // its arena is laid while the shrine wakes
+        t.arena = TrialRealm.allocate(t.theme);
+        if (t.arena != null) {
+            Material sb = spirit ? Material.BEACON : shrine.getBlock().getType();
+            TrialRealm.prepare(t.arena, (int) t.arenaRadius, t.theme, sb, () -> t.arenaReady = true);
+        }
         t.awaken();
         return true;
     }
@@ -280,7 +361,14 @@ public final class Trial {
         switch (stage) {
             case G_AWAKEN -> {
                 spiralTick();
-                if (stageAge >= 110) nextPhase();
+                if (arena == null) { if (stageAge >= 110) nextPhase(); }
+                else if (!moved) {
+                    // the world comes apart round them, then they're somewhere else
+                    if (stageAge == 34) for (Player p : sealedPlayers()) ModNet.veil(p, 1, veilRgb(), 30);
+                    if (stageAge > 64 && !arenaReady && stageAge % 20 == 0) for (Player p : sealedPlayers()) ModNet.veil(p, 1, veilRgb(), 1);
+                    if (stageAge >= 64 && arenaReady) { transport(); stageAge = 64; }
+                    else if (stageAge > 260) { arena = null; stageAge = 100; }   // the arena never got ready: fight here
+                } else if (stageAge >= 64 + 50) nextPhase();
             }
             case G_INTRO -> intro();
             case G_FIGHT -> {
@@ -296,8 +384,21 @@ public final class Trial {
                 }
             }
             case G_BREAK -> { if (stageAge >= 60) nextPhase(); }
-            case G_WON -> { if (stageAge == 50) payOut(); if (stageAge >= 70) end(); }
-            case G_FAILED -> { if (stageAge >= 50) end(); }
+            case G_WON -> {
+                if (stageAge == 50) payOut();
+                if (!moved) { if (stageAge >= 70) end(); }
+                else {
+                    if (stageAge == 70) veilOut(26);
+                    if (stageAge >= 96) { returnHome(); end(); }
+                }
+            }
+            case G_FAILED -> {
+                if (!moved) { if (stageAge >= 50) end(); }
+                else {
+                    if (stageAge == 24) veilOut(26);
+                    if (stageAge >= 50) { returnHome(); end(); }
+                }
+            }
             default -> {}
         }
         if (age % 5 == 0) hud();
@@ -625,6 +726,8 @@ public final class Trial {
     // ------------------------------------------------------------------ events
 
     public static void enable() {
+        TrialRealm.writeDatapack(AuthorityPlugin.get());
+        TrialRealm.setup();
         Sched.timer(1, 1, Trial::tickAll);
     }
 
@@ -634,6 +737,7 @@ public final class Trial {
             for (TrialMobs.TM m : t.mobs) m.remove();
             for (TrialMobs.TM m : t.joining) m.remove();
             for (ItemDisplay d : t.spiral) d.remove();
+            t.returnHome();
             Player o = t.ownerPlayer();
             if (t.stage < G_WON && o != null) Vars.add("points::" + D.u(o), t.reward);
             else if (t.stage == G_WON && t.stageAge < 50 && o != null) Vars.add("points::" + D.u(o), t.gotReward + t.bonus);
@@ -692,6 +796,22 @@ public final class Trial {
         @EventHandler
         public void playerDied(PlayerDeathEvent e) {
             Player p = e.getEntity();
+            // dying in an arena: what you drop is left at the shrine you came from, not lost out there
+            if (TrialRealm.isArena(p.getWorld())) {
+                Object ret = Vars.get("trial.return::" + D.u(p));
+                Location home = ret instanceof Location l ? l : null;
+                for (Trial t : ACTIVE) if (t.back.containsKey(p.getUniqueId())) home = t.back.get(p.getUniqueId());
+                if (home != null && home.getWorld() != null) {
+                    List<ItemStack> drops = new ArrayList<>(e.getDrops());
+                    e.getDrops().clear();
+                    Location at = home;
+                    for (ItemStack it : drops) at.getWorld().dropItemNaturally(at, it);
+                    int xp = e.getDroppedExp();
+                    e.setDroppedExp(0);
+                    if (xp > 0) at.getWorld().spawn(at, ExperienceOrb.class, o -> o.setExperience(xp));
+                }
+                Vars.delete("trial.return::" + D.u(p));
+            }
             for (Trial t : new ArrayList<>(ACTIVE)) {
                 if (t.stage >= G_WON) continue;
                 if (p.getUniqueId().equals(t.owner)) t.fail(p.getName() + " fell.");
@@ -699,6 +819,36 @@ public final class Trial {
                     for (UUID u : t.party) { Player q = Bukkit.getPlayer(u); if (q != null) Txt.send(q, "&c" + p.getName() + " fell in the trial."); }
                 }
             }
+        }
+
+        /** back on after a trial ended without them (a crash, a restart): home to where they stood */
+        @EventHandler
+        public void joined(org.bukkit.event.player.PlayerJoinEvent e) {
+            Player p = e.getPlayer();
+            Sched.later(5, () -> {
+                if (!p.isOnline() || !TrialRealm.isArena(p.getWorld())) return;
+                for (Trial t : ACTIVE) if (t.sealedIn(p.getUniqueId())) return;
+                Object ret = Vars.get("trial.return::" + D.u(p));
+                Location home = ret instanceof Location l && l.getWorld() != null ? l : Bukkit.getWorlds().get(0).getSpawnLocation();
+                p.teleport(home);
+                Vars.delete("trial.return::" + D.u(p));
+            });
+        }
+
+        /** the arenas can't be dug up or built on (except by ops in creative) */
+        @EventHandler(ignoreCancelled = true)
+        public void dig(org.bukkit.event.block.BlockBreakEvent e) {
+            if (TrialRealm.isArena(e.getBlock().getWorld()) && e.getPlayer().getGameMode() != GameMode.CREATIVE) e.setCancelled(true);
+        }
+
+        @EventHandler(ignoreCancelled = true)
+        public void build(org.bukkit.event.block.BlockPlaceEvent e) {
+            if (TrialRealm.isArena(e.getBlock().getWorld()) && e.getPlayer().getGameMode() != GameMode.CREATIVE) e.setCancelled(true);
+        }
+
+        @EventHandler(ignoreCancelled = true)
+        public void pour(org.bukkit.event.player.PlayerBucketEmptyEvent e) {
+            if (TrialRealm.isArena(e.getBlock().getWorld()) && e.getPlayer().getGameMode() != GameMode.CREATIVE) e.setCancelled(true);
         }
 
         @EventHandler

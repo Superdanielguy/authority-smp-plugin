@@ -84,10 +84,71 @@ public final class TrialHud {
 
 	static float[] rgb(int c) { return new float[]{((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f}; }
 
+	// ------------------------------------------------------------------ the veil (75): the world dissolving round you
+
+	static int veilPhase, veilRgb = 0xFFFFFF, veilAge, veilLen = 30;
+	static float white;
+
+	static void veil(ByteBuffer b) {
+		veilPhase = b.get();
+		veilRgb = b.getInt();
+		veilLen = Math.max(1, b.getInt());
+		veilAge = 0;
+		if (veilPhase == 2) { white = 1; ScreenFx.addShake(1.5f); }
+	}
+
+	static void veilTick(Minecraft mc) {
+		if (veilPhase == 0) { white = Math.max(0, white - 0.05f); return; }
+		veilAge++;
+		float[] c = rgb(veilRgb);
+		Vec3 me = mc.player.position();
+		var level = mc.level;
+		if (veilPhase == 1) {
+			// the world comes apart: the ground lifts away in pieces and light rises out of it, faster and faster
+			float k = Math.min(1, veilAge / (float) veilLen);
+			white = Math.max(white, k * k * k);
+			int n = (int) (6 + 30 * k);
+			for (int i = 0; i < n; i++) {
+				double a = r(0, Math.PI * 2), d = r(1.5, 4 + 18 * k);
+				double x = me.x + Math.cos(a) * d, z = me.z + Math.sin(a) * d;
+				net.minecraft.core.BlockPos bp = net.minecraft.core.BlockPos.containing(x, me.y - 0.5, z);
+				for (int dy = 0; dy < 4 && level.getBlockState(bp).isAir(); dy++) bp = bp.below();
+				var st = level.getBlockState(bp);
+				if (!st.isAir() && i % 2 == 0)
+					level.addParticle(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, st),
+							x, bp.getY() + 1.05, z, r(-0.1, 0.1), r(0.3, 0.9) * (0.4 + k), r(-0.1, 0.1));
+				FxParticle q = p(i % 3 == 0 ? "spark" : "glow", new Vec3(x, bp.getY() + 1 + r(0, 2), z), new Vec3(0, r(0.1, 0.4) * (0.5 + k), 0));
+				if (q != null) q.color(c[0], c[1], c[2]).size(0.12f, 0f).fade(0.9f, 0f).life((int) r(14, 28));
+			}
+			ScreenFx.addShake(0.3f + 1.2f * k);
+			// held white until we arrive (or give up after a few seconds)
+			if (veilAge > veilLen + 100) veilPhase = 0;
+		} else {
+			// arriving: the light falls back down and settles into the world round you, a ripple running outwards
+			float k = Math.min(1, veilAge / (float) veilLen);
+			white = Math.max(0, 1 - k * 1.3f);
+			double ring = 3 + k * 30;
+			for (int i = 0; i < 24; i++) {
+				double a = r(0, Math.PI * 2);
+				Vec3 at = new Vec3(me.x + Math.cos(a) * ring, me.y + r(0, 0.4), me.z + Math.sin(a) * ring);
+				FxParticle q = p("glow", at, new Vec3(0, r(0.02, 0.08), 0));
+				if (q != null) q.color(c[0], c[1], c[2]).size(0.16f, 0f).fade(0.85f * (1 - k), 0f).life(14);
+			}
+			for (int i = 0; i < 10; i++) {
+				Vec3 at = me.add(r(-14, 14), r(6, 14), r(-14, 14));
+				FxParticle q = p(i % 3 == 0 ? "spark" : "glow", at, new Vec3(0, -r(0.25, 0.5), 0));
+				if (q != null) q.color(c[0], c[1], c[2]).size(0.1f, 0.02f).fade(0.9f, 0f).life((int) r(16, 30));
+			}
+			if (veilAge >= veilLen) veilPhase = 0;
+		}
+	}
+
 	/** every client tick: the wall, the tint, the air */
 	public static void tick() {
 		Minecraft mc = Minecraft.getInstance();
 		age++;
+		if (mc.player != null && mc.level != null && !mc.isPaused()) veilTick(mc);
+		else if (mc.level == null) { /* loading the next world: keep the white up */ }
 		boolean near = role <= 2 && center != null && System.currentTimeMillis() - lastPacket < 3000;
 		if (!near && role != 3 && System.currentTimeMillis() - lastPacket > 3000) role = 3;
 		presence += ((near ? 1 : 0) - presence) * 0.05f;
@@ -279,5 +340,7 @@ public final class TrialHud {
 				ctext(g, font, "cleared in " + clock(elapsed) + " · par " + clock(par), w / 2, y + 38, argb(0xC8C8D8, a * 0.9f), true);
 			}
 		}
+		// the veil over everything
+		if (white > 0.004f) g.fill(0, 0, w, h, argb(veilRgb, Math.min(1f, white)));
 	}
 }

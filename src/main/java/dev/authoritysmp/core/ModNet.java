@@ -437,4 +437,11 @@ public final class ModNet implements Listener {
         if (!hasMod(to)) return;
         to.sendPluginMessage(AuthorityPlugin.get(), CHANNEL, bytes(74, o -> o.writeByte((fog ? 1 : 0) | (bright ? 2 : 0))));
     }
+
+    /** 75: the world dissolving round you (1: it comes apart into light, `ticks` long, ending in a white-out;
+     *  2: you arrive somewhere, the light settling back into a world) */
+    public static void veil(Player to, int phase, int rgb, int ticks) {
+        if (!hasMod(to)) return;
+        to.sendPluginMessage(AuthorityPlugin.get(), CHANNEL, bytes(75, o -> { o.writeByte(phase); o.writeInt(rgb); o.writeInt(ticks); }));
+    }
 }
