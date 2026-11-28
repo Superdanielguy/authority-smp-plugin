@@ -53,6 +53,7 @@ public final class AuthorityModClient implements ClientModInitializer {
 			Effects.tick(client);
 			dev.authoritysmp.mod.fx.Corrupt.tick();
 			ScreenFx.tick();
+			dev.authoritysmp.mod.fx.TrialHud.tick();
 			dev.authoritysmp.mod.tree.ElixirHud.tick();
 			dev.authoritysmp.mod.tree.ThermoHud.tick();
 		});
@@ -71,5 +72,6 @@ public final class AuthorityModClient implements ClientModInitializer {
 				Identifier.fromNamespaceAndPath(AuthorityMod.ID, "thermometer"), dev.authoritysmp.mod.tree.ThermoHud::render);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(AuthorityMod.ID, "screen_fx"), ScreenFx::render);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(AuthorityMod.ID, "corrupt"), dev.authoritysmp.mod.fx.Corrupt::render);
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(AuthorityMod.ID, "trial"), dev.authoritysmp.mod.fx.TrialHud::render);
 	}
 }

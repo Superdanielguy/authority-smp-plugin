@@ -128,6 +128,10 @@ public final class Effects {
 				case 37 -> Spirit.orb(b);
 				case 38 -> Spirit.state(b);
 				case 39 -> Spirit.shrine(b);
+				case 70 -> TrialHud.state(b);
+				case 71 -> TrialFx.fx(b);
+				case 72 -> TrialFx.aura(b);
+				case 73 -> TrialFx.mobState(b);
 				default -> {}
 			}
 		} catch (RuntimeException ex) {

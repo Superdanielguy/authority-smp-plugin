@@ -18,6 +18,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LightmapMixin {
 	@Inject(method = "render", at = @At("HEAD"))
 	private void authority$noFullbright(LightmapRenderState state, CallbackInfo ci) {
+		// a shrine trial colours the world for those sealed in it
+		float k = dev.authoritysmp.mod.fx.TrialHud.tintK;
+		if (k > 0) {
+			float r = 1 + (dev.authoritysmp.mod.fx.TrialHud.tr - 1) * k, g = 1 + (dev.authoritysmp.mod.fx.TrialHud.tg - 1) * k, b = 1 + (dev.authoritysmp.mod.fx.TrialHud.tb - 1) * k;
+			if (state.skyLightColor != null) state.skyLightColor = new org.joml.Vector3f(state.skyLightColor).mul(r, g, b);
+			if (state.blockLightTint != null) state.blockLightTint = new org.joml.Vector3f(state.blockLightTint).mul(r, g, b);
+			if (state.ambientColor != null) state.ambientColor = new org.joml.Vector3f(state.ambientColor).mul(r, g, b);
+			state.needsUpdate = true;
+		}
 		if (!ServerFog.forced()) return;
 		if (state.brightness > 1f) { state.brightness = 1f; state.needsUpdate = true; }
 		if (state.brightness < 0f) state.brightness = 0f;
