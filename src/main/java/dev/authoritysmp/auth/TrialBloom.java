@@ -40,10 +40,26 @@ final class TrialBloom {
         this.r = r;
         this.ground = cy - 1;
         this.wallTop = cy + 48;
-        this.flowers = rot ? new Material[]{Material.WITHER_ROSE, Material.DEAD_BUSH, Material.ALLIUM}
-                : eclipse ? new Material[]{Material.POPPY, Material.ORANGE_TULIP, Material.RED_TULIP, Material.TORCHFLOWER}
-                : new Material[]{Material.DANDELION, Material.POPPY, Material.CORNFLOWER, Material.OXEYE_DAISY, Material.AZURE_BLUET, Material.ALLIUM};
+        this.flowers = new Material[]{Material.DANDELION, Material.POPPY, Material.CORNFLOWER, Material.OXEYE_DAISY, Material.AZURE_BLUET};
         LIVE.add(this);
+    }
+
+    static long hash(int x, int z) {
+        long h = x * 73856093L ^ z * 19349663L;
+        h ^= h >>> 13;
+        h *= 0x5DEECE66DL;
+        return h ^ (h >>> 17);
+    }
+
+    /** smooth value noise, 0..1 (the same the mod uses for the plains past the wall) */
+    static double noise(double x, double z) {
+        int x0 = (int) Math.floor(x), z0 = (int) Math.floor(z);
+        double fx = x - x0, fz = z - z0;
+        fx = fx * fx * (3 - 2 * fx);
+        fz = fz * fz * (3 - 2 * fz);
+        double a = (hash(x0, z0) & 1023) / 1023.0, b = (hash(x0 + 1, z0) & 1023) / 1023.0;
+        double c = (hash(x0, z0 + 1) & 1023) / 1023.0, d = (hash(x0 + 1, z0 + 1) & 1023) / 1023.0;
+        return (a + (b - a) * fx) + ((c + (d - c) * fx) - (a + (b - a) * fx)) * fz;
     }
 
     boolean inside(Location l) { return l.getWorld() == w && Math.hypot(l.getX() - cx - 0.5, l.getZ() - cz - 0.5) <= r + 1.5; }
@@ -77,10 +93,13 @@ final class TrialBloom {
                 if (!top.getType().isAir()) continue;
                 double d = Math.sqrt(c[0] * c[0] + c[1] * c[1]);
                 if (d < 13.5) continue;   // the shrine's own terrace
+                // like the plains: grass everywhere, flowers in patches, tall grass in clumps
                 double roll = rnd.nextDouble();
-                if (roll < 0.24) set(top, shortGrass);
-                else if (roll < 0.275 && top.getRelative(0, 1, 0).getType().isAir()) { set(top, tallLow); set(top.getRelative(0, 1, 0), tallHigh); }
-                else if (roll < 0.31) set(top, flowers[rnd.nextInt(flowers.length)].createBlockData());
+                double patch = noise(x / 7.0 + 50, z / 7.0 - 20), clump = noise(x / 4.0 - 70, z / 4.0 + 11);
+                if (patch > 0.72 && roll < 0.42) set(top, flowers[Math.floorMod((int) Math.round(patch * 40) + x / 9, flowers.length)].createBlockData());
+                else if (clump > 0.7 && roll < 0.45 && top.getRelative(0, 1, 0).getType().isAir()) { set(top, tallLow); set(top.getRelative(0, 1, 0), tallHigh); }
+                else if (roll < 0.36) set(top, shortGrass);
+                else if (roll < 0.37) set(top, flowers[rnd.nextInt(flowers.length)].createBlockData());
             }
             if (i[0] < cols.size()) return true;
             // the wall: a ring of barrier round the meadow, so nobody walks in or out
