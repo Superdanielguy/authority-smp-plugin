@@ -620,6 +620,12 @@ public final class SpiritWorld implements Listener {
         return new Location(w, x + 0.5, top.getY() + 1, z + 0.5, yaw, 0);
     }
 
+    /** true for the Spirit World and the Astral Realm */
+    public static boolean realm(Location l) { return inRealm(l); }
+
+    /** where this player comes back to from a realm (their respawn point, or the world's spawn) */
+    public static Location homeOf(Player p) { return home(p); }
+
     static Location home(Player p) {
         Location home = p.getRespawnLocation();
         if (home == null || inRealm(home)) home = Bukkit.getWorlds().get(0).getSpawnLocation();

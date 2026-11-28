@@ -801,6 +801,8 @@ public final class Trial {
                 Object ret = Vars.get("trial.return::" + D.u(p));
                 Location home = ret instanceof Location l ? l : null;
                 for (Trial t : ACTIVE) if (t.back.containsKey(p.getUniqueId())) home = t.back.get(p.getUniqueId());
+                // from a Spirit World shrine: the realm's floor is no place to leave them, so they wait where you respawn
+                if (home != null && SpiritWorld.realm(home)) home = SpiritWorld.homeOf(p);
                 if (home != null && home.getWorld() != null) {
                     List<ItemStack> drops = new ArrayList<>(e.getDrops());
                     e.getDrops().clear();
