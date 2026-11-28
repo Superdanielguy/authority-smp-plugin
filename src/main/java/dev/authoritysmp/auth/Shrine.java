@@ -423,7 +423,7 @@ public final class Shrine implements Listener {
             int sp = (int) Math.ceil(total / THRESHOLD);
             Vars.set("shrine.cooldown", cdSuccess());
             p.closeInventory();
-            Txt.send(p, "<##A1FFFF>The &eShrine<##A1FFFF> accepts your offering. &e+" + sp + "⌀");
+            Txt.send(p, "<##A1FFFF>The &eShrine<##A1FFFF> accepted your offering.");
             if (loc != null) {
                 Fx.draw(30, Particle.FIREWORK, loc, null, 0.1, false);
                 strikeFake(loc);
@@ -466,7 +466,7 @@ public final class Shrine implements Listener {
         p.closeInventory();
         if (total >= THRESHOLD) {
             int sp = (int) Math.ceil(total / THRESHOLD);
-            Txt.send(p, "<##A1FFFF>The &eSpirit Shrine<##A1FFFF> accepts your offering. &e+" + sp + "⌀");
+            Txt.send(p, "<##A1FFFF>The &eSpirit Shrine<##A1FFFF> accepted your offering.");
             Fx.draw(30, Particle.END_ROD, p.getLocation(), null, 0.1, false);
             awardSkillPoints(p, sp);
             dev.authoritysmp.core.SpiritWorld.offered(p);
@@ -650,6 +650,16 @@ public final class Shrine implements Listener {
         else Fx.sound("block.beacon.ambient", 3, U.rnd(1, 1.1), l);
     }
 
+    /** the count on your screen, going up with every ding */
+    static void counter(Player p, int k, boolean last) {
+        net.kyori.adventure.title.Title.Times times = net.kyori.adventure.title.Title.Times.times(
+                java.time.Duration.ZERO, java.time.Duration.ofMillis(last ? 2500 : 1500), java.time.Duration.ofMillis(last ? 1000 : 300));
+        p.showTitle(net.kyori.adventure.title.Title.title(
+                Txt.c("<##FFE27A>&l+" + k + "⌀"),
+                Txt.c("<##FFF3C4>sᴋɪʟʟ ᴘᴏɪɴᴛ" + (k == 1 ? "" : "s")),
+                times));
+    }
+
     public static void awardSkillPoints(Player p, int n) {
         String u = D.u(p);
         long wait = n > 20 ? 4 : n > 11 ? 7 : n > 4 ? 10 : 13;
@@ -658,10 +668,12 @@ public final class Shrine implements Listener {
             if (p.isOnline()) {
                 Fx.draw(5, Particle.WAX_OFF, Vec.above(p.getLocation(), 1), U.vec(0.3, 0.3, 0.3), 0.3, false);
                 Fx.sound("entity.experience_orb.pickup", 1, 1.15, p);
+                counter(p, i, i == n);
             }
             return true;
         }, () -> {
             if (!p.isOnline()) return;
+            Txt.send(p, "<##A1FFFF>You received &e+" + n + "⌀ <##A1FFFF>skill point" + (n == 1 ? "" : "s") + ".");
             Fx.sound("entity.player.levelup", 1, 0.7, p);
             Fx.sound("block.conduit.activate", 1, 0.7, p);
             Fx.sound("block.respawn_anchor.charge", 1, 0.7, p);
