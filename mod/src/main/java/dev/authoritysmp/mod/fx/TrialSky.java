@@ -101,10 +101,59 @@ public final class TrialSky {
 		return h ^ (h >>> 17);
 	}
 
+	/** every position we've put something at, in order, so they can all be checked again and again */
+	static final List<BlockPos> LIST = new ArrayList<>();
+	static int verify;
+
+	/** puts a block on this client only (now if its chunk is here, otherwise as soon as the chunk arrives) */
 	static void place(net.minecraft.client.multiplayer.ClientLevel level, BlockPos p, BlockState s) {
+		if (MINE.put(p, s) == null) LIST.add(p);
+		if (!level.hasChunkAt(p)) return;
 		if (!WAS.containsKey(p)) WAS.put(p, level.getBlockState(p));
-		MINE.put(p, s);
 		level.setBlock(p, s, 2);
+	}
+
+	/** a few thousand at a time: anything missing (its chunk arrived late, or was sent again) goes back */
+	static void verify(net.minecraft.client.multiplayer.ClientLevel level) {
+		if (LIST.isEmpty()) return;
+		for (int n = 0; n < 2500; n++) {
+			if (verify >= LIST.size()) verify = 0;
+			BlockPos p = LIST.get(verify++);
+			if (!level.hasChunkAt(p)) continue;
+			BlockState want = MINE.get(p), now = level.getBlockState(p);
+			if (want == null || now == want) continue;
+			if (!WAS.containsKey(p)) WAS.put(p, now);
+			level.setBlock(p, want, 2);
+		}
+	}
+
+	static BlockState lower(net.minecraft.world.level.block.Block b) {
+		return b.defaultBlockState().setValue(net.minecraft.world.level.block.DoublePlantBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER);
+	}
+
+	static BlockState upper(net.minecraft.world.level.block.Block b) {
+		return b.defaultBlockState().setValue(net.minecraft.world.level.block.DoublePlantBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER);
+	}
+
+	static void tall(net.minecraft.client.multiplayer.ClientLevel level, BlockPos p, net.minecraft.world.level.block.Block b) {
+		place(level, p, lower(b));
+		place(level, p.above(), upper(b));
+	}
+
+	/** a pond's middle in each 34-block cell (or none), and how wide it is */
+	static double[] pond(int x, int z) {
+		int gx = Math.floorDiv(x, 34), gz = Math.floorDiv(z, 34);
+		double best = 99, br = 0;
+		for (int ox = -1; ox <= 1; ox++) for (int oz = -1; oz <= 1; oz++) {
+			long h = hash(gx + ox + 7001, gz + oz - 3001);
+			if (Math.floorMod(h, 100) > 34) continue;
+			double px = (gx + ox) * 34 + 6 + Math.floorMod(h >>> 8, 22), pz = (gz + oz) * 34 + 6 + Math.floorMod(h >>> 16, 22);
+			double r = 2.5 + Math.floorMod(h >>> 24, 20) / 10.0;
+			double wob = 1 + (noise(x / 3.0 + ox * 9, z / 3.0 + oz * 9) - 0.5) * 0.5;
+			double d = Math.hypot(x - px, z - pz) / wob;
+			if (d - r < best - br) { best = d; br = r; }
+		}
+		return new double[]{best, br};
 	}
 
 	/** smooth value noise, 0..1 */
@@ -152,7 +201,7 @@ public final class TrialSky {
 
 	public static void tick(Minecraft mc) {
 		var level = mc.level;
-		if (level == null) { WAS.clear(); MINE.clear(); built = false; todo = null; return; }
+		if (level == null) { WAS.clear(); MINE.clear(); LIST.clear(); built = false; todo = null; return; }
 		age++;
 		boolean want = TrialHud.skyK > 0.3f && TrialHud.center != null && TrialHud.sky > 0;
 		double cxd = TrialHud.center == null ? 0 : TrialHud.center.x, czd = TrialHud.center == null ? 0 : TrialHud.center.z;
@@ -193,28 +242,53 @@ public final class TrialSky {
 				if (!level.getBlockState(tp).isAir()) continue;
 				long h = hash(c[0], c[1]);
 				int roll = (int) Math.floorMod(h, 1000);
-				// trees, now and then, away from the wall
-				if (d > TrialHud.radius + 9 && roll < 6) { tree(level, tp, h); continue; }
-				// flowers grow in patches, tall grass in clumps
+				boolean open = d > TrialHud.radius + 10;
+				// ponds: water in a hollow, a ring of sand, sugar cane and lily pads
+				double[] pd = open ? pond(c[0], c[1]) : new double[]{99, 0};
+				if (pd[0] < pd[1]) {
+					BlockPos sp = fp.above(hgt);
+					place(level, sp, Blocks.WATER.defaultBlockState());
+					if (pd[0] < pd[1] - 1.5) place(level, sp.below(), Blocks.WATER.defaultBlockState());
+					if (roll < 70) place(level, sp.above(), Blocks.LILY_PAD.defaultBlockState());
+					continue;
+				}
+				if (pd[0] < pd[1] + 1.3) {
+					place(level, fp.above(hgt), roll < 600 ? Blocks.SAND.defaultBlockState() : grass);
+					if (roll < 140) { place(level, tp, Blocks.SUGAR_CANE.defaultBlockState()); place(level, tp.above(), Blocks.SUGAR_CANE.defaultBlockState()); if (roll < 60) place(level, tp.above(2), Blocks.SUGAR_CANE.defaultBlockState()); }
+					else if (roll < 300) place(level, tp, Blocks.SHORT_GRASS.defaultBlockState());
+					continue;
+				}
+				// trees, now and then, in loose groves
+				double grove = noise(c[0] / 18.0 + 300, c[1] / 18.0 - 140);
+				if (open && roll < (grove > 0.6 ? 16 : 4)) { tree(level, tp, h); continue; }
+				// mossy boulders
+				if (open && roll >= 990 && roll < 993) {
+					BlockState st = ((h >>> 5) & 1) == 0 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState();
+					place(level, tp, st);
+					if (((h >>> 6) & 1) == 0) place(level, tp.east(), Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+					if (((h >>> 7) & 1) == 0) place(level, tp.north(), st);
+					if (((h >>> 8) & 3) == 0) place(level, tp.above(), Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+					continue;
+				}
+				// little bushes
+				if (open && roll >= 980 && roll < 990) { place(level, tp, leaves((h >>> 9 & 3) == 0)); continue; }
+				// flowers grow in patches (tall ones too), tall grass in clumps
 				double patch = noise(c[0] / 7.0 + 50, c[1] / 7.0 - 20), clump = noise(c[0] / 4.0 - 70, c[1] / 4.0 + 11);
-				if (patch > 0.72 && roll < 420) place(level, tp, flowers[(int) Math.floorMod(Math.round(patch * 40) + (c[0] / 9), flowers.length)]);
-				else if (clump > 0.68 && roll < 600 && level.getBlockState(tp.above()).isAir()) {
-					place(level, tp, Blocks.TALL_GRASS.defaultBlockState().setValue(net.minecraft.world.level.block.DoublePlantBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER));
-					place(level, tp.above(), Blocks.TALL_GRASS.defaultBlockState().setValue(net.minecraft.world.level.block.DoublePlantBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
-				} else if (roll < 380) place(level, tp, Blocks.SHORT_GRASS.defaultBlockState());
-				else if (roll < 392) place(level, tp, flowers[(int) Math.floorMod(h >>> 20, flowers.length)]);
+				boolean room = level.getBlockState(tp.above()).isAir();
+				if (patch > 0.78 && roll < 160 && room) {
+					net.minecraft.world.level.block.Block[] big = {Blocks.SUNFLOWER, Blocks.LILAC, Blocks.ROSE_BUSH, Blocks.PEONY};
+					tall(level, tp, big[(int) Math.floorMod(Math.round(patch * 30) + c[1] / 11, big.length)]);
+				} else if (patch > 0.7 && roll < 450) place(level, tp, flowers[(int) Math.floorMod(Math.round(patch * 40) + (c[0] / 9), flowers.length)]);
+				else if (clump > 0.66 && roll < 620 && room) tall(level, tp, Blocks.TALL_GRASS);
+				else if (roll < 420) place(level, tp, Blocks.SHORT_GRASS.defaultBlockState());
+				else if (roll < 434) place(level, tp, flowers[(int) Math.floorMod(h >>> 20, flowers.length)]);
+				else if (roll < 440) place(level, tp, Blocks.FERN.defaultBlockState());
 			}
 			if (at >= todo.size()) { todo = null; built = true; }
 		}
-		// the server sent a chunk again: put the plains back on it
-		if (want && built && age % 60 == 0 && !MINE.isEmpty()) {
-			int checked = 0;
-			for (var e : MINE.entrySet()) {
-				if (checked++ > 60) break;
-				if (level.getBlockState(e.getKey()) != e.getValue()) { built = false; break; }
-			}
-			if (!built) { for (var e : MINE.entrySet()) level.setBlock(e.getKey(), e.getValue(), 2); built = true; }
-		}
+		// anything missing goes back (chunks that arrived late, or were sent again)
+		if (want && !LIST.isEmpty()) verify(level);
+		if (want) butterflies(mc);
 		// it's over: the white comes back
 		if (!want && (built || todo != null || !WAS.isEmpty())) {
 			int n = 0;
@@ -224,7 +298,25 @@ public final class TrialSky {
 				if (level.getBlockState(e.getKey()) == MINE.get(e.getKey())) level.setBlock(e.getKey(), e.getValue(), 2);
 				it.remove();
 			}
-			if (WAS.isEmpty()) { MINE.clear(); built = false; todo = null; }
+			if (WAS.isEmpty()) { MINE.clear(); LIST.clear(); verify = 0; built = false; todo = null; }
+		}
+	}
+
+	/** butterflies over the flowers round you, and the odd seed drifting on the air */
+	static void butterflies(Minecraft mc) {
+		if (mc.player == null || age % 3 != 0) return;
+		var me = mc.player.position();
+		int[] wings = {0xFFB43A, 0xF4F4FF, 0x7AB8FF, 0xFFE24A, 0xE05AA0};
+		for (int i = 0; i < 2; i++) {
+			var at = me.add(Effects.r(-18, 18), Effects.r(0.3, 2.5), Effects.r(-18, 18));
+			int c = wings[(int) Effects.r(0, wings.length)];
+			FxParticle q = Effects.p("drop", at, new net.minecraft.world.phys.Vec3(Effects.r(-0.06, 0.06), Effects.r(-0.02, 0.05), Effects.r(-0.06, 0.06)));
+			if (q != null) q.color(((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f).size(0.07f, 0.07f).fade(1f, 0.8f).life((int) Effects.r(12, 24));
+		}
+		if (age % 6 == 0) {
+			var at = me.add(Effects.r(-14, 14), Effects.r(1, 6), Effects.r(-14, 14));
+			FxParticle q = Effects.p("glow", at, new net.minecraft.world.phys.Vec3(Effects.r(0.01, 0.04), Effects.r(-0.005, 0.01), Effects.r(-0.01, 0.01)));
+			if (q != null) q.color(1f, 1f, 0.92f).size(0.04f, 0.03f).fade(0.8f, 0f).life((int) Effects.r(60, 100)).unlit();
 		}
 	}
 }
