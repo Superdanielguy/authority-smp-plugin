@@ -66,6 +66,14 @@ public final class Trial {
     boolean arenaReady, moved;
     /** where each one sealed in stood, to be put back there */
     final Map<UUID, Location> back = new HashMap<>();
+    /** the meadow round a Spirit World shrine (null elsewhere) */
+    TrialBloom bloom;
+
+    /** the sky the mod draws over the meadow: 0 none, 1 clear blue, 3 rot, 4 eclipse */
+    int sky() {
+        if (bloom == null) return 0;
+        return theme == TrialRealm.ROT ? 3 : theme == TrialRealm.ECLIPSE ? 4 : 1;
+    }
     final int reward;
     final boolean spirit;
     final double mood;
@@ -97,6 +105,8 @@ public final class Trial {
         this.style = spirit ? S_SPIRIT : mood <= -300 ? S_CORRUPT : S_SHRINE;
         this.palette = style == S_SPIRIT ? 0xCFEFFF : style == S_CORRUPT ? 0xA45CFF : 0xFFD98A;
         party.add(owner);
+        // in the Spirit World the shrine's surroundings become the arena itself: a wider ring, bigger for bigger rewards
+        if (spirit) radius = Math.min(50, 25 + 3 * reward);
         // whoever is inside when it starts is sealed in: those you trust fight with you, anyone else is an intruder
         for (Player o : center.getWorld().getPlayers()) {
             if (o == p || !inside(o.getLocation()) || !playing(o) || of(o) != null) continue;
@@ -109,7 +119,7 @@ public final class Trial {
         }
         plan();
         boolean keeper = phases.stream().anyMatch(ph -> ph.id.equals("keeper"));
-        theme = keeper ? TrialRealm.ECLIPSE : style == S_CORRUPT ? TrialRealm.ROT : spirit ? TrialRealm.SPIRIT : TrialRealm.DAWN;
+        theme = keeper ? TrialRealm.ECLIPSE : style == S_CORRUPT ? TrialRealm.ROT : TrialRealm.DAWN;
         arenaRadius = Math.min(50, 25 + 3 * reward);
     }
 
@@ -184,12 +194,8 @@ public final class Trial {
         for (Trial t : ACTIVE) if (t.center.getWorld() == shrine.getWorld() && TrialMobs.flat(t.center, shrine) < RADIUS * 2.5) return false;
         Trial t = new Trial(p, reward, shrine, mood, offered, spirit);
         ACTIVE.add(t);
-        // its arena is laid while the shrine wakes
-        t.arena = TrialRealm.allocate(t.theme);
-        if (t.arena != null) {
-            Material sb = spirit ? Material.BEACON : shrine.getBlock().getType();
-            TrialRealm.prepare(t.arena, (int) t.arenaRadius, t.theme, sb, () -> t.arenaReady = true);
-        }
+        // a Spirit World shrine's white floor will bloom into a meadow under a sky of its own
+        if (spirit) t.bloom = new TrialBloom(shrine, (int) t.radius, t.theme == TrialRealm.ROT, t.theme == TrialRealm.ECLIPSE);
         t.awaken();
         return true;
     }
@@ -361,6 +367,14 @@ public final class Trial {
         switch (stage) {
             case G_AWAKEN -> {
                 spiralTick();
+                if (bloom != null && stageAge == 20) {
+                    bloom.bloom(50);
+                    Location c = center.clone().add(0.5, 0, 0.5);
+                    TrialMobs.fx(TrialMobs.F_BLOOM, c, theme == TrialRealm.ROT ? 0x8A4AB0 : theme == TrialRealm.ECLIPSE ? 0xFF9A50 : 0x8FD86A, (float) radius, 50, 0);
+                    Fx.sound("block.azalea_leaves.place", 3, 0.6, c);
+                    Fx.sound("block.amethyst_block.resonate", 3, 0.5, c);
+                    Fx.sound("entity.player.levelup", 1.5, 0.5, c);
+                }
                 if (arena == null) { if (stageAge >= 110) nextPhase(); }
                 else if (!moved) {
                     // the world comes apart round them, then they're somewhere else
@@ -647,6 +661,11 @@ public final class Trial {
     }
 
     void end() {
+        if (bloom != null && !bloom.restoring) {
+            bloom.restore(30);
+            TrialMobs.fx(TrialMobs.F_UNBLOOM, center.clone().add(0.5, 0, 0.5), 0xFFFFFF, (float) radius, 30, 0);
+            Fx.sound("block.beacon.deactivate", 3, 0.8, center);
+        }
         mobs.addAll(joining);
         joining.clear();
         for (TrialMobs.TM m : mobs) m.remove();
@@ -719,6 +738,7 @@ public final class Trial {
             o.writeUTF(alert);
             o.writeUTF(ownerName);
             o.writeFloat((float) lost);
+            o.writeByte(sky());
             return b.toByteArray();
         } catch (java.io.IOException e) { return new byte[0]; }
     }
@@ -726,8 +746,8 @@ public final class Trial {
     // ------------------------------------------------------------------ events
 
     public static void enable() {
-        TrialRealm.writeDatapack(AuthorityPlugin.get());
-        TrialRealm.setup();
+        TrialRealm.removeDatapack(AuthorityPlugin.get());
+        Sched.later(60, TrialBloom::recover);
         Sched.timer(1, 1, Trial::tickAll);
     }
 
@@ -738,6 +758,7 @@ public final class Trial {
             for (TrialMobs.TM m : t.joining) m.remove();
             for (ItemDisplay d : t.spiral) d.remove();
             t.returnHome();
+            if (t.bloom != null) t.bloom.restoreNow();
             Player o = t.ownerPlayer();
             if (t.stage < G_WON && o != null) Vars.add("points::" + D.u(o), t.reward);
             else if (t.stage == G_WON && t.stageAge < 50 && o != null) Vars.add("points::" + D.u(o), t.gotReward + t.bonus);
@@ -838,19 +859,25 @@ public final class Trial {
         }
 
         /** the arenas can't be dug up or built on (except by ops in creative) */
+        static boolean guarded(Location l) {
+            if (TrialRealm.isArena(l.getWorld())) return true;
+            for (TrialBloom b : TrialBloom.LIVE) if (!b.restoring && b.inside(l)) return true;
+            return false;
+        }
+
         @EventHandler(ignoreCancelled = true)
         public void dig(org.bukkit.event.block.BlockBreakEvent e) {
-            if (TrialRealm.isArena(e.getBlock().getWorld()) && e.getPlayer().getGameMode() != GameMode.CREATIVE) e.setCancelled(true);
+            if (guarded(e.getBlock().getLocation()) && e.getPlayer().getGameMode() != GameMode.CREATIVE) e.setCancelled(true);
         }
 
         @EventHandler(ignoreCancelled = true)
         public void build(org.bukkit.event.block.BlockPlaceEvent e) {
-            if (TrialRealm.isArena(e.getBlock().getWorld()) && e.getPlayer().getGameMode() != GameMode.CREATIVE) e.setCancelled(true);
+            if (guarded(e.getBlock().getLocation()) && e.getPlayer().getGameMode() != GameMode.CREATIVE) e.setCancelled(true);
         }
 
         @EventHandler(ignoreCancelled = true)
         public void pour(org.bukkit.event.player.PlayerBucketEmptyEvent e) {
-            if (TrialRealm.isArena(e.getBlock().getWorld()) && e.getPlayer().getGameMode() != GameMode.CREATIVE) e.setCancelled(true);
+            if (guarded(e.getBlock().getLocation()) && e.getPlayer().getGameMode() != GameMode.CREATIVE) e.setCancelled(true);
         }
 
         @EventHandler

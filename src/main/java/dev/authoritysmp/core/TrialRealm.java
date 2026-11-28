@@ -38,6 +38,18 @@ public final class TrialRealm {
 
     // ------------------------------------------------------------------ the datapack
 
+    /** the arenas aren't used any more: their datapack goes (it stops loading at the next restart) */
+    public static void removeDatapack(AuthorityPlugin pl) {
+        File pack = new File(Bukkit.getWorldContainer(), Bukkit.getWorlds().get(0).getName() + "/datapacks/authority_trials");
+        if (!pack.exists()) return;
+        try (java.util.stream.Stream<java.nio.file.Path> w = java.nio.file.Files.walk(pack.toPath())) {
+            for (java.nio.file.Path q : w.sorted(java.util.Comparator.reverseOrder()).toList()) java.nio.file.Files.deleteIfExists(q);
+            pl.getLogger().info("Trials: removed the old arenas' datapack.");
+        } catch (Exception e) {
+            pl.getLogger().warning("couldn't remove the old trial arenas' datapack: " + e);
+        }
+    }
+
     public static void writeDatapack(AuthorityPlugin pl) {
         try {
             File pack = new File(Bukkit.getWorldContainer(), Bukkit.getWorlds().get(0).getName() + "/datapacks/authority_trials");

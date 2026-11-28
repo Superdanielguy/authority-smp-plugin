@@ -43,7 +43,7 @@ final class TrialMobs {
     static final int A_WISP = 1, A_HOLLOW = 2, A_KNIGHT = 3, A_GLEANER = 4, A_ECHO = 5, A_RIVAL = 6, A_OFFERING = 7, A_KEEPER = 8;
     // one-off effects (71)
     static final int F_AWAKEN = 0, F_EMERGE = 1, F_SLASH = 2, F_GLYPH = 3, F_WAVE = 4, F_PILLAR = 5, F_POP = 6, F_BEAM = 7,
-            F_VICTORY = 8, F_FAIL = 9, F_STREAK = 10, F_CHARGE = 11, F_TEAR = 12, F_WALL = 13, F_HEAL = 14;
+            F_VICTORY = 8, F_FAIL = 9, F_STREAK = 10, F_CHARGE = 11, F_TEAR = 12, F_WALL = 13, F_HEAL = 14, F_BLOOM = 15, F_UNBLOOM = 16;
 
     static final Map<UUID, TM> BY_ID = new HashMap<>();
 

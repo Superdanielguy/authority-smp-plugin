@@ -29,6 +29,40 @@ public final class TrialHud {
 	// on our side
 	static int age, phaseShownAt, alertAt = -999, endAt = -999, lastPhase = -1, endStage;
 	static float shownBoss = -1, trailBoss = -1, presence;
+	/** the meadow's sky (0 none, 1 clear blue, 3 rot, 4 eclipse) and how far it has faded in; read by the fog mixin */
+	static int sky, skyShown;
+	public static float skyK;
+	static final ShaderQuad[] SKYQ = new ShaderQuad[48];
+
+	/** inside the meadow, under its sky */
+	public static boolean underSky() { return skyK > 0.02f; }
+
+	static void skyTick(Minecraft mc) {
+		boolean want = sky > 0 && sealed() && stage < 4;
+		if (want) skyShown = sky;
+		skyK += ((want ? 1 : 0) - skyK) * (want ? 0.035f : 0.06f);
+		if (skyK < 0.01f) {
+			skyK = 0;
+			for (int i = 0; i < SKYQ.length; i++) if (SKYQ[i] != null) { SKYQ[i].remove(); SKYQ[i] = null; }
+			return;
+		}
+		Vec3 cam = mc.player.getEyePosition();
+		double R = 150;
+		int fadeB = Math.max(0, Math.min(255, (int) (skyK * 255)));
+		for (int i = 0; i < SKYQ.length; i++) {
+			double y = 1 - (i + 0.5) * 2.0 / SKYQ.length, rad = Math.sqrt(Math.max(0, 1 - y * y)), phi = i * 2.39996323;
+			Vec3 d = new Vec3(Math.cos(phi) * rad, y, Math.sin(phi) * rad);
+			ShaderQuad q = SKYQ[i];
+			if (q == null || !q.isAlive()) {
+				q = ShaderQuad.spawn(ShaderQuad.TRIALSKY, cam.x + d.x * R, cam.y + d.y * R, cam.z + d.z * R);
+				if (q == null) break;
+				q.size((float) (R * 0.62));
+				SKYQ[i] = q;
+			}
+			q.data((skyShown << 16) | (fadeB << 8), i);
+			q.jumpTo(cam.x + d.x * R, cam.y + d.y * R, cam.z + d.z * R);
+		}
+	}
 	/** how strongly the world is tinted (0..1), and towards which colour; read by the lightmap mixin */
 	public static float tintK;
 	public static float tr = 1, tg = 1, tb = 1;
@@ -59,6 +93,7 @@ public final class TrialHud {
 		String al = readUtf(b);
 		String ow = readUtf(b);
 		float lo = b.getFloat();
+		int sk = b.remaining() >= 1 ? b.get() : 0;
 		lastPacket = System.currentTimeMillis();
 		if (newRole == 3) {
 			// it's over (for us)
@@ -69,7 +104,7 @@ public final class TrialHud {
 		if (role == 3 && newRole <= 1) { phaseShownAt = age; lastPhase = -1; }
 		role = newRole; center = c; radius = rad; style = st; palette = pal; stage = sg; phase = ph; phases = phs;
 		title = ti; sub = su; elapsed = el; par = pr; limit = lim; mobs = left; bossFrac = bf; bossName = bn; bossRgb = brgb;
-		reward = rw; got = gt; bonus = bo; owner = ow; lost = lo;
+		reward = rw; got = gt; bonus = bo; owner = ow; lost = lo; sky = sk;
 		if (ph != lastPhase) { lastPhase = ph; phaseShownAt = age; }
 		if (aid != alertId) {
 			boolean first = alertId == -1;
@@ -147,7 +182,7 @@ public final class TrialHud {
 	public static void tick() {
 		Minecraft mc = Minecraft.getInstance();
 		age++;
-		if (mc.player != null && mc.level != null && !mc.isPaused()) veilTick(mc);
+		if (mc.player != null && mc.level != null && !mc.isPaused()) { veilTick(mc); skyTick(mc); }
 		else if (mc.level == null) { /* loading the next world: keep the white up */ }
 		boolean near = role <= 2 && center != null && System.currentTimeMillis() - lastPacket < 3000;
 		if (!near && role != 3 && System.currentTimeMillis() - lastPacket > 3000) role = 3;
@@ -171,6 +206,7 @@ public final class TrialHud {
 
 	/** the wall of light: streaks rising along the ring, thickest where you're looking at it from */
 	static void wall(Minecraft mc) {
+		if (role == 2 && sky > 0) { mist(mc); return; }
 		float[] c = rgb(style == 3 ? 0xFF5A3A : palette);
 		Vec3 me = mc.player.position();
 		double toMe = Math.atan2(me.z - center.z, me.x - center.x);
@@ -201,6 +237,22 @@ public final class TrialHud {
 				FxParticle q = p("glow", at, Vec3.ZERO);
 				if (q != null) q.color(c[0], c[1], c[2]).size(0.14f, 0.1f).fade(0.7f * presence, 0f).life(12);
 			}
+		}
+	}
+
+	/** from outside a meadow: a wall of white mist, the same white as the Spirit World, so nothing inside shows */
+	static void mist(Minecraft mc) {
+		Vec3 me = mc.player.position();
+		double toMe = Math.atan2(me.z - center.z, me.x - center.x);
+		double dist = Math.hypot(me.x - center.x, me.z - center.z);
+		if (dist > radius + 40) return;
+		int n = (int) (34 * presence);
+		for (int i = 0; i < n; i++) {
+			double a = toMe + r(-1, 1) * Math.min(1.2, 30 / Math.max(10, radius));
+			double rr = radius + r(0.5, 2.5);
+			Vec3 at = new Vec3(center.x + Math.cos(a) * rr, me.y + r(-4, 14), center.z + Math.sin(a) * rr);
+			FxParticle q = p("glow", at, new Vec3(r(-0.01, 0.01), r(0, 0.01), r(-0.01, 0.01)));
+			if (q != null) q.color(1f, 1f, 1f).size((float) r(2.5, 4), (float) r(3, 4.5)).fade(0.95f, 0.6f).life((int) r(16, 26)).unlit();
 		}
 	}
 

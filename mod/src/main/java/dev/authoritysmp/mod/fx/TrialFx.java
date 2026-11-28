@@ -21,7 +21,7 @@ final class TrialFx {
 	private TrialFx() {}
 
 	static final int F_AWAKEN = 0, F_EMERGE = 1, F_SLASH = 2, F_GLYPH = 3, F_WAVE = 4, F_PILLAR = 5, F_POP = 6, F_BEAM = 7,
-			F_VICTORY = 8, F_FAIL = 9, F_STREAK = 10, F_CHARGE = 11, F_TEAR = 12, F_WALL = 13, F_HEAL = 14;
+			F_VICTORY = 8, F_FAIL = 9, F_STREAK = 10, F_CHARGE = 11, F_TEAR = 12, F_WALL = 13, F_HEAL = 14, F_BLOOM = 15, F_UNBLOOM = 16;
 
 	static float cr(int rgb) { return ((rgb >> 16) & 255) / 255f; }
 	static float cg(int rgb) { return ((rgb >> 8) & 255) / 255f; }
@@ -64,6 +64,8 @@ final class TrialFx {
 			case F_TEAR -> Effects.ACTIVE.add(new Tear(at, rgb, a, (int) bb));
 			case F_WALL -> wall(at, rgb);
 			case F_HEAL -> heal(at, rgb, a);
+			case F_BLOOM -> Effects.ACTIVE.add(new Bloom(at, rgb, a, (int) bb, false));
+			case F_UNBLOOM -> Effects.ACTIVE.add(new Bloom(at, rgb, a, (int) bb, true));
 			default -> {}
 		}
 	}
@@ -360,6 +362,43 @@ final class TrialFx {
 				if (q != null) q.color(0.05f, 0.04f, 0.06f).size(0.6f, 1.4f).fade(0.6f, 0f).life(24).unlit();
 			}
 			return age < 40;
+		}
+	}
+
+	/** the meadow spreading out from the shrine: a running edge of green and petals, the ground bursting into grass
+	 *  behind it (or, going back, the white swallowing it again from the edge in) */
+	static final class Bloom implements Effects.Effect {
+		final Vec3 c; final int rgb; final float radius; final int ticks; final boolean back; int age;
+		Bloom(Vec3 c, int rgb, float radius, int ticks, boolean back) {
+			this.c = c; this.rgb = rgb; this.radius = radius; this.ticks = Math.max(4, ticks); this.back = back;
+			if (distToMe(c) < radius + 10) { ScreenFx.addShake(1.4f); ScreenFx.flash(back ? 0.6f : 0.35f, back ? 0xFFFFFF : rgb); }
+		}
+		@Override public boolean tick(ClientLevel level) {
+			age++;
+			double k = Math.min(1, age / (double) ticks);
+			k = back ? 1 - k : Math.sqrt(k);
+			double rr = radius * k;
+			var grass = net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState();
+			int n = (int) (rr * 3) + 8;
+			for (int i = 0; i < n; i++) {
+				double a = r(0, Math.PI * 2);
+				Vec3 at = c.add(Math.cos(a) * rr, 0.15, Math.sin(a) * rr);
+				Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a));
+				if (back) {
+					dot("glow", at.add(0, r(0, 1.5), 0), out.scale(-0.05).add(0, r(0.02, 0.1), 0), 0xFFFFFF, 0.35f, 0.1f, 0.9f, (int) r(10, 18));
+					continue;
+				}
+				dot(i % 3 == 0 ? "spark" : "glow", at, out.scale(0.06).add(0, r(0.05, 0.25), 0), i % 4 == 0 ? 0xFFF2A0 : rgb, 0.12f, 0f, 1f, (int) r(8, 16));
+				if (i % 3 == 0) level.addParticle(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, grass),
+						at.x, at.y, at.z, out.x * 0.2, r(0.2, 0.5), out.z * 0.2);
+				if (i % 5 == 0) {
+					// petals tossed up and drifting down
+					int petal = new int[]{0xFF6A8A, 0xFFE26A, 0x8AB4FF, 0xFFFFFF, 0xD08AFF}[(int) r(0, 5)];
+					FxParticle q = dot("drop", at.add(0, 0.3, 0), out.scale(r(0.02, 0.08)).add(0, r(0.12, 0.3), 0), petal, 0.1f, 0.08f, 1f, (int) r(30, 50));
+					if (q != null) q.gravity(0.06f);
+				}
+			}
+			return age < ticks;
 		}
 	}
 
