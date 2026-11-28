@@ -47,16 +47,7 @@ public abstract class FogRendererMixin {
 	}
 
 	private static void authority$force(FogData fog) {
-		if (fog == null) return;
-		// under a trial meadow's sky the Spirit World's white fog opens out (the server asks for it, so it's allowed)
-		float k = dev.authoritysmp.mod.fx.TrialHud.skyK;
-		if (k > 0) {
-			fog.environmentalStart = fog.environmentalStart + (dev.authoritysmp.mod.fx.TrialSky.fogStart() - fog.environmentalStart) * k;
-			fog.environmentalEnd = fog.environmentalEnd + (dev.authoritysmp.mod.fx.TrialSky.fogEnd() - fog.environmentalEnd) * k;
-			fog.skyEnd = fog.skyEnd + (640f - fog.skyEnd) * k;
-			return;
-		}
-		if (!ServerFog.fogLocked()) return;
+		if (fog == null || !ServerFog.fogLocked()) return;
 		fogEnabled = true;
 		Camera cam = authority$camera;
 		if (cam == null) return;

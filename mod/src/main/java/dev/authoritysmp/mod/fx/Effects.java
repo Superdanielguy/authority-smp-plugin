@@ -102,20 +102,6 @@ public final class Effects {
 				case 26 -> ACTIVE.add(new Blood.Burst(vec(b), b.getFloat()));
 				case 27 -> ACTIVE.add(new Blood.Bloodflow(vec(b), b.getFloat(), b.getInt(), b.getInt()));
 				case 28 -> ACTIVE.add(new Blood.Curse(b.getInt(), b.getInt()));
-				case 33 -> {
-					int want = b.getInt(), size = b.getInt();
-					String src = "";
-					if (b.remaining() >= 2) {
-						byte[] s = new byte[b.getShort() & 0xFFFF];
-						b.get(s);
-						src = new String(s, java.nio.charset.StandardCharsets.UTF_8);
-					}
-					dev.authoritysmp.mod.ModUpdater.serverWants(want, size, src);
-				}
-				case 34 -> {
-					int bn = b.getInt(), idx = b.getInt(), parts = b.getInt(), total = b.getInt(), len = b.getInt();
-					dev.authoritysmp.mod.ModUpdater.serverPart(bn, idx, parts, total, b.array(), b.position(), len);
-				}
 				case 31 -> ACTIVE.add(Nature.spore(b.getInt(), vec(b), b.getInt()));
 				case 32 -> { int sid = b.getInt(); Nature.sporePop(sid, vec(b), b.get() != 0); }
 				case 29 -> ACTIVE.add(new Nature.Spike(vec(b), new Vec3(b.getFloat(), b.getFloat(), b.getFloat()), b.getFloat(), b.getFloat(), b.getInt()));
@@ -128,12 +114,7 @@ public final class Effects {
 				case 37 -> Spirit.orb(b);
 				case 38 -> Spirit.state(b);
 				case 39 -> Spirit.shrine(b);
-				case 70 -> TrialHud.state(b);
 				case 74 -> dev.authoritysmp.mod.ServerFog.locks(b.get());
-				case 75 -> TrialHud.veil(b);
-				case 71 -> TrialFx.fx(b);
-				case 72 -> TrialFx.aura(b);
-				case 73 -> TrialFx.mobState(b);
 				default -> {}
 			}
 		} catch (RuntimeException ex) {

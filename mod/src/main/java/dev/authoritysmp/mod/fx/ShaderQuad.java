@@ -18,7 +18,7 @@ import net.minecraft.resources.Identifier;
  * (rgb) and one byte of data (alpha) for the shader. It lives until removed.
  */
 public final class ShaderQuad extends SingleQuadParticle {
-    static Layer RIFT, NEBULA, MISERY, MISERY_GLOW, EYE, WRAITH, TRIALSKY;
+    static Layer RIFT, NEBULA, MISERY, MISERY_GLOW, EYE;
 
     static Layer layer(String name) {
         try {
@@ -41,8 +41,6 @@ public final class ShaderQuad extends SingleQuadParticle {
         MISERY = layer("misery");
         MISERY_GLOW = layer("misery_glow");
         EYE = layer("eye");
-        WRAITH = layer("wraith");
-        TRIALSKY = layer("trialsky");
     }
 
     final Layer layer;
@@ -101,10 +99,6 @@ public final class ShaderQuad extends SingleQuadParticle {
 
     @Override protected Layer getLayer() { return layer; }
 
-    /** wraiths stand upright, turning only round their own axis (looking down at one doesn't lay it flat) */
-    @Override public FacingCameraMode getFacingCameraMode() {
-        return layer != null && layer == WRAITH ? FacingCameraMode.LOOKAT_Y : super.getFacingCameraMode();
-    }
 
     @Override protected int getLightCoords(float partialTick) { return 0xF000F0; }
 }

@@ -128,7 +128,7 @@ public final class Spirit {
         if (astral && mc.player != null) { astralTick(mc); return; }
         clearSky();
         if (!inside || mc.player == null) return;
-        if (!TrialHud.underSky()) ScreenFx.holdVignette(0.28f, 0xFFFFFF);
+        ScreenFx.holdVignette(0.28f, 0xFFFFFF);
         Vec3 c = mc.player.position();
         for (int i = 0; i < 5; i++) {
             Vec3 at = c.add(r(-14, 14), r(-1, 7), r(-14, 14));

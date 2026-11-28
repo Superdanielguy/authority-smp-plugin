@@ -1,0 +1,10 @@
+[
+  {
+    "id": "authority",
+    "name": "Authority SMP",
+    "plugin": "AuthoritySMP",
+    "jar": "AuthoritySMP.jar",
+    "icon": "NETHER_STAR",
+    "description": "The five authorities (Wrath, Heat, Sky, Life, Corruption) with their skill trees, ultimates, the elixir, shrines and the Spirit World. Comes with its client mod."
+  }
+]

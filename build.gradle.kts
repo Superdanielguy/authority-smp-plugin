@@ -14,6 +14,8 @@ repositories {
 dependencies {
     // keep the "build" part so this never jumps to a different Minecraft version by accident
     compileOnly("io.papermc.paper:paper-api:26.2.build.+")
+    // the Nexus base plugin (only touched when it is installed)
+    compileOnly(project(":nexus"))
 }
 
 java {

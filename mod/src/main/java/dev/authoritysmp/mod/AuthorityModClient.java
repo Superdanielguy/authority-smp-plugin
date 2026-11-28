@@ -22,16 +22,6 @@ public final class AuthorityModClient implements ClientModInitializer {
 		Keys.init();
 		ServerFog.init();
 		dev.authoritysmp.mod.tree.SkillScreen.warm();
-		ModUpdater.start();
-		// /modupdate: check for a new build of the mod right now
-		net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) ->
-				dispatcher.register(net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal("modupdate").executes(ctx -> {
-					var src = ctx.getSource();
-					src.sendFeedback(net.minecraft.network.chat.Component.literal("§7Checking for a new Authority SMP mod build..."));
-					ModUpdater.checkNow(msg -> src.getClient().execute(() ->
-							src.sendFeedback(net.minecraft.network.chat.Component.literal("§eAuthority mod: §f" + msg))));
-					return 1;
-				})));
 		// particle textures: keep each sprite set so the effects can build particles directly
 		for (String name : Sprites.NAMES) {
 			SimpleParticleType type = Sprites.TYPES.get(name);
@@ -53,7 +43,6 @@ public final class AuthorityModClient implements ClientModInitializer {
 			Effects.tick(client);
 			dev.authoritysmp.mod.fx.Corrupt.tick();
 			ScreenFx.tick();
-			dev.authoritysmp.mod.fx.TrialHud.tick();
 			dev.authoritysmp.mod.tree.ElixirHud.tick();
 			dev.authoritysmp.mod.tree.ThermoHud.tick();
 		});
@@ -72,6 +61,5 @@ public final class AuthorityModClient implements ClientModInitializer {
 				Identifier.fromNamespaceAndPath(AuthorityMod.ID, "thermometer"), dev.authoritysmp.mod.tree.ThermoHud::render);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(AuthorityMod.ID, "screen_fx"), ScreenFx::render);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(AuthorityMod.ID, "corrupt"), dev.authoritysmp.mod.fx.Corrupt::render);
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(AuthorityMod.ID, "trial"), dev.authoritysmp.mod.fx.TrialHud::render);
 	}
 }

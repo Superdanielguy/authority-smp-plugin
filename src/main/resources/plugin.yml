@@ -2,6 +2,8 @@ name: AuthoritySMP
 version: '${version}'
 main: dev.authoritysmp.AuthorityPlugin
 api-version: '26.2'
+# Nexus (the base plugin) loads first when it's there: Authority registers with it as a module
+softdepend: [Nexus]
 description: Authority SMP (Java port of the Authority Skript scripts)
 permissions:
   authoritysmp.bypassmod:

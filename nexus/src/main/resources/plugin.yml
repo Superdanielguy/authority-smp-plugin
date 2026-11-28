@@ -1,0 +1,10 @@
+name: Nexus
+version: '${version}'
+main: dev.nexus.Nexus
+api-version: '26.2'
+description: The base for the server's modules (install them from /nexus) and the client mod that keeps players in sync
+load: STARTUP
+permissions:
+  nexus.bypassmod:
+    description: Can join without the Nexus mod
+    default: false

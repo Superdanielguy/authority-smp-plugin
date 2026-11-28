@@ -565,7 +565,6 @@ public final class SkillTree implements Listener, PluginMessageListener {
                     case 6 -> { switchTo(p, v[0]); send(p, false); }
                     case 5 -> { buyBoon(p, v[0], v[1]); send(p, false); }
                     case 3 -> { if (OPEN.contains(p.getUniqueId())) send(p, false); }
-                    case 7 -> ModSync.reply(p, v[0], v[1]);
                     default -> {}
                 }
             });

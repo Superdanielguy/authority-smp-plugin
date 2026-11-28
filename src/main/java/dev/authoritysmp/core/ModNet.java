@@ -28,7 +28,6 @@ public final class ModNet implements Listener {
     public static void enable(AuthorityPlugin pl) {
         pl.saveDefaultConfig();
         Bukkit.getMessenger().registerOutgoingPluginChannel(pl, CHANNEL);
-        ModSync.register();
         Bukkit.getPluginManager().registerEvents(new ModNet(), pl);
     }
 
@@ -43,9 +42,8 @@ public final class ModNet implements Listener {
         var cfg = AuthorityPlugin.get().getConfig();
         long delay = Math.max(1, cfg.getLong("mod-check-delay", 5)) * 20;
         Sched.later(delay, () -> {
-            if (!p.isOnline()) return;
-            // has the mod: make sure it's the server's build (an older one updates itself, then they relaunch)
-            if (hasMod(p)) { ModSync.ask(p); return; }
+            // with Nexus installed, it checks players' mods (and sends them the right builds) instead
+            if (!p.isOnline() || hasMod(p) || NexusHook.present()) return;
             if (!cfg.getBoolean("require-mod", true) || p.hasPermission("authoritysmp.bypassmod")) return;
             String link = cfg.getString("mod-link", "");
             String msg = "&cYou need the &4Authority SMP mod &cto play on this server."

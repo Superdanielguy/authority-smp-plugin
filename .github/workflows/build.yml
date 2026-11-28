@@ -7,7 +7,8 @@ on:
 jobs:
   plugin:
     # the plugin carries the mod jar of the same build, and hands it to players whose mod is older
-    needs: mod
+    # and Nexus carries the Nexus mod
+    needs: [mod, nexusmod]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,24 +16,59 @@ jobs:
         with:
           name: AuthorityMod
           path: modjar-dl
+      - uses: actions/download-artifact@v4
+        with:
+          name: NexusMod
+          path: nexusmod-dl
       - name: Put the mod jar in the plugin
         run: |
           mkdir -p src/main/resources/modjar
           cp modjar-dl/AuthorityMod-*.jar src/main/resources/modjar/AuthorityMod.jar
           echo "${{ github.run_number }}" > src/main/resources/modjar/build.txt
           git rev-parse HEAD:mod > src/main/resources/modjar/src.txt
+          mkdir -p nexus/src/main/resources/nexusmod
+          cp nexusmod-dl/NexusMod-*.jar nexus/src/main/resources/nexusmod/NexusMod.jar
+          echo "${{ github.run_number }}" > nexus/src/main/resources/nexusmod/build.txt
+          git rev-parse HEAD:nexus-mod > nexus/src/main/resources/nexusmod/src.txt
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build plugin
+      - name: Build plugins
         run: ./gradlew build --no-daemon
       - name: Upload plugin jar
         uses: actions/upload-artifact@v4
         with:
           name: AuthoritySMP
           path: build/libs/AuthoritySMP.jar
+      - name: Upload Nexus jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nexus
+          path: nexus/build/libs/Nexus.jar
+
+  nexusmod:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nexus-mod
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Stamp the mod with its source version
+        run: git rev-parse HEAD:nexus-mod > src/main/resources/nexus_src.txt
+      - name: Build Nexus mod
+        run: ./gradlew build --no-daemon
+      - name: Upload Nexus mod jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: NexusMod
+          path: nexus-mod/build/libs/NexusMod-*.jar
 
   mod:
     runs-on: ubuntu-latest
@@ -62,12 +98,16 @@ jobs:
 
   # every build on main becomes a release the server's auto-updater can download
   release:
-    needs: [plugin, mod]
+    needs: [plugin, mod, nexusmod]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: catalog.json
+          sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v4
         with:
           path: out
@@ -77,7 +117,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           NOTES: ${{ github.event.head_commit.message }}
         run: |
-          gh release create "build-${{ github.run_number }}" out/AuthoritySMP/AuthoritySMP.jar out/AuthorityMod/*.jar \
+          gh release create "build-${{ github.run_number }}" out/AuthoritySMP/AuthoritySMP.jar out/Nexus/Nexus.jar out/AuthorityMod/*.jar out/NexusMod/*.jar catalog.json \
             --title "Build ${{ github.run_number }}" --notes "$NOTES" --latest
           # keep only the newest 15 releases
           gh release list --limit 100 --json tagName --jq '.[15:][].tagName' | while read t; do gh release delete "$t" --yes --cleanup-tag; done
