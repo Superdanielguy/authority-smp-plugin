@@ -1,0 +1,5 @@
+net.minecraft.world.attribute.EnvironmentAttributes
+net.minecraft.client.renderer.BiomeColors
+net.minecraft.world.level.dimension.DimensionType
+net.minecraft.client.renderer.SkyRenderer
+net.minecraft.client.Camera
