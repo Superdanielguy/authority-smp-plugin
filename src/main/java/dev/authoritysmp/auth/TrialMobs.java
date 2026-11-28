@@ -990,8 +990,9 @@ final class TrialMobs {
             Rig.Part part = rig.parts.get(pick);
             Location from = brain.getLocation().add(part.off.x, part.off.y, part.off.z);
             Location to = t.getLocation().add(t.getVelocity().clone().multiply(6)).add(0, 0.5, 0);
+            final ItemStack flung = items.get(pick);
             ItemDisplay d = from.getWorld().spawn(from, ItemDisplay.class, x -> {
-                x.setItemStack(items.get(regrowIndex(pick)));
+                x.setItemStack(flung);
                 x.setPersistent(false);
                 x.setTeleportDuration(1);
                 x.setBrightness(new Display.Brightness(15, 15));
