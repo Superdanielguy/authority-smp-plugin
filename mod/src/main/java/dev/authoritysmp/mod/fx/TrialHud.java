@@ -47,9 +47,63 @@ public final class TrialHud {
 		}
 		TrialSky.tick(mc);
 	}
+	/** how strongly the world is tinted (0..1), and towards which colour; read by the lightmap mixin */
+	public static float tintK;
+	public static float tr = 1, tg = 1, tb = 1;
+
+	static String readUtf(ByteBuffer b) {
+		int n = b.getShort() & 0xFFFF;
+		byte[] s = new byte[n];
+		b.get(s);
+		return new String(s, StandardCharsets.UTF_8);
+	}
+
+	static void state(ByteBuffer b) {
+		int newRole = b.get() & 0xFF;
+		Vec3 c = Effects.vec(b);
+		float rad = b.getFloat();
+		int st = b.get();
+		int pal = b.getInt();
+		int sg = b.get();
+		int ph = b.get(), phs = b.get();
+		String ti = readUtf(b), su = readUtf(b);
+		int el = b.getInt(), pr = b.getInt(), lim = b.getInt();
+		int left = b.getShort();
+		float bf = b.getFloat();
+		String bn = readUtf(b);
+		int brgb = b.getInt();
+		int rw = b.getInt(), gt = b.getInt(), bo = b.getInt();
+		int aid = b.getInt();
+		String al = readUtf(b);
+		String ow = readUtf(b);
+		float lo = b.getFloat();
+		int sk = b.remaining() >= 1 ? b.get() : 0;
+		lastPacket = System.currentTimeMillis();
+		if (newRole == 3) {
+			// it's over (for us)
+			if (role <= 1 && endAt < age - 200) { endAt = age; endStage = sg == 4 ? 4 : 5; }
+			role = 3;
+			return;
+		}
+		if (role == 3 && newRole <= 1) { phaseShownAt = age; lastPhase = -1; }
+		role = newRole; center = c; radius = rad; style = st; palette = pal; stage = sg; phase = ph; phases = phs;
+		title = ti; sub = su; elapsed = el; par = pr; limit = lim; mobs = left; bossFrac = bf; bossName = bn; bossRgb = brgb;
+		reward = rw; got = gt; bonus = bo; owner = ow; lost = lo; sky = sk;
+		if (ph != lastPhase) { lastPhase = ph; phaseShownAt = age; }
+		if (aid != alertId) {
+			boolean first = alertId == -1;
+			alertId = aid;
+			alert = al;
+			if (!first && !al.isEmpty() && role <= 1) alertAt = age;
+		}
+		if ((sg == 4 || sg == 5) && endAt < age - 200 && role <= 1) { endAt = age; endStage = sg; }
+	}
+
+	static boolean sealed() { return role <= 1 && center != null && System.currentTimeMillis() - lastPacket < 3000; }
+
+	static float[] rgb(int c) { return new float[]{((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f}; }
 
 	// ------------------------------------------------------------------ the veil (75): the world dissolving round you
-
 
 	static int veilPhase, veilRgb = 0xFFFFFF, veilAge, veilLen = 30;
 	static float white;
