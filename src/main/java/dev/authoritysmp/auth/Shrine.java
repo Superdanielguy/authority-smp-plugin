@@ -99,24 +99,28 @@ public final class Shrine implements Listener {
         return n;
     }
 
-    static int worthy(Inventory inv) {
+    static int worthy(Player p, Inventory inv) {
         int n = 0;
-        for (int k = 1; k <= 21; k++) if (tierOf(inv.getItem(offerSlot(k))) > 0) n++;
+        for (int k = 1; k <= 21; k++) if (stackWorth(p, inv.getItem(offerSlot(k))) != null) n++;
         return n;
     }
 
-    static double total(Inventory inv) {
+    static double total(Player p, Inventory inv) {
         double total = 0;
         for (int k = 1; k <= 21; k++) {
-            ItemStack i = inv.getItem(offerSlot(k));
-            int t = tierOf(i);
-            if (t > 0) total += i.getAmount() * worthOf(t);
+            Double w = stackWorth(p, inv.getItem(offerSlot(k)));
+            if (w != null) total += w;
         }
         return total;
     }
 
-    static void consume(Inventory inv) {
-        for (int k = 1; k <= 21; k++) if (tierOf(inv.getItem(offerSlot(k))) > 0) inv.setItem(offerSlot(k), null);
+    static void consume(Player p, Inventory inv) {
+        for (int k = 1; k <= 21; k++) if (stackWorth(p, inv.getItem(offerSlot(k))) != null) inv.setItem(offerSlot(k), null);
+    }
+
+    /** the shrine's mood on an offering: once in the tiers; once for every stack in the old system, like shrine.sk */
+    static double moodFor(Player p, Inventory inv, double mood) {
+        return oldMode() ? mood * worthy(p, inv) : mood;
     }
 
     static void giveBack(Player p, Inventory inv) {
@@ -161,7 +165,7 @@ public final class Shrine implements Listener {
         }
         if (dead > 0) {
             inv.setItem(45, Items.named(Material.BARRIER, "<##FF5A5A>&l‹&f!<##FF5A5A>&l› <##FF5A5A>ɴᴏ ᴛɪᴇʀ",
-                    "&7&f" + Txt.n(dead) + " &7offered item(s) are not in any tier.", "&8They are worth nothing and stay with you.", ""));
+                    "&7&f" + Txt.n(dead) + " &7offered item(s) " + (oldMode() ? "are worth nothing here." : "are not in any tier."), "&8They are worth nothing and stay with you.", ""));
         } else {
             inv.setItem(45, pane(Material.PURPLE_STAINED_GLASS_PANE));
         }
@@ -172,19 +176,25 @@ public final class Shrine implements Listener {
         if (inv == null) return;
         double total = 0, dead = 0;
         double[] cnt = new double[8], raw = new double[8];
+        boolean old = oldMode();
         for (int k = 1; k <= 21; k++) {
             ItemStack i = inv.getItem(offerSlot(k));
             if (Items.isAir(i)) continue;
             int amt = i.getAmount();
-            int t = tierOf(i);
-            if (t > 0) {
-                double w = amt * worthOf(t);
-                cnt[t] += amt;
-                raw[t] += w;
-                total += w;
-            } else dead += amt;
+            Double w = stackWorth(p, i);
+            if (w == null) { dead += amt; continue; }
+            total += w;
+            int t = old ? 0 : tierOf(i);
+            cnt[t] += amt;
+            raw[t] += w;
         }
-        for (int t = 1; t <= 7; t++) legend(inv, t, cnt[t], raw[t]);
+        if (old) {
+            for (int t = 1; t <= 7; t++) inv.setItem(36 + t, pane(Material.BLACK_STAINED_GLASS_PANE));
+            inv.setItem(40, Items.named(Material.PAPER, "<##A1FFFF>&l‹&f✦<##A1FFFF>&l› <##A1FFFF>ᴛʜᴇ ᴏʟᴅ ᴡᴀʏ",
+                    "&7Every item has its own worth.", "&7Some are worth more to your authority,", "&7and some take worth away.",
+                    "", "&7Offered: &f" + Txt.n(cnt[0]) + " &7item(s)", "&7Counts as: &e" + fmt(total),
+                    "&8The shrine's mood sways every stack."));
+        } else for (int t = 1; t <= 7; t++) legend(inv, t, cnt[t], raw[t]);
         button(inv, p, total, dead);
     }
 
@@ -221,8 +231,9 @@ public final class Shrine implements Listener {
         Gui.fill(gui, 45, 53, pane(Material.PURPLE_STAINED_GLASS_PANE));
         for (int n : OFFER) gui.setItem(n, null);
         gui.setItem(47, Items.named(Material.BOOK, "<##A1FFFF>&l‹&f?<##A1FFFF>&l› <##A1FFFF>ʜᴏᴡ ɪᴛ ᴡᴏʀᴋs",
-                "&7• &fPut items into the altar", "&7• &fEach item has a tier set by the staff", "&7• &fHigher tiers are worth more",
-                "&7• &fReach &e" + Txt.n(THRESHOLD) + " &fworth for skill points", "&7• &fItems without a tier stay with you",
+                "&7• &fPut items into the altar", oldMode() ? "&7• &fEvery item has its own worth" : "&7• &fEach item has a tier set by the staff",
+                oldMode() ? "&7• &fSome count more for your authority" : "&7• &fHigher tiers are worth more",
+                "&7• &fReach &e" + Txt.n(THRESHOLD) + " &fworth for skill points", oldMode() ? "&7• &fWorthless items stay with you" : "&7• &fItems without a tier stay with you",
                 "&7• &fThe shrine's mood shifts the result", "&8  (it can help or hurt)"));
         REFRESH.remove(p.getUniqueId());
         OPENING.add(p.getUniqueId());
@@ -397,16 +408,16 @@ public final class Shrine implements Listener {
             Fx.soundTo("entity.villager.no", p);
             return;
         }
-        if (worthy(inv) == 0) {
-            Txt.send(p, "&cThe shrine has no use for these items. &7(None of them are in a tier.)");
+        if (worthy(p, inv) == 0) {
+            Txt.send(p, "&cThe shrine has no use for these items." + (oldMode() ? "" : " &7(None of them are in a tier.)"));
             Fx.soundTo("entity.villager.no", p);
             return;
         }
-        double total = total(inv);
+        double total = total(p, inv);
         Fx.sound("entity.experience_orb.pickup", p);
         Double mood = Vars.num("shrine.random");
-        if (mood != null) total += mood;
-        consume(inv);
+        if (mood != null) total += moodFor(p, inv, mood);
+        consume(p, inv);
         Location loc = location();
         if (total >= THRESHOLD) {
             int sp = (int) Math.ceil(total / THRESHOLD);
@@ -442,16 +453,16 @@ public final class Shrine implements Listener {
             Fx.soundTo("entity.villager.no", p);
             return;
         }
-        if (worthy(inv) == 0) {
-            Txt.send(p, "&cThe shrine has no use for these items. &7(None of them are in a tier.)");
+        if (worthy(p, inv) == 0) {
+            Txt.send(p, "&cThe shrine has no use for these items." + (oldMode() ? "" : " &7(None of them are in a tier.)"));
             Fx.soundTo("entity.villager.no", p);
             return;
         }
-        double total = total(inv);
+        double total = total(p, inv);
         Vars.add("spirit.worth::" + D.u(p), total); // kept for the trials to come
-        total += U.rnd(RAND_MIN, RAND_MAX);
+        total += moodFor(p, inv, U.rnd(RAND_MIN, RAND_MAX));
         Fx.sound("entity.experience_orb.pickup", p);
-        consume(inv);
+        consume(p, inv);
         p.closeInventory();
         if (total >= THRESHOLD) {
             int sp = (int) Math.ceil(total / THRESHOLD);
@@ -659,79 +670,88 @@ public final class Shrine implements Listener {
     }
 
 
-    // ---------------------------------------------------------------- the preset: the old shrine.sk's item values, put into the tiers
+    // ---------------------------------------------------------------- the old system (shrine.sk): a value for every item
 
-    /** what each item was worth in the old shrine.sk (its base value; the extra for one authority isn't used here) */
-    static final Object[][] OLD_VALUES = {
-            {"diamond", 50}, {"diamond_block", 450}, {"iron_ingot", 0.5}, {"iron_block", 4.5},
-            {"emerald", 0.3}, {"gold_ingot", 0.3}, {"emerald_block", 3}, {"gold_block", 3},
-            {"netherite_scrap", 150}, {"ancient_debris", 150}, {"netherite_ingot", 650}, {"netherite_block", 5850},
-            {"redstone", 1}, {"redstone_block", 9}, {"lapis_lazuli", 1.1}, {"lapis_block", 10},
-            {"copper_ingot", 1}, {"copper_block", 9}, {"amethyst_shard", 5}, {"amethyst_block", 5},
-            {"golden_carrot", 4.5}, {"golden_apple", 40}, {"enchanted_golden_apple", 450},
-            {"charcoal", 1}, {"flint", 2}, {"quartz", 5}, {"quartz_block", 20},
-            {"nether_star", 2400}, {"beacon", 2600}, {"heavy_core", 1200},
-            {"honeycomb", 25}, {"ink_sac", 7}, {"glow_ink_sac", 30}, {"turtle_scute", 40}, {"armadillo_scute", 5},
-            {"slime_ball", 1}, {"prismarine_shard", 20}, {"nautilus_shell", 45}, {"heart_of_the_sea", 170},
-            {"fire_charge", 10}, {"conduit", 650}, {"blaze_rod", 9}, {"blaze_powder", 4.5}, {"breeze_rod", 11},
-            {"wind_charge", 4}, {"ender_pearl", 40}, {"ender_eye", 45}, {"echo_shard", 85}, {"pufferfish", 12},
-            {"blue_ice", 8}, {"book", 2}, {"magma_cream", 4}, {"ghast_tear", 75}, {"glowstone_dust", 2},
-            {"glowstone", 18}, {"cake", 120}, {"totem_of_undying", 225}, {"wither_skeleton_skull", 225}, {"tnt", 50},
-            {"end_crystal", 1000}, {"respawn_anchor", 420}, {"obsidian", 35}, {"crying_obsidian", 45},
-            {"sculk", 13}, {"sculk_sensor", 13}, {"sculk_catalyst", 80}, {"moss_block", 0.5}, {"big_dripleaf", 0.5},
-            {"torchflower", 15}, {"bamboo", 1},
-            // whole groups (item tags)
-            {"#trim_templates", 75}, {"#logs", 1}, {"#skulls", 450}, {"#flowers", 0.5}
-    };
-    /** coral items (the old script used the corals tag) */
-    static final double CORAL = 4;
+    /** "old" = the old shrine.sk values; anything else = the tiers */
+    static boolean oldMode() { return "old".equals(Vars.str("shrine.mode")); }
 
-    /** the tier whose worth is closest to v (on a log scale, so 40 lands nearer 35 than 100) */
-    static int nearestTier(double v) {
-        int best = 1;
-        double bd = Double.MAX_VALUE;
-        for (int t = 1; t <= 7; t++) {
-            double d = Math.abs(Math.log(Math.max(0.01, v)) - Math.log(worthOf(t)));
-            if (d < bd - 1e-9) { bd = d; best = t; }
+    static final Map<Material, Double> OLD = new HashMap<>();
+    static {
+        Object[][] v = {
+                {"DIAMOND", 50}, {"DIAMOND_BLOCK", 450}, {"IRON_INGOT", 0.5}, {"IRON_BLOCK", 4.5},
+                {"EMERALD", 0.3}, {"GOLD_INGOT", 0.3}, {"EMERALD_BLOCK", 3}, {"GOLD_BLOCK", 3},
+                {"NETHERITE_SCRAP", 150}, {"ANCIENT_DEBRIS", 150}, {"NETHERITE_INGOT", 650}, {"NETHERITE_BLOCK", 5850},
+                {"REDSTONE", 1}, {"REDSTONE_BLOCK", 9}, {"LAPIS_LAZULI", 1.1}, {"LAPIS_BLOCK", 10},
+                {"COPPER_INGOT", 1}, {"AMETHYST_SHARD", 5}, {"AMETHYST_BLOCK", 5}, {"GOLDEN_CARROT", 4.5},
+                {"GOLDEN_APPLE", 40}, {"ENCHANTED_GOLDEN_APPLE", 450}, {"COPPER_BLOCK", 9}, {"CHARCOAL", 1},
+                {"FLINT", 2}, {"QUARTZ", 5}, {"QUARTZ_BLOCK", 20}, {"NETHER_STAR", 2400}, {"BEACON", 2600},
+                {"HEAVY_CORE", 1200}, {"HONEYCOMB", 25}, {"INK_SAC", 7}, {"GLOW_INK_SAC", 30}, {"TURTLE_SCUTE", 40},
+                {"ARMADILLO_SCUTE", 5}, {"SLIME_BALL", 1}, {"PRISMARINE_SHARD", 20}, {"NAUTILUS_SHELL", 45},
+                {"HEART_OF_THE_SEA", 170}, {"FIRE_CHARGE", 10}, {"CONDUIT", 650}, {"BLAZE_ROD", 9}, {"BLAZE_POWDER", 4.5},
+                {"BREEZE_ROD", 11}, {"WIND_CHARGE", 4}, {"ENDER_PEARL", 40}, {"ENDER_EYE", 45}, {"ECHO_SHARD", 85},
+                {"PUFFERFISH", 12}, {"BLUE_ICE", 8}, {"BOOK", 2}, {"MAGMA_CREAM", 4}, {"GHAST_TEAR", 75},
+                {"GLOWSTONE_DUST", 2}, {"GLOWSTONE", 18}, {"CAKE", 120}, {"TOTEM_OF_UNDYING", 225},
+                {"WITHER_SKELETON_SKULL", 225}, {"TNT", 50}, {"END_CRYSTAL", 1000}, {"RESPAWN_ANCHOR", 420},
+                {"OBSIDIAN", 35}, {"CRYING_OBSIDIAN", 45}, {"SCULK", 13}, {"SCULK_SENSOR", 13}, {"SCULK_CATALYST", 80},
+                {"MOSS_BLOCK", 0.5}, {"BIG_DRIPLEAF", 0.5}, {"TORCHFLOWER", 15}, {"BAMBOO", 1},
+                // these took points away
+                {"COAL", -1}, {"COAL_BLOCK", -4}};
+        for (Object[] r : v) {
+            Material m = Material.matchMaterial((String) r[0]);
+            if (m != null) OLD.put(m, ((Number) r[1]).doubleValue());
         }
-        return best;
+    }
+    /** the extra one authority got for an item (1 Wrath, 2 Heat, 3 Sky, 4 Life, 5 Corruption) */
+    static final Map<Material, double[]> OLD_BONUS = new HashMap<>();
+    static {
+        Object[][] v = {
+                {"MAGMA_CREAM", 2, 36}, {"GLOWSTONE", 2, 22}, {"CAKE", 4, 40}, {"TOTEM_OF_UNDYING", 4, 125},
+                {"WITHER_SKELETON_SKULL", 5, 225}, {"TNT", 1, 60}, {"RESPAWN_ANCHOR", 4, 380}, {"CRYING_OBSIDIAN", 5, 65},
+                {"SCULK", 5, 25}, {"SCULK_SENSOR", 5, 25}, {"SCULK_CATALYST", 5, 120}, {"MOSS_BLOCK", 4, 6.5},
+                {"BIG_DRIPLEAF", 4, 8.5}, {"TORCHFLOWER", 2, 25}, {"BAMBOO", 4, 2}};
+        for (Object[] r : v) {
+            Material m = Material.matchMaterial((String) r[0]);
+            if (m != null) OLD_BONUS.put(m, new double[]{((Number) r[1]).doubleValue(), ((Number) r[2]).doubleValue()});
+        }
     }
 
-    static void preset(org.bukkit.command.CommandSender s, boolean overwrite) {
-        Map<Material, Double> vals = new java.util.LinkedHashMap<>();
-        for (Object[] row : OLD_VALUES) {
-            String name = (String) row[0];
-            double v = ((Number) row[1]).doubleValue();
-            if (name.startsWith("#")) {
-                org.bukkit.Tag<Material> tag = Bukkit.getTag(org.bukkit.Tag.REGISTRY_ITEMS, NamespacedKey.minecraft(name.substring(1)), Material.class);
-                if (tag == null) continue;
-                for (Material m : tag.getValues()) vals.putIfAbsent(m, v);
-            } else {
-                Material m = Material.matchMaterial(name);
-                if (m != null) vals.put(m, v);
-            }
+    static boolean tagged(String tag, Material m) {
+        org.bukkit.Tag<Material> t = Bukkit.getTag(org.bukkit.Tag.REGISTRY_ITEMS, NamespacedKey.minecraft(tag), Material.class);
+        if (t == null) t = Bukkit.getTag(org.bukkit.Tag.REGISTRY_BLOCKS, NamespacedKey.minecraft(tag), Material.class);
+        return t != null && t.isTagged(m);
+    }
+
+    /** an item's worth each in the old system, for this player (null: the old shrine had no use for it) */
+    static Double oldValue(Player p, ItemStack i) {
+        Material m = i.getType();
+        Integer au = D.auth(p);
+        int auth = au == null ? 0 : au;
+        boolean any = false;
+        double v = 0;
+        Double base = OLD.get(m);
+        if (base != null) { v += base; any = true; }
+        double[] b = OLD_BONUS.get(m);
+        if (b != null && auth == (int) b[0]) v += b[1];
+        if (m == Material.BOOK && !i.getEnchantments().isEmpty()) v += 248;
+        if (tagged("trim_templates", m)) { v += 75; any = true; }
+        if (tagged("logs", m)) { v += 1 + (auth == 4 ? 6 : 0); any = true; }
+        if (tagged("skulls", m)) { v += 450; any = true; }
+        if (tagged("corals", m)) { v += 4 + (auth == 4 ? 26 : 0); any = true; }
+        if (tagged("flowers", m)) { v += 0.5 + (auth == 4 ? 8.5 : 0); any = true; }
+        if (tagged("dirt", m)) { v += -1 + (auth == 4 ? 8.5 : 0); any = true; }
+        if (tagged("swords", m) || tagged("axes", m)) { v += -6 + (auth == 1 ? 25 : 0); any = true; }
+        return any ? v : null;
+    }
+
+    /** what a stack counts as (null: worth nothing, it stays with you) in whichever system is on */
+    static Double stackWorth(Player p, ItemStack i) {
+        if (Items.isAir(i)) return null;
+        if (oldMode()) {
+            Double v = oldValue(p, i);
+            return v == null ? null : v * i.getAmount();
         }
-        for (Material m : Material.values())
-            if (m.isItem() && !m.isLegacy() && m.name().contains("CORAL") && !m.name().contains("DEAD")) vals.putIfAbsent(m, CORAL);
-        int added = 0, moved = 0, kept = 0;
-        int[] per = new int[8];
-        for (Map.Entry<Material, Double> en : vals.entrySet()) {
-            ItemStack one = new ItemStack(en.getKey());
-            String k = key(one);
-            Integer old = Vars.integer("shrine.t.of::" + k);
-            int t = nearestTier(en.getValue());
-            if (old != null && !overwrite) { kept++; continue; }
-            if (old != null && old == t) { kept++; continue; }
-            Vars.set("shrine.t.of::" + k, t);
-            Vars.set("shrine.t.item::" + k, one);
-            per[t]++;
-            if (old != null) moved++; else added++;
-        }
-        StringBuilder sb = new StringBuilder();
-        for (int t = 1; t <= 7; t++) if (per[t] > 0) sb.append("\n&7 • ").append(tierName(t)).append("&7: &f").append(per[t]);
-        Txt.send(s, "<##A1FFFF>Shrine preset loaded: &e" + added + "<##A1FFFF> added, &e" + moved + "<##A1FFFF> moved, &e" + kept
-                + "<##A1FFFF> left as they were" + (overwrite ? "" : " &8(use /shrine preset overwrite to replace those)") + sb);
-        if (s instanceof Player p) Fx.soundTo("entity.player.levelup", p);
+        int t = tierOf(i);
+        return t > 0 ? i.getAmount() * worthOf(t) : null;
     }
 
     // ---------------------------------------------------------------- command
@@ -757,7 +777,19 @@ public final class Shrine implements Listener {
                     Vars.set("shrine.cooldown", 1);
                 }
                 case "tiers" -> { if (p != null) openTiers(p); }
-                case "preset" -> preset(s, a.length > 1 && a[1].equalsIgnoreCase("overwrite"));
+                case "mode" -> {
+                    String m = a.length > 1 ? a[1].toLowerCase() : "";
+                    if (m.equals("old")) Vars.set("shrine.mode", "old");
+                    else if (m.equals("tiers")) Vars.delete("shrine.mode");
+                    else {
+                        Txt.send(s, "<##A1FFFF>The shrine uses " + (oldMode() ? "&ethe old system&7 (a worth for every item, like shrine.sk)" : "&ethe tiers")
+                                + "<##A1FFFF>. Switch with &e/shrine mode old&7 or &e/shrine mode tiers");
+                        return;
+                    }
+                    Txt.send(s, "<##A1FFFF>The shrine now uses " + (oldMode() ? "&ethe old system&7 (a worth for every item, authority bonuses, items that take worth away, the mood on every stack)"
+                            : "&ethe tiers&7 (set in /shrine tiers)") + "<##A1FFFF>.");
+                    for (UUID u : new ArrayList<>(OPEN.keySet())) { Player op = Bukkit.getPlayer(u); if (op != null) refresh(op); }
+                }
                 case "success", "fail" -> {
                     boolean succ = sub.equals("success");
                     Double m = a.length > 1 ? Cmd.number(a[1]) : null;
@@ -773,12 +805,12 @@ public final class Shrine implements Listener {
                     }
                 }
                 default -> {
-                    if (a.length == 0) { Txt.send(s, "&cUsage: /shrine <set|cooldown|delete|tiers|preset|success|fail>"); return; }
+                    if (a.length == 0) { Txt.send(s, "&cUsage: /shrine <set|cooldown|delete|tiers|mode|success|fail>"); return; }
                     Txt.send(s, "<##A1FFFF>Deleted the &eShrine");
                     Vars.delete("shrine.location");
                 }
             }
-        }, (s, a) -> a.length <= 1 ? Cmd.opts(a.length == 0 ? "" : a[0], "set", "cooldown", "delete", "tiers", "preset", "success", "fail")
-                : a.length == 2 && a[0].equalsIgnoreCase("preset") ? Cmd.opts(a[1], "overwrite") : List.of());
+        }, (s, a) -> a.length <= 1 ? Cmd.opts(a.length == 0 ? "" : a[0], "set", "cooldown", "delete", "tiers", "mode", "success", "fail")
+                : a.length == 2 && a[0].equalsIgnoreCase("mode") ? Cmd.opts(a[1], "old", "tiers") : List.of());
     }
 }
