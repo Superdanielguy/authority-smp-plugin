@@ -86,8 +86,15 @@ public final class Trial {
         this.style = spirit ? S_SPIRIT : mood <= -300 ? S_CORRUPT : S_SHRINE;
         this.palette = style == S_SPIRIT ? 0xCFEFFF : style == S_CORRUPT ? 0xA45CFF : 0xFFD98A;
         party.add(owner);
+        // whoever is inside when it starts is sealed in: those you trust fight with you, anyone else is an intruder
         for (Player o : center.getWorld().getPlayers()) {
-            if (o != p && inside(o.getLocation()) && D.trusted(p, o) && playing(o)) party.add(o.getUniqueId());
+            if (o == p || !inside(o.getLocation()) || !playing(o) || of(o) != null) continue;
+            if (D.trusted(p, o)) party.add(o.getUniqueId());
+            else {
+                intruders.add(o.getUniqueId());
+                Txt.send(o, "&c&lIntruder. &7You're sealed inside &f" + p.getName() + "&7's trial: the shrine gives you nothing here, and you can be fought.");
+                Txt.send(p, "&c" + o.getName() + " is sealed in your trial with you!");
+            }
         }
         plan();
     }
@@ -296,35 +303,42 @@ public final class Trial {
         if (age % 5 == 0) hud();
     }
 
-    /** new arrivals: trusted ones join, others are intruders; the dead are out */
+    /** the dead and the gone are out (nobody new comes in: the wall is sealed both ways) */
     void people() {
-        Player o = ownerPlayer();
-        for (Player p : center.getWorld().getPlayers()) {
-            UUID u = p.getUniqueId();
-            if (!inside(p.getLocation()) || !playing(p)) continue;
-            if (party.contains(u) || intruders.contains(u)) continue;
-            if (o != null && D.trusted(o, p) && of(p) == null) {
-                party.add(u);
-                Txt.send(p, "<##A1FFFF>You step into &e" + ownerName + "<##A1FFFF>'s trial. &7The light seals behind you.");
-                if (o != null) Txt.send(o, "<##A1FFFF>&e" + p.getName() + "<##A1FFFF> answers your trial.");
-            } else {
-                intruders.add(u);
-                Txt.send(p, "&c&lIntruder. &7This is &f" + ownerName + "&7's trial: the shrine gives you nothing here, and you can be fought.");
-                if (o != null) Txt.send(o, "&c" + p.getName() + " has intruded on your trial!");
-            }
-        }
-        for (Iterator<UUID> it = party.iterator(); it.hasNext(); ) {
-            UUID u = it.next();
-            if (u.equals(owner)) continue;
-            Player p = Bukkit.getPlayer(u);
-            if (p == null || p.isDead()) { it.remove(); continue; }
-        }
-        intruders.removeIf(u -> { Player p = Bukkit.getPlayer(u); return p == null || p.isDead() || !inside(p.getLocation()); });
+        party.removeIf(u -> { if (u.equals(owner)) return false; Player p = Bukkit.getPlayer(u); return p == null || p.isDead(); });
+        intruders.removeIf(u -> { Player p = Bukkit.getPlayer(u); return p == null || p.isDead(); });
     }
 
-    /** the wall of light: the party can't leave */
+    boolean sealedIn(UUID u) { return party.contains(u) || intruders.contains(u); }
+
+    /** the wall of light: nobody inside can leave, nobody outside can get in */
     void walls() {
-        for (UUID u : party) {
+        for (Player p : center.getWorld().getPlayers()) {
+            if (!playing(p) || sealedIn(p.getUniqueId())) continue;
+            Location l = p.getLocation();
+            if (Math.abs(l.getY() - center.getY()) > 14) continue;
+            double d = TrialMobs.flat(l, center);
+            if (d > radius + 0.6) continue;
+            Vector out = l.toVector().subtract(center.toVector()).setY(0);
+            out = out.lengthSquared() < 1e-4 ? new Vector(1, 0, 0) : out.normalize();
+            if (d < radius - 1.5) {
+                // got in somehow (flew over, a teleport we didn't catch): put back outside
+                Location back = center.clone().add(0.5, 0, 0.5).add(out.clone().multiply(radius + 2));
+                back.setY(center.getWorld().getHighestBlockYAt(back) + 1);
+                back.setYaw(l.getYaw()); back.setPitch(l.getPitch());
+                p.teleport(back);
+                continue;
+            }
+            p.setVelocity(out.clone().multiply(0.6).setY(Math.max(0.2, p.getVelocity().getY())));
+            if (age % 6 == 0) {
+                TrialMobs.fx(TrialMobs.F_WALL, l.clone().add(0, 1, 0).add(out.clone().multiply(-0.4)), palette, 1, 0, 0);
+                p.playSound(l, org.bukkit.Sound.BLOCK_AMETHYST_BLOCK_HIT, 1f, 0.6f);
+            }
+            if (warned.add(p.getUniqueId())) Txt.send(p, "&7The light won't let you in. &f" + ownerName + "&7's trial is sealed.");
+        }
+        List<UUID> sealed = new ArrayList<>(party);
+        sealed.addAll(intruders);
+        for (UUID u : sealed) {
             Player p = Bukkit.getPlayer(u);
             if (p == null || !playing(p) || p.getWorld() != center.getWorld()) continue;
             Location l = p.getLocation();
@@ -695,16 +709,21 @@ public final class Trial {
             }
         }
 
-        /** no pearling or chorus-fruiting out through the wall */
+        /** no teleporting out through the wall, or in (pearls, chorus fruit, /home and the like; ops still can) */
         @EventHandler(ignoreCancelled = true)
         public void teleport(PlayerTeleportEvent e) {
-            Trial t = of(e.getPlayer());
-            if (t == null || t.stage >= G_WON) return;
-            String c = e.getCause().name();
-            if (!c.equals("ENDER_PEARL") && !c.contains("CHORUS") && !c.contains("CONSUMABLE")) return;
-            if (e.getTo() != null && t.inside(e.getTo())) return;
-            e.setCancelled(true);
-            Txt.send(e.getPlayer(), "&7The light won't let you through.");
+            Player p = e.getPlayer();
+            if (p.isOp() || e.getTo() == null) return;
+            for (Trial t : ACTIVE) {
+                if (t.stage >= G_WON) continue;
+                boolean sealed = t.sealedIn(p.getUniqueId());
+                boolean toIn = t.inside(e.getTo()), fromIn = t.inside(e.getFrom());
+                if ((sealed && !toIn) || (!sealed && toIn && !fromIn)) {
+                    e.setCancelled(true);
+                    Txt.send(p, "&7The light won't let you through.");
+                    return;
+                }
+            }
         }
     }
 }
