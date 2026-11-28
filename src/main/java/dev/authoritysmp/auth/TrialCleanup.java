@@ -16,8 +16,8 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import java.io.File;
 
 /**
- * Shrine trials were scrapped. This only tidies up after them: their arenas' datapack goes, any meadow a trial left
- * in the Spirit World is put back, leftover trial creatures are removed, and anyone still stuck in an old arena world
+ * Shrine trials were scrapped. This only tidies up after them: their arenas' datapack goes, leftover trial creatures
+ * are removed, and anyone still stuck in an old arena world
  * is sent home.
  */
 public final class TrialCleanup implements Listener {
@@ -33,7 +33,6 @@ public final class TrialCleanup implements Listener {
             }
         }
         Sched.later(60, () -> {
-            TrialBloom.recover();
             for (World w : Bukkit.getWorlds()) for (Entity e : w.getEntities())
                 if (e.getScoreboardTags().contains("authority_trial") || e.getScoreboardTags().contains("authority_rig")) e.remove();
         });

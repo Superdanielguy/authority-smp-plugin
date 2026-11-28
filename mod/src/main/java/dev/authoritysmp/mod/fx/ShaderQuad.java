@@ -13,12 +13,12 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 
 /**
- * A camera-facing quad drawn entirely by one of our GLSL fragment shaders (the rift, the astral sky). The quad's
+ * A camera-facing quad drawn entirely by one of our GLSL fragment shaders. The quad's
  * texture coordinates run 0..1 across it so the shader knows where it is on the quad; its colour carries a tint
  * (rgb) and one byte of data (alpha) for the shader. It lives until removed.
  */
 public final class ShaderQuad extends SingleQuadParticle {
-    static Layer RIFT, NEBULA, MISERY, MISERY_GLOW, EYE;
+    static Layer MISERY, MISERY_GLOW, EYE;
 
     static Layer layer(String name) {
         try {
@@ -36,8 +36,6 @@ public final class ShaderQuad extends SingleQuadParticle {
     }
 
     public static void init() {
-        RIFT = layer("rift");
-        NEBULA = layer("nebula");
         MISERY = layer("misery");
         MISERY_GLOW = layer("misery_glow");
         EYE = layer("eye");

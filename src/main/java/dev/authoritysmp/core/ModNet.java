@@ -395,51 +395,9 @@ public final class ModNet implements Listener {
 
     // ------------------------------------------------------------------ shrine trials (70-73)
 
-    /** 70: the trial as one player sees it (the HUD, the world's colour, the wall of light); raw bytes from Trial */
-    public static void trialState(Player to, byte[] payload) {
-        if (!hasMod(to)) return;
-        byte[] out = new byte[payload.length + 1];
-        out[0] = 70;
-        System.arraycopy(payload, 0, out, 1, payload.length);
-        to.sendPluginMessage(AuthorityPlugin.get(), CHANNEL, out);
-    }
-
-    /** 71: a one-off trial effect at `at` (kind, then its own numbers) */
-    public static void trialFx(Location at, int kind, int rgb, float a, float b, float c) {
-        send(at, bytes(71, o -> { o.writeByte(kind); loc(o, at); o.writeInt(rgb); o.writeFloat(a); o.writeFloat(b); o.writeFloat(c); }));
-    }
-
-    /** 71 with a second point (beams, streaks) */
-    public static void trialFx2(Location at, Location to, int kind, int rgb, float a) {
-        send(at, bytes(71, o -> { o.writeByte(kind); loc(o, at); o.writeInt(rgb); o.writeFloat(a); o.writeFloat(0); o.writeFloat(0); loc(o, to); }));
-    }
-
-    /** 72: what a trial creature looks like round its (invisible) body: type, colour and one extra number */
-    public static void trialAura(org.bukkit.entity.Entity e, int type, int rgb, int extra) {
-        send(e.getLocation(), bytes(72, o -> { o.writeInt(e.getEntityId()); o.writeByte(type); o.writeInt(rgb); o.writeInt(extra); }));
-    }
-
-    /** 72 for one player (someone who came into range late) */
-    public static void trialAuraTo(Player to, org.bukkit.entity.Entity e, int type, int rgb, int extra) {
-        if (!hasMod(to)) return;
-        to.sendPluginMessage(AuthorityPlugin.get(), CHANNEL, bytes(72, o -> { o.writeInt(e.getEntityId()); o.writeByte(type); o.writeInt(rgb); o.writeInt(extra); }));
-    }
-
-    /** 73: a trial creature's state: 0 calm, 1 hurt, 2 winding up, 3 enraged, 4 dying */
-    public static void trialMobState(org.bukkit.entity.Entity e, int state) {
-        send(e.getLocation(), bytes(73, o -> { o.writeInt(e.getEntityId()); o.writeByte(state); }));
-    }
-
     /** 74: which client locks are on (bit 1 fog can't be thinned, bit 2 no fullbright) */
     public static void locks(Player to, boolean fog, boolean bright) {
         if (!hasMod(to)) return;
         to.sendPluginMessage(AuthorityPlugin.get(), CHANNEL, bytes(74, o -> o.writeByte((fog ? 1 : 0) | (bright ? 2 : 0))));
-    }
-
-    /** 75: the world dissolving round you (1: it comes apart into light, `ticks` long, ending in a white-out;
-     *  2: you arrive somewhere, the light settling back into a world) */
-    public static void veil(Player to, int phase, int rgb, int ticks) {
-        if (!hasMod(to)) return;
-        to.sendPluginMessage(AuthorityPlugin.get(), CHANNEL, bytes(75, o -> { o.writeByte(phase); o.writeInt(rgb); o.writeInt(ticks); }));
     }
 }

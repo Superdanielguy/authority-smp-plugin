@@ -35,9 +35,6 @@ public final class AuthorityModClient implements ClientModInitializer {
 		// skill tree clicks back to the plugin
 		PayloadTypeRegistry.serverboundPlay().register(dev.authoritysmp.mod.tree.ActPayload.TYPE, dev.authoritysmp.mod.tree.ActPayload.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(FxPayload.TYPE, (payload, context) -> context.client().execute(() -> Effects.handle(payload.data())));
-		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((ctx, outline) -> !dev.authoritysmp.mod.fx.Spirit.hideOutline());
-		net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((player, level, hand, pos, dir) ->
-				level.isClientSide() && dev.authoritysmp.mod.fx.Spirit.unbreakable(level, pos) ? net.minecraft.world.InteractionResult.FAIL : net.minecraft.world.InteractionResult.PASS);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			Keys.tick(client);
 			Effects.tick(client);

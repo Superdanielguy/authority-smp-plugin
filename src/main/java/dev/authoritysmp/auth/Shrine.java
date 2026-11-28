@@ -220,19 +220,8 @@ public final class Shrine implements Listener {
 
     static ItemStack pane(Material m) { return Items.named(m, " "); }
 
-    /** players at a Spirit World shrine: the same altar, but their own shrine (no shared cooldown, its own mood) */
-    static final Set<UUID> SPIRIT = new HashSet<>();
-
-    /** the Shrine Altar for a Spirit World shrine (dev.authoritysmp.core.SpiritWorld) */
-    public static void openSpiritAltar(Player p) {
-        SPIRIT.add(p.getUniqueId());
-        openAltar(p);
-    }
-
-    static boolean spirit(Player p) { return SPIRIT.contains(p.getUniqueId()); }
-
     static void openAltar(Player p) {
-        if (!spirit(p) && !(Vars.le("shrine.cooldown", 0))) return;
+        if (!(Vars.le("shrine.cooldown", 0))) return;
         if (OPENING.contains(p.getUniqueId())) return;
         Fx.soundTo("block.conduit.activate", p);
         Inventory gui = Gui.create(ALTAR, 6, "<##A1FFFF>Shrine Altar");
@@ -410,7 +399,6 @@ public final class Shrine implements Listener {
     }
 
     static void sacrifice(Player p, Inventory inv) {
-        if (spirit(p)) { spiritSacrifice(p, inv); return; }
         if (!Vars.le("shrine.cooldown", 0)) {
             Txt.send(p, "&cThe shrine has already been used and is still recharging.");
             Fx.soundTo("entity.villager.no", p);
@@ -459,37 +447,6 @@ public final class Shrine implements Listener {
         }
     }
 
-    /** a Spirit World offering: the same tiers, worth and threshold, judged by that shrine's own mood */
-    static void spiritSacrifice(Player p, Inventory inv) {
-        if (filled(inv) == 0) {
-            Txt.send(p, "&cThe shrine demands an offering.");
-            Fx.soundTo("entity.villager.no", p);
-            return;
-        }
-        if (worthy(p, inv) == 0) {
-            Txt.send(p, "&cThe shrine has no use for these items." + (oldMode() ? "" : " &7(None of them are in a tier.)"));
-            Fx.soundTo("entity.villager.no", p);
-            return;
-        }
-        double total = total(p, inv);
-        Vars.add("spirit.worth::" + D.u(p), total); // kept for the trials to come
-        double sMood = U.rnd(RAND_MIN, RAND_MAX);
-        total += moodFor(p, inv, sMood);
-        Fx.sound("entity.experience_orb.pickup", p);
-        consume(p, inv);
-        p.closeInventory();
-        if (total >= THRESHOLD) {
-            int sp = (int) Math.ceil(total / THRESHOLD);
-            Txt.send(p, "<##A1FFFF>The &eSpirit Shrine<##A1FFFF> accepted your offering.");
-            Fx.draw(30, Particle.END_ROD, p.getLocation(), null, 0.1, false);
-            awardSkillPoints(p, sp);
-            dev.authoritysmp.core.SpiritWorld.offered(p);
-        } else {
-            Txt.send(p, "&cThe shrine rejects your offering.");
-            Fx.sound("block.beacon.deactivate", p);
-        }
-    }
-
     static void strikeFake(Location l) {
         if (l != null && l.getWorld() != null) l.getWorld().strikeLightningEffect(l);
     }
@@ -500,7 +457,6 @@ public final class Shrine implements Listener {
         String id = Gui.id(e.getInventory());
         if (ALTAR.equals(id)) {
             giveBack(p, e.getInventory());
-            SPIRIT.remove(p.getUniqueId());
             OPEN.remove(p.getUniqueId());
             REFRESH.remove(p.getUniqueId());
         } else if (EDITOR.equals(id) && ED_INV.get(p.getUniqueId()) == e.getInventory()) {

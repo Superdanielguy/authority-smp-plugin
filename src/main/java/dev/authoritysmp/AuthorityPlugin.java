@@ -45,19 +45,18 @@ public final class AuthorityPlugin extends JavaPlugin {
         dev.authoritysmp.core.Updater.enable(this);
         dev.authoritysmp.core.NexusHook.enable(this);
         dev.authoritysmp.core.WorldRestore.enable(this);
-        dev.authoritysmp.core.SpiritWorld.enable(this);
+        dev.authoritysmp.core.RealmCleanup.enable(this);
         getLogger().info("AuthoritySMP enabled");
     }
 
     @Override
     public void onLoad() {
-        dev.authoritysmp.core.SpiritWorld.preload(this);
+        dev.authoritysmp.core.RealmCleanup.preload(this);
     }
 
     @Override
     public void onDisable() {
         Core.disable();
-        dev.authoritysmp.core.SpiritWorld.disable();
         dev.authoritysmp.auth.Wrath.unload();
         dev.authoritysmp.auth.Corruption.disable();
         dev.authoritysmp.auth.CorruptionPaths.disable();

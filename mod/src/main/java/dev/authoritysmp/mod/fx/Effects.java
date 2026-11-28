@@ -110,10 +110,6 @@ public final class Effects {
 				case 45 -> ACTIVE.add(new Decay(vec(b), b.getInt(), b.getInt()));
 				case 46 -> { Vec3 at = vec(b); int life = b.getInt(); ACTIVE.add(new EyeOfDecay(at, life, b.remaining() >= 4 ? b.getInt() : -1)); }
 				case 47 -> Corrupt.gaze(b.getFloat());
-				case 36 -> Spirit.rift(b);
-				case 37 -> Spirit.orb(b);
-				case 38 -> Spirit.state(b);
-				case 39 -> Spirit.shrine(b);
 				case 74 -> dev.authoritysmp.mod.ServerFog.locks(b.get());
 				default -> {}
 			}
@@ -132,7 +128,6 @@ public final class Effects {
 	static Vec3 vec(ByteBuffer b) { return new Vec3(b.getDouble(), b.getDouble(), b.getDouble()); }
 
 	public static void tick(Minecraft mc) {
-		Spirit.tick(mc);
 		if (mc.level == null) {
 			ACTIVE.clear();
 			ACTIVE_NEXT.clear();
