@@ -99,7 +99,7 @@ final class TrialMobs {
             Location l = brain.getLocation();
             if (l.getWorld() != trial.center.getWorld() || flat(l, trial.center) > trial.radius + 3) {
                 Location back = trial.center.clone().add(U.rnd(-3, 3), 1, U.rnd(-3, 3));
-                brain.teleport(back);
+                tp(brain, back);
                 fx(F_EMERGE, back.clone().add(0, 1, 0), 0, 1.2f, 0, 0);
             }
             if (!dying) ai();
@@ -200,6 +200,12 @@ final class TrialMobs {
     }
 
     // ================================================================== helpers
+
+    /** moves a creature with its riders still on (a plain teleport refuses to move an entity carrying passengers) */
+    static void tp(Entity e, Location to) {
+        try { e.teleport(to, io.papermc.paper.entity.TeleportFlag.EntityState.RETAIN_PASSENGERS); }
+        catch (Throwable t) { e.teleport(to); }
+    }
 
     static double flat(Location a, Location b) { return Math.hypot(a.getX() - b.getX(), a.getZ() - b.getZ()); }
 
@@ -575,7 +581,7 @@ final class TrialMobs {
                 to = to.getWorld().getHighestBlockAt(to).getLocation().add(0.5, 1, 0.5);
                 if (Math.abs(to.getY() - brain.getLocation().getY()) > 3) continue;
                 ModNet.trialFx2(brain.getLocation().add(0, 0.6, 0), to.clone().add(0, 0.6, 0), F_STREAK, rgb, 0.5f);
-                brain.teleport(to);
+                tp(brain, to);
                 Fx.sound("entity.enderman.teleport", 0.6, 1.8, to);
                 break;
             }
@@ -642,7 +648,7 @@ final class TrialMobs {
                 to2.setY(t.getLocation().getY());
                 if (to2.getBlock().isPassable() && to2.clone().add(0, 1, 0).getBlock().isPassable()) {
                     ModNet.trialFx2(zl.clone().add(0, 1, 0), to2.clone().add(0, 1, 0), F_STREAK, rgb, 0.6f);
-                    brain.teleport(to2);
+                    tp(brain, to2);
                     Fx.sound("entity.illusioner.mirror_move", 1, 0.8, to2);
                     nextHit = Math.min(nextHit, age + 4);
                 }
@@ -802,7 +808,7 @@ final class TrialMobs {
                         Location to = t.getLocation().subtract(t.getLocation().getDirection().setY(0).normalize().multiply(1.6));
                         if (to.getBlock().isPassable()) {
                             ModNet.blink(me.clone().add(0, 1, 0), to.clone().add(0, 1, 0));
-                            brain.teleport(to);
+                            tp(brain, to);
                             face(t.getLocation());
                             brain.swingMainHand();
                             hit(t, 9, 0.9, 0.3);
