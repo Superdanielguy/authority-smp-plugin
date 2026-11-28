@@ -20,23 +20,26 @@ import java.lang.reflect.Modifier;
 public abstract class BactroModMixin {
 	private static Object authority$from, authority$copy;
 	private static long authority$at;
+	private static int authority$ver;
 
 	@Inject(method = "load", at = @At("RETURN"), cancellable = true, require = 0, remap = false)
 	@SuppressWarnings({"rawtypes", "unchecked"})
 	private static void authority$vanillaFogAndBrightness(CallbackInfoReturnable cir) {
-		if (!ServerFog.forced()) return;
+		boolean fog = ServerFog.fogLocked(), bright = ServerFog.brightLocked();
+		if (!fog && !bright) return;
 		Object cfg = cir.getReturnValue();
 		if (cfg == null) return;
 		long now = System.currentTimeMillis();
-		if (cfg != authority$from || authority$copy == null || now - authority$at > 1000) {
+		if (cfg != authority$from || authority$copy == null || now - authority$at > 1000 || authority$ver != ServerFog.version) {
 			try {
 				Object c = cfg.getClass().getConstructor().newInstance();
 				for (Field f : cfg.getClass().getFields()) {
 					if (Modifier.isStatic(f.getModifiers()) || Modifier.isFinal(f.getModifiers())) continue;
 					f.set(c, f.get(cfg));
 				}
-				for (String n : new String[]{"atmosphericFog", "waterFog", "lavaFog", "powderSnowFog", "blindnessFog", "darknessFog", "nightVision"}) set(c, n, true);
-				set(c, "gammaMultiplier", 1);
+				if (fog) for (String n : new String[]{"atmosphericFog", "waterFog", "lavaFog", "powderSnowFog", "blindnessFog", "darknessFog"}) set(c, n, true);
+				if (bright) { set(c, "nightVision", true); set(c, "gammaMultiplier", 1); }
+				authority$ver = ServerFog.version;
 				authority$copy = c;
 				authority$from = cfg;
 				authority$at = now;

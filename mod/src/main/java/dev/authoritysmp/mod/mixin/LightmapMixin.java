@@ -27,7 +27,7 @@ public abstract class LightmapMixin {
 			if (state.ambientColor != null) state.ambientColor = new org.joml.Vector3f(state.ambientColor).mul(r, g, b);
 			state.needsUpdate = true;
 		}
-		if (!ServerFog.forced()) return;
+		if (!ServerFog.brightLocked()) return;
 		if (state.brightness > 1f) { state.brightness = 1f; state.needsUpdate = true; }
 		if (state.brightness < 0f) state.brightness = 0f;
 		Minecraft mc = Minecraft.getInstance();

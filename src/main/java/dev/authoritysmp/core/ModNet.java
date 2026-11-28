@@ -431,4 +431,10 @@ public final class ModNet implements Listener {
     public static void trialMobState(org.bukkit.entity.Entity e, int state) {
         send(e.getLocation(), bytes(73, o -> { o.writeInt(e.getEntityId()); o.writeByte(state); }));
     }
+
+    /** 74: which client locks are on (bit 1 fog can't be thinned, bit 2 no fullbright) */
+    public static void locks(Player to, boolean fog, boolean bright) {
+        if (!hasMod(to)) return;
+        to.sendPluginMessage(AuthorityPlugin.get(), CHANNEL, bytes(74, o -> o.writeByte((fog ? 1 : 0) | (bright ? 2 : 0))));
+    }
 }

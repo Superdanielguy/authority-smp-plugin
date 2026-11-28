@@ -47,7 +47,7 @@ public abstract class FogRendererMixin {
 	}
 
 	private static void authority$force(FogData fog) {
-		if (fog == null || !ServerFog.forced()) return;
+		if (fog == null || !ServerFog.fogLocked()) return;
 		fogEnabled = true;
 		Camera cam = authority$camera;
 		if (cam == null) return;

@@ -112,6 +112,7 @@ public final class Core implements Listener {
         buildItems();
         registerRecipes();
         Recipes.command();
+        Admin.command();
         commands();
         // one main loop for everyone (Skript ran one per player, every second)
         Sched.timer(1, 1, Core::cdTick);

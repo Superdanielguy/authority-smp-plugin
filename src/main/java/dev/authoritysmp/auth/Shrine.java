@@ -259,6 +259,9 @@ public final class Shrine implements Listener {
     static final Map<UUID, Map<Integer, String>> ED_KEYS = new HashMap<>();
     static final Map<UUID, Inventory> ED_INV = new HashMap<>();
 
+    /** the tier editor, for the admin menu */
+    public static void openTierMenu(Player p) { openTiers(p); }
+
     static void openTiers(Player p) {
         Inventory gui = Gui.create(MENU, 3, "<##A1FFFF>Shrine Tiers");
         Gui.fill(gui, 0, 26, pane(Material.BLACK_STAINED_GLASS_PANE));

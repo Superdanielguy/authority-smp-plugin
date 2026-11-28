@@ -14,10 +14,27 @@ public final class ServerFog {
 	private static Object vanilla;
 	private static boolean triedVanilla;
 
+	/** what the server's admins switched on (74): fog can't be thinned, no fullbright; both on until told otherwise */
+	static volatile boolean fogLock = true, brightLock = true;
+	/** bumped when the locks change, so cached settings are rebuilt */
+	public static volatile int version;
+
 	static void init() {
-		ClientPlayConnectionEvents.JOIN.register((h, s, mc) -> seen = false);
-		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> seen = false);
+		ClientPlayConnectionEvents.JOIN.register((h, s, mc) -> { seen = false; fogLock = true; brightLock = true; version++; });
+		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> { seen = false; fogLock = true; brightLock = true; version++; });
 	}
+
+	public static void locks(int flags) {
+		fogLock = (flags & 1) != 0;
+		brightLock = (flags & 2) != 0;
+		version++;
+	}
+
+	/** on the Authority server with the fog lock on */
+	public static boolean fogLocked() { return fogLock && forced(); }
+
+	/** on the Authority server with the fullbright lock on */
+	public static boolean brightLocked() { return brightLock && forced(); }
 
 	/** an Authority packet arrived: this is the server */
 	public static void sawServer() { seen = true; }

@@ -15,13 +15,13 @@ public abstract class SodiumExtraFogMixin {
 	@Inject(method = "getAtmosphericSettings", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
 	@SuppressWarnings({"rawtypes", "unchecked"})
 	private static void authority$vanillaAtmosphericFog(ClientLevel level, CallbackInfoReturnable cir) {
-		if (!ServerFog.forced()) return;
+		if (!ServerFog.fogLocked()) return;
 		Object v = ServerFog.vanilla();
 		if (v != null) cir.setReturnValue(v);
 	}
 
 	@Inject(method = "shouldModifyProtectedGameplayFog", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
 	private static void authority$vanillaGameplayFog(CallbackInfoReturnable<Boolean> cir) {
-		if (ServerFog.forced()) cir.setReturnValue(false);
+		if (ServerFog.fogLocked()) cir.setReturnValue(false);
 	}
 }
