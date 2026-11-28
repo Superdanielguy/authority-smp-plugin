@@ -100,5 +100,10 @@ public final class ShaderQuad extends SingleQuadParticle {
 
     @Override protected Layer getLayer() { return layer; }
 
+    /** wraiths stand upright, turning only round their own axis (looking down at one doesn't lay it flat) */
+    @Override public FacingCameraMode getFacingCameraMode() {
+        return layer != null && layer == WRAITH ? FacingCameraMode.LOOKAT_Y : super.getFacingCameraMode();
+    }
+
     @Override protected int getLightCoords(float partialTick) { return 0xF000F0; }
 }
