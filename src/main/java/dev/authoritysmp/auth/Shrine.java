@@ -658,6 +658,82 @@ public final class Shrine implements Listener {
         });
     }
 
+
+    // ---------------------------------------------------------------- the preset: the old shrine.sk's item values, put into the tiers
+
+    /** what each item was worth in the old shrine.sk (its base value; the extra for one authority isn't used here) */
+    static final Object[][] OLD_VALUES = {
+            {"diamond", 50}, {"diamond_block", 450}, {"iron_ingot", 0.5}, {"iron_block", 4.5},
+            {"emerald", 0.3}, {"gold_ingot", 0.3}, {"emerald_block", 3}, {"gold_block", 3},
+            {"netherite_scrap", 150}, {"ancient_debris", 150}, {"netherite_ingot", 650}, {"netherite_block", 5850},
+            {"redstone", 1}, {"redstone_block", 9}, {"lapis_lazuli", 1.1}, {"lapis_block", 10},
+            {"copper_ingot", 1}, {"copper_block", 9}, {"amethyst_shard", 5}, {"amethyst_block", 5},
+            {"golden_carrot", 4.5}, {"golden_apple", 40}, {"enchanted_golden_apple", 450},
+            {"charcoal", 1}, {"flint", 2}, {"quartz", 5}, {"quartz_block", 20},
+            {"nether_star", 2400}, {"beacon", 2600}, {"heavy_core", 1200},
+            {"honeycomb", 25}, {"ink_sac", 7}, {"glow_ink_sac", 30}, {"turtle_scute", 40}, {"armadillo_scute", 5},
+            {"slime_ball", 1}, {"prismarine_shard", 20}, {"nautilus_shell", 45}, {"heart_of_the_sea", 170},
+            {"fire_charge", 10}, {"conduit", 650}, {"blaze_rod", 9}, {"blaze_powder", 4.5}, {"breeze_rod", 11},
+            {"wind_charge", 4}, {"ender_pearl", 40}, {"ender_eye", 45}, {"echo_shard", 85}, {"pufferfish", 12},
+            {"blue_ice", 8}, {"book", 2}, {"magma_cream", 4}, {"ghast_tear", 75}, {"glowstone_dust", 2},
+            {"glowstone", 18}, {"cake", 120}, {"totem_of_undying", 225}, {"wither_skeleton_skull", 225}, {"tnt", 50},
+            {"end_crystal", 1000}, {"respawn_anchor", 420}, {"obsidian", 35}, {"crying_obsidian", 45},
+            {"sculk", 13}, {"sculk_sensor", 13}, {"sculk_catalyst", 80}, {"moss_block", 0.5}, {"big_dripleaf", 0.5},
+            {"torchflower", 15}, {"bamboo", 1},
+            // whole groups (item tags)
+            {"#trim_templates", 75}, {"#logs", 1}, {"#skulls", 450}, {"#flowers", 0.5}
+    };
+    /** coral items (the old script used the corals tag) */
+    static final double CORAL = 4;
+
+    /** the tier whose worth is closest to v (on a log scale, so 40 lands nearer 35 than 100) */
+    static int nearestTier(double v) {
+        int best = 1;
+        double bd = Double.MAX_VALUE;
+        for (int t = 1; t <= 7; t++) {
+            double d = Math.abs(Math.log(Math.max(0.01, v)) - Math.log(worthOf(t)));
+            if (d < bd - 1e-9) { bd = d; best = t; }
+        }
+        return best;
+    }
+
+    static void preset(org.bukkit.command.CommandSender s, boolean overwrite) {
+        Map<Material, Double> vals = new java.util.LinkedHashMap<>();
+        for (Object[] row : OLD_VALUES) {
+            String name = (String) row[0];
+            double v = ((Number) row[1]).doubleValue();
+            if (name.startsWith("#")) {
+                org.bukkit.Tag<Material> tag = Bukkit.getTag(org.bukkit.Tag.REGISTRY_ITEMS, NamespacedKey.minecraft(name.substring(1)), Material.class);
+                if (tag == null) continue;
+                for (Material m : tag.getValues()) vals.putIfAbsent(m, v);
+            } else {
+                Material m = Material.matchMaterial(name);
+                if (m != null) vals.put(m, v);
+            }
+        }
+        for (Material m : Material.values())
+            if (m.isItem() && !m.isLegacy() && m.name().contains("CORAL") && !m.name().contains("DEAD")) vals.putIfAbsent(m, CORAL);
+        int added = 0, moved = 0, kept = 0;
+        int[] per = new int[8];
+        for (Map.Entry<Material, Double> en : vals.entrySet()) {
+            ItemStack one = new ItemStack(en.getKey());
+            String k = key(one);
+            Integer old = Vars.integer("shrine.t.of::" + k);
+            int t = nearestTier(en.getValue());
+            if (old != null && !overwrite) { kept++; continue; }
+            if (old != null && old == t) { kept++; continue; }
+            Vars.set("shrine.t.of::" + k, t);
+            Vars.set("shrine.t.item::" + k, one);
+            per[t]++;
+            if (old != null) moved++; else added++;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int t = 1; t <= 7; t++) if (per[t] > 0) sb.append("\n&7 • ").append(tierName(t)).append("&7: &f").append(per[t]);
+        Txt.send(s, "<##A1FFFF>Shrine preset loaded: &e" + added + "<##A1FFFF> added, &e" + moved + "<##A1FFFF> moved, &e" + kept
+                + "<##A1FFFF> left as they were" + (overwrite ? "" : " &8(use /shrine preset overwrite to replace those)") + sb);
+        if (s instanceof Player p) Fx.soundTo("entity.player.levelup", p);
+    }
+
     // ---------------------------------------------------------------- command
 
     public static void enable() {
@@ -681,6 +757,7 @@ public final class Shrine implements Listener {
                     Vars.set("shrine.cooldown", 1);
                 }
                 case "tiers" -> { if (p != null) openTiers(p); }
+                case "preset" -> preset(s, a.length > 1 && a[1].equalsIgnoreCase("overwrite"));
                 case "success", "fail" -> {
                     boolean succ = sub.equals("success");
                     Double m = a.length > 1 ? Cmd.number(a[1]) : null;
@@ -696,11 +773,12 @@ public final class Shrine implements Listener {
                     }
                 }
                 default -> {
-                    if (a.length == 0) { Txt.send(s, "&cUsage: /shrine <set|cooldown|delete|tiers|success|fail>"); return; }
+                    if (a.length == 0) { Txt.send(s, "&cUsage: /shrine <set|cooldown|delete|tiers|preset|success|fail>"); return; }
                     Txt.send(s, "<##A1FFFF>Deleted the &eShrine");
                     Vars.delete("shrine.location");
                 }
             }
-        }, (s, a) -> a.length <= 1 ? Cmd.opts(a.length == 0 ? "" : a[0], "set", "cooldown", "delete", "tiers", "success", "fail") : List.of());
+        }, (s, a) -> a.length <= 1 ? Cmd.opts(a.length == 0 ? "" : a[0], "set", "cooldown", "delete", "tiers", "preset", "success", "fail")
+                : a.length == 2 && a[0].equalsIgnoreCase("preset") ? Cmd.opts(a[1], "overwrite") : List.of());
     }
 }
