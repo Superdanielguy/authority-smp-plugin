@@ -76,6 +76,19 @@ final class TrialMobs {
 
         boolean alive() { return brain.isValid() && !brain.isDead(); }
 
+        /** what the mod draws round it, kept so latecomers can be told too */
+        Entity auraOn;
+        int auraType, auraExtra;
+
+        void aura(Entity on, int type, int extra) {
+            auraOn = on;
+            auraType = type;
+            auraExtra = extra;
+            ModNet.trialAura(on, type, rgb, extra);
+        }
+
+        void auraTo(Player p) { if (auraOn != null && auraOn.isValid()) ModNet.trialAuraTo(p, auraOn, auraType, rgb, auraExtra); }
+
         /** a boss bar for it on the trial HUD */
         boolean boss() { return false; }
 
@@ -273,7 +286,7 @@ final class TrialMobs {
             Rig.Part chain = rig.item(new ItemStack(mat("IRON_CHAIN", "CHAIN")), Rig.v(0, 0.95, 0), Rig.v(0.55, 0.55, 0.55));
             Rig.Part lamp = rig.item(new ItemStack(corrupt ? Material.SOUL_LANTERN : Material.LANTERN), Rig.v(0, 0.45, 0), Rig.v(0.7, 0.7, 0.7));
             rig.bright(chain).bright(lamp);
-            ModNet.trialAura(brain, A_WISP, rgb, corrupt ? 1 : 0);
+            aura(brain, A_WISP, corrupt ? 1 : 0);
         }
 
         @Override void ai() {
@@ -341,7 +354,7 @@ final class TrialMobs {
 
         Hollow(Trial t, Location at, boolean corrupt) {
             super(t, brain(at, 24 * t.hpScale, 0.31, 2, 0.1, 1, false), corrupt ? "Rotted Hollow" : "Hollow", corrupt ? 0xA45CFF : t.palette);
-            ModNet.trialAura(brain, A_HOLLOW, rgb, corrupt ? 1 : 0);
+            aura(brain, A_HOLLOW, corrupt ? 1 : 0);
         }
 
         @Override void ai() {
@@ -409,7 +422,7 @@ final class TrialMobs {
             TrimMaterial tm = corrupt ? TrimMaterial.AMETHYST : TrimMaterial.GOLD;
             dress(brain, armor(Material.IRON_HELMET, tm, TrimPattern.SPIRE, -1), armor(Material.IRON_CHESTPLATE, tm, TrimPattern.SPIRE, -1),
                     armor(Material.CHAINMAIL_LEGGINGS, tm, TrimPattern.SPIRE, -1), null, shiny(corrupt ? Material.NETHERITE_SWORD : Material.IRON_SWORD));
-            ModNet.trialAura(brain, A_KNIGHT, rgb, corrupt ? 1 : 0);
+            aura(brain, A_KNIGHT, corrupt ? 1 : 0);
         }
 
         @Override void ai() {
@@ -513,7 +526,7 @@ final class TrialMobs {
             Rig.Part star = rig.item(shiny(Material.NETHER_STAR), Rig.v(0, 1.25, 0), Rig.v(0.55, 0.55, 0.55));
             rig.bright(star).glow(star, 0xFFE27A);
             star.followYaw = false;
-            ModNet.trialAura(brain, A_GLEANER, rgb, 0);
+            aura(brain, A_GLEANER, 0);
         }
 
         @Override void ai() {
@@ -596,7 +609,7 @@ final class TrialMobs {
             CorruptionPaths.mirrorStats((Zombie) brain, who, true);
             Core.setBase(brain, Attribute.MAX_HEALTH, brain.getAttribute(Attribute.MAX_HEALTH).getValue() * 1.5 * t.hpScale);
             brain.setHealth(brain.getAttribute(Attribute.MAX_HEALTH).getValue());
-            ModNet.trialAura(m != null ? m : brain, A_ECHO, rgb, 0);
+            aura(m != null ? m : brain, A_ECHO, 0);
         }
 
         @Override boolean alive() { return super.alive() && (body == null || body.isValid()); }
@@ -727,7 +740,7 @@ final class TrialMobs {
                 Rig.Part p = rig.item(new ItemStack(crown), Rig.v(0, 2.85, 0), Rig.v(0.38, 0.38, 0.38));
                 rig.bright(p);
             }
-            ModNet.trialAura(brain, A_RIVAL, rgb, kind);
+            aura(brain, A_RIVAL, kind);
         }
 
         @Override boolean boss() { return true; }
@@ -930,7 +943,7 @@ final class TrialMobs {
                 p.followYaw = false;
             }
             regrow = new int[items.size()];
-            ModNet.trialAura(brain, A_OFFERING, rgb, 0);
+            aura(brain, A_OFFERING, 0);
         }
 
         @Override boolean boss() { return true; }
@@ -1084,7 +1097,7 @@ final class TrialMobs {
                 p.followYaw = false;
                 rig.bright(p).glow(p, t.palette);
             }
-            ModNet.trialAura(brain, A_KEEPER, rgb, 0);
+            aura(brain, A_KEEPER, 0);
         }
 
         @Override boolean boss() { return true; }

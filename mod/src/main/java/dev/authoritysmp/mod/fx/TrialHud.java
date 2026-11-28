@@ -168,6 +168,11 @@ public final class TrialHud {
 		return (r << 16) | (g << 8) | bl;
 	}
 
+	/** centred text with a shadow */
+	static void ctext(GuiGraphicsExtractor g, net.minecraft.client.gui.Font font, String s, int x, int y, int col, boolean shadow) {
+		g.text(font, s, x - font.width(s) / 2, y, col, shadow);
+	}
+
 	static String clock(int ticks) {
 		int s = Math.max(0, ticks) / 20;
 		return (s / 60) + ":" + String.format("%02d", s % 60);
@@ -175,7 +180,6 @@ public final class TrialHud {
 
 	public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.options.hideGui) return;
 		int w = g.guiWidth(), h = g.guiHeight();
 		var font = mc.font;
 		int top = dev.authoritysmp.mod.tree.ElixirHud.height(w) + 4;
@@ -191,7 +195,7 @@ public final class TrialHud {
 			g.fillGradient(cx - tw / 2 - 30, top, cx + tw / 2 + 30, top + 13, argb(0x000000, 0f), argb(0x000000, 0f));
 			g.fill(cx - tw / 2 - 24, top + 6, cx - tw / 2 - 6, top + 7, argb(accent, 0.55f * in));
 			g.fill(cx + tw / 2 + 6, top + 6, cx + tw / 2 + 24, top + 7, argb(accent, 0.55f * in));
-			g.centeredText(font, head, cx, top + 2, argb(mix(accent, 0xFFFFFF, 0.35f), in), true);
+			ctext(g, font, head, cx, top + 2, argb(mix(accent, 0xFFFFFF, 0.35f), in), true);
 			int pw = phases * 8;
 			for (int i = 0; i < phases; i++) {
 				int x = cx - pw / 2 + i * 8 + 2;
@@ -218,19 +222,19 @@ public final class TrialHud {
 			g.text(font, left, bx, by + 6, argb(over ? 0xFF8A6A : 0xE8E8F0, 0.95f), true);
 			g.text(font, right, bx + bw - font.width(right), by + 6, argb(over ? 0xFF8A6A : 0xB8B8C8, 0.9f), true);
 			String rem = mobs > 0 ? "✦ " + mobs + " remain" : stage == 3 ? "the shrine breathes" : "";
-			if (!rem.isEmpty()) g.centeredText(font, rem, cx, by + 6, argb(0xD8D8E8, 0.85f), true);
+			if (!rem.isEmpty()) ctext(g, font, rem, cx, by + 6, argb(0xD8D8E8, 0.85f), true);
 			int y = by + 18;
 			// the phase's line, for a few seconds
 			float subA = Math.max(0, Math.min(1, (120 - (age - phaseShownAt)) / 30f));
-			if (subA > 0 && !sub.isEmpty()) { g.centeredText(font, "§o" + sub, cx, y, argb(0xC8C8D8, subA), true); y += 11; }
-			if (role == 1) { g.centeredText(font, "§c§lINTRUDER §7in " + owner + "'s trial · the shrine gives you nothing", cx, y, argb(0xFFFFFF, 0.95f), true); y += 11; }
+			if (subA > 0 && !sub.isEmpty()) { ctext(g, font, "§o" + sub, cx, y, argb(0xC8C8D8, subA), true); y += 11; }
+			if (role == 1) { ctext(g, font, "§c§lINTRUDER §7in " + owner + "'s trial · the shrine gives you nothing", cx, y, argb(0xFFFFFF, 0.95f), true); y += 11; }
 			// a boss bar
 			if (bossFrac >= 0) {
 				if (shownBoss < 0) { shownBoss = bossFrac; trailBoss = bossFrac; }
 				shownBoss += (bossFrac - shownBoss) * 0.3f;
 				trailBoss = trailBoss > shownBoss ? trailBoss - 0.004f : shownBoss;
 				int bbw = 220, bbx = cx - bbw / 2, bby = y + 10;
-				g.centeredText(font, bossName, cx, y, argb(mix(bossRgb, 0xFFFFFF, 0.3f), 1f), true);
+				ctext(g, font, bossName, cx, y, argb(mix(bossRgb, 0xFFFFFF, 0.3f), 1f), true);
 				g.fill(bbx - 2, bby - 2, bbx + bbw + 2, bby + 7, argb(0x000000, 0.65f));
 				g.fill(bbx - 1, bby - 1, bbx + bbw + 1, bby + 6, argb(mix(bossRgb, 0x000000, 0.7f), 0.9f));
 				g.fill(bbx, bby, bbx + (int) (bbw * trailBoss), bby + 5, argb(0xFFFFFF, 0.55f));
@@ -251,7 +255,7 @@ public final class TrialHud {
 			int tw = font.width(alert);
 			g.fill(-tw / 2 - 40, 3, -tw / 2 - 8, 4, argb(accent, a * 0.8f));
 			g.fill(tw / 2 + 8, 3, tw / 2 + 40, 4, argb(accent, a * 0.8f));
-			g.centeredText(font, alert, 0, 0, argb(mix(accent, 0xFFFFFF, 0.45f), a), true);
+			ctext(g, font, alert, 0, 0, argb(mix(accent, 0xFFFFFF, 0.45f), a), true);
 			g.pose().popMatrix();
 		}
 
@@ -267,12 +271,12 @@ public final class TrialHud {
 			g.pose().translate(w / 2f, y);
 			float s = 3f - Math.min(1, es / 10f) * 0.6f;
 			g.pose().scale(s, s);
-			g.centeredText(font, big, 0, 0, argb(col, a), true);
+			ctext(g, font, big, 0, 0, argb(col, a), true);
 			g.pose().popMatrix();
 			if (won && got + bonus > 0) {
 				String line = "+" + got + "⌀" + (bonus > 0 ? "   §6§lSWIFT §e+" + bonus + "⌀" : "") + (lost > 0 ? "   §c(the Gleaners took some)" : "");
-				g.centeredText(font, line, w / 2, y + 26, argb(0xFFE27A, a), true);
-				g.centeredText(font, "cleared in " + clock(elapsed) + " · par " + clock(par), w / 2, y + 38, argb(0xC8C8D8, a * 0.9f), true);
+				ctext(g, font, line, w / 2, y + 26, argb(0xFFE27A, a), true);
+				ctext(g, font, "cleared in " + clock(elapsed) + " · par " + clock(par), w / 2, y + 38, argb(0xC8C8D8, a * 0.9f), true);
 			}
 		}
 	}

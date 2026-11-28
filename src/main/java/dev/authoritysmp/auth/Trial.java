@@ -562,6 +562,8 @@ public final class Trial {
             else continue;
             now.add(u);
             ModNet.trialState(p, state(p, role));
+            // someone new in range: show them the creatures' bodies too
+            if (!seen.contains(u)) for (TrialMobs.TM m : mobs) m.auraTo(p);
         }
         // anyone who walked out of range: tell them it's over for them
         for (UUID u : seen) if (!now.contains(u)) { Player p = Bukkit.getPlayer(u); if (p != null) ModNet.trialState(p, state(p, 3)); }
