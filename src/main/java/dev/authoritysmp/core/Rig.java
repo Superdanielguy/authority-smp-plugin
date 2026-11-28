@@ -67,6 +67,30 @@ public final class Rig {
         return add(d, off, rot, scale);
     }
 
+    /** a part drawn by one of the mod's own models (assets/authoritysmp/items/<id>.json) */
+    public Part model(String id, Vector3f off, Vector3f scale) {
+        ItemStack it = new ItemStack(org.bukkit.Material.PAPER);
+        var meta = it.getItemMeta();
+        meta.setItemModel(new org.bukkit.NamespacedKey("authoritysmp", id));
+        it.setItemMeta(meta);
+        Location at = host.getLocation();
+        ItemDisplay d = at.getWorld().spawn(at, ItemDisplay.class, x -> {
+            x.setItemStack(it);
+            x.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+            setup(x);
+        });
+        return add(d, off, new Quaternionf(), scale);
+    }
+
+    /**
+     * poses a part that turns round a joint: `pivot` is the joint (body space), `rot` its turn, and `local` runs from
+     * the joint to the part's own origin before turning (an item model's middle, a block display's corner)
+     */
+    public static void hinge(Part p, Vector3f pivot, Quaternionf rot, Vector3f local) {
+        p.rot.set(rot);
+        p.off.set(new Vector3f(local).rotate(rot).add(pivot));
+    }
+
     public Part block(BlockData data, Vector3f off, Quaternionf rot, Vector3f scale) {
         Location at = host.getLocation();
         BlockDisplay d = at.getWorld().spawn(at, BlockDisplay.class, x -> {

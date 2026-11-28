@@ -289,8 +289,12 @@ final class TrialMobs {
         Wisp(Trial t, Location at, boolean corrupt) {
             super(t, spawnWisp(at, t), corrupt ? "Hollow Lantern" : "Lantern Wisp", corrupt ? 0xA45CFF : t.palette);
             rig = new Rig(brain);
-            Rig.Part chain = rig.item(new ItemStack(mat("IRON_CHAIN", "CHAIN")), Rig.v(0, 0.95, 0), Rig.v(0.55, 0.55, 0.55));
-            Rig.Part lamp = rig.item(new ItemStack(corrupt ? Material.SOUL_LANTERN : Material.LANTERN), Rig.v(0, 0.45, 0), Rig.v(0.7, 0.7, 0.7));
+            // a real lantern hanging off a length of chain (block displays: solid, lit from inside)
+            Material chainM = mat("IRON_CHAIN", "CHAIN");
+            Rig.Part chain = rig.block(chainM.createBlockData(), Rig.v(-0.3, 0.7, -0.3), new Quaternionf(), Rig.v(0.6, 0.6, 0.6));
+            org.bukkit.block.data.BlockData lampData = (corrupt ? Material.SOUL_LANTERN : Material.LANTERN).createBlockData();
+            if (lampData instanceof org.bukkit.block.data.type.Lantern ln) ln.setHanging(true);
+            Rig.Part lamp = rig.block(lampData, Rig.v(-0.375, -0.05, -0.375), new Quaternionf(), Rig.v(0.75, 0.75, 0.75));
             rig.bright(chain).bright(lamp);
             aura(brain, A_WISP, corrupt ? 1 : 0);
         }
@@ -330,12 +334,15 @@ final class TrialMobs {
         }
 
         @Override void animate() {
-            // the lantern swings on its chain
-            float sw = (float) Math.sin(age * 0.18) * 0.35f, sw2 = (float) Math.cos(age * 0.13) * 0.25f;
-            Rig.Part lamp = rig.parts.get(1);
-            lamp.rot.set(new Quaternionf().rotateZ(sw).rotateX(sw2));
-            lamp.off.add((float) Math.sin(age * 0.18) * 0.12f, (float) Math.sin(age * 0.3) * 0.05f, (float) Math.cos(age * 0.13) * 0.08f);
-            rig.parts.get(0).rot.set(new Quaternionf().rotateZ(sw * 0.4f));
+            // the lantern swings on its chain from a point above it, and swings harder the faster it flies
+            Vector v = brain.getVelocity();
+            float speed = (float) Math.min(1, Math.hypot(v.getX(), v.getZ()) * 2.5);
+            float sw = (float) Math.sin(age * 0.18) * (0.18f + 0.1f * speed), sw2 = (float) Math.cos(age * 0.13) * 0.14f - speed * 0.55f;
+            if (windup > 0) { sw += (float) Math.sin(age * 2.1) * 0.15f; sw2 += 0.25f; }
+            Quaternionf r = new Quaternionf().rotateX(sw2).rotateZ(sw);
+            org.joml.Vector3f top = Rig.v(0, 1.3 + Math.sin(age * 0.22) * 0.05, 0);
+            Rig.hinge(rig.parts.get(0), top, r, Rig.v(-0.3, -0.6, -0.3));
+            Rig.hinge(rig.parts.get(1), top, r, Rig.v(-0.375, -0.6 - 0.75, -0.375));
         }
     }
 
@@ -352,15 +359,130 @@ final class TrialMobs {
         });
     }
 
-    // ================================================================== Hollow: a hooded wraith that lunges
+    // ================================================================== the shroud: the 3D body Hollows and Gleaners wear
+
+    /**
+     * Hood (with eyes burning in it), mantle, a long tattered robe, two sleeves with bony claws and two strips trailing
+     * behind: the mod's own models (assets/authoritysmp/models/item/trial). It floats, leans into its movement, its
+     * robe and tatters trail behind it, its head turns to whoever it's after, and its arms act out every attack.
+     */
+    static final class Shroud {
+        final Rig rig;
+        final float s;
+        final Rig.Part hood, eyes, mantle, robe, sleeveL, sleeveR, clawL, clawR, tatL, tatR;
+        // what the creature wants its body doing this step
+        float lean, headYaw, headPitch, armL = 0.15f, armR = 0.15f, spread = 0.12f, curl = 0.2f;
+        float sLean, sHeadYaw, sHeadPitch, sArmL, sArmR, sSpread, sCurl;
+
+        Shroud(Rig rig, float s, String eye) {
+            this.rig = rig;
+            this.s = s;
+            org.joml.Vector3f k = Rig.v(s, s, s);
+            robe = rig.model("trial/hollow_robe", Rig.v(0, 0.8 * s, 0), Rig.v(s * 1.05, s * 1.1, s * 1.05));
+            tatL = rig.model("trial/hollow_tatter", Rig.v(0, 0.8 * s, 0), Rig.v(s, s * 1.1, s));
+            tatR = rig.model("trial/hollow_tatter", Rig.v(0, 0.8 * s, 0), Rig.v(s, s * 0.95, s));
+            mantle = rig.model("trial/hollow_mantle", Rig.v(0, 1.6 * s, 0), k);
+            hood = rig.model("trial/hollow_hood", Rig.v(0, 2.3 * s, 0), k);
+            eyes = rig.model("trial/hollow_eyes_" + eye, Rig.v(0, 2.3 * s, 0), k);
+            sleeveL = rig.model("trial/hollow_sleeve", Rig.v(0, 1.6 * s, 0), Rig.v(s * 0.9, s, s * 0.9));
+            sleeveR = rig.model("trial/hollow_sleeve", Rig.v(0, 1.6 * s, 0), Rig.v(s * 0.9, s, s * 0.9));
+            clawL = rig.model("trial/hollow_claw", Rig.v(0, 1, 0), Rig.v(s * 0.8, s * 0.8, s * 0.8));
+            clawR = rig.model("trial/hollow_claw", Rig.v(0, 1, 0), Rig.v(s * 0.8, s * 0.8, s * 0.8));
+            rig.bright(eyes);
+            rig.glide = 2;
+        }
+
+        static float ease(float cur, float want, float k) { return cur + (want - cur) * k; }
+
+        /** builds this step's pose (age in ticks, speed in blocks per tick) */
+        void pose(int age, double speed, float snap) {
+            float k = snap;
+            sLean = ease(sLean, lean, k); sHeadYaw = ease(sHeadYaw, headYaw, 0.5f); sHeadPitch = ease(sHeadPitch, headPitch, 0.5f);
+            sArmL = ease(sArmL, armL, k); sArmR = ease(sArmR, armR, k); sSpread = ease(sSpread, spread, k); sCurl = ease(sCurl, curl, k);
+            float v = (float) Math.min(0.35, speed);
+            float bob = (float) Math.sin(age * 0.12) * 0.06f;
+            org.joml.Vector3f hip = Rig.v(0, (1.3 + bob) * s, 0);
+            Quaternionf body = new Quaternionf().rotateX(sLean + v * 1.4f);
+            // the chest and mantle sit on the hips
+            Rig.hinge(mantle, hip, body, Rig.v(0, 0.5 * s, 0));
+            // the hood on its neck, turning to look
+            org.joml.Vector3f neck = new org.joml.Vector3f(0, 0.69f * s, 0).rotate(body).add(hip);
+            Quaternionf head = new Quaternionf(body).rotateY(sHeadYaw).rotateX(sHeadPitch + (float) Math.sin(age * 0.07) * 0.05f);
+            Rig.hinge(hood, neck, head, Rig.v(0, 0.24 * s, 0.03 * s));
+            Rig.hinge(eyes, neck, head, Rig.v(0, 0.24 * s, 0.03 * s));
+            // the robe hangs from the hips and trails behind
+            Quaternionf robeR = new Quaternionf().rotateX(-v * 1.1f + (float) Math.sin(age * 0.09) * 0.05f).rotateZ((float) Math.sin(age * 0.07) * 0.05f);
+            Rig.hinge(robe, new org.joml.Vector3f(hip).sub(0, 0.02f * s, 0), robeR, Rig.v(0, -0.48 * s * 1.1, 0));
+            // two strips of it streaming out behind
+            for (int i = 0; i < 2; i++) {
+                Rig.Part t = i == 0 ? tatL : tatR;
+                float side = i == 0 ? 0.18f : -0.16f;
+                Quaternionf tr = new Quaternionf().rotateX(0.25f + v * 2.6f + (float) Math.sin(age * 0.21 + i * 1.7) * 0.18f)
+                        .rotateZ((float) Math.sin(age * 0.17 + i) * 0.1f);
+                Rig.hinge(t, Rig.v(side * s, (1.22 + bob) * s, -0.28 * s), tr, Rig.v(0, -0.5 * s * 1.05, 0));
+            }
+            // arms from the shoulders, claws from the cuffs
+            for (int i = 0; i < 2; i++) {
+                boolean left = i == 0;
+                float sign = left ? 1 : -1;
+                float swing = (left ? sArmL : sArmR) - v * 1.3f + (float) Math.sin(age * 0.1 + i * 2) * 0.08f;
+                Quaternionf arm = new Quaternionf(body).rotateX(-swing).rotateZ(sign * (sSpread + 0.04f * (float) Math.sin(age * 0.13 + i)));
+                org.joml.Vector3f shoulder = new org.joml.Vector3f(sign * 0.43f * s, 0.64f * s, 0).rotate(body).add(hip);
+                Rig.hinge(left ? sleeveL : sleeveR, shoulder, arm, Rig.v(0, -0.5 * s, 0));
+                org.joml.Vector3f wrist = new org.joml.Vector3f(0, -0.98f * s, 0).rotate(arm).add(shoulder);
+                Rig.hinge(left ? clawL : clawR, wrist, new Quaternionf(arm).rotateX(-sCurl), Rig.v(0, -0.3 * s, 0));
+            }
+        }
+
+        /** turns the head towards a point */
+        void lookAt(Mob brain, Location at, float bodyYawRad) {
+            Vector d = at.toVector().subtract(brain.getEyeLocation().toVector());
+            double yaw = Math.atan2(-d.getX(), d.getZ());
+            double rel = -yaw - bodyYawRad;
+            while (rel > Math.PI) rel -= Math.PI * 2;
+            while (rel < -Math.PI) rel += Math.PI * 2;
+            headYaw = (float) Math.max(-1.1, Math.min(1.1, rel));
+            headPitch = (float) Math.max(-0.6, Math.min(0.7, Math.atan2(-d.getY(), Math.hypot(d.getX(), d.getZ())) - sLean));
+        }
+    }
+
+    // ================================================================== Hollow: a shrouded wraith that lunges
 
     static final class Hollow extends TM {
-        int lungeCd = 40, swingCd = 0, airborne;
+        int lungeCd = 40, swingCd = 0, airborne, slash, flinch;
         boolean hitThisLunge;
+        final Shroud body;
 
         Hollow(Trial t, Location at, boolean corrupt) {
-            super(t, brain(at, 24 * t.hpScale, 0.31, 2, 0.1, 1, false), corrupt ? "Rotted Hollow" : "Hollow", corrupt ? 0xA45CFF : t.palette);
+            super(t, brain(at, 24 * t.hpScale, 0.31, 2, 0.1, 1.2, false), corrupt ? "Rotted Hollow" : "Hollow", corrupt ? 0xA45CFF : t.palette);
+            rig = new Rig(brain);
+            body = new Shroud(rig, 1f, corrupt ? "violet" : t.style == Trial.S_SPIRIT ? "cyan" : "gold");
             aura(brain, A_HOLLOW, corrupt ? 1 : 0);
+        }
+
+        @Override void animate() {
+            Player t = target();
+            if (t != null) body.lookAt(brain, t.getEyeLocation(), rig.yaw);
+            float snap = 0.45f;
+            body.lean = 0.08f; body.armL = 0.15f; body.armR = 0.15f; body.spread = 0.12f; body.curl = 0.25f;
+            if (windup > 0 && windKind == 1) {           // gathering itself for the lunge: arms flung back, leaning in
+                body.lean = 0.35f; body.armL = -2.1f; body.armR = -2.1f; body.spread = 0.35f; body.curl = 0.8f;
+            } else if (windup > 0) {                    // raising its claw
+                body.lean = -0.1f; body.armR = 2.7f; body.armL = 0.5f; body.curl = 0.9f;
+            } else if (airborne > 0) {                  // reaching out in the leap
+                body.lean = 0.55f; body.armL = 1.5f; body.armR = 1.6f; body.spread = 0.28f; body.curl = 0.1f;
+                snap = 0.7f;
+            }
+            if (slash > 0) { slash--; body.armR = -0.7f; body.lean = 0.3f; snap = 0.85f; }
+            if (flinch > 0) { flinch--; body.lean = -0.35f; }
+            Vector vel = brain.getVelocity();
+            body.pose(age, Math.hypot(vel.getX(), vel.getZ()), snap);
+        }
+
+        @Override void hurt(double dmg, Entity by) {
+            super.hurt(dmg, by);
+            flinch = 2;
+            Fx.sound("entity.vex.hurt", 0.8, 0.5, brain);
         }
 
         @Override void ai() {
@@ -372,6 +494,7 @@ final class TrialMobs {
                 airborne--;
                 if (!hitThisLunge && d < 1.9) {
                     hitThisLunge = true;
+                    slash = 3;
                     hit(t, 6, 0.6, 0.25);
                     fx(F_SLASH, t.getLocation().add(0, 1.1, 0), rgb, brain.getLocation().getYaw(), 2.2f, 20);
                     Fx.sound("entity.player.attack.sweep", 1, 0.7, t);
@@ -393,6 +516,7 @@ final class TrialMobs {
                         Fx.sound("entity.phantom.swoop", 1, 0.55, brain);
                         Fx.sound("entity.vex.charge", 1, 0.5, brain);
                     } else if (d < 3) {
+                        slash = 3;
                         hit(t, 5, 0.4, 0.15);
                         fx(F_SLASH, t.getLocation().add(0, 1.1, 0), rgb, brain.getLocation().getYaw(), 1.8f, -25);
                         Fx.sound("entity.player.attack.sweep", 1, 0.9, t);
@@ -523,15 +647,16 @@ final class TrialMobs {
     static final class Gleaner extends TM {
         final Location escape;
         int channel, blinkCd;
+        final Shroud body;
 
         Gleaner(Trial t, Location at, Location escape, double share) {
-            super(t, brain(at, 16 * t.hpScale, 0.34, 0, 0, 0.85, true), "Gleaner", 0xFFD25A);
+            super(t, brain(at, 16 * t.hpScale, 0.34, 0, 0, 1.35, true), "Gleaner", 0xFFD25A);
             this.escape = escape;
             this.carry = share;
             rig = new Rig(brain);
-            Rig.Part star = rig.item(shiny(Material.NETHER_STAR), Rig.v(0, 1.25, 0), Rig.v(0.55, 0.55, 0.55));
+            body = new Shroud(rig, 0.55f, "gold");
+            Rig.Part star = rig.item(shiny(Material.NETHER_STAR), Rig.v(0, 0.8, 0.32), Rig.v(0.5, 0.5, 0.5));
             rig.bright(star).glow(star, 0xFFE27A);
-            star.followYaw = false;
             aura(brain, A_GLEANER, 0);
         }
 
@@ -588,9 +713,16 @@ final class TrialMobs {
         }
 
         @Override void animate() {
-            Rig.Part star = rig.parts.get(0);
+            // hunched over its stolen light, clutching it to its chest as it runs
+            Player t = target();
+            if (t != null) body.lookAt(brain, t.getEyeLocation(), rig.yaw);
+            body.lean = 0.45f; body.armL = 1.05f; body.armR = 1.05f; body.spread = -0.12f; body.curl = 0.9f;
+            if (channel > 0) { body.lean = 0.1f; body.armL = 2.6f; body.armR = 2.6f; body.spread = 0.3f; }
+            Vector vel = brain.getVelocity();
+            body.pose(age, Math.hypot(vel.getX(), vel.getZ()) * 0.6, 0.5f);
+            Rig.Part star = rig.parts.get(rig.parts.size() - 1);
             star.rot.set(new Quaternionf().rotateY(age * 0.25f));
-            star.off.add(0, (float) Math.sin(age * 0.2) * 0.08f, 0);
+            star.off.set(0, (float) (channel > 0 ? 1.55 : 0.78 + Math.sin(age * 0.2) * 0.04), channel > 0 ? 0.05f : 0.3f);
         }
     }
 
@@ -671,14 +803,14 @@ final class TrialMobs {
                 }
             }
             boolean falling = !ground && brain.getVelocity().getY() < -0.05;
-            if (ready <= 0 && d <= 3.0 && (!critJump || falling || ground)) {
+            // a player's reach: 3 blocks from its eyes to the edge of your hitbox, with nothing in between
+            double reach = reachTo(t);
+            if (ready <= 0 && reach <= 2.85 && brain.hasLineOfSight(t) && (!critJump || falling || ground)) {
                 nextHit = age + cd;
-                double base = 5;
-                try { if (me != null) base = me.getAttribute(Attribute.ATTACK_DAMAGE).getValue(); } catch (Throwable ignored) {}
                 boolean crit = falling;
                 critJump = false;
                 if (body != null) try { body.swingMainHand(); } catch (Throwable ignored) {}
-                hit(t, base * (crit ? 1.5 : 1) * 0.8, 0.4, 0.1);
+                hit(t, weaponDamage() * (crit ? 1.5 : 1), 0.4, 0.1);
                 Location at = t.getLocation().add(0, 1.1, 0);
                 fx(F_SLASH, at, rgb, zl.getYaw(), crit ? 2.2f : 1.6f, crit ? 30 : -15);
                 Fx.sound(crit ? "entity.player.attack.crit" : "entity.player.attack.strong", 1, 0.8, at);
@@ -688,6 +820,40 @@ final class TrialMobs {
             Vector look = t.getEyeLocation().toVector().subtract(bl.clone().add(0, 1.6, 0).toVector());
             if (look.lengthSquared() > 1e-4) bl.setDirection(look);
             if (body != null && body.isValid()) body.teleport(bl);
+        }
+
+        /** from its eyes to the nearest point of your hitbox */
+        double reachTo(Player t) {
+            org.bukkit.util.BoundingBox bb = t.getBoundingBox();
+            Vector e = brain.getEyeLocation().toVector();
+            double x = Math.max(bb.getMinX(), Math.min(e.getX(), bb.getMaxX()));
+            double y = Math.max(bb.getMinY(), Math.min(e.getY(), bb.getMaxY()));
+            double z = Math.max(bb.getMinZ(), Math.min(e.getZ(), bb.getMaxZ()));
+            return e.distance(new Vector(x, y, z));
+        }
+
+        /** what your weapon would deal (its base damage, sharpness, strength), as if you swung it */
+        double weaponDamage() {
+            ItemStack w = body != null ? body.getEquipment().getItemInMainHand() : null;
+            Material m = w == null ? Material.AIR : w.getType();
+            String n = m.name();
+            double base;
+            if (n.endsWith("_SWORD")) base = n.startsWith("NETHERITE") ? 8 : n.startsWith("DIAMOND") ? 7 : n.startsWith("IRON") ? 6 : n.startsWith("STONE") || n.startsWith("COPPER") ? 5 : 4;
+            else if (n.endsWith("_AXE")) base = n.startsWith("NETHERITE") ? 10 : n.startsWith("DIAMOND") || n.startsWith("IRON") || n.startsWith("STONE") ? 9 : 7;
+            else if (m == Material.MACE) base = 6;
+            else if (m == Material.TRIDENT) base = 9;
+            else if (n.endsWith("_SPEAR")) base = n.startsWith("NETHERITE") ? 6 : n.startsWith("DIAMOND") ? 5 : 4;
+            else base = 2;
+            if (w != null) {
+                int sh = w.getEnchantmentLevel(org.bukkit.enchantments.Enchantment.SHARPNESS);
+                if (sh > 0) base += 0.5 * sh + 0.5;
+            }
+            Player me = Bukkit.getPlayer(of);
+            if (me != null) {
+                PotionEffect str = me.getPotionEffect(PotionEffectType.STRENGTH);
+                if (str != null) base += 3 * (str.getAmplifier() + 1);
+            }
+            return Math.max(4, base);
         }
 
         @Override void die() {

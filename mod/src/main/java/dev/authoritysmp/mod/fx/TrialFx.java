@@ -452,15 +452,13 @@ final class TrialFx {
 		void wraith(Vec3 pos, float h, float flare, int variant, float size) {
 			int c = extra == 1 ? 0x9A5CFF : rgb;
 			Vec3 at = pos.add(0, h * 0.55 + 0.05, 0);
-			if (state == 4 && age % 2 == 0) flare = 1;
-			if (quad == null || !quad.isAlive()) quad = ShaderQuad.spawn(ShaderQuad.WRAITH, at.x, at.y, at.z);
-			else quad.moveTo(at.x, at.y, at.z);
-			if (quad != null) quad.data(c, variant * 128 + Math.min(127, (int) (flare * 127))).size(size);
-			// smoke off the hem, and a cold light where it walks
+			// its body is the server's 3D shroud; round it: smoke curling off the torn hem, a glow when it flares
+			float sc = variant == 1 ? 0.55f : 1f;
 			if (age % 2 == 0) {
-				FxParticle q = p("smoke", pos.add(r(-0.35, 0.35), r(0.05, 0.4), r(-0.35, 0.35)), new Vec3(r(-0.01, 0.01), r(0.005, 0.02), r(-0.01, 0.01)));
-				if (q != null) q.color(0.06f, 0.05f, 0.08f).size(0.35f, 0.7f).fade(0.4f, 0f).life((int) r(18, 30)).unlit();
+				FxParticle q = p("smoke", pos.add(r(-0.4, 0.4) * sc, r(0.25, 0.6) * sc, r(-0.4, 0.4) * sc), new Vec3(r(-0.01, 0.01), r(-0.01, 0.01), r(-0.01, 0.01)));
+				if (q != null) q.color(0.07f, 0.06f, 0.09f).size(0.4f * sc, 0.8f * sc).fade(0.45f, 0f).life((int) r(18, 30)).unlit();
 			}
+			if (flare > 0.4f && age % 2 == 0) dot("glow", at.add(r(-0.5, 0.5) * sc, r(-0.6, 0.8) * sc, r(-0.5, 0.5) * sc), new Vec3(0, 0.03, 0), c, 0.12f * sc, 0f, 0.9f, 10);
 			if (age % 5 == 0) dot("glow", pos.add(r(-0.3, 0.3), r(0.2, h), r(-0.3, 0.3)), new Vec3(0, r(0.01, 0.03), 0), c, 0.06f, 0f, 0.8f, 20);
 		}
 
