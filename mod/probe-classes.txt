@@ -1,5 +1,1 @@
-com.mojang.blaze3d.pipeline.BlendFunction
-com.mojang.blaze3d.platform.SourceFactor
-com.mojang.blaze3d.platform.DestFactor
-com.mojang.blaze3d.pipeline.ColorTargetState
-net.minecraft.client.renderer.state.LightmapRenderState
+net.minecraft.client.particle.SingleQuadParticle

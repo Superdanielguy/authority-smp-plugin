@@ -273,7 +273,7 @@ public final class Trial {
         switch (stage) {
             case G_AWAKEN -> {
                 spiralTick();
-                if (stageAge >= 80) nextPhase();
+                if (stageAge >= 110) nextPhase();
             }
             case G_INTRO -> intro();
             case G_FIGHT -> {

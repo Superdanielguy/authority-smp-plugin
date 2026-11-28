@@ -1089,7 +1089,7 @@ final class TrialMobs {
                 rig.bright(p);
             }
             // its heart: a beacon, burning in its chest
-            Rig.Part heart = rig.block(Material.BEACON.createBlockData(), Rig.v(-0.3, 3.05, 0.25), new Quaternionf(), Rig.v(0.6, 0.6, 0.6));
+            Rig.Part heart = rig.block(Material.BEACON.createBlockData(), Rig.v(-0.3, 3.05, -0.15), new Quaternionf(), Rig.v(0.6, 0.6, 0.6));
             rig.bright(heart).glow(heart, t.palette);
             // four shards that it hurls
             for (int i = 0; i < 4; i++) {
@@ -1114,8 +1114,8 @@ final class TrialMobs {
             Rig.Part heart = rig.parts.get(8);
             float pulse = 1 + (float) Math.sin(age * (trial.enraged ? 0.45 : 0.2)) * 0.08f;
             heart.scale.set(0.6f * pulse);
-            heart.off.set(-0.3f * pulse, 3.05f, 0.25f);
-            heart.rot.set(new Quaternionf().rotateY(age * 0.05f));
+            // block displays grow from their corner: keep its middle in the chest as it beats
+            heart.off.set(-0.3f * pulse, 3.05f - 0.3f * pulse + 0.3f, -0.3f * pulse + 0.15f);
             for (int i = 0; i < 4; i++) {
                 Rig.Part p = rig.parts.get(9 + i);
                 double a = age * 0.05 + i * Math.PI / 2;
