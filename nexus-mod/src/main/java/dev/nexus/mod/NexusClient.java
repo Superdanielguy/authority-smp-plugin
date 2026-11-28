@@ -248,17 +248,17 @@ public final class NexusClient implements ClientModInitializer {
 			boolean win = System.getProperty("os.name", "").toLowerCase().contains("win");
 			StringBuilder ps = new StringBuilder();
 			for (var e : all.entrySet()) {
-				Path pending = e.getValue();
-				String name = pending.getFileName().toString();
-				Path fresh = pending.resolveSibling(name.substring(0, name.length() - ".pending".length()));
+				Path pend = e.getValue();
+				String name = pend.getFileName().toString();
+				Path fresh = pend.resolveSibling(name.substring(0, name.length() - ".pending".length()));
 				if (win) {
-					ps.append("$o='").append(q(e.getKey())).append("';$p='").append(q(pending)).append("';$n='").append(q(fresh)).append("';")
+					ps.append("$o='").append(q(e.getKey())).append("';$p='").append(q(pend)).append("';$n='").append(q(fresh)).append("';")
 							.append("for($i=0;$i -lt 120;$i++){try{Remove-Item -LiteralPath $o -Force -ErrorAction Stop;break}catch{Start-Sleep -Milliseconds 500}};")
 							.append("if(-not (Test-Path -LiteralPath $o)){Move-Item -LiteralPath $p -Destination $n -Force};");
 				} else {
 					try {
 						Files.deleteIfExists(e.getKey());
-						Files.move(pending, fresh, StandardCopyOption.REPLACE_EXISTING);
+						Files.move(pend, fresh, StandardCopyOption.REPLACE_EXISTING);
 					} catch (Exception ignored) {}
 				}
 			}
