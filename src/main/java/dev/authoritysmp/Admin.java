@@ -283,7 +283,7 @@ public final class Admin implements Listener {
     public void damage(EntityDamageByEntityEvent e) {
         Entity d = e.getDamager();
         if (d instanceof EnderCrystal) { scale(e, pct(CRYSTAL)); return; }
-        if (d instanceof ExplosiveMinecart) { scale(e, pct(CART)); return; }
+        if (d instanceof org.bukkit.entity.minecart.ExplosiveMinecart) { scale(e, pct(CART)); return; }
         if (d instanceof TNTPrimed) { scale(e, pct(TNT)); return; }
         if (d instanceof Player p && e.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK
                 && p.getInventory().getItemInMainHand().getType() == Material.MACE) {
