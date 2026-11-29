@@ -20,7 +20,9 @@ import java.util.List;
 final class Catalog {
     private Catalog() {}
 
-    record Entry(String id, String name, String plugin, String jar, String icon, String description) {}
+    /** `version`: set for a plugin that isn't built here (someone else's, its jar kept in the repo): it's only
+     *  updated when the catalog lists a different version, instead of by build number */
+    record Entry(String id, String name, String plugin, String jar, String icon, String description, String version) {}
 
     static volatile List<Entry> cache = new ArrayList<>();
     static volatile int cacheBuild;
@@ -44,7 +46,7 @@ final class Catalog {
             JsonArray arr = root.isJsonArray() ? root.getAsJsonArray() : root.getAsJsonObject().getAsJsonArray("modules");
             for (JsonElement el : arr) {
                 JsonObject o = el.getAsJsonObject();
-                out.add(new Entry(s(o, "id"), s(o, "name"), s(o, "plugin"), s(o, "jar"), s(o, "icon"), s(o, "description")));
+                out.add(new Entry(s(o, "id"), s(o, "name"), s(o, "plugin"), s(o, "jar"), s(o, "icon"), s(o, "description"), s(o, "version")));
             }
             cache = out;
             cacheBuild = r.build();

@@ -1,0 +1,2 @@
+# other people's plugins whose client mod Nexus carries: id|name|plugin|file stem
+castsmp|CastSMP|CastSMP|CastSMPMod

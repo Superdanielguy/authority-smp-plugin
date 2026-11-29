@@ -27,8 +27,11 @@ final class Updates {
         File folder = Bukkit.getUpdateFolderFile();
         folder.mkdirs();
         for (Plugin p : mine) {
-            int have = Nexus.build(p.getPluginMeta().getVersion());
-            if (have >= r.build()) continue;
+            Catalog.Entry ce = entryOf(p);
+            if (ce != null && !ce.version().isEmpty()) {
+                // someone else's plugin: only when the catalog has a different version of it
+                if (ce.version().equals(p.getPluginMeta().getVersion())) continue;
+            } else if (Nexus.build(p.getPluginMeta().getVersion()) >= r.build()) continue;
             String jar = p == Nexus.get() ? "Nexus.jar" : jarOf(p);
             String url = jar == null ? null : r.assets().get(jar);
             if (url == null) continue;
@@ -45,6 +48,12 @@ final class Updates {
         String msg = "&eBuild " + r.build() + " downloaded for &f" + String.join(", ", done) + "&e: &frestart the server &eto update.";
         Bukkit.getScheduler().runTask(Nexus.get(), () -> { for (Player p : Bukkit.getOnlinePlayers()) if (p.isOp()) Nexus.send(p, msg); });
         return msg;
+    }
+
+    static Catalog.Entry entryOf(Plugin p) {
+        if (p == Nexus.get()) return null;
+        for (Catalog.Entry e : Catalog.cached()) if (e.plugin().equalsIgnoreCase(p.getName())) return e;
+        return null;
     }
 
     static String jarOf(Plugin p) {

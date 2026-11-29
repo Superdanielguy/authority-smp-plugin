@@ -65,7 +65,7 @@ public class ApiCheck {
                 } else for (Method m : k.getDeclaredMethods())
                     if (m.getName().equals(name) && MethodType.methodType(m.getReturnType(), m.getParameterTypes()).toMethodDescriptorString().equals(desc)) return true;
             } catch (Throwable t) { return true; } // a type it needs isn't on the classpath: can't tell, don't flag
-            todo.add(k.getSuperclass());
+            if (k.getSuperclass() != null) todo.add(k.getSuperclass());
             todo.addAll(Arrays.asList(k.getInterfaces()));
         }
         if (name.equals("values") || name.equals("valueOf")) return c.isEnum();

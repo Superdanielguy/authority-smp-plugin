@@ -1,0 +1,1 @@
+{"model":{"type":"range_dispatch","property":"custom_model_data","entries":[{"threshold":100.0,"model":{"type":"model","model":"b4abcd4d-0956-406e-be8d-b8aaf0388a40","tints":[]}}],"fallback":{"type":"model","model":"item/book","tints":[]}}}

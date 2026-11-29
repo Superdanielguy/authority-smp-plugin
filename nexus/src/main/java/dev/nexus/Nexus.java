@@ -79,6 +79,8 @@ public final class Nexus extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new Menu(), this);
         // Nexus's own client half: the Nexus mod
         register(this, "nexus", "Nexus", () -> resourceJar(Nexus.class, "nexusmod", "NexusMod.jar", "NexusMod"));
+        // plugins that don't know about Nexus, whose client mod Nexus carries for them (once every plugin is enabled)
+        Bukkit.getScheduler().runTask(this, this::registerExternal);
         command("nexus", List.of("modules", "nx"), this::onCommand, this::tab);
         if (getConfig().getBoolean("auto-update.enabled", true)) {
             long every = Math.max(5, getConfig().getLong("auto-update.check-minutes", 30)) * 60 * 20;
@@ -90,6 +92,26 @@ public final class Nexus extends JavaPlugin {
     public void onDisable() {
         // Nexus goes last (every module depends on it), so modules have saved their data before it's wiped
         Wipe.perform(this);
+    }
+
+    /**
+     * clients.txt lists other people's plugins Nexus carries a client mod for: "id|name|plugin|file stem" per line,
+     * the mod in clients/<id>/<stem>.jar (with build.txt and src.txt, put there by CI)
+     */
+    void registerExternal() {
+        try (var in = Nexus.class.getResourceAsStream("/clients.txt")) {
+            if (in == null) return;
+            for (String line : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\\R")) {
+                String[] f = line.trim().split("\\|");
+                if (f.length < 4 || line.startsWith("#") || MODULES.containsKey(f[0])) continue;
+                Plugin p = Bukkit.getPluginManager().getPlugin(f[2]);
+                if (p == null || !p.isEnabled()) continue;
+                String id = f[0], stem = f[3];
+                register(p, id, f[1], () -> resourceJar(Nexus.class, "clients/" + id, stem + ".jar", stem));
+            }
+        } catch (Exception e) {
+            getLogger().warning("couldn't read clients.txt: " + e);
+        }
     }
 
     /** the first time: the GitHub token AuthoritySMP already had */

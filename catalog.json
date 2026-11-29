@@ -6,5 +6,14 @@
     "jar": "AuthoritySMP.jar",
     "icon": "NETHER_STAR",
     "description": "The five authorities (Wrath, Heat, Sky, Life, Corruption) with their skill trees, ultimates, the elixir, shrines and the Spirit World. Comes with its client mod."
+  },
+  {
+    "id": "castsmp",
+    "name": "CastSMP",
+    "plugin": "CastSMP",
+    "jar": "CastSMP.jar",
+    "icon": "ENCHANTED_BOOK",
+    "version": "1.0.5",
+    "description": "Casts by Solstate: spell items you craft and pick in the spellbook, with their own abilities and cooldowns. Its textures come with the client mod."
   }
 ]
