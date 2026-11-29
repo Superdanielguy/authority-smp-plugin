@@ -32,15 +32,13 @@ public final class Updater {
     public static void enable(AuthorityPlugin pl) {
         var cfg = pl.getConfig();
         Cmd.register("authupdate", List.of(), true, (s, a) -> {
-            // Nexus updates every module (this one included) together
-            if (NexusHook.present()) { Bukkit.dispatchCommand(s, "nexus update"); return; }
             Txt.send(s, "&7Checking for a new Authority SMP build...");
             Bukkit.getScheduler().runTaskAsynchronously(pl, () -> {
                 String r = check(pl);
                 Bukkit.getScheduler().runTask(pl, () -> Txt.send(s, r));
             });
         }, null);
-        if (!cfg.getBoolean("auto-update.enabled", true) || NexusHook.present()) return;
+        if (!cfg.getBoolean("auto-update.enabled", true)) return;
         long every = Math.max(5, cfg.getLong("auto-update.check-minutes", 30)) * 60 * 20;
         Bukkit.getScheduler().runTaskTimerAsynchronously(pl, () -> {
             String r = check(pl);
@@ -58,12 +56,20 @@ public final class Updater {
     /** checks GitHub and downloads a newer build if there is one; returns a message for whoever asked */
     static synchronized String check(AuthorityPlugin pl) {
         var cfg = pl.getConfig();
-        String repo = repo(cfg);
+        String repo = cfg.getString("auto-update.repo", "Superdanielguy/authority-smp-plugin");
+        // the repo was called "nexus" for a while
+        if (repo == null || repo.isBlank() || repo.equalsIgnoreCase("Superdanielguy/nexus")) repo = "Superdanielguy/authority-smp-plugin";
         String token = cfg.getString("auto-update.token", "");
         if (token == null || token.isBlank()) return "&cAuto-update has no GitHub token yet: put one in config.yml under auto-update.token.";
         try {
             HttpResponse<String> res = HTTP.send(api("https://api.github.com/repos/" + repo + "/releases/latest", token)
                     .header("Accept", "application/vnd.github+json").build(), HttpResponse.BodyHandlers.ofString());
+            // a renamed repo answers with a redirect to its new address
+            for (int i = 0; i < 3 && res.statusCode() / 100 == 3; i++) {
+                String loc = res.headers().firstValue("location").orElse("");
+                if (!loc.startsWith("https://api.github.com/")) break;
+                res = HTTP.send(api(loc, token).header("Accept", "application/vnd.github+json").build(), HttpResponse.BodyHandlers.ofString());
+            }
             if (res.statusCode() == 401 || res.statusCode() == 403) return "&cGitHub refused the token (" + res.statusCode() + "): check auto-update.token.";
             if (res.statusCode() == 404) return "&cNo release found (or the token can't see " + repo + ").";
             if (res.statusCode() != 200) return "&cGitHub said " + res.statusCode() + ".";
@@ -71,10 +77,6 @@ public final class Updater {
             Matcher tag = Pattern.compile("\"tag_name\"\\s*:\\s*\"build-(\\d+)\"").matcher(body);
             if (!tag.find()) return "&cThe latest release isn't a build-N release.";
             int latest = Integer.parseInt(tag.group(1)), mine = myBuild(pl);
-            if (!NexusHook.present() && body.contains("\"Nexus.jar\"")) {
-                String n = ensureNexus(pl, body, token);
-                if (latest <= mine || latest == pending) return n;
-            }
             if (latest <= mine) return "&aUp to date &7(build " + mine + ").";
             if (latest == pending) return "&eBuild " + latest + " is downloaded already: &frestart the server &eto use it.";
             // the asset's API url (downloadable with the token): the one named AuthoritySMP.jar
@@ -94,49 +96,6 @@ public final class Updater {
         } catch (Exception e) {
             return "&cCouldn't reach GitHub: " + e.getMessage();
         }
-    }
-
-    /**
-     * Puts the Nexus base plugin in plugins/ when it isn't there yet (it loads on the next restart, then takes over
-     * updates, the mod check and the module menu). Returns what happened.
-     */
-    static synchronized String ensureNexus(AuthorityPlugin pl) {
-        var cfg = pl.getConfig();
-        String repo = repo(cfg);
-        String token = cfg.getString("auto-update.token", "");
-        if (token == null || token.isBlank()) return "&cNexus isn't installed and there's no GitHub token to fetch it with.";
-        try {
-            HttpResponse<String> res = HTTP.send(api("https://api.github.com/repos/" + repo + "/releases/latest", token)
-                    .header("Accept", "application/vnd.github+json").build(), HttpResponse.BodyHandlers.ofString());
-            if (res.statusCode() != 200) return "&cCouldn't fetch Nexus: GitHub said " + res.statusCode() + ".";
-            return ensureNexus(pl, res.body(), token);
-        } catch (Exception e) {
-            return "&cCouldn't fetch Nexus: " + e.getMessage();
-        }
-    }
-
-    static String ensureNexus(AuthorityPlugin pl, String body, String token) {
-        File plugins = pl.jarFile().getParentFile();
-        File out = new File(plugins, "Nexus.jar");
-        if (out.exists()) return "&eNexus is downloaded already: &frestart the server &eto start it.";
-        Matcher asset = Pattern.compile("\"url\"\\s*:\\s*\"(https://api\\.github\\.com/repos/[^\"]+/releases/assets/\\d+)\"[^{}]*?\"name\"\\s*:\\s*\"Nexus\\.jar\"").matcher(body);
-        if (!asset.find()) return "&cThe latest build has no Nexus.jar.";
-        File tmp = new File(plugins, "Nexus.jar.part");
-        try {
-            if (!download(asset.group(1), token, tmp)) { tmp.delete(); return "&cDownloading Nexus failed."; }
-            Files.move(tmp.toPath(), out.toPath(), StandardCopyOption.REPLACE_EXISTING);
-        } catch (Exception e) {
-            return "&cDownloading Nexus failed: " + e.getMessage();
-        }
-        String msg = "&bNexus (the new base plugin) downloaded: &frestart the server &bto start it. &7Then use /nexus.";
-        Bukkit.getScheduler().runTask(pl, () -> { for (Player p : Bukkit.getOnlinePlayers()) if (p.isOp()) Txt.send(p, msg); });
-        return msg;
-    }
-
-    /** the repo builds come from (it was renamed from authority-smp-plugin to nexus) */
-    static String repo(org.bukkit.configuration.file.FileConfiguration cfg) {
-        String r = cfg.getString("auto-update.repo", "Superdanielguy/nexus");
-        return r == null || r.isBlank() || r.equalsIgnoreCase("Superdanielguy/authority-smp-plugin") ? "Superdanielguy/nexus" : r.trim();
     }
 
     static HttpRequest.Builder api(String url, String token) {

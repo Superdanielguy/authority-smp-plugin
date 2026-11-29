@@ -43,7 +43,6 @@ public final class AuthorityPlugin extends JavaPlugin {
         dev.authoritysmp.auth.LifeSnare.enable();
         dev.authoritysmp.core.UltCharge.start();
         dev.authoritysmp.core.Updater.enable(this);
-        dev.authoritysmp.core.NexusHook.enable(this);
         dev.authoritysmp.core.WorldRestore.enable(this);
         dev.authoritysmp.core.RealmCleanup.enable(this);
         getLogger().info("AuthoritySMP enabled");

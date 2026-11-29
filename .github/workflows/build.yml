@@ -7,8 +7,7 @@ on:
 jobs:
   plugin:
     # the plugin carries the mod jar of the same build, and hands it to players whose mod is older
-    # and Nexus carries the Nexus mod
-    needs: [mod, nexusmod, castsmpmod]
+    needs: mod
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,83 +15,24 @@ jobs:
         with:
           name: AuthorityMod
           path: modjar-dl
-      - uses: actions/download-artifact@v4
-        with:
-          name: NexusMod
-          path: nexusmod-dl
-      - uses: actions/download-artifact@v4
-        with:
-          name: CastSMPMod
-          path: castsmpmod-dl
       - name: Put the mod jar in the plugin
         run: |
           mkdir -p src/main/resources/modjar
           cp modjar-dl/AuthorityMod-*.jar src/main/resources/modjar/AuthorityMod.jar
           echo "${{ github.run_number }}" > src/main/resources/modjar/build.txt
           git rev-parse HEAD:mod > src/main/resources/modjar/src.txt
-          mkdir -p nexus/src/main/resources/nexusmod
-          cp nexusmod-dl/NexusMod-*.jar nexus/src/main/resources/nexusmod/NexusMod.jar
-          echo "${{ github.run_number }}" > nexus/src/main/resources/nexusmod/build.txt
-          git rev-parse HEAD:nexus-mod > nexus/src/main/resources/nexusmod/src.txt
-          mkdir -p nexus/src/main/resources/clients/castsmp
-          cp castsmpmod-dl/CastSMPMod-*.jar nexus/src/main/resources/clients/castsmp/CastSMPMod.jar
-          echo "${{ github.run_number }}" > nexus/src/main/resources/clients/castsmp/build.txt
-          git rev-parse HEAD:castsmp-mod > nexus/src/main/resources/clients/castsmp/src.txt
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Check the module plugins against the 26.2 API
-        continue-on-error: true
-        run: ./gradlew apiCheck --no-daemon --no-configuration-cache
-      - name: Build plugins
+      - name: Build plugin
         run: ./gradlew build --no-daemon
       - name: Upload plugin jar
         uses: actions/upload-artifact@v4
         with:
           name: AuthoritySMP
           path: build/libs/AuthoritySMP.jar
-      - name: Upload Nexus jar
-        uses: actions/upload-artifact@v4
-        with:
-          name: Nexus
-          path: nexus/build/libs/Nexus.jar
-
-  # the CastSMP resource pack as a Fabric mod (assets only, nothing to compile)
-  castsmpmod:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Pack the mod
-        run: castsmp-mod/build.sh "${{ github.run_number }}" "$(git rev-parse HEAD:castsmp-mod)"
-      - name: Upload CastSMP mod jar
-        uses: actions/upload-artifact@v4
-        with:
-          name: CastSMPMod
-          path: castsmp-mod/build/CastSMPMod-*.jar
-
-  nexusmod:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: nexus-mod
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '25'
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Stamp the mod with its source version
-        run: git rev-parse HEAD:nexus-mod > src/main/resources/nexus_src.txt
-      - name: Build Nexus mod
-        run: ./gradlew build --no-daemon
-      - name: Upload Nexus mod jar
-        uses: actions/upload-artifact@v4
-        with:
-          name: NexusMod
-          path: nexus-mod/build/libs/NexusMod-*.jar
 
   mod:
     runs-on: ubuntu-latest
@@ -122,18 +62,12 @@ jobs:
 
   # every build on main becomes a release the server's auto-updater can download
   release:
-    needs: [plugin, mod, nexusmod, castsmpmod]
+    needs: [plugin, mod]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            catalog.json
-            modules
-          sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v4
         with:
           path: out
@@ -143,7 +77,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           NOTES: ${{ github.event.head_commit.message }}
         run: |
-          gh release create "build-${{ github.run_number }}" out/AuthoritySMP/AuthoritySMP.jar out/Nexus/Nexus.jar out/AuthorityMod/*.jar out/NexusMod/*.jar out/CastSMPMod/*.jar modules/*.jar catalog.json \
+          gh release create "build-${{ github.run_number }}" out/AuthoritySMP/AuthoritySMP.jar out/AuthorityMod/*.jar \
             --title "Build ${{ github.run_number }}" --notes "$NOTES" --latest
           # keep only the newest 15 releases
           gh release list --limit 100 --json tagName --jq '.[15:][].tagName' | while read t; do gh release delete "$t" --yes --cleanup-tag; done

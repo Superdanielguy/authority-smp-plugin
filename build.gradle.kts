@@ -14,8 +14,6 @@ repositories {
 dependencies {
     // keep the "build" part so this never jumps to a different Minecraft version by accident
     compileOnly("io.papermc.paper:paper-api:26.2.build.+")
-    // the Nexus base plugin (only touched when it is installed)
-    compileOnly(project(":nexus"))
 }
 
 java {
@@ -39,13 +37,3 @@ tasks.jar {
 }
 
 
-// checks a plugin jar (modules/*.jar) against this Paper API: prints APICHECK| lines in the CI log
-tasks.register("apiCheck") {
-    doLast {
-        val cp = configurations.getByName("compileClasspath").resolve().joinToString(File.pathSeparator) { it.absolutePath }
-        val jar = (project.findProperty("checkJar") ?: "modules/CastSMP.jar").toString()
-        val proc = ProcessBuilder("java", "tools/ApiCheck.java", jar, cp).redirectErrorStream(true).start()
-        proc.inputStream.bufferedReader().forEachLine { println(it) }
-        proc.waitFor()
-    }
-}
