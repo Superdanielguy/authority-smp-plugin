@@ -135,9 +135,12 @@ public final class NexusClient implements ClientModInitializer {
 		Path mods = modsDir();
 		try {
 			// already downloaded and waiting for a relaunch
-			Path ready = l == null ? mods.resolve(name) : mods.resolve(name + ".pending");
+			Path old = oldJar(l, mods, name);
+			// downloaded straight in already (a module that's new here), the game just wasn't relaunched yet
+			if (l == null && old != null && old.getFileName().toString().equals(name) && Files.size(old) == size) { status(id, 2); return; }
+			Path ready = old == null ? mods.resolve(name) : mods.resolve(name + ".pending");
 			if (Files.isRegularFile(ready) && Files.size(ready) == size) {
-				if (l != null) swapOnExit(l.jar(), ready);
+				if (old != null) swapOnExit(old, ready);
 				status(id, 2);
 				return;
 			}
@@ -163,17 +166,19 @@ public final class NexusClient implements ClientModInitializer {
 		try {
 			Files.createDirectories(mods);
 			String stem = stem(inc.fileName);
+			// older downloads of it that never got used go first
+			deleteOthers(mods, stem, null);
 			Path part = mods.resolve(inc.fileName + ".part");
 			Files.write(part, all);
-			if (l == null || l.jar() == null) {
+			Path old = oldJar(l, mods, inc.fileName);
+			if (old == null) {
 				// a module this client didn't have: straight into the mods folder (it loads next launch)
-				deleteOthers(mods, stem, null);
 				Files.move(part, mods.resolve(inc.fileName), StandardCopyOption.REPLACE_EXISTING);
 			} else {
+				// replaces the old jar when the game closes
 				Path ready = mods.resolve(inc.fileName + ".pending");
 				Files.move(part, ready, StandardCopyOption.REPLACE_EXISTING);
-				deleteOthers(mods, stem, ready);
-				swapOnExit(l.jar(), ready);
+				swapOnExit(old, ready);
 			}
 			status(id, 3);
 			toast("Nexus", "Downloaded " + id + " build " + inc.build + ". Relaunch the game to use it.");
@@ -183,6 +188,22 @@ public final class NexusClient implements ClientModInitializer {
 	}
 
 	// ------------------------------------------------------------------ files
+
+	/**
+	 * the jar a download replaces: the module's own jar, or else an older copy of it in the mods folder that isn't
+	 * marked as a module yet (same name up to the version, like AuthorityMod-1.0.315.jar)
+	 */
+	static Path oldJar(Local l, Path mods, String fileName) {
+		if (l != null && l.jar() != null) return l.jar();
+		String stem = stem(fileName);
+		try (var s = Files.list(mods)) {
+			for (Path p : (Iterable<Path>) s::iterator) {
+				String n = p.getFileName().toString();
+				if (n.startsWith(stem) && n.endsWith(".jar") && n.substring(stem.length()).matches("\\d+(\\.\\d+)*\\.jar")) return p;
+			}
+		} catch (IOException ignored) {}
+		return null;
+	}
 
 	/** a plain jar file name, nothing that could point outside the mods folder */
 	static String safeName(String n) {
