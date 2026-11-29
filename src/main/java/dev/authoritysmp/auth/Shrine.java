@@ -55,6 +55,12 @@ public final class Shrine implements Listener {
 
     static Location location() { return Vars.get("shrine.location") instanceof Location l ? l : null; }
 
+    /** the middle of the shrine block (its saved location is the block's corner): where the effects go */
+    static Location center() {
+        Location l = location();
+        return l == null || l.getWorld() == null ? null : new Location(l.getWorld(), l.getBlockX() + 0.5, l.getBlockY() + 0.5, l.getBlockZ() + 0.5);
+    }
+
     /** the name an item is saved under: a plain diamond is "diamond"; a renamed / enchanted one is a different item */
     static String key(ItemStack i) {
         String base = i.getType().getKey().getKey().replace('_', ' ');
@@ -419,7 +425,7 @@ public final class Shrine implements Listener {
         Double mood = Vars.num("shrine.random");
         if (mood != null) total += moodFor(p, inv, mood);
         consume(p, inv);
-        Location loc = location();
+        Location loc = center();
         if (total >= THRESHOLD) {
             int sp = (int) Math.ceil(total / THRESHOLD);
             Vars.set("shrine.cooldown", cdSuccess());
@@ -575,7 +581,7 @@ public final class Shrine implements Listener {
             Vars.sub("shrine.cooldown", 1);
             if (Vars.eq("shrine.cooldown", 0)) {
                 Vars.set("shrine.random", U.rnd(RAND_MIN, RAND_MAX));
-                Location l = location();
+                Location l = center();
                 if (l != null) {
                     Fx.sound("block.conduit.activate", 5, 0.8, l);
                     Fx.sound("block.conduit.activate", 5, 1, l);
@@ -584,7 +590,7 @@ public final class Shrine implements Listener {
                 }
             }
         }
-        Location loc0 = location();
+        Location loc0 = center();
         if (loc0 == null) return;
         Vector v = Vec.sph(0.8, 0, 0), v1 = Vec.sph(0.8, 180, 0), v11 = Vec.sph(0.8, 0, 0);
         Vector[] vs = {Vec.sph(1.5, 0, 0), Vec.sph(1.5, 120, 0), Vec.sph(1.5, 240, 0)};
@@ -614,7 +620,7 @@ public final class Shrine implements Listener {
     }
 
     static void every6s() {
-        Location l = location();
+        Location l = center();
         if (l == null) return;
         if (Vars.gt("shrine.cooldown", 0)) Fx.sound("block.beacon.ambient", 3, U.rnd(0.6, 0.8), l);
         else Fx.sound("block.beacon.ambient", 3, U.rnd(1, 1.1), l);
