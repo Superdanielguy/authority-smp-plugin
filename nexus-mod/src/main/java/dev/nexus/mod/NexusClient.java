@@ -268,9 +268,9 @@ public final class NexusClient implements ClientModInitializer {
 					if (in == null) return;
 					Files.write(cls, in.readAllBytes());
 				}
-				String java = ProcessHandle.current().info().command()
+				String exe = ProcessHandle.current().info().command()
 						.orElse(Path.of(System.getProperty("java.home"), "bin", "javaw.exe").toString());
-				java.util.List<String> cmd = new java.util.ArrayList<>(java.util.List.of(java, "-cp", dir.toString(), "dev.nexus.mod.Swap"));
+				java.util.List<String> cmd = new java.util.ArrayList<>(java.util.List.of(exe, "-cp", dir.toString(), "dev.nexus.mod.Swap"));
 				cmd.addAll(args);
 				new ProcessBuilder(cmd).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
 			} catch (Exception ignored) {
