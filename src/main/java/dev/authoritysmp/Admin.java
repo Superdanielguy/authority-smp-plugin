@@ -71,6 +71,11 @@ public final class Admin implements Listener {
     static final Num TNT = new Num("dmg.tnt", Material.TNT, "TNT damage", "Plain primed TNT.", 100, 10, 50, 0, 500, "%");
     static final Num[] DAMAGE = {MACE, MACE_CAP, CRYSTAL, CART, ANCHOR, BED, TNT};
 
+    static final Num DENSITY = new Num("ench.density", Material.ANVIL, "Density strength", "How much of Density's extra smash damage counts (+0.5 per block fallen per level).", 100, 10, 25, 0, 200, "%");
+    static final Num BREACH = new Num("ench.breach", Material.NETHERITE_CHESTPLATE, "Breach strength", "How much of Breach's armour cut counts (15% per level).", 100, 10, 25, 0, 200, "%");
+    static final Num WINDBURST = new Num("ench.windburst", Material.BREEZE_ROD, "Wind Burst strength", "How high Wind Burst throws you after a smash.", 100, 10, 25, 0, 200, "%");
+    static final Num[] ENCHANTS = {DENSITY, BREACH, WINDBURST};
+
     static final Num PEARL = new Num("cd.pearl", Material.ENDER_PEARL, "Ender Pearl cooldown", "After throwing one. Vanilla: 1s.", 1, 0.5, 5, 0, 300, "s");
     static final Num WIND = new Num("cd.wind", Material.WIND_CHARGE, "Wind Charge cooldown", "After throwing one. Vanilla: 0.5s.", 0.5, 0.5, 5, 0, 300, "s");
     static final Num GAPPLE = new Num("cd.gapple", Material.GOLDEN_APPLE, "Golden Apple cooldown", "After eating one. Vanilla: none.", 0, 1, 10, 0, 600, "s");
@@ -182,9 +187,11 @@ public final class Admin implements Listener {
         for (int i = 0; i < COOLDOWNS.length; i++) inv.setItem(19 + i, numIcon(COOLDOWNS[i]));
         inv.setItem(27, header(Material.ORANGE_STAINED_GLASS_PANE, "<##FFB04A>", "ᴄʀᴀғᴛɪɴɢ ▸", "Which of these can be crafted"));
         for (int i = 0; i < CRAFTING.length; i++) inv.setItem(28 + i, flagIcon(CRAFTING[i], "Can be crafted", "Can't be crafted"));
-        inv.setItem(36, header(Material.PURPLE_STAINED_GLASS_PANE, "<##C07BFF>", "ᴄʟɪᴇɴᴛ ▸", "What the Authority mod enforces"));
-        inv.setItem(37, flagIcon(FOG, "Fog is forced", "Players can change their fog"));
-        inv.setItem(38, flagIcon(BRIGHT, "Fullbright is blocked", "Players can use fullbright"));
+        inv.setItem(36, header(Material.MAGENTA_STAINED_GLASS_PANE, "<##FF7BD8>", "ᴍᴀᴄᴇ ᴇɴᴄʜᴀɴᴛs ▸", "Each mace enchant on its own"));
+        for (int i = 0; i < ENCHANTS.length; i++) inv.setItem(37 + i, numIcon(ENCHANTS[i]));
+        inv.setItem(41, header(Material.PURPLE_STAINED_GLASS_PANE, "<##C07BFF>", "ᴄʟɪᴇɴᴛ ▸", "What the Authority mod enforces"));
+        inv.setItem(42, flagIcon(FOG, "Fog is forced", "Players can change their fog"));
+        inv.setItem(43, flagIcon(BRIGHT, "Fullbright is blocked", "Players can use fullbright"));
         inv.setItem(45, icon(Material.ARROW, "&e◀ Back", List.of("&8To the control panel"), false));
         inv.setItem(49, icon(Material.TNT, "&c&lReset this page", List.of("&7Puts every setting here", "&7back to its default.", "", "&cShift-click to confirm"), false));
         inv.setItem(53, icon(Material.OAK_DOOR, "&7Close", List.of(), false));
@@ -224,6 +231,7 @@ public final class Admin implements Listener {
             if (!c.isShiftClick()) { Txt.send(p, "&7Shift-click to reset the gameplay settings."); return; }
             for (Num n : DAMAGE) n.set(n.def);
             for (Num n : COOLDOWNS) n.set(n.def);
+            for (Num n : ENCHANTS) n.set(n.def);
             for (Flag f : CRAFTING) f.set(f.def);
             for (Flag f : CLIENT) f.set(f.def);
             sendLocks();
@@ -232,7 +240,8 @@ public final class Admin implements Listener {
             openGameplay(p);
             return;
         }
-        Num num = slot >= 10 && slot < 10 + DAMAGE.length ? DAMAGE[slot - 10] : slot >= 19 && slot < 19 + COOLDOWNS.length ? COOLDOWNS[slot - 19] : null;
+        Num num = slot >= 10 && slot < 10 + DAMAGE.length ? DAMAGE[slot - 10] : slot >= 19 && slot < 19 + COOLDOWNS.length ? COOLDOWNS[slot - 19]
+                : slot >= 37 && slot < 37 + ENCHANTS.length ? ENCHANTS[slot - 37] : null;
         if (num != null) {
             double v = num.get();
             switch (c) {
@@ -248,7 +257,7 @@ public final class Admin implements Listener {
             top.setItem(slot, numIcon(num));
             return;
         }
-        Flag flag = slot >= 28 && slot < 28 + CRAFTING.length ? CRAFTING[slot - 28] : slot == 37 ? FOG : slot == 38 ? BRIGHT : null;
+        Flag flag = slot >= 28 && slot < 28 + CRAFTING.length ? CRAFTING[slot - 28] : slot == 42 ? FOG : slot == 43 ? BRIGHT : null;
         if (flag != null) {
             flag.set(!flag.get());
             Fx.soundTo(flag.get() ? "block.lever.click" : "block.wooden_button.click_off", 0.8, flag.get() ? 1.4 : 0.8, p);
@@ -287,9 +296,29 @@ public final class Admin implements Listener {
         if (d instanceof TNTPrimed) { scale(e, pct(TNT)); return; }
         if (d instanceof Player p && e.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK
                 && p.getInventory().getItemInMainHand().getType() == Material.MACE) {
+            ItemStack mace = p.getInventory().getItemInMainHand();
+            boolean smash = p.getFallDistance() > 1.5 && !p.isGliding();
+            // Density: its part of the hit is 0.5 per block fallen per level
+            int density = mace.getEnchantmentLevel(org.bukkit.enchantments.Enchantment.DENSITY);
+            double dk = pct(DENSITY);
+            if (smash && density > 0 && Math.abs(dk - 1) > 1e-9)
+                e.setDamage(Math.max(0, e.getDamage() - (1 - dk) * 0.5 * density * p.getFallDistance()));
             scale(e, pct(MACE));
             double cap = MACE_CAP.get();
             if (cap > 0 && e.getDamage() > cap * 2) e.setDamage(cap * 2);
+            // Breach: armour works (1 - 0.15 x level) as well against it; scale that cut (last: setting the damage
+            // above recalculates the armour part)
+            int breach = mace.getEnchantmentLevel(org.bukkit.enchantments.Enchantment.BREACH);
+            double bk = pct(BREACH);
+            if (breach > 0 && Math.abs(bk - 1) > 1e-9) breach(e, breach, bk);
+            // Wind Burst: the throw happens right after the hit; scale it on the next tick
+            int wind = mace.getEnchantmentLevel(org.bukkit.enchantments.Enchantment.WIND_BURST);
+            double wk = pct(WINDBURST);
+            if (smash && wind > 0 && Math.abs(wk - 1) > 1e-9) Sched.later(1, () -> {
+                if (!p.isOnline()) return;
+                org.bukkit.util.Vector v = p.getVelocity();
+                if (v.getY() > 0) p.setVelocity(v.setY(v.getY() * wk));
+            });
         }
     }
 
@@ -302,6 +331,17 @@ public final class Admin implements Listener {
         if (m == null) return;
         if (m == Material.RESPAWN_ANCHOR) scale(e, pct(ANCHOR));
         else if (Tag.BEDS.isTagged(m)) scale(e, pct(BED));
+    }
+
+    @SuppressWarnings({"deprecation", "removal"})
+    static void breach(EntityDamageEvent e, int level, double k) {
+        try {
+            var armor = EntityDamageEvent.DamageModifier.ARMOR;
+            if (!e.isApplicable(armor)) return;
+            double full = Math.max(0, 1 - 0.15 * level), want = Math.max(0, 1 - 0.15 * level * k);
+            if (full <= 1e-6) return;
+            e.setDamage(armor, e.getDamage(armor) * want / full);
+        } catch (Throwable ignored) {}
     }
 
     static void scale(EntityDamageEvent e, double k) {
