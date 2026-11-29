@@ -35,6 +35,9 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Check the module plugins against the 26.2 API
+        continue-on-error: true
+        run: ./gradlew apiCheck --no-daemon --no-configuration-cache
       - name: Build plugins
         run: ./gradlew build --no-daemon
       - name: Upload plugin jar
