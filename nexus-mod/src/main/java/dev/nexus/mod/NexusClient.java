@@ -236,7 +236,7 @@ public final class NexusClient implements ClientModInitializer {
 
 	/**
 	 * When the game closes: remove each running jar and rename its pending one to a .jar. Windows keeps the running
-	 * jars locked until the game has fully exited, so there a small hidden PowerShell waits for that first.
+	 * jars locked until the game has fully exited, so there a small Java process ({@link Swap}) waits for that first.
 	 */
 	static synchronized void swapOnExit(Path old, Path pending) {
 		SWAPS.put(old, pending);
@@ -245,35 +245,39 @@ public final class NexusClient implements ClientModInitializer {
 		Runtime.getRuntime().addShutdownHook(new Thread(() -> {
 			Map<Path, Path> all;
 			synchronized (NexusClient.class) { all = new LinkedHashMap<>(SWAPS); }
-			boolean win = System.getProperty("os.name", "").toLowerCase().contains("win");
-			StringBuilder ps = new StringBuilder();
+			java.util.List<String> args = new java.util.ArrayList<>();
 			for (var e : all.entrySet()) {
 				Path pend = e.getValue();
 				String name = pend.getFileName().toString();
-				Path fresh = pend.resolveSibling(name.substring(0, name.length() - ".pending".length()));
-				if (win) {
-					ps.append("$o='").append(q(e.getKey())).append("';$p='").append(q(pend)).append("';$n='").append(q(fresh)).append("';")
-							.append("for($i=0;$i -lt 120;$i++){try{Remove-Item -LiteralPath $o -Force -ErrorAction Stop;break}catch{Start-Sleep -Milliseconds 500}};")
-							.append("if(-not (Test-Path -LiteralPath $o)){Move-Item -LiteralPath $p -Destination $n -Force};");
-				} else {
-					try {
-						Files.deleteIfExists(e.getKey());
-						Files.move(pend, fresh, StandardCopyOption.REPLACE_EXISTING);
-					} catch (Exception ignored) {}
-				}
+				args.add(e.getKey().toAbsolutePath().toString());
+				args.add(pend.toAbsolutePath().toString());
+				args.add(pend.resolveSibling(name.substring(0, name.length() - ".pending".length())).toAbsolutePath().toString());
 			}
-			if (win && !ps.isEmpty()) {
-				try {
-					new ProcessBuilder("powershell", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", ps.toString())
-							.redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
-				} catch (Exception ignored) {
-					// the pending jars just stay put (the game ignores them) and get swapped next time
+			if (args.isEmpty()) return;
+			if (!System.getProperty("os.name", "").toLowerCase().contains("win")) {
+				// nothing is locked here: swap straight away
+				try { Swap.main(args.toArray(String[]::new)); } catch (Exception ignored) {}
+				return;
+			}
+			try {
+				// a copy of the Swap class outside the mods folder (this jar may be one of the ones being replaced)
+				Path dir = Path.of(System.getProperty("java.io.tmpdir"), "nexus-swap");
+				Path cls = dir.resolve("dev/nexus/mod/Swap.class");
+				Files.createDirectories(cls.getParent());
+				try (var in = NexusClient.class.getResourceAsStream("/dev/nexus/mod/Swap.class")) {
+					if (in == null) return;
+					Files.write(cls, in.readAllBytes());
 				}
+				String java = ProcessHandle.current().info().command()
+						.orElse(Path.of(System.getProperty("java.home"), "bin", "javaw.exe").toString());
+				java.util.List<String> cmd = new java.util.ArrayList<>(java.util.List.of(java, "-cp", dir.toString(), "dev.nexus.mod.Swap"));
+				cmd.addAll(args);
+				new ProcessBuilder(cmd).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
+			} catch (Exception ignored) {
+				// the pending jars just stay put (the game ignores them) and get swapped next time
 			}
 		}, "Nexus update swap"));
 	}
-
-	static String q(Path p) { return p.toAbsolutePath().toString().replace("'", "''"); }
 
 	/** a little popup in the corner of the screen */
 	static void toast(String title, String text) {
