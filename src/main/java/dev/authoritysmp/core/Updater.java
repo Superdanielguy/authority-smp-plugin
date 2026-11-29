@@ -58,7 +58,7 @@ public final class Updater {
     /** checks GitHub and downloads a newer build if there is one; returns a message for whoever asked */
     static synchronized String check(AuthorityPlugin pl) {
         var cfg = pl.getConfig();
-        String repo = cfg.getString("auto-update.repo", "Superdanielguy/authority-smp-plugin");
+        String repo = repo(cfg);
         String token = cfg.getString("auto-update.token", "");
         if (token == null || token.isBlank()) return "&cAuto-update has no GitHub token yet: put one in config.yml under auto-update.token.";
         try {
@@ -102,7 +102,7 @@ public final class Updater {
      */
     static synchronized String ensureNexus(AuthorityPlugin pl) {
         var cfg = pl.getConfig();
-        String repo = cfg.getString("auto-update.repo", "Superdanielguy/authority-smp-plugin");
+        String repo = repo(cfg);
         String token = cfg.getString("auto-update.token", "");
         if (token == null || token.isBlank()) return "&cNexus isn't installed and there's no GitHub token to fetch it with.";
         try {
@@ -131,6 +131,12 @@ public final class Updater {
         String msg = "&bNexus (the new base plugin) downloaded: &frestart the server &bto start it. &7Then use /nexus.";
         Bukkit.getScheduler().runTask(pl, () -> { for (Player p : Bukkit.getOnlinePlayers()) if (p.isOp()) Txt.send(p, msg); });
         return msg;
+    }
+
+    /** the repo builds come from (it was renamed from authority-smp-plugin to nexus) */
+    static String repo(org.bukkit.configuration.file.FileConfiguration cfg) {
+        String r = cfg.getString("auto-update.repo", "Superdanielguy/nexus");
+        return r == null || r.isBlank() || r.equalsIgnoreCase("Superdanielguy/authority-smp-plugin") ? "Superdanielguy/nexus" : r.trim();
     }
 
     static HttpRequest.Builder api(String url, String token) {

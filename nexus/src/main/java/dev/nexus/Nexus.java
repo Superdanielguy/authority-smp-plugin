@@ -75,6 +75,8 @@ public final class Nexus extends JavaPlugin {
         instance = this;
         saveDefaultConfig();
         migrateToken();
+        // the repo was renamed from authority-smp-plugin to nexus
+        if (Github.OLD_REPO.equalsIgnoreCase(getConfig().getString("github.repo", ""))) { getConfig().set("github.repo", Github.REPO); saveConfig(); }
         ClientSync.enable(this);
         Bukkit.getPluginManager().registerEvents(new Menu(), this);
         // Nexus's own client half: the Nexus mod

@@ -22,7 +22,13 @@ final class Github {
     /** the latest build: its number and its assets (name -> API url) */
     record Release(int build, Map<String, String> assets, String error) {}
 
-    static String repo() { return Nexus.get().getConfig().getString("github.repo", "Superdanielguy/authority-smp-plugin"); }
+    static final String REPO = "Superdanielguy/nexus", OLD_REPO = "Superdanielguy/authority-smp-plugin";
+
+    /** the repo the modules come from (the old name, from before it was renamed, means the new one) */
+    static String repo() {
+        String r = Nexus.get().getConfig().getString("github.repo", REPO);
+        return r == null || r.isBlank() || r.equalsIgnoreCase(OLD_REPO) ? REPO : r.trim();
+    }
 
     static String token() { return Nexus.get().getConfig().getString("github.token", ""); }
 
@@ -38,6 +44,12 @@ final class Github {
         try {
             HttpResponse<String> res = HTTP.send(api("https://api.github.com/repos/" + repo() + "/releases/latest")
                     .header("Accept", "application/vnd.github+json").build(), HttpResponse.BodyHandlers.ofString());
+            // a renamed repo answers with a redirect to its new address
+            for (int i = 0; i < 3 && res.statusCode() / 100 == 3; i++) {
+                String loc = res.headers().firstValue("location").orElse("");
+                if (!loc.startsWith("https://api.github.com/")) break;
+                res = HTTP.send(api(loc).header("Accept", "application/vnd.github+json").build(), HttpResponse.BodyHandlers.ofString());
+            }
             if (res.statusCode() == 401 || res.statusCode() == 403) return new Release(0, Map.of(), "GitHub refused the token (" + res.statusCode() + ")");
             if (res.statusCode() != 200) return new Release(0, Map.of(), "GitHub said " + res.statusCode());
             String body = res.body();

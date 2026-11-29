@@ -1,7 +1,7 @@
 # Nexus: the base the server's modules run on.
 github:
   # where the modules come from (each build's release carries their jars and a catalog.json)
-  repo: Superdanielguy/authority-smp-plugin
+  repo: Superdanielguy/nexus
   # a GitHub token that can read the repo (copied over from AuthoritySMP's config the first time, if it had one)
   token: ''
 auto-update:

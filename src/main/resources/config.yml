@@ -21,7 +21,7 @@ authority-switch-cost: 50
 # /authupdate checks right away.
 auto-update:
   enabled: true
-  repo: "Superdanielguy/authority-smp-plugin"
+  repo: "Superdanielguy/nexus"
   # a GitHub token that can read the repo (it's private): github.com > Settings > Developer settings >
   # Fine-grained tokens > only this repository > Repository permissions: Contents = Read-only
   token: ""
