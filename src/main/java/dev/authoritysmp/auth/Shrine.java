@@ -661,6 +661,11 @@ public final class Shrine implements Listener {
     // ---------------------------------------------------------------- the old system (shrine.sk): a value for every item
 
     /** "old" = the old shrine.sk values; anything else = the tiers */
+    /** redraws every open altar (after the scoring system changed) */
+    static void refreshOpen() {
+        for (UUID u : new ArrayList<>(OPEN.keySet())) { Player op = Bukkit.getPlayer(u); if (op != null) refresh(op); }
+    }
+
     static boolean oldMode() { return "old".equals(Vars.str("shrine.mode")); }
 
     static final Map<Material, Double> OLD = new HashMap<>();

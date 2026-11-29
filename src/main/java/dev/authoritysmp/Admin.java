@@ -158,7 +158,7 @@ public final class Admin implements Listener {
         }, null);
     }
 
-    static void openHub(Player p) {
+    public static void openHub(Player p) {
         Inventory inv = Gui.create(HUB, 3, "<##A1FFFF>Authority Control Panel");
         Gui.fill(inv, 0, 26, pane(Material.BLACK_STAINED_GLASS_PANE));
         Gui.fill(inv, 0, 8, pane(Material.CYAN_STAINED_GLASS_PANE));
@@ -167,8 +167,8 @@ public final class Admin implements Listener {
                 "&8Changes save and apply straight away."), true));
         inv.setItem(11, icon(Material.NETHERITE_SWORD, "<##FF6A5A>&lɢᴀᴍᴇᴘʟᴀʏ", List.of("&7Weapon and explosion damage,", "&7item cooldowns, crafting,",
                 "&7fog and fullbright locks.", "", "&eClick to open"), true));
-        inv.setItem(13, icon(Material.BEACON, "<##A1FFFF>&lsʜʀɪɴᴇ", List.of("&7The shrine's tier editor.",
-                "&8/shrine mode, /shrine trials, /shrine success|fail", "", "&eClick to open"), false));
+        inv.setItem(13, icon(Material.BEACON, "<##A1FFFF>&lsʜʀɪɴᴇ", List.of("&7Where it is, its cooldowns,",
+                "&7the scoring system, the mood", "&7and the tier editor.", "", "&eClick to open"), false));
         inv.setItem(15, icon(Material.CRAFTING_TABLE, "<##2BBBE0>&lʀᴇᴄɪᴘᴇs", List.of("&7Edit the server's own recipes.", "", "&eClick to open"), false));
         p.openInventory(inv);
         Fx.soundTo("block.ender_chest.open", 0.6, 1.4, p);
@@ -218,7 +218,7 @@ public final class Admin implements Listener {
         if (HUB.equals(id)) {
             switch (slot) {
                 case 11 -> { click(p); openGameplay(p); }
-                case 13 -> { click(p); dev.authoritysmp.auth.Shrine.openTierMenu(p); }
+                case 13 -> { click(p); dev.authoritysmp.auth.ShrineAdmin.open(p); }
                 case 15 -> { click(p); Recipes.openMain(p); }
                 default -> {}
             }
