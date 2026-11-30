@@ -56,8 +56,8 @@ public final class AbsoluteZero implements Listener {
                 "&8&oand the world freezes around them.", "",
                 "&7- &fAbsolute Zero &6&lRMB", "&7 An eternal winter spreads out from where you",
                 "&7 stand, &f32 chunks&7 across. The land is buried in snow,", "&7 snow falls harder and harder and the fog closes in.",
-                "&7 Everyone caught in it grows colder and slower.",
-                "&7 After &f" + PEAK / 20 + "s&7 the world hits absolute zero: every", "&7 enemy still inside is frozen solid in ice.",
+                "&7 Everyone caught in it grows colder, and time", "&7 itself slows down for them (not for you).",
+                "&7 After &f" + PEAK / 20 + "s&7 the world hits absolute zero: time", "&7 stands still and every enemy inside is", "&7 frozen solid in ice.",
                 "&7 The winter lasts &f" + DURATION / 20 + "s&7.",
                 "&7Tool: &bLaderite Crystal", "&8Cooldown: &a⌛ " + LOCK_SECONDS / 60 + "m &7(on top of the charge)", "&8Cost: <##2BBBE0>🧪 " + COST, "",
                 "&cWarning: Terminal techniques require Laderite Crystals!");

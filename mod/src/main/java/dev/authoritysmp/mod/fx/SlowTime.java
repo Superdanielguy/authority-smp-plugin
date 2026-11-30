@@ -12,30 +12,31 @@ public final class SlowTime {
 	private SlowTime() {}
 
 	static float rate = 1, applied = 1;
-	static int left;
+	/** when it lets go (real time: slowed ticks would make it last far longer) */
+	static long until;
 	/** the server's own tick rate, from before the slowing started */
 	static float base = -1;
 
 	public static void set(float r, int ticks) {
 		rate = Math.max(0.05f, Math.min(1f, r));
-		left = Math.max(left, ticks);
+		until = Math.max(until, System.currentTimeMillis() + ticks * 50L);
 	}
 
-	public static void reset() { rate = 1; applied = 1; left = 0; base = -1; }
+	public static void reset() { rate = 1; applied = 1; until = 0; base = -1; }
 
-	/** called every client tick (in slowed time those come slower, so the count runs in slowed ticks: fine) */
+	/** called every client tick (they come slower while time is slowed) */
 	public static void tick() {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return;
 		var trm = mc.level.tickRateManager();
-		if (left > 0 && --left == 0) rate = 1;
+		if (until > 0 && System.currentTimeMillis() > until) { rate = 1; until = 0; }
 		if (rate >= 0.999f && applied >= 0.999f) {
 			if (base > 0) { trm.setTickRate(base); base = -1; }
 			return;
 		}
 		if (base < 0) base = trm.tickrate();
-		// ease toward the target so it never jumps
-		applied += (rate - applied) * 0.35f;
+		// ease toward the target so it never jumps (straight back to normal once it lets go)
+		applied = rate >= 0.999f ? 1f : applied + (rate - applied) * 0.35f;
 		if (Math.abs(applied - 1) < 0.01f && rate >= 0.999f) applied = 1;
 		trm.setTickRate(Math.max(1f, base * applied));
 	}
