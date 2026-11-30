@@ -137,6 +137,8 @@ void main() {
     col = mix(col, PALE * 0.6 + VIOLET * 0.8, rim * 0.9);
     a = max(a, rim * 0.9 * smoothstep(0.0, 0.2, k));
 
+    // fade the whole thing in from nothing as it first takes hold
+    a *= smoothstep(0.0, 0.12, k);
     a = clamp(a, 0.0, 0.985);
     if (a < 0.004) discard;
     fragColor = vec4(col, a);
