@@ -22,7 +22,7 @@ public final class FluidClick {
 		boolean down = mc.options.keyUse.isDown();
 		boolean pressed = down && !wasDown;
 		wasDown = down;
-		if (!pressed || mc.player == null || mc.level == null || mc.screen != null) return;
+		if (!pressed || mc.player == null || mc.level == null || mc.gui.screen() != null) return;
 		if (!mc.player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) return;
 		// the game's own click reached a block (or an entity): the server already heard about it
 		if (mc.hitResult != null && mc.hitResult.getType() != HitResult.Type.MISS) return;

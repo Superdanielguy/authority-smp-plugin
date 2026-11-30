@@ -342,7 +342,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
                     "life.skill.lifechain", "life.skill.lifedrainer", "life.skill.persistence", "life.skill.vinegrasp"),
             5, List.of("corruption.path.rot", "corruption.path.deceit", "corruption.skill.blightbloom", "corruption.skill.eyeofdecay",
                     "corruption.skill.mirrorself", "corruption.skill.stolenstep", "corruption.skill.concoctions", "corruption.skill.corrosion", "corruption.skill.disguise", "corruption.skill.evilfriend",
-                    "corruption.skill.parasite", "corruption.skill.subversion", "corruption.skill.unveiled"));
+                    "corruption.skill.parasite", "corruption.skill.subversion", "corruption.skill.unveiled", "corruption.skill.invertedworld"));
 
     /**
      * builds the page as if the player had every skill of the authority, to read the real skill behind each

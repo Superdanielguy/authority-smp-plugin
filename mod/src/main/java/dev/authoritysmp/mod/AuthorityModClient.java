@@ -48,6 +48,7 @@ public final class AuthorityModClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			Keys.tick(client);
 			FluidClick.tick(client);
+			dev.authoritysmp.mod.fx.Invert.tick();
 			Effects.tick(client);
 			dev.authoritysmp.mod.fx.Corrupt.tick();
 			ScreenFx.tick();

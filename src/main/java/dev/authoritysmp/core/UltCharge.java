@@ -45,7 +45,8 @@ public final class UltCharge implements Listener {
     /** does this player have a terminal that uses the charge */
     public static boolean hasTerminal(Player p) {
         return D.skill(p, "wrath.skill.bloodmanipulation") || D.skill(p, "wrath.skill.riversofresentment")
-                || D.skill(p, "sky.skill.judgmenttempest") || D.skill(p, "sky.skill.seraphicdescent");
+                || D.skill(p, "sky.skill.judgmenttempest") || D.skill(p, "sky.skill.seraphicdescent")
+                || D.skill(p, dev.authoritysmp.auth.InvertedWorld.SKILL);
     }
 
     public static double get(Player p) { return CHARGE.getOrDefault(p.getUniqueId(), 0.0); }

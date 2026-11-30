@@ -723,7 +723,7 @@ public final class Core implements Listener {
                 case 2: return "<##A967BC>&lᴜɴᴠᴇɪʟᴇᴅ";
                 case 3: return "<##47394A>&lғᴇsᴛᴇʀɪɴɢ ᴘᴀʀᴀsɪᴛᴇ";
                 case 4: return "<##C19BA9>&lғᴀʟsᴇ ʙᴏᴅʏ";
-                case 6: return "<##B04FE0>&lᴛʜᴇ ᴡᴀᴛᴄʜᴇʀ";
+                case 6: return "<##B04FE0>&lᴀʙʏssᴀʟ ɢᴀᴢᴇ";
                 case 7: return "<##8E7AA8>&lᴍɪʀʀᴏʀ sᴇʟғ";
             } break;
             default: return "Unset";

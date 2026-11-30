@@ -72,12 +72,13 @@ public final class CorruptionMenu implements Listener {
                             "&7 cornflowers darken, and so on for every flower.",
                             "&7 Your parasites inside the clouds grow stronger.", "&7Tool: &fFlowers &7(Consumes)", "&8Cost: <##2BBBE0>🧪 10"),
                     35, "corruption.skill.parasite", ROT, 0, "corruption.blightbloom"),
-            new Skill("corruption.skill.eyeofdecay", 2, 29, TECH + "<##B04FE0>ᴛʜᴇ ᴡᴀᴛᴄʜᴇʀ",
-                    List.of("&8&oIt has always been watching.", "",
+            new Skill("corruption.skill.eyeofdecay", 2, 29, TECH + "<##B04FE0>ᴀʙʏssᴀʟ ɢᴀᴢᴇ",
+                    List.of("&8&oWhen you look into the abyss...", "",
                             "&7- &fBase Technique", "&7 A giant eye opens behind and above you for &f10s&7",
                             "&7 and follows you wherever you go.",
-                            "&7 Whoever meets its gaze has their sight corrupted:", "&7 static, tearing, veins of black and whispers,",
-                            "&7 and they grow slow and weak the longer they stare.", "&8Cooldown: &a⌛ 45s", "&8Cost: <##2BBBE0>🧪 35"),
+                            "&7 Anyone who has it on their screen is pulled in:", "&7 their sight closes into the eye, violet veins crawl",
+                            "&7 in, and the abyss stares back. The longer they", "&7 see it, the slower and weaker they grow.",
+                            "&8Cooldown: &a⌛ 45s", "&8Cost: <##2BBBE0>🧪 35"),
                     30, "corruption.skill.parasite", ROT, 6, null),
             // ---------------------------------------------------------------- page 3: the Path of Deceit
             new Skill("corruption.skill.disguise", 3, 31, TECH + "<##C19BA9>ғᴀʟsᴇ ʙᴏᴅʏ",
@@ -105,7 +106,10 @@ public final class CorruptionMenu implements Listener {
                             "&7- &fTwisted Fruit &6&lHOLD RMB", "&7 Eat a chorus fruit while looking at an enemy",
                             "&7 to swap places with them, keeping your speed.", "&7 Looking at no one, the fruit works as normal.",
                             "&8Cooldown: &a⌛ 20s", "&8Cost: <##2BBBE0>🧪 25", "&7Tool: &fChorus Fruit &7(Consumes)"),
-                    30, "corruption.skill.disguise", DECEIT, 0, "corruption.stolenstep"));
+                    30, "corruption.skill.disguise", DECEIT, 0, "corruption.stolenstep"),
+            // the Path of Deceit's terminal technique, after Mirror Self
+            new Skill(InvertedWorld.SKILL, 3, 15, InvertedWorld.NAME, InvertedWorld.lore(),
+                    InvertedWorld.SKILL_COST, "corruption.skill.mirrorself", DECEIT, 0, null));
 
     static final List<Pane> PANES = List.of(
             new Pane(1, 41, "corruption.skill.evilfriend"),
@@ -114,7 +118,8 @@ public final class CorruptionMenu implements Listener {
             new Pane(1, 23, DECEIT), new Pane(1, 15, DECEIT), new Pane(1, 25, "corruption.skill.subversion"), new Pane(1, 17, "corruption.skill.subversion"),
             new Pane(2, 40, "corruption.skill.parasite"), new Pane(2, 22, "corruption.skill.blightbloom"), new Pane(2, 30, "corruption.skill.eyeofdecay"),
             new Pane(3, 40, "corruption.skill.disguise"), new Pane(3, 22, "corruption.skill.mirrorself"),
-            new Pane(3, 30, "corruption.skill.unveiled"), new Pane(3, 32, "corruption.skill.stolenstep"));
+            new Pane(3, 30, "corruption.skill.unveiled"), new Pane(3, 32, "corruption.skill.stolenstep"),
+            new Pane(3, 14, InvertedWorld.SKILL));
 
     static final String ROT_NAME = "&e&l‹&fζ&e&l› <##3D0A66>ᴘᴀᴛʜ ᴏғ ᴅᴇᴄᴀʏ", DECEIT_NAME = "&e&l‹&fζ&e&l› <##8E7AA8>ᴘᴀᴛʜ ᴏғ ᴅᴇᴄᴇɪᴛ";
     static final List<String> ROT_LORE = List.of("&8&oAll things wither in the end:", "&8&oplague, rot and the restless dead.", "",

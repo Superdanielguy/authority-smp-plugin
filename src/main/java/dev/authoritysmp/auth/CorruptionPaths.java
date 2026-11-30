@@ -278,6 +278,20 @@ public final class CorruptionPaths implements Listener {
         return l.clone().add(Math.sin(yaw) * 2.4, 3.3, -Math.cos(yaw) * 2.4);
     }
 
+    /**
+     * where `to` (from the eye) falls on a player's screen: -1 off it, else 0 at the edge .. 1 dead centre. Taken as a
+     * normal view (70° up and down, a wide screen), a little generous at the edges.
+     */
+    static double onScreen(Location eye, Vector to) {
+        Vector t = to.clone().normalize();
+        double yawTo = Math.toDegrees(Math.atan2(-t.getX(), t.getZ()));
+        double pitchTo = Math.toDegrees(-Math.asin(Math.max(-1, Math.min(1, t.getY()))));
+        double dy = Math.abs(((yawTo - eye.getYaw()) % 360 + 540) % 360 - 180), dp = Math.abs(pitchTo - eye.getPitch());
+        double hx = 58, hy = 38;
+        if (dy > hx || dp > hy) return -1;
+        return 1 - Math.max(dy / hx, dp / hy);
+    }
+
     public static void eyeOfDecay(Player p) {
         if (!rot(p) || !D.skill(p, "corruption.skill.eyeofdecay")) return;
         if (!D.elixirGt(p, 34) || !cdReady(p, 6)) return;
@@ -312,12 +326,10 @@ public final class CorruptionPaths implements Listener {
                 Vector to = c.toVector().subtract(oe.toVector());
                 double d = to.length();
                 double[] s0 = stare.computeIfAbsent(o.getUniqueId(), k -> new double[]{0, 0});
-                boolean looking = false;
-                if (d < 40 && d > 0.5) {
-                    double dot = oe.getDirection().dot(to.clone().normalize());
-                    if (dot > 0.9 && o.getWorld().rayTraceBlocks(oe, to.clone().normalize(), d, FluidCollisionMode.NEVER, true) == null) looking = true;
-                }
-                if (looking) s0[0] = Math.min(1, s0[0] + 0.08);
+                // it only has to be on their screen (anywhere, nothing in the way); nearer the middle, the faster it takes them
+                double seen = d < 48 && d > 0.5 ? onScreen(oe, to) : -1;
+                boolean looking = seen >= 0 && o.getWorld().rayTraceBlocks(oe, to.clone().normalize(), d, FluidCollisionMode.NEVER, true) == null;
+                if (looking) s0[0] = Math.min(1, s0[0] + 0.035 + 0.06 * seen);
                 else s0[0] = Math.max(0, s0[0] - 0.12);
                 if (s0[0] <= 0) continue;
                 ModNet.gaze(o, (float) s0[0]);

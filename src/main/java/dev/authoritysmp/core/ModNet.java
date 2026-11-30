@@ -406,6 +406,11 @@ public final class ModNet implements Listener {
         if (hasMod(to)) to.sendPluginMessage(AuthorityPlugin.get(), CHANNEL, bytes(76, o -> { o.writeByte(1); o.writeInt(b.getX()); o.writeInt(b.getY()); o.writeInt(b.getZ()); }));
     }
 
+    /** 77: Inverted World: this player's world turns upside down for `ticks` (kept up by sending it again) */
+    public static void invert(Player to, int ticks) {
+        if (hasMod(to)) to.sendPluginMessage(AuthorityPlugin.get(), CHANNEL, bytes(77, o -> o.writeInt(ticks)));
+    }
+
     /** 74: which client locks are on (bit 1 fog can't be thinned, bit 2 no fullbright) */
     public static void locks(Player to, boolean fog, boolean bright) {
         if (!hasMod(to)) return;

@@ -126,6 +126,7 @@ public final class Effects {
 				case 47 -> Corrupt.gaze(b.getFloat());
 				case 74 -> dev.authoritysmp.mod.ServerFog.locks(b.get());
 				case 76 -> dev.authoritysmp.mod.Snares.handle(b);
+				case 77 -> Invert.hit(b.getInt());
 				default -> {}
 			}
 		} catch (RuntimeException ex) {
