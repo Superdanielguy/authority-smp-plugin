@@ -1,0 +1,4 @@
+net.minecraft.client.renderer.LevelRenderer
+net.minecraft.world.level.biome.Biome
+net.minecraft.client.renderer.WeatherEffectRenderer
+net.minecraft.client.multiplayer.ClientLevel
