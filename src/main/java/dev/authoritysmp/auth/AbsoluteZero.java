@@ -100,6 +100,16 @@ public final class AbsoluteZero implements Listener {
             world = center.getWorld();
         }
 
+        /**
+         * how fast time runs for those caught in it at tick t: it slows the deeper the winter goes, stands almost
+         * still at absolute zero while they're frozen, and comes back as the winter breaks
+         */
+        static float timeAt(int t) {
+            if (t < PEAK) return (float) (1 - 0.8 * Math.pow(t / (double) PEAK, 1.3));
+            if (t < PEAK + 80) return 0.05f;
+            return (float) Math.min(1, 0.2 + 0.8 * (t - PEAK - 80) / (double) (DURATION - PEAK - 80));
+        }
+
         /** how far the frost has spread at tick t (fast at first, easing out) */
         double radiusAt(int t) {
             double k = Math.min(1, t / (double) GROW);
@@ -139,6 +149,8 @@ public final class AbsoluteZero implements Listener {
                     if (dist <= r + 64 && (i % 5 == 0 || first)) ModNet.winter(o, center, (float) r, (float) k, 30);
                     if (first) frontHits(o);
                     if (!inside || o == caster || !Life.valid(caster, o)) continue;
+                    // time itself slows for them, down to a standstill at absolute zero (the caster keeps normal time)
+                    if (i % 5 == 0) ModNet.slowTime(o, timeAt(t), 30);
                     // colder and colder
                     int cold = (int) (5 + 9 * k);
                     o.setFreezeTicks(Math.min(o.getMaxFreezeTicks() + 60, o.getFreezeTicks() + cold));

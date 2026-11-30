@@ -21,7 +21,7 @@ public final class ServerFog {
 
 	static void init() {
 		ClientPlayConnectionEvents.JOIN.register((h, s, mc) -> { seen = false; fogLock = true; brightLock = true; version++; });
-		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> { dev.authoritysmp.mod.Snares.clear(); dev.authoritysmp.mod.fx.Invert.reset(); dev.authoritysmp.mod.fx.Winter.reset(); });
+		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> { dev.authoritysmp.mod.Snares.clear(); dev.authoritysmp.mod.fx.Invert.reset(); dev.authoritysmp.mod.fx.Winter.reset(); dev.authoritysmp.mod.fx.SlowTime.reset(); });
 		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> { seen = false; fogLock = true; brightLock = true; version++; });
 	}
 

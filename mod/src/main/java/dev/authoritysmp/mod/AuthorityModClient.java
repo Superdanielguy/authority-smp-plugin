@@ -50,6 +50,7 @@ public final class AuthorityModClient implements ClientModInitializer {
 			FluidClick.tick(client);
 			dev.authoritysmp.mod.fx.Invert.tick();
 			dev.authoritysmp.mod.fx.Winter.tick();
+			dev.authoritysmp.mod.fx.SlowTime.tick();
 			Effects.tick(client);
 			dev.authoritysmp.mod.fx.Corrupt.tick();
 			ScreenFx.tick();

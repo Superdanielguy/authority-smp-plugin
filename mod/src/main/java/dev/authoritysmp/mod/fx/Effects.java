@@ -129,6 +129,7 @@ public final class Effects {
 				case 77 -> Invert.hit(b.getInt());
 				case 78 -> { double x = b.getDouble(), z = b.getDouble(); float r = b.getFloat(), d = b.getFloat(); Winter.set(x, z, r, d, b.getInt()); }
 				case 79 -> Winter.flash();
+				case 80 -> { float r = b.getFloat(); SlowTime.set(r, b.getInt()); }
 				default -> {}
 			}
 		} catch (RuntimeException ex) {

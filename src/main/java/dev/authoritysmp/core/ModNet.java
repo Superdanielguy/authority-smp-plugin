@@ -418,6 +418,11 @@ public final class ModNet implements Listener {
         }));
     }
 
+    /** 80: time runs this fast for this player (1 normal .. 0.05 all but stopped), for `ticks` (sent again while it lasts) */
+    public static void slowTime(Player to, float rate, int ticks) {
+        if (hasMod(to)) to.sendPluginMessage(AuthorityPlugin.get(), CHANNEL, bytes(80, o -> { o.writeFloat(rate); o.writeInt(ticks); }));
+    }
+
     /** 79: the moment it hits absolute zero: a white flash */
     public static void winterFlash(Player to) {
         if (hasMod(to)) to.sendPluginMessage(AuthorityPlugin.get(), CHANNEL, bytes(79, o -> {}));
