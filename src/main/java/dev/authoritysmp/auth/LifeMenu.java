@@ -80,13 +80,14 @@ public final class LifeMenu implements Listener {
                 Gui.set(gui, 29, Items.named(Material.BOOK, "&b&l‹&fᴛ&b&l› <##6A8F00>ʙʟᴏᴏᴍ ᴄʏᴄʟᴇ", "&8&oAllows the user to dig up fruits from the", "&8&onearby land, with the ability to cycle seasons.", "", "&7- &fBase Technique", "&7 Dig and eat a fruit from the ground, which&7", "&7 has various effects depending on the biome.", "&7- &fTechnique Reroll <##2BBBE0>🧪 10", "&7 Randomizes the fruit you have.", "&7 Rerolls do not depend on biome.", "&8Cooldown: &a⌛ 50s", "&8Cost: <##2BBBE0>🧪 20", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 30", ""));
                 Gui.set(gui, 13, Items.named(Material.BOOK, "&cComing Soon..."));
                 if (D.skill(p, "life.skill.bloomcycle")) {
-                    // Briar Prison comes after Bloom Cycle
-                    if (!D.skill(p, "life.skill.briarprison")) Gui.set(gui, 33, Items.named(Material.BOOK, "&b&l‹&fᴛ&b&l› <##D6264F>ʙʀɪᴀʀ ᴘʀɪsᴏɴ", "&8&oA wall of thorned vines and roses rises around the user.", "&8&oAnyone who touches it is wrapped in vines and roses", "&8&owhile the thorns poison them.", "", "&7- &fBase Technique", "&7 Raises a ring of twisting vines " + Txt.n(LifeBriar.RADIUS * 2) + " blocks wide", "&7 that stands for " + Txt.n(LifeBriar.RING_TIME) + "s. Anyone who touches it", "&7 is wrapped in vines and roses until they wither: they cannot", "&7 move, attack or use abilities, and are poisoned the whole time.", "&8Cooldown: &a⌛ " + Txt.n(LifeBriar.COOLDOWN) + "s", "&8Cost: <##2BBBE0>🧪 " + LifeBriar.COST + "", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 40", ""));
                     Gui.set(gui, 30, Items.named(Material.LIME_STAINED_GLASS_PANE, "&a✔ Unlocked"));
                     Gui.set(gui, 29, Items.named(Material.ENCHANTED_BOOK, "&b&l‹&fᴛ&b&l› <##6A8F00>ʙʟᴏᴏᴍ ᴄʏᴄʟᴇ", "&8&oAllows the user to dig up fruits from the", "&8&onearby land, with the ability to cycle seasons.", "", "&7- &fBase Technique", "&7 Dig and eat a fruit from the ground, which&7", "&7 has various effects depending on the biome.", "&7- &fTechnique Reroll <##2BBBE0>🧪 10", "&7 Randomizes the fruit you have.", "&7 Rerolls do not depend on biome.", "&8Cooldown: &a⌛ 50s", "&8Cost: <##2BBBE0>🧪 20", "", "&fLMB &7to select as &fAbility 1", "&fRMB &7to select as &fAbility 2", ""));
                 }
             }
             berrySnare(gui, p);
+            // Briar Prison comes after Berry Snare
+            if (D.skill(p, "life.skill.berrysnare"))
+                if (!D.skill(p, "life.skill.briarprison")) Gui.set(gui, 33, Items.named(Material.BOOK, "&b&l‹&fᴛ&b&l› <##D6264F>ʙʀɪᴀʀ ᴘʀɪsᴏɴ", "&8&oA wall of thorned vines and roses rises around the user.", "&8&oAnyone who touches it is wrapped in vines and roses", "&8&owhile the thorns poison them.", "", "&7- &fBase Technique", "&7 Raises a ring of twisting vines " + Txt.n(LifeBriar.RADIUS * 2) + " blocks wide", "&7 that stands for " + Txt.n(LifeBriar.RING_TIME) + "s. Anyone who touches it", "&7 is wrapped in vines and roses until they wither: they cannot", "&7 move, attack or use abilities, and are poisoned the whole time.", "&8Cooldown: &a⌛ " + Txt.n(LifeBriar.COOLDOWN) + "s", "&8Cost: <##2BBBE0>🧪 " + LifeBriar.COST + "", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 40", ""));
         }
         if (i == 3) {
             Gui.set(gui, 13, Items.named(Material.BARRIER, "<##FF0000>❌ ᴘʀᴇᴠɪᴏᴜs ᴍᴜsᴛ ʙᴇ ᴜɴʟᴏᴄᴋᴇᴅ ғɪʀsᴛ!"));
@@ -315,7 +316,7 @@ public final class LifeMenu implements Listener {
             }
         }
         if (slot == 33) {
-            if (D.skill(p, "life.skill.bloomcycle")) {
+            if (D.skill(p, "life.skill.berrysnare")) {
                 if (Wm.nameIs(e.getCurrentItem(), "&b&l‹&fᴛ&b&l› <##D6264F>ʙʀɪᴀʀ ᴘʀɪsᴏɴ")) {
                     if (!D.skill(p, "life.skill.briarprison")) {
                         if (Vars.gt("points::" + D.u(p), 39)) {

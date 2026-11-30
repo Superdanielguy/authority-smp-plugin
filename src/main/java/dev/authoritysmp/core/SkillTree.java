@@ -311,7 +311,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
 
     /** skills that come after another skill on the same page (authority:page:slot -> slot), for the map's lines */
     static final Map<String, Integer> AFTER = Map.of(
-            "4:2:33", 29,  // Briar Prison after Bloom Cycle
+            "4:2:33", 24,  // Briar Prison after Berry Snare
             "4:3:29", 33,  // Soul Chain after Persistence
             "4:2:13", 33,  // Coming Soon at the end of Verdancy
             "4:3:13", 29,  // Coming Soon at the end of Vitality
