@@ -348,6 +348,8 @@ public final class SkillScreen extends Screen {
 		// where each page starts, and what it hangs off: the next straight page off the top of the one before,
 		// a path's pages off its path orb
 		Map<TreeData.Page, Node> pageRoot = new HashMap<>();
+		// what each page hangs off (for skills that branch straight off their path, after = 100)
+		Map<TreeData.Page, Node> pageFrom = new HashMap<>();
 		Node prevTop = null, root = null;
 		for (TreeData.Page pg : a.pages) {
 			if (pg.side != 0) continue;
@@ -360,6 +362,7 @@ public final class SkillScreen extends Screen {
 			if (root == null) root = r;
 			else if (prevTop != null) {
 				parent.put(r, prevTop);
+				pageFrom.put(pg, prevTop);
 				// the line into a page lights once its first skill is bought (an open page alone isn't enough)
 				litIn.put(r, mine && pg.open && owned(r) && owned(prevTop));
 			}
@@ -374,6 +377,7 @@ public final class SkillScreen extends Screen {
 			if (from == null) from = root;
 			Node r = rootOf(po);
 			pageRoot.put(pg, r);
+			pageFrom.put(pg, from);
 			parent.put(r, from);
 			litIn.put(r, mine && pg.open && owned(r) && owned(from));
 			Node p0 = pathOrb.get(pg.side);
@@ -413,7 +417,7 @@ public final class SkillScreen extends Screen {
 			// skills the server says come after another one hang off that one
 			for (Node o : orbAt.values()) {
 				if (o.item.after < 0 || o == pr) continue;
-				Node from = orbAt.get(o.item.after);
+				Node from = o.item.after == 100 ? pageFrom.get(pg) : orbAt.get(o.item.after);
 				if (from == null) continue;
 				parent.put(o, from);
 				// lit once this skill is bought (it may need a skill elsewhere, not the one it hangs off)

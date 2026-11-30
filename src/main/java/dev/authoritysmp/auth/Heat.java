@@ -432,9 +432,31 @@ public final class Heat implements Listener {
         if (!Wrath.rightClick(e)) return;
         Player p = e.getPlayer();
         if (!Items.isAir(U.tool(p))) return;
-        Block b = p.getTargetBlockExact(5, FluidCollisionMode.ALWAYS);
+        frostFluid(p, p.getTargetBlockExact(5, FluidCollisionMode.ALWAYS));
+    }
+
+    /**
+     * act 9 from the mod: right-clicking water or lava with an empty hand when there's no block behind it within
+     * reach sends nothing to the server, so the mod says where the fluid was
+     */
+    public static void frostFluidAt(Player p, int x, int y, int z) {
+        if (!Items.isAir(U.tool(p))) return;
+        Block aim = p.getTargetBlockExact(6, FluidCollisionMode.ALWAYS);
+        Block b = p.getWorld().getBlockAt(x, y, z);
+        // it has to be the fluid you're actually looking at (or right next to it)
+        if (aim == null || aim.getLocation().distanceSquared(b.getLocation()) > 2) return;
+        frostFluid(p, b);
+    }
+
+    static final Map<UUID, Long> LAST_FROST = new HashMap<>();
+
+    static void frostFluid(Player p, Block b) {
         if (b == null || p.getLocation().distance(b.getLocation()) >= 5) return;
         if (b.getType() != Material.WATER && b.getType() != Material.LAVA) return;
+        // one right-click, one freeze (the server's own click and the mod's can both arrive)
+        long now = System.currentTimeMillis();
+        Long last = LAST_FROST.put(p.getUniqueId(), now);
+        if (last != null && now - last < 150) return;
         if (!isAuth(p) || !D.skill(p, "heat.path.frost") || !D.enabled(p, "heat.frosthit")) return;
         if (!D.elixirGt(p, 3)) return;
         pay(p, 4);

@@ -98,6 +98,8 @@ public final class LifeMenu implements Listener {
             Gui.set(gui, 33, Items.named(Material.BARRIER, "<##FF0000>❌ ᴘʀᴇᴠɪᴏᴜs ᴍᴜsᴛ ʙᴇ ᴜɴʟᴏᴄᴋᴇᴅ ғɪʀsᴛ!"));
             Gui.set(gui, 38, Items.named(Material.RED_STAINED_GLASS_PANE, "<##FF0000>❌ Not Unlocked"));
             Gui.set(gui, 40, Items.named(Material.RED_STAINED_GLASS_PANE, "<##FF0000>❌ Not Unlocked"));
+            // Soul Chain branches straight off the Path of Vitality
+            if (!D.skill(p, "life.skill.lifechain")) Gui.set(gui, 29, Items.named(Material.BOOK, "&b&l‹&fᴛ&b&l› <##FF5C8A>sᴏᴜʟ ᴄʜᴀɪɴ", "&8&oA chain of living blood shoots from the user's chest,", "&8&obinding the user to whoever it catches.", "", "&7- &fBase Technique", "&7 Fires a heart-tipped chain out of the user's chest.", "&7 If it hits another player, the two instantly swap", "&7 places and health.", "&7 It winds up for a moment before it fires. You cannot move", "&7 from the moment you use it until it hits someone or", "&7 reels back into you.", "&8Cooldown: &a⌛ 2m 30s", "&8Cost: <##2BBBE0>🧪 " + Life.CHAIN_COST + "", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 40", ""));
             if (D.skill(p, "life.skill.lifechain")) {
                 Gui.set(gui, 38, Items.named(Material.LIME_STAINED_GLASS_PANE, "&a✔ Unlocked"));
                 Gui.set(gui, 29, Items.named(Material.ENCHANTED_BOOK, "&b&l‹&fᴛ&b&l› <##FF5C8A>sᴏᴜʟ ᴄʜᴀɪɴ", "&8&oA chain of living blood shoots from the user's chest,", "&8&obinding the user to whoever it catches.", "", "&7- &fBase Technique", "&7 Fires a heart-tipped chain out of the user's chest.", "&7 If it hits another player, the two instantly swap", "&7 places and health.", "&7 It winds up for a moment before it fires. You cannot move", "&7 from the moment you use it until it hits someone or", "&7 reels back into you.", "&8Cooldown: &a⌛ 2m 30s", "&8Cost: <##2BBBE0>🧪 " + Life.CHAIN_COST + "", "", "&fLMB &7to select as &fAbility 1", "&fRMB &7to select as &fAbility 2", ""));
@@ -108,8 +110,6 @@ public final class LifeMenu implements Listener {
                 Gui.set(gui, 13, Items.named(Material.BOOK, "&cComing Soon..."));
                 Gui.set(gui, 33, Items.named(Material.BOOK, "&b&l‹&fᴛ&b&l› <##E47EF1>ᴘᴇʀsɪsᴛᴇɴᴄᴇ", "&8&oThe user's life chooses to keep going.", "", "&7- &fBase Technique", "&7 All taken damage within the next &f10s&7", "&7 uses up elixir. Once the effect ends,", "&7 all enemies who damaged you during the effect", "&7 take &f60%&7 of the damage you absorbed.", "&8Cooldown: &a⌛ 1m", "&8Cost: <##2BBBE0>🧪 6", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 35", ""));
                 if (D.skill(p, "life.skill.persistence")) {
-                    // Soul Chain comes after Persistence
-                    if (!D.skill(p, "life.skill.lifechain")) Gui.set(gui, 29, Items.named(Material.BOOK, "&b&l‹&fᴛ&b&l› <##FF5C8A>sᴏᴜʟ ᴄʜᴀɪɴ", "&8&oA chain of living blood shoots from the user's chest,", "&8&obinding the user to whoever it catches.", "", "&7- &fBase Technique", "&7 Fires a heart-tipped chain out of the user's chest.", "&7 If it hits another player, the two instantly swap", "&7 places and health.", "&7 It winds up for a moment before it fires. You cannot move", "&7 from the moment you use it until it hits someone or", "&7 reels back into you.", "&8Cooldown: &a⌛ 2m 30s", "&8Cost: <##2BBBE0>🧪 " + Life.CHAIN_COST + "", "", "&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ", "&8Cost: &e⌀ 40", ""));
                     Gui.set(gui, 32, Items.named(Material.LIME_STAINED_GLASS_PANE, "&a✔ Unlocked"));
                     Gui.set(gui, 33, Items.named(Material.ENCHANTED_BOOK, "&b&l‹&fᴛ&b&l› <##E47EF1>ᴘᴇʀsɪsᴛᴇɴᴄᴇ", "&8&oThe user's life chooses to keep going.", "", "&7- &fBase Technique", "&7 All taken damage within the next &f10s&7", "&7 uses up elixir. Once the effect ends,", "&7 all enemies who damaged you during the effect", "&7 take &f60%&7 of the damage you absorbed.", "&8Cooldown: &a⌛ 1m", "&8Cost: <##2BBBE0>🧪 8", "", "&fLMB &7to select as &fAbility 1", "&fRMB &7to select as &fAbility 2", ""));
                 }
@@ -283,7 +283,7 @@ public final class LifeMenu implements Listener {
             }
         }
         if (slot == 29) {
-            if (D.skill(p, "life.skill.persistence")) {
+            if (D.skill(p, "life.path.vitality")) {
                 if (Wm.nameIs(e.getCurrentItem(), "&b&l‹&fᴛ&b&l› <##FF5C8A>sᴏᴜʟ ᴄʜᴀɪɴ")) {
                     if (!D.skill(p, "life.skill.lifechain")) {
                         if (Vars.gt("points::" + D.u(p), 39)) {

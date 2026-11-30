@@ -47,6 +47,7 @@ public final class AuthorityModClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(FxPayload.TYPE, (payload, context) -> context.client().execute(() -> Effects.handle(payload.data())));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			Keys.tick(client);
+			FluidClick.tick(client);
 			Effects.tick(client);
 			dev.authoritysmp.mod.fx.Corrupt.tick();
 			ScreenFx.tick();

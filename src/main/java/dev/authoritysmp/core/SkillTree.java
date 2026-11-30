@@ -312,13 +312,19 @@ public final class SkillTree implements Listener, PluginMessageListener {
     /** skills that come after another skill on the same page (authority:page:slot -> slot), for the map's lines */
     static final Map<String, Integer> AFTER = Map.of(
             "4:2:33", 24,  // Briar Prison after Berry Snare
-            "4:3:29", 33,  // Soul Chain after Persistence
+            "4:3:29", 100, // Soul Chain branches straight off the Path of Vitality (100 = off the path itself)
             "4:2:13", 33,  // Coming Soon at the end of Verdancy
             "4:3:13", 29,  // Coming Soon at the end of Vitality
             "2:2:11", 15,  // Coming Soon at the end of Flame (after Infernal Body, not Remote Detonation)
             "2:2:29", 31,  // Remote Detonation branches off Hestia's Domain, before Blazing Jets (keeps Flame short)
             "2:3:33", 31,  // Frozen Serum branches off Habitual Cold (its pane doesn't touch the rest of the page)
             "4:2:24", 31); // Berry Snare, an extension of Vine Grasp
+
+    /** a menu instruction at the bottom of an unlocked skill's lore ("LMB to select as Ability 1", "Click to Toggle"...) */
+    static boolean menuLine(String plain) {
+        String t = plain.trim();
+        return t.startsWith("LMB to") || t.startsWith("RMB to") || t.startsWith("Click to") || t.startsWith("Currently:") || t.contains("ᴄʟɪᴄᴋ ᴛᴏ");
+    }
 
     /** every skill of each authority (to see what the menu hides behind its placeholders) */
     static final Map<Integer, List<String>> ALL_SKILLS = Map.of(
@@ -485,7 +491,8 @@ public final class SkillTree implements Listener, PluginMessageListener {
                         if (lore != null) for (Component c : lore) {
                             String pl = Txt.plain(c);
                             // the revealed copy is the unlocked version: leave out its "click to select / toggle" lines
-                            if (hidden && (pl.contains("LMB") || pl.contains("RMB") || pl.contains("Click") || pl.contains("Currently") || pl.contains("ᴄʟɪᴄᴋ"))) continue;
+                            // (only those: "Using RMB on water..." in the middle of a skill's lore stays)
+                            if (hidden && menuLine(pl)) continue;
                             keep.add(c);
                             if (keep.size() >= 60) break;
                         }
@@ -549,7 +556,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
             if (action == 4 || action == 6) v[0] = in.readByte();
             if (action == 5) { v[0] = in.readByte(); v[1] = in.readByte(); }
             if (action == 7) { v[0] = in.readInt(); v[1] = in.readInt(); }
-            if (action == 8) { v[0] = in.readInt(); v[1] = in.readInt(); v[2] = in.readInt(); }
+            if (action == 8 || action == 9) { v[0] = in.readInt(); v[1] = in.readInt(); v[2] = in.readInt(); }
             // run it on the main thread, like a normal menu click
             Bukkit.getScheduler().runTask(AuthorityPlugin.get(), () -> {
                 if (!p.isOnline()) return;
@@ -567,6 +574,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
                     case 5 -> { buyBoon(p, v[0], v[1]); send(p, false); }
                     case 7 -> ModSync.reply(p, v[0], v[1]);
                     case 8 -> dev.authoritysmp.auth.LifeSnare.dug(p, v[0], v[1], v[2]);
+                    case 9 -> dev.authoritysmp.auth.Heat.frostFluidAt(p, v[0], v[1], v[2]);
                     case 3 -> { if (OPEN.contains(p.getUniqueId())) send(p, false); }
                     default -> {}
                 }
