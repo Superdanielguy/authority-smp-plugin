@@ -305,7 +305,9 @@ public final class CorruptionPaths implements Listener {
             }
             if (i % 20 == 0) Fx.sound("entity.warden.heartbeat", 1.5, 0.6, c);
             for (Player o : c.getWorld().getPlayers()) {
-                if (o == p || !Life.valid(p, o)) continue;
+                // anyone but you and your trusted sees it (creative players too); only those you could hurt are slowed
+                if (o == p || o.isDead() || o.getGameMode() == GameMode.SPECTATOR || D.trusted(p, o)) continue;
+                boolean hurt = Life.valid(p, o);
                 Location oe = o.getEyeLocation();
                 Vector to = c.toVector().subtract(oe.toVector());
                 double d = to.length();
@@ -319,11 +321,11 @@ public final class CorruptionPaths implements Listener {
                 else s0[0] = Math.max(0, s0[0] - 0.12);
                 if (s0[0] <= 0) continue;
                 ModNet.gaze(o, (float) s0[0]);
-                if (!ModNet.hasMod(o)) {
+                if (!ModNet.hasMod(o) && hurt) {
                     U.potion(o, PotionEffectType.NAUSEA, 1, 60);
                     U.potion(o, PotionEffectType.DARKNESS, 1, 40);
                 }
-                if (s0[0] > 0.3) {
+                if (s0[0] > 0.3 && hurt) {
                     U.potion(o, PotionEffectType.SLOWNESS, s0[0] > 0.7 ? 2 : 1, 30);
                     U.potion(o, PotionEffectType.WEAKNESS, s0[0] > 0.7 ? 2 : 1, 30);
                 }
@@ -564,7 +566,8 @@ public final class CorruptionPaths implements Listener {
         List<Clone> live = COPIES.get(p.getUniqueId());
         if (live != null) {
             live.removeIf(c -> !c.valid());
-            if (!live.isEmpty()) { swapWithClone(p, live); return; }
+            // your copies are out: the burst is a double right-click while staring at one
+            if (!live.isEmpty()) return;
         }
         if (!D.elixirGt(p, 34) || !cdReady(p, 7)) return;
         setCd(p, 7, 40);
@@ -713,17 +716,49 @@ public final class CorruptionPaths implements Listener {
         z.setVelocity(h.setY(0.42));
     }
 
-    /** Technique Burst: use Mirror Self again while your clones stand to swap places with the one you look at */
+    static final Map<UUID, Long> MIRROR_CLICK = new HashMap<>();
+
+    @EventHandler
+    public void mirrorClick(org.bukkit.event.player.PlayerInteractEvent e) {
+        if (e.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) return;
+        if (e.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_AIR && e.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK) return;
+        mirrorRmb(e.getPlayer());
+    }
+
+    @EventHandler
+    public void mirrorClickEntity(org.bukkit.event.player.PlayerInteractEntityEvent e) {
+        // the "at" event comes with every entity click too: count the click once
+        if (e instanceof org.bukkit.event.player.PlayerInteractAtEntityEvent || e.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) return;
+        mirrorRmb(e.getPlayer());
+    }
+
+    /** Technique Burst: right-click twice quickly while staring straight at one of your copies to swap places with it */
+    static void mirrorRmb(Player p) {
+        List<Clone> live = COPIES.get(p.getUniqueId());
+        if (live == null) return;
+        live.removeIf(c -> !c.valid());
+        if (live.isEmpty()) return;
+        long now = System.currentTimeMillis();
+        Long last = MIRROR_CLICK.put(p.getUniqueId(), now);
+        if (last == null || now - last > 300 || now - last < 40) return;
+        MIRROR_CLICK.remove(p.getUniqueId());
+        swapWithClone(p, live);
+    }
+
+    /** the copy you're staring straight at (nothing in between), or null */
+    static Clone staredAt(Player p, List<Clone> live) {
+        Set<UUID> mine = new HashSet<>();
+        for (Clone c : live) { mine.add(c.body.getUniqueId()); mine.add(c.brain.getUniqueId()); }
+        Location eye = p.getEyeLocation();
+        var hit = p.getWorld().rayTrace(eye, eye.getDirection(), 48, FluidCollisionMode.NEVER, true, 0.25,
+                en -> en != p && mine.contains(en.getUniqueId()));
+        if (hit == null || hit.getHitEntity() == null) return null;
+        for (Clone c : live) if (hit.getHitEntity().equals(c.body) || hit.getHitEntity().equals(c.brain)) return c;
+        return null;
+    }
+
     static void swapWithClone(Player p, List<Clone> live) {
-        Clone best = null;
-        double bestDot = -2;
-        Vector look = p.getEyeLocation().getDirection();
-        for (Clone c : live) {
-            Vector to = c.body.getLocation().add(0, 1, 0).toVector().subtract(p.getEyeLocation().toVector());
-            if (to.lengthSquared() < 1e-4) continue;
-            double dot = look.dot(to.normalize());
-            if (dot > bestDot) { bestDot = dot; best = c; }
-        }
+        Clone best = staredAt(p, live);
         if (best == null) return;
         Location a = p.getLocation(), b = best.brain.getLocation();
         Location na = b.clone(), nb = a.clone();
