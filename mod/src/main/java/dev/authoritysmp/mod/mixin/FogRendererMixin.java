@@ -58,6 +58,15 @@ public abstract class FogRendererMixin {
 		fog.cloudEnd = Math.min(fog.cloudEnd, fog.cloudEnd + (end - fog.cloudEnd) * e);
 		fog.renderDistanceEnd = Math.min(fog.renderDistanceEnd, fog.renderDistanceEnd + (end + 8f - fog.renderDistanceEnd) * e);
 		fog.renderDistanceStart = Math.min(fog.renderDistanceStart, fog.renderDistanceStart + (start - fog.renderDistanceStart) * e);
+		// an icy white, as bright as the light allows (a blizzard at night is grey-blue, not glowing)
+		if (fog.color != null) {
+			float lum = 0.3f * fog.color.x + 0.59f * fog.color.y + 0.11f * fog.color.z;
+			float b = Math.max(0.28f, Math.min(1f, lum * 1.5f + 0.25f));
+			float t = 0.8f * e;
+			fog.color.x += (0.84f * b - fog.color.x) * t;
+			fog.color.y += (0.92f * b - fog.color.y) * t;
+			fog.color.z += (1.00f * b - fog.color.z) * t;
+		}
 	}
 
 	private static void authority$force(FogData fog) {
