@@ -70,7 +70,7 @@ public final class Winter {
 	}
 
 	/** how white the grass and leaves at x z are (0..1) */
-	public static float white(double x, double z) { return inside(x, z) ? Math.min(1f, level * 1.3f) : 0f; }
+	public static float white(double x, double z) { return on && level > 0.05f && inside(x, z) ? 1f : 0f; }
 
 	/** how heavy the snowfall is where you are (0..1) */
 	public static float rain() { return level; }
@@ -168,6 +168,17 @@ public final class Winter {
 			w.setBlock(m.immutable(), e.getValue(), 2 | 16);
 			if (r.nextInt(12) == 0) w.addParticle(ParticleTypes.FALLING_WATER, m.getX() + r.nextDouble(), m.getY() + 0.1, m.getZ() + r.nextDouble(), 0, 0, 0);
 		}
-		if (LAID.isEmpty()) { DONE.clear(); thawing = 0; }
+		if (LAID.isEmpty()) {
+			// redraw everything the winter touched, so no grass or leaves stay white
+			Set<Long> sections = new HashSet<>();
+			for (long col : DONE) {
+				int x = (int) (col >> 32), z = (int) col;
+				int y = w.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+				for (int dy = -1; dy <= 1; dy++) sections.add(BlockPos.asLong(x >> 4, (y >> 4) + dy, z >> 4));
+			}
+			for (long sc : sections) w.setSectionDirtyWithNeighbors(BlockPos.getX(sc), BlockPos.getY(sc), BlockPos.getZ(sc));
+			DONE.clear();
+			thawing = 0;
+		}
 	}
 }
