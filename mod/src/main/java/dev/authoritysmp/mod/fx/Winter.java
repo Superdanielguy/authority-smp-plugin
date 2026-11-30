@@ -32,7 +32,9 @@ public final class Winter {
 	private Winter() {}
 
 	static double cx, cz;
-	static float radius, depth, level, flash;
+	static float radius, depth, level, flash, whiteout;
+	static boolean wasInside;
+	static int age;
 	static int left;
 	static boolean on;
 
@@ -78,7 +80,7 @@ public final class Winter {
 	/** how far the winter's fog has closed in (0 none .. 1 a white wall a few blocks away) */
 	public static float fog() { return level; }
 
-	public static void reset() { LAID.clear(); DONE.clear(); on = false; level = depth = flash = 0; left = 0; thawing = 0; }
+	public static void reset() { LAID.clear(); DONE.clear(); on = false; level = depth = flash = whiteout = 0; left = 0; thawing = 0; wasInside = false; }
 
 	public static void tick() {
 		Minecraft mc = Minecraft.getInstance();
@@ -90,16 +92,21 @@ public final class Winter {
 		}
 		level += (target - level) * (target > level ? 0.04f : 0.025f);
 		if (level < 0.003f) level = 0;
-		flash = Math.max(0, flash - 0.03f);
-		if (flash > 0) ScreenFx.holdVignette(0.95f * flash, 0xEAF8FF);
+		flash = Math.max(0, flash - 0.025f);
+		whiteout = Math.max(0, whiteout - 0.035f);
 		ClientLevel w = mc.level;
 		if (w == null || mc.player == null) return;
+		// the front rolling over you: a whiteout and a shudder
+		boolean in = on && inside(mc.player.getX(), mc.player.getZ());
+		if (in && !wasInside && radius > 10) { whiteout = 0.85f; ScreenFx.addShake(1.0f); }
+		wasInside = in;
 		if (thawing > 0) { thaw(w); return; }
 		if (level <= 0) return;
-		ScreenFx.holdVignette(0.12f + 0.3f * level, 0xBFE8FF);
 		if (mc.isPaused()) return;
+		age++;
 		front(mc, w);
 		cover(mc, w);
+		air(mc, w);
 		RandomSource r = w.getRandom();
 		double px = mc.player.getX(), py = mc.player.getY(), pz = mc.player.getZ();
 		// blowing snow close round you, on top of the real snowfall
@@ -111,19 +118,41 @@ public final class Winter {
 		}
 	}
 
-	/** the frost front: a wall of blowing snow where the winter's edge is, when it's near */
+	/** the frost front: a towering wall of mist and blowing snow at the winter's edge, rolling outward */
 	static void front(Minecraft mc, ClientLevel w) {
 		double dx = mc.player.getX() - cx, dz = mc.player.getZ() - cz, d = Math.sqrt(dx * dx + dz * dz);
-		if (Math.abs(d - radius) > 60 || radius < 8) return;
+		if (Math.abs(d - radius) > 140 || radius < 8 || radius >= 511) return;
 		RandomSource r = w.getRandom();
-		double a0 = Math.atan2(dz, dx), span = 60.0 / Math.max(radius, 1);
-		for (int i = 0; i < 60; i++) {
+		double a0 = Math.atan2(dz, dx), span = 110.0 / Math.max(radius, 1);
+		int n = Math.abs(d - radius) < 50 ? 150 : 70;
+		for (int i = 0; i < n; i++) {
 			double a = a0 + (r.nextDouble() - 0.5) * 2 * span;
-			double x = cx + Math.cos(a) * radius, z = cz + Math.sin(a) * radius;
+			double rr = radius + (r.nextDouble() - 0.7) * 6;
+			double x = cx + Math.cos(a) * rr, z = cz + Math.sin(a) * rr;
 			int top = w.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z));
-			double y = top + r.nextDouble() * 14;
-			double ox = Math.cos(a) * 0.25, oz = Math.sin(a) * 0.25;
-			w.addParticle(i % 3 == 0 ? ParticleTypes.CLOUD : ParticleTypes.SNOWFLAKE, x, y, z, ox, 0.02, oz);
+			double ox = Math.cos(a), oz = Math.sin(a);
+			int kind = i % 5;
+			if (kind == 0) w.addParticle(ParticleTypes.CLOUD, x, top + r.nextDouble() * 22, z, ox * 0.35, 0.01, oz * 0.35);
+			else if (kind == 1) w.addParticle(ParticleTypes.WHITE_SMOKE, x, top + r.nextDouble() * 16, z, ox * 0.2, 0.02, oz * 0.2);
+			else if (kind == 2) w.addParticle(ParticleTypes.SNOWFLAKE, x, top + 0.2 + r.nextDouble() * 1.2, z, ox * 0.4, 0.0, oz * 0.4); // frost racing over the ground
+			else w.addParticle(ParticleTypes.SNOWFLAKE, x, top + r.nextDouble() * 26, z, ox * 0.3, -0.05, oz * 0.3);
+		}
+	}
+
+	/** the air in the winter: diamond dust glinting, and your breath fogging in front of you */
+	static void air(Minecraft mc, ClientLevel w) {
+		if (!inside(mc.player.getX(), mc.player.getZ())) return;
+		RandomSource r = w.getRandom();
+		double px = mc.player.getX(), py = mc.player.getY(), pz = mc.player.getZ();
+		int n = (int) (2 + level * 8);
+		for (int i = 0; i < n; i++)
+			w.addParticle(ParticleTypes.END_ROD, px + (r.nextDouble() - 0.5) * 14, py + r.nextDouble() * 5, pz + (r.nextDouble() - 0.5) * 14,
+					(r.nextDouble() - 0.5) * 0.01, -0.005, (r.nextDouble() - 0.5) * 0.01);
+		if (level > 0.2f && age % 34 == 0) {
+			var look = mc.player.getLookAngle();
+			double ex = mc.player.getEyePosition().x + look.x * 0.45, ey = mc.player.getEyePosition().y - 0.12 + look.y * 0.45, ez = mc.player.getEyePosition().z + look.z * 0.45;
+			for (int i = 0; i < 3; i++)
+				w.addParticle(ParticleTypes.WHITE_SMOKE, ex, ey, ez, look.x * 0.03 + (r.nextDouble() - 0.5) * 0.01, 0.005, look.z * 0.03 + (r.nextDouble() - 0.5) * 0.01);
 		}
 	}
 

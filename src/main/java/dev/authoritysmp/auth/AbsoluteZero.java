@@ -127,6 +127,11 @@ public final class AbsoluteZero implements Listener {
             Fx.sound("block.amethyst_block.resonate", 4, 0.5, center);
             Fx.sound("item.trident.thunder", 2, 1.8, center);
             Fx.sound("entity.elder_guardian.curse", 2, 0.5, center);
+            // the beast wakes
+            Fx.sound("entity.ender_dragon.growl", 3, 0.6, center);
+            Fx.sound("entity.ravager.roar", 2.5, 0.5, center);
+            Fx.sound("entity.breeze.wind_burst", 3, 0.5, center);
+            Fx.sound("block.glass.break", 2.5, 0.5, center);
             Fx.draw(160, Particle.SNOWFLAKE, center.clone().add(0, 1, 0), U.vec(1.5, 2, 1.5), 0.25, true);
             Fx.draw(60, Particle.END_ROD, center.clone().add(0, 1, 0), U.vec(1, 1.5, 1), 0.15, true);
             Fx.dust(80, SNOW, 2.2, center.clone().add(0, 1, 0), U.vec(2, 2, 2), 0, true);
@@ -145,6 +150,7 @@ public final class AbsoluteZero implements Listener {
                     double dist = horizontal(o.getLocation());
                     boolean inside = dist <= r;
                     // everyone near it sees the winter (the caster too)
+                    if (dist <= r + 24) ambience(o, i, t, k, inside);
                     boolean first = inside && o != caster && reached.add(o.getUniqueId());
                     if (dist <= r + 64 && (i % 5 == 0 || first)) ModNet.winter(o, center, (float) r, (float) k, 30);
                     if (first) frontHits(o);
@@ -179,11 +185,66 @@ public final class AbsoluteZero implements Listener {
             return Math.sqrt(dx * dx + dz * dz);
         }
 
+        static final Random RNG = new Random();
+
+        static void play(Player o, String sound, float vol, float pitch, double spread) {
+            Location at = o.getLocation().add((RNG.nextDouble() - 0.5) * spread, RNG.nextDouble() * spread * 0.3, (RNG.nextDouble() - 0.5) * spread);
+            o.playSound(at, sound, SoundCategory.AMBIENT, vol, pitch);
+        }
+
+        /**
+         * the sound of the winter, all the time it lasts, for everyone in it (every 2 ticks): wind howling and gusting,
+         * snow crunching and hissing, ice creaking and ringing round you, a deep drone under it all and, as absolute zero
+         * nears, the beast's heartbeat and a rising tone. While time stands still only the ice rings.
+         */
+        void ambience(Player o, int i, int t, double k, boolean inside) {
+            float v = (float) (inside ? 0.35 + 0.65 * k : 0.25 * k);
+            boolean still = t > PEAK && t < PEAK + 80;
+            if (still) {
+                if (i % 12 == 0) play(o, "block.amethyst_block.chime", 1.2f, 0.5f + RNG.nextFloat() * 0.1f, 8);
+                if (i % 20 == 0) play(o, "block.glass.hit", 0.6f, 0.5f, 6);
+                return;
+            }
+            // wind: a long low howl, and gusts
+            if (i % 15 == 0) play(o, "item.elytra.flying", 0.25f * v, 0.5f + RNG.nextFloat() * 0.15f, 10);
+            if (i % 9 == 0 && RNG.nextFloat() < 0.6) play(o, "weather.rain.above", 0.5f * v, 0.5f, 6);
+            if (RNG.nextFloat() < 0.04 * v) play(o, "entity.breeze.wind_burst", 0.5f * v, 0.5f + RNG.nextFloat() * 0.2f, 14);
+            if (RNG.nextFloat() < 0.03 * v) play(o, "entity.phantom.flap", 0.6f * v, 0.5f, 10);
+            // snow: crunching, hissing as it falls
+            if (RNG.nextFloat() < 0.25 * v) play(o, RNG.nextBoolean() ? "block.powder_snow.step" : "block.snow.step", 0.5f * v, 0.6f + RNG.nextFloat() * 0.3f, 8);
+            if (RNG.nextFloat() < 0.08 * v) play(o, "block.powder_snow.fall", 0.6f * v, 0.5f + RNG.nextFloat() * 0.3f, 10);
+            // ice: creaking, cracking and ringing round you
+            if (RNG.nextFloat() < 0.07 * v) play(o, "block.glass.hit", 0.5f * v, 0.5f + RNG.nextFloat() * 0.3f, 12);
+            if (RNG.nextFloat() < 0.05 * v) play(o, "block.amethyst_cluster.step", 0.8f * v, 0.6f + RNG.nextFloat() * 0.4f, 10);
+            if (RNG.nextFloat() < 0.035 * v) play(o, "block.amethyst_block.chime", 0.9f * v, 0.5f + RNG.nextFloat() * 0.5f, 12);
+            if (RNG.nextFloat() < 0.02 * v) play(o, "block.pointed_dripstone.land", 0.7f * v, 1.6f, 12);
+            // the drone of the winter under everything
+            if (i % 40 == 0) {
+                play(o, "block.beacon.ambient", 0.8f * v, 0.5f, 2);
+                play(o, "block.conduit.ambient", 0.7f * v, 0.5f, 2);
+            }
+            if (i % 60 == 0) play(o, "ambient.soul_sand_valley.mood", 0.6f * v, 0.5f, 4);
+            // the beast, far off, now and then
+            if (RNG.nextFloat() < 0.006 * k) play(o, "entity.ender_dragon.growl", 0.35f, 0.5f, 40);
+            if (RNG.nextFloat() < 0.008 * k) play(o, "entity.polar_bear.warning", 0.5f, 0.5f, 30);
+            // absolute zero coming: the heartbeat quickens, a tone rises
+            if (t > PEAK - 160 && t < PEAK) {
+                double c = (t - (PEAK - 160)) / 160.0;
+                int every = Math.max(4, (int) (20 - 14 * c));
+                if (i % every == 0) play(o, "entity.warden.heartbeat", 1.0f + (float) c, 0.5f, 1);
+                if (i % 10 == 0) play(o, "block.beacon.power_select", 0.4f + 0.8f * (float) c, 0.5f + 1.4f * (float) c, 2);
+                if (t == PEAK - 40) play(o, "entity.warden.sonic_charge", 1.5f, 0.6f, 1);
+            }
+        }
+
         /** the wall of frost rolls past someone */
         void frontHits(Player o) {
             o.playSound(o.getLocation(), Sound.ENTITY_PLAYER_HURT_FREEZE, SoundCategory.AMBIENT, 1.2f, 0.5f);
             o.playSound(o.getLocation(), Sound.BLOCK_POWDER_SNOW_PLACE, SoundCategory.AMBIENT, 1.5f, 0.5f);
             o.playSound(o.getLocation(), Sound.ITEM_ELYTRA_FLYING, SoundCategory.AMBIENT, 0.6f, 1.6f);
+            o.playSound(o.getLocation(), "entity.breeze.wind_burst", SoundCategory.AMBIENT, 1.2f, 0.5f);
+            o.playSound(o.getLocation(), "block.glass.break", SoundCategory.AMBIENT, 0.8f, 0.6f);
+            o.playSound(o.getLocation(), "block.amethyst_block.resonate", SoundCategory.AMBIENT, 1.2f, 0.5f);
         }
 
         /** the peak: every enemy still inside is frozen solid */
@@ -196,6 +257,10 @@ public final class AbsoluteZero implements Listener {
                 o.playSound(o.getLocation(), Sound.BLOCK_GLASS_BREAK, SoundCategory.AMBIENT, 1.4f, 0.5f);
                 o.playSound(o.getLocation(), Sound.ENTITY_PLAYER_HURT_FREEZE, SoundCategory.AMBIENT, 1.4f, 0.4f);
                 o.playSound(o.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_BREAK, SoundCategory.AMBIENT, 1.4f, 0.5f);
+                o.playSound(o.getLocation(), "entity.lightning_bolt.thunder", SoundCategory.AMBIENT, 0.8f, 1.8f);
+                o.playSound(o.getLocation(), "entity.generic.explode", SoundCategory.AMBIENT, 0.6f, 0.5f);
+                o.playSound(o.getLocation(), "block.respawn_anchor.deplete", SoundCategory.AMBIENT, 1.2f, 0.5f);
+                o.playSound(o.getLocation(), "item.totem.use", SoundCategory.AMBIENT, 0.5f, 1.8f);
                 if (o == caster || !Life.valid(caster, o) || !frozenSolid.add(o.getUniqueId())) continue;
                 encase(o);
             }

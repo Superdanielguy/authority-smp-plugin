@@ -63,13 +63,14 @@ public final class Admin implements Listener {
     }
 
     static final Num MACE = new Num("dmg.mace", Material.MACE, "Mace damage", "How hard a mace hits (its smash included).", 100, 10, 50, 0, 500, "%");
-    static final Num MACE_CAP = new Num("dmg.macecap", Material.HEAVY_CORE, "Mace hit cap", "The most one mace hit can deal, before armour.", 0, 1, 5, 0, 100, "hearts");
+    static final Num MACE_CAP = new Num("dmg.macecap", Material.IRON_BARS, "Mace hit cap", "The most one mace hit can deal, before armour.", 0, 1, 5, 0, 100, "hearts");
     static final Num CRYSTAL = new Num("dmg.crystal", Material.END_CRYSTAL, "End Crystal damage", "Explosions from end crystals.", 100, 10, 50, 0, 500, "%");
     static final Num CART = new Num("dmg.cart", Material.TNT_MINECART, "TNT Minecart damage", "Explosions from minecarts with TNT.", 100, 10, 50, 0, 500, "%");
     static final Num ANCHOR = new Num("dmg.anchor", Material.RESPAWN_ANCHOR, "Respawn Anchor damage", "Anchors blowing up outside the Nether.", 100, 10, 50, 0, 500, "%");
     static final Num BED = new Num("dmg.bed", Material.RED_BED, "Bed damage", "Beds blowing up in the Nether and End.", 100, 10, 50, 0, 500, "%");
     static final Num TNT = new Num("dmg.tnt", Material.TNT, "TNT damage", "Plain primed TNT.", 100, 10, 50, 0, 500, "%");
-    static final Num[] DAMAGE = {MACE, MACE_CAP, CRYSTAL, CART, ANCHOR, BED, TNT};
+    static final Num SMASH = new Num("dmg.smash", Material.HEAVY_CORE, "Mace smash bonus", "The extra damage for falling onto someone (+4 per block for 3 blocks, +2 to 8, then +1).", 100, 10, 25, 0, 300, "%");
+    static final Num[] DAMAGE = {MACE, SMASH, MACE_CAP, CRYSTAL, CART, ANCHOR, BED, TNT};
 
     static final Num DENSITY = new Num("ench.density", Material.ANVIL, "Density strength", "How much of Density's extra smash damage counts (+0.5 per block fallen per level).", 100, 10, 25, 0, 200, "%");
     static final Num BREACH = new Num("ench.breach", Material.NETHERITE_CHESTPLATE, "Breach strength", "How much of Breach's armour cut counts (15% per level).", 100, 10, 25, 0, 200, "%");
@@ -303,6 +304,13 @@ public final class Admin implements Listener {
             double dk = pct(DENSITY);
             if (smash && density > 0 && Math.abs(dk - 1) > 1e-9)
                 e.setDamage(Math.max(0, e.getDamage() - (1 - dk) * 0.5 * density * p.getFallDistance()));
+            // the smash bonus on its own: vanilla's +4 a block for the first 3, +2 a block to 8, +1 a block after
+            double sk = pct(SMASH);
+            if (smash && Math.abs(sk - 1) > 1e-9) {
+                double f = p.getFallDistance();
+                double bonus = Math.min(f, 3) * 4 + Math.max(0, Math.min(f, 8) - 3) * 2 + Math.max(0, f - 8);
+                e.setDamage(Math.max(0, e.getDamage() + (sk - 1) * bonus));
+            }
             scale(e, pct(MACE));
             double cap = MACE_CAP.get();
             if (cap > 0 && e.getDamage() > cap * 2) e.setDamage(cap * 2);

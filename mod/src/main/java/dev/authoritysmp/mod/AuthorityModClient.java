@@ -72,5 +72,6 @@ public final class AuthorityModClient implements ClientModInitializer {
 				Identifier.fromNamespaceAndPath(AuthorityMod.ID, "thermometer"), dev.authoritysmp.mod.tree.ThermoHud::render);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(AuthorityMod.ID, "screen_fx"), ScreenFx::render);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(AuthorityMod.ID, "corrupt"), dev.authoritysmp.mod.fx.Corrupt::render);
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(AuthorityMod.ID, "frost"), dev.authoritysmp.mod.fx.FrostScreen::render);
 	}
 }
