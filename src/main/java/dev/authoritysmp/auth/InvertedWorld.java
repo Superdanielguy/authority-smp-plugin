@@ -15,7 +15,7 @@ import java.util.*;
 
 /**
  * Inverted World: the Path of Deceit's terminal technique. Holding a Laderite Crystal with the terminal charged,
- * right-click: for 15s a field 12 blocks round you turns the world upside down for every enemy inside it. Their
+ * right-click: for 15s a field 12 blocks round where you stood turns the world upside down for every enemy inside it. Their
  * mod rolls their view a full half turn (packet 77), so up is down and left is right: they see you on the wrong side,
  * strafe the wrong way and swing at where you aren't. It rights itself a moment after they leave the field.
  */
@@ -32,9 +32,9 @@ public final class InvertedWorld implements Listener {
     public static List<String> lore() {
         return List.of("&8&oThis terminal technique turns the world", "&8&oupside down for all who stand against the user.",
                 "&8&oUp is down, left is right, and every", "&8&oblow they throw lands where you are not.", "",
-                "&7- &fInverted World &6&lRMB", "&7 For &f" + DURATION / 20 + "s&7, every enemy within &f" + (int) RADIUS + "&7 blocks of",
-                "&7 you sees the world upside down: their sight", "&7 turns a full half turn, so left is right and", "&7 up is down. It rights itself a moment after",
-                "&7 they leave the field.",
+                "&7- &fInverted World &6&lRMB", "&7 For &f" + DURATION / 20 + "s&7, a field opens &f" + (int) RADIUS + "&7 blocks round",
+                "&7 where you stand. Every enemy inside it sees", "&7 the world upside down: left is right and",
+                "&7 up is down. It rights itself a moment after", "&7 they leave the field.",
                 "&7Tool: &bLaderite Crystal", "&8Cost: <##2BBBE0>🧪 " + COST, "",
                 "&cWarning: Terminal techniques require Laderite Crystals!");
     }
@@ -61,7 +61,8 @@ public final class InvertedWorld implements Listener {
     static void start(Player p) {
         UUID id = p.getUniqueId();
         ACTIVE.add(id);
-        Location c0 = p.getLocation();
+        // the field stays where it was cast
+        final Location c0 = p.getLocation().clone();
         Txt.title(p, "&f&l✦ " + NAME + " &f&l✦", "<##C9B6E8>Up is down. Left is right.", 4, 40, 12);
         Fx.sound("entity.illusioner.prepare_mirror", 2, 0.6, c0);
         Fx.sound("block.respawn_anchor.set_spawn", 2, 0.5, c0);
@@ -69,7 +70,7 @@ public final class InvertedWorld implements Listener {
         Fx.sound("block.beacon.power_select", 1.5, 0.6, c0);
         // the field opens: a ring of reversed light rushing out, and light falling upward
         Sched.repeat(12, 1, i -> {
-            Location c = p.getLocation();
+            Location c = c0;
             double r = i * RADIUS / 12.0;
             ring(c, r, 10 + i * 5, i % 2 == 0 ? LILAC : WHITE, 1.6f, 0.15);
             Fx.draw(6, Particle.REVERSE_PORTAL, c.clone().add(0, 0.2, 0), U.vec(r * 0.5, 0.1, r * 0.5), 0.05, false);
@@ -78,7 +79,7 @@ public final class InvertedWorld implements Listener {
         Map<UUID, Integer> inside = new HashMap<>();
         Sched.repeat(DURATION / 2, 2, i -> {
             if (!p.isOnline() || p.isDead() || !ready(p)) return false;
-            Location c = p.getLocation();
+            Location c = c0;
             // the edge of the field, turning slowly the wrong way round, and light drifting up out of the ground
             if (i % 2 == 0) ring(c, RADIUS, 56, i % 4 == 0 ? LILAC : DUSK, 1.2f, 0.12, -i * 0.04);
             if (i % 3 == 0) Fx.draw(8, Particle.REVERSE_PORTAL, c.clone().add(0, 0.1, 0), U.vec(RADIUS * 0.45, 0.05, RADIUS * 0.45), 0.02, false);
@@ -107,13 +108,13 @@ public final class InvertedWorld implements Listener {
         }, () -> {
             ACTIVE.remove(id);
             if (!p.isOnline()) return;
-            Location c = p.getLocation();
+            Location c = c0;
             Fx.sound("entity.illusioner.mirror_move", 2, 0.7, c);
             Fx.sound("block.beacon.deactivate", 1.5, 0.6, c);
             // the field folds back in
             Sched.repeat(8, 1, i -> {
-                ring(p.getLocation(), RADIUS * (1 - i / 9.0), 40, LILAC, 1.4f, 0.12);
-                return p.isOnline();
+                ring(c0, RADIUS * (1 - i / 9.0), 40, LILAC, 1.4f, 0.12);
+                return true;
             });
         });
     }
