@@ -71,8 +71,7 @@ public abstract class FogRendererMixin {
 
 	private static void authority$force(FogData fog) {
 		if (fog == null) return;
-		authority$winter(fog);
-		if (!ServerFog.fogLocked()) return;
+		if (!ServerFog.fogLocked()) { authority$winter(fog); return; }
 		fogEnabled = true;
 		Camera cam = authority$camera;
 		if (cam == null) return;
@@ -87,12 +86,12 @@ public abstract class FogRendererMixin {
 			fog.skyEnd = Math.min(fog.skyEnd, sky);
 			fog.cloudEnd = Math.min(fog.cloudEnd, cloud);
 		} catch (RuntimeException ignored) {}
-		authority$winter(fog);
 		// render-distance fog: only if something switched it off (LOD mods that push it further out keep working)
 		if (fog.renderDistanceEnd > 1.0e6f || fog.renderDistanceStart > 1.0e6f) {
 			float rd = authority$chunks * 16f;
 			fog.renderDistanceEnd = rd;
 			fog.renderDistanceStart = rd - Math.max(4f, Math.min(64f, rd / 10f));
 		}
+		authority$winter(fog);
 	}
 }
