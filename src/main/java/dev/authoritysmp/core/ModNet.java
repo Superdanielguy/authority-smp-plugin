@@ -411,9 +411,11 @@ public final class ModNet implements Listener {
         if (hasMod(to)) to.sendPluginMessage(AuthorityPlugin.get(), CHANNEL, bytes(77, o -> o.writeInt(ticks)));
     }
 
-    /** 78: Absolute Zero's winter round this player, this deep (0..1), for `ticks` (sent again while it lasts) */
-    public static void winter(Player to, float depth, int ticks) {
-        if (hasMod(to)) to.sendPluginMessage(AuthorityPlugin.get(), CHANNEL, bytes(78, o -> { o.writeFloat(depth); o.writeInt(ticks); }));
+    /** 78: Absolute Zero's winter: its centre, how far it has spread, how deep it is (0..1), for `ticks` (sent again while it lasts; 0 ticks = it's over) */
+    public static void winter(Player to, Location center, float radius, float depth, int ticks) {
+        if (hasMod(to)) to.sendPluginMessage(AuthorityPlugin.get(), CHANNEL, bytes(78, o -> {
+            o.writeDouble(center.getX()); o.writeDouble(center.getZ()); o.writeFloat(radius); o.writeFloat(depth); o.writeInt(ticks);
+        }));
     }
 
     /** 79: the moment it hits absolute zero: a white flash */

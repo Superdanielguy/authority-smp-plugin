@@ -20,20 +20,17 @@ import java.util.*;
 /**
  * Absolute Zero: the Path of Frost's terminal technique, the end of all warmth (think of the Beast of the End).
  * Holding a Laderite Crystal with the terminal charged, right-click: an eternal winter spreads out from where you
- * stand. Over ten seconds the frost creeps outward to 32 blocks, turning the land white as it goes (the ground to snow,
- * trees to snow, water to ice), snow falls harder and harder and the fog closes in (the mod: packet 78). Everyone
- * caught in it grows colder and slower, freezing for real. Twenty-four seconds in the world hits absolute zero: a
- * white flash, and every enemy still inside is frozen solid in ice for a few seconds. Then the winter breaks and the
- * land thaws back the way it was. A long cooldown follows.
- *
- * The white land is drawn for the players (block changes sent to them, the real blocks never change), except water,
- * which really freezes so it can be walked on, and goes back to water after.
+ * stand, 32 chunks across in twenty seconds. Everyone it reaches sees it (the mod, packet 78): a wall of frost rolls
+ * past, the land is covered in snow, grass and leaves go white, real snow falls harder and harder and the fog closes
+ * in. Everyone caught in it grows colder and slower, freezing for real. At 35s the world hits absolute zero: a white
+ * flash, and every enemy still inside is frozen solid in ice for a few seconds. At 45s the winter breaks and the land
+ * thaws. A long cooldown follows. Nothing in the world is changed: the snow is only drawn by each player's mod.
  */
 public final class AbsoluteZero implements Listener {
     public static final String SKILL = "heat.skill.absolutezero";
     static final int COST = 50, SKILL_COST = 100, LOCK_SECONDS = 240;
-    static final int GROW = 200, PEAK = 480, DURATION = 600; // ticks: spreading, the freeze, the end
-    static final double RADIUS = 32;
+    static final int GROW = 400, PEAK = 700, DURATION = 900; // ticks: spreading, the freeze, the end
+    static final double RADIUS = 512; // 32 chunks
     static final Color FROST = Color.fromRGB(0xBFE8FF), ICE = Color.fromRGB(0x8FD3FF), SNOW = Color.fromRGB(0xF4FBFF);
     static final Set<UUID> ACTIVE = new HashSet<>();
     /** when each caster's winter ends (ms), for the action bar */
@@ -58,8 +55,8 @@ public final class AbsoluteZero implements Listener {
         return List.of("&8&oThis terminal technique is the end of all warmth.", "&8&oThe user becomes the beast of eternal winter,",
                 "&8&oand the world freezes around them.", "",
                 "&7- &fAbsolute Zero &6&lRMB", "&7 An eternal winter spreads out from where you",
-                "&7 stand, up to &f" + (int) RADIUS + "&7 blocks. The land turns white, snow",
-                "&7 falls harder and harder and the fog closes in.", "&7 Everyone caught in it grows colder and slower.",
+                "&7 stand, &f32 chunks&7 across. The land is buried in snow,", "&7 snow falls harder and harder and the fog closes in.",
+                "&7 Everyone caught in it grows colder and slower.",
                 "&7 After &f" + PEAK / 20 + "s&7 the world hits absolute zero: every", "&7 enemy still inside is frozen solid in ice.",
                 "&7 The winter lasts &f" + DURATION / 20 + "s&7.",
                 "&7Tool: &bLaderite Crystal", "&8Cooldown: &a⌛ " + LOCK_SECONDS / 60 + "m &7(on top of the charge)", "&8Cost: <##2BBBE0>🧪 " + COST, "",
@@ -95,29 +92,18 @@ public final class AbsoluteZero implements Listener {
         final Player caster;
         final Location center;
         final World world;
-        /** blocks drawn white for the players, and what they're drawn as (the real block is sent back after) */
-        final Map<Block, BlockData> drawn = new LinkedHashMap<>();
-        /** water really frozen */
-        final List<Block> frozen = new ArrayList<>();
-        /** columns not reached yet, nearest first */
-        final List<int[]> todo = new ArrayList<>();
-        int next;
+        final Set<UUID> reached = new HashSet<>(), frozenSolid = new HashSet<>();
 
         Winter(Player p) {
             caster = p;
             center = p.getLocation().clone();
             world = center.getWorld();
-            int r = (int) Math.ceil(RADIUS);
-            for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) {
-                double d = Math.sqrt(x * x + z * z);
-                if (d <= RADIUS) todo.add(new int[]{center.getBlockX() + x, center.getBlockZ() + z, (int) Math.round(d * 100)});
-            }
-            todo.sort(Comparator.comparingInt(a -> a[2]));
         }
 
+        /** how far the frost has spread at tick t (fast at first, easing out) */
         double radiusAt(int t) {
             double k = Math.min(1, t / (double) GROW);
-            return RADIUS * (1 - Math.pow(1 - k, 2.2)) + 1.5;
+            return 6 + (RADIUS - 6) * (1 - Math.pow(1 - k, 1.8));
         }
 
         void start() {
@@ -125,51 +111,36 @@ public final class AbsoluteZero implements Listener {
             ACTIVE.add(id);
             UNTIL.put(id, System.currentTimeMillis() + DURATION * 50L);
             Txt.title(caster, "&f&l❄ " + NAME + " &f&l❄", "<##BFE8FF>The world forgets what warmth was.", 5, 50, 15);
-            Fx.sound("entity.player.hurt_freeze", 3, 0.5, center);
-            Fx.sound("block.beacon.activate", 3, 0.5, center);
-            Fx.sound("entity.warden.sonic_charge", 2, 1.6, center);
-            Fx.sound("block.amethyst_block.resonate", 3, 0.5, center);
-            Fx.sound("item.trident.thunder", 1.5, 1.8, center);
-            Fx.draw(120, Particle.SNOWFLAKE, center.clone().add(0, 1, 0), U.vec(1.2, 1.5, 1.2), 0.15, true);
-            Fx.draw(40, Particle.END_ROD, center.clone().add(0, 1, 0), U.vec(0.8, 1.2, 0.8), 0.1, true);
-            Set<UUID> frozenSolid = new HashSet<>();
+            Fx.sound("entity.player.hurt_freeze", 4, 0.5, center);
+            Fx.sound("block.beacon.activate", 4, 0.5, center);
+            Fx.sound("entity.warden.sonic_charge", 3, 1.6, center);
+            Fx.sound("block.amethyst_block.resonate", 4, 0.5, center);
+            Fx.sound("item.trident.thunder", 2, 1.8, center);
+            Fx.sound("entity.elder_guardian.curse", 2, 0.5, center);
+            Fx.draw(160, Particle.SNOWFLAKE, center.clone().add(0, 1, 0), U.vec(1.5, 2, 1.5), 0.25, true);
+            Fx.draw(60, Particle.END_ROD, center.clone().add(0, 1, 0), U.vec(1, 1.5, 1), 0.15, true);
+            Fx.dust(80, SNOW, 2.2, center.clone().add(0, 1, 0), U.vec(2, 2, 2), 0, true);
             Sched.repeat(DURATION / 2, 2, i -> {
                 int t = i * 2;
                 if (!caster.isOnline()) return false;
                 double r = radiusAt(t);
-                double k = Math.min(1, t / (double) (GROW + 80));   // how deep the winter is
-                spread(r);
-                if (t % 60 == 0) redraw();
-                // the frost front: a ring of glittering cold at its edge while it spreads
-                if (t <= GROW + 10 && i % 2 == 0) ring(r, (int) (r * 4) + 12);
-                // snow over the whole winter, thicker as it goes (the mod adds its own heavy snowfall up close)
-                if (i % 2 == 0) for (int n = 0; n < 6 + (int) (k * 24); n++) {
-                    double a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * r;
-                    Location at = center.clone().add(Math.cos(a) * d, 6 + Math.random() * 8, Math.sin(a) * d);
-                    world.spawnParticle(Particle.SNOWFLAKE, at, 1, 0.5, 0.5, 0.5, 0.02, null, true);
-                }
-                if (i % 20 == 0) {
-                    Fx.sound("weather.rain.above", 1.5, 0.5, center);
-                    Fx.sound("block.powder_snow.step", 2, 0.5, center);
-                }
-                if (i % 50 == 0) Fx.sound("entity.warden.heartbeat", 1.5, 0.4, center);
-                // the caster: frost pouring off them, the heart of the winter
-                if (i % 2 == 0) {
-                    Location cl = caster.getLocation().add(0, 1, 0);
-                    Fx.dust(4, FROST, 1.3, cl, U.vec(0.4, 0.7, 0.4), 0, false);
-                    Fx.draw(3, Particle.SNOWFLAKE, cl, U.vec(0.5, 0.8, 0.5), 0.03, false);
-                }
+                double k = Math.min(1, t / (double) (GROW + 100));   // how deep the winter is
+                // the caster: the heart of the winter, frost pouring off them
+                Location cl = caster.getLocation().add(0, 1, 0);
+                Fx.dust(5, FROST, 1.4, cl, U.vec(0.45, 0.8, 0.45), 0, false);
+                Fx.draw(4, Particle.SNOWFLAKE, cl, U.vec(0.6, 0.9, 0.6), 0.04, false);
+                if (i % 4 == 0) Fx.draw(2, Particle.END_ROD, cl, U.vec(0.5, 0.8, 0.5), 0.01, false);
+                if (i % 20 == 0) Fx.sound("block.powder_snow.step", 2, 0.5, caster.getLocation());
                 for (Player o : world.getPlayers()) {
-                    double dist = o.getLocation().distance(center);
+                    double dist = horizontal(o.getLocation());
                     boolean inside = dist <= r;
-                    // everyone near sees the winter (the caster too): snow, fog, frost at the edges of their sight
-                    if (dist <= r + 24 && i % 3 == 0) {
-                        float depth = (float) (k * (inside ? 1 : Math.max(0, 1 - (dist - r) / 24)));
-                        ModNet.winter(o, depth, 20);
-                    }
+                    // everyone near it sees the winter (the caster too)
+                    boolean first = inside && o != caster && reached.add(o.getUniqueId());
+                    if (dist <= r + 64 && (i % 5 == 0 || first)) ModNet.winter(o, center, (float) r, (float) k, 30);
+                    if (first) frontHits(o);
                     if (!inside || o == caster || !Life.valid(caster, o)) continue;
                     // colder and colder
-                    int cold = (int) (6 + 10 * k);
+                    int cold = (int) (5 + 9 * k);
                     o.setFreezeTicks(Math.min(o.getMaxFreezeTicks() + 60, o.getFreezeTicks() + cold));
                     if (i % 10 == 0) {
                         U.potion(o, PotionEffectType.SLOWNESS, k > 0.75 ? 3 : k > 0.4 ? 2 : 1, 30);
@@ -179,106 +150,46 @@ public final class AbsoluteZero implements Listener {
                     }
                     if (i % 25 == 0) o.playSound(o.getLocation(), Sound.ENTITY_PLAYER_HURT_FREEZE, SoundCategory.HOSTILE, 0.6f, 0.7f);
                 }
-                // absolute zero
-                if (t == PEAK) zero(frozenSolid);
+                if (t == PEAK) zero(r);
                 return true;
             }, () -> {
                 ACTIVE.remove(id);
                 UNTIL.remove(id);
-                thaw();
+                // the winter breaks: everyone's mod thaws the land
+                Fx.sound("block.beacon.deactivate", 3, 0.5, center);
+                for (Player o : world.getPlayers()) if (horizontal(o.getLocation()) <= RADIUS + 64) ModNet.winter(o, center, (float) RADIUS, 0f, 0);
             });
         }
 
-        void ring(double r, int n) {
-            for (int j = 0; j < n; j++) {
-                double a = Math.random() * Math.PI * 2;
-                Location at = center.clone().add(Math.cos(a) * r, 0, Math.sin(a) * r);
-                at.setY(world.getHighestBlockYAt(at) + 1.2);
-                world.spawnParticle(Particle.DUST, at, 1, 0.2, 0.3, 0.2, 0, new Particle.DustOptions(j % 3 == 0 ? SNOW : FROST, 1.6f), true);
-                if (j % 4 == 0) world.spawnParticle(Particle.SNOWFLAKE, at, 1, 0.2, 0.4, 0.2, 0.03, null, true);
-            }
+        double horizontal(Location l) {
+            if (l.getWorld() != world) return Double.MAX_VALUE;
+            double dx = l.getX() - center.getX(), dz = l.getZ() - center.getZ();
+            return Math.sqrt(dx * dx + dz * dz);
         }
 
-        /** the land within r turns white */
-        void spread(double r) {
-            Map<Location, BlockData> send = new HashMap<>();
-            while (next < todo.size() && todo.get(next)[2] <= r * 100) {
-                int[] c = todo.get(next++);
-                int top = world.getHighestBlockYAt(c[0], c[1]);
-                Block b = world.getBlockAt(c[0], top, c[1]);
-                Material m = b.getType();
-                if (m == Material.WATER) {
-                    if (b.getBlockData() instanceof org.bukkit.block.data.Levelled lv && lv.getLevel() == 0) {
-                        b.setType(Material.ICE, false);
-                        frozen.add(b);
-                    }
-                    continue;
-                }
-                BlockData white = whiteFor(b);
-                if (white == null) continue;
-                drawn.put(b, white);
-                send.put(b.getLocation(), white);
-                // a plant on top of it is buried under the snow
-                for (int up = 1; up <= 2; up++) {
-                    Block a = b.getRelative(0, up, 0);
-                    if (a.getType().isAir() || a.getType().isSolid() || a.isLiquid()) break;
-                    BlockData air = Material.AIR.createBlockData();
-                    drawn.put(a, air);
-                    send.put(a.getLocation(), air);
-                }
-            }
-            if (send.isEmpty()) return;
-            for (Player o : world.getPlayers()) if (o.getLocation().distanceSquared(center) < (RADIUS + 96) * (RADIUS + 96)) sendAll(o, send);
-        }
-
-        /** players who came in late see it too */
-        void redraw() {
-            Map<Location, BlockData> all = new HashMap<>();
-            for (Map.Entry<Block, BlockData> en : drawn.entrySet()) all.put(en.getKey().getLocation(), en.getValue());
-            for (Player o : world.getPlayers()) if (o.getLocation().distanceSquared(center) < (RADIUS + 96) * (RADIUS + 96)) sendAll(o, all);
-        }
-
-        static void sendAll(Player o, Map<Location, BlockData> blocks) {
-            List<BlockState> states = new ArrayList<>(blocks.size());
-            for (Map.Entry<Location, BlockData> en : blocks.entrySet()) {
-                BlockState s = en.getKey().getBlock().getState();
-                s.setBlockData(en.getValue());
-                states.add(s);
-            }
-            try { o.sendBlockChanges(states); } catch (Throwable ignored) {}
-        }
-
-        /** what a surface block looks like frozen (null: left alone) */
-        static BlockData whiteFor(Block b) {
-            Material m = b.getType();
-            if (!m.isSolid() || !m.isOccluding()) {
-                if (Tag.LEAVES.isTagged(m)) return Material.SNOW_BLOCK.createBlockData();
-                return null;
-            }
-            if (b.getState() instanceof org.bukkit.block.TileState) return null;
-            String n = m.name();
-            if (n.contains("ORE") || n.endsWith("_LOG") || n.endsWith("_WOOD") || m == Material.BEDROCK) return null;
-            if (n.contains("ICE")) return null;
-            if (n.contains("STONE") || n.contains("DEEPSLATE") || n.contains("TERRACOTTA") || n.contains("BRICK") || m == Material.ANDESITE
-                    || m == Material.GRANITE || m == Material.DIORITE || m == Material.TUFF || m == Material.CALCITE)
-                return Math.random() < 0.35 ? Material.CALCITE.createBlockData() : Material.SNOW_BLOCK.createBlockData();
-            return Material.SNOW_BLOCK.createBlockData();
+        /** the wall of frost rolls past someone */
+        void frontHits(Player o) {
+            o.playSound(o.getLocation(), Sound.ENTITY_PLAYER_HURT_FREEZE, SoundCategory.AMBIENT, 1.2f, 0.5f);
+            o.playSound(o.getLocation(), Sound.BLOCK_POWDER_SNOW_PLACE, SoundCategory.AMBIENT, 1.5f, 0.5f);
+            o.playSound(o.getLocation(), Sound.ITEM_ELYTRA_FLYING, SoundCategory.AMBIENT, 0.6f, 1.6f);
         }
 
         /** the peak: every enemy still inside is frozen solid */
-        void zero(Set<UUID> done) {
-            Fx.sound("block.glass.break", 3, 0.5, center);
-            Fx.sound("entity.player.hurt_freeze", 3, 0.4, center);
-            Fx.sound("block.amethyst_block.break", 3, 0.5, center);
-            Fx.sound("entity.elder_guardian.curse", 2, 1.8, center);
+        void zero(double r) {
+            Fx.sound("block.glass.break", 4, 0.5, center);
             Txt.title(caster, "", "<##E0F7FF>&lᴀʙsᴏʟᴜᴛᴇ ᴢᴇʀᴏ", 0, 30, 10);
             for (Player o : world.getPlayers()) {
-                if (o.getLocation().distance(center) > RADIUS + 8) continue;
-                ModNet.winter(o, 1.0f, 40);
+                if (horizontal(o.getLocation()) > r + 16) continue;
                 ModNet.winterFlash(o);
+                o.playSound(o.getLocation(), Sound.BLOCK_GLASS_BREAK, SoundCategory.AMBIENT, 1.4f, 0.5f);
+                o.playSound(o.getLocation(), Sound.ENTITY_PLAYER_HURT_FREEZE, SoundCategory.AMBIENT, 1.4f, 0.4f);
+                o.playSound(o.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_BREAK, SoundCategory.AMBIENT, 1.4f, 0.5f);
+                if (o == caster || !Life.valid(caster, o) || !frozenSolid.add(o.getUniqueId())) continue;
+                encase(o);
             }
-            for (LivingEntity le : U.nearLiving(center, RADIUS)) {
-                if (le == caster || !Life.valid(caster, le) || !done.add(le.getUniqueId())) continue;
+            // mobs too, round the caster (the whole winter would be far too many)
+            for (LivingEntity le : U.nearLiving(center, 48)) {
+                if (le instanceof Player || le == caster || !Life.valid(caster, le) || !frozenSolid.add(le.getUniqueId())) continue;
                 encase(le);
             }
         }
@@ -314,29 +225,6 @@ public final class AbsoluteZero implements Listener {
                 Disp.kill(d);
                 world.playSound(le.getLocation(), Sound.BLOCK_GLASS_BREAK, SoundCategory.PLAYERS, 1.2f, 0.9f);
                 world.spawnParticle(Particle.BLOCK, le.getLocation().add(0, 1, 0), 30, 0.4, 0.8, 0.4, 0, Material.ICE.createBlockData(), true);
-            });
-        }
-
-        /** the winter breaks: the land thaws back, from the edge in */
-        void thaw() {
-            Fx.sound("block.beacon.deactivate", 2, 0.5, center);
-            Fx.sound("weather.rain", 1.5, 1.4, center);
-            for (Block b : frozen) if (b.getType() == Material.ICE) b.setType(Material.WATER);
-            List<Map.Entry<Block, BlockData>> list = new ArrayList<>(drawn.entrySet());
-            list.sort(Comparator.comparingDouble((Map.Entry<Block, BlockData> en) -> -en.getKey().getLocation().distanceSquared(center)));
-            int steps = 20, per = Math.max(1, (list.size() + steps - 1) / steps);
-            Sched.repeat(steps, 2, i -> {
-                int from = (i - 1) * per, to = Math.min(list.size(), i * per);
-                if (from >= to) return true;
-                Map<Location, BlockData> back = new HashMap<>();
-                for (Map.Entry<Block, BlockData> en : list.subList(from, to)) back.put(en.getKey().getLocation(), en.getKey().getBlockData());
-                for (Player o : world.getPlayers()) if (o.getLocation().distanceSquared(center) < (RADIUS + 96) * (RADIUS + 96)) sendAll(o, back);
-                return true;
-            }, () -> {
-                // one last full resend of the real blocks, so nothing stays white for anyone
-                Map<Location, BlockData> back = new HashMap<>();
-                for (Block b : drawn.keySet()) back.put(b.getLocation(), b.getBlockData());
-                for (Player o : world.getPlayers()) if (o.getLocation().distanceSquared(center) < (RADIUS + 160) * (RADIUS + 160)) sendAll(o, back);
             });
         }
     }

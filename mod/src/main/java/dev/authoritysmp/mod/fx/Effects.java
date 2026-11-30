@@ -127,7 +127,7 @@ public final class Effects {
 				case 74 -> dev.authoritysmp.mod.ServerFog.locks(b.get());
 				case 76 -> dev.authoritysmp.mod.Snares.handle(b);
 				case 77 -> Invert.hit(b.getInt());
-				case 78 -> { float depth = b.getFloat(); Winter.set(depth, b.getInt()); }
+				case 78 -> { double x = b.getDouble(), z = b.getDouble(); float r = b.getFloat(), d = b.getFloat(); Winter.set(x, z, r, d, b.getInt()); }
 				case 79 -> Winter.flash();
 				default -> {}
 			}
