@@ -122,7 +122,7 @@ public final class LifeMenu implements Listener {
 
     static final String SNARE_NAME = "<##FFB000>&l‹&fᴇ<##FFB000>&l› <##B5333B>ʙᴇʀʀʏ sɴᴀʀᴇ";
     static final String[] SNARE_LORE = {"&8&oEvery bush becomes a trap.", "",
-            "&7 Sweet berries you plant (&fRMB&7) grow into full bushes", "&7 that hold enemies like cobwebs and poison",
+            "&7- &fBramble Trap &6&lRMB", "&7 Sweet berries you plant grow into full bushes", "&7 that hold enemies like cobwebs and poison",
             "&7 them while they're stuck inside. They wither", "&7 away after &f30s&7. Every bush planted costs elixir.", "&7Tool: &fSweet Berries &7(Consumes)", "&8Cost: <##2BBBE0>🧪 5"};
 
     /** Berry Snare: an extension of Vine Grasp on the Path of Verdancy (slot 24, hangs off Vine Grasp) */
