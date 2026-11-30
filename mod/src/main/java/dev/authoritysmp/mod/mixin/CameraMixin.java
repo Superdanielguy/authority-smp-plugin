@@ -19,6 +19,7 @@ public abstract class CameraMixin {
 	@Shadow public abstract float xRot();
 
 	@Shadow public abstract org.joml.Quaternionf rotation();
+	@Shadow private int matrixPropertiesDirty;
 
 	@Inject(method = "update", at = @At("TAIL"))
 	private void authoritysmp$shake(DeltaTracker delta, CallbackInfo ci) {
@@ -29,6 +30,9 @@ public abstract class CameraMixin {
 		}
 		// Inverted World: the whole view rolls round (only what you see; where you aim and move stays the same)
 		float roll = dev.authoritysmp.mod.fx.Invert.roll(delta.getGameTimeDeltaPartialTick(false));
-		if (Math.abs(roll) > 0.01f) rotation().rotateZ((float) Math.toRadians(roll));
+		if (Math.abs(roll) > 0.01f) {
+			rotation().rotateZ((float) Math.toRadians(roll));
+			matrixPropertiesDirty |= 1; // the cached view matrix is rebuilt from the rolled rotation
+		}
 	}
 }
