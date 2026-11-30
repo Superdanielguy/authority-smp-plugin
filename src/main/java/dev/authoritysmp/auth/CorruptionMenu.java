@@ -66,11 +66,11 @@ public final class CorruptionMenu implements Listener {
                     30, "corruption.skill.corrosion", ROT, 3, null),
             new Skill("corruption.skill.blightbloom", 2, 13, ENH + "<##C266E0>ʙʟɪɢʜᴛ ʙʟᴏᴏᴍ",
                     List.of("&8&oFlowers that should never have grown.", "",
-                            "&7- &fCursed Garden &6&lPLACE", "&7 Any flower you plant rots on the spot and breathes",
+                            "&7- &fCursed Garden &6&lRMB", "&7 Any flower you plant rots on the spot and breathes",
                             "&7 out a cloud for &f10s&7. Each kind of flower carries",
                             "&7 its own curse: lily of the valley poisons, wither", "&7 roses wither, azure bluets blind, alliums lift,",
                             "&7 cornflowers darken, and so on for every flower.",
-                            "&7 Your parasites inside the clouds grow stronger.", "&7Tool: &fFlowers", "&8Cost: <##2BBBE0>🧪 10"),
+                            "&7 Your parasites inside the clouds grow stronger.", "&7Tool: &fFlowers &7(Consumes)", "&8Cost: <##2BBBE0>🧪 10"),
                     35, "corruption.skill.parasite", ROT, 0, "corruption.blightbloom"),
             new Skill("corruption.skill.eyeofdecay", 2, 29, TECH + "<##B04FE0>ᴛʜᴇ ᴜɴʙʟɪɴᴋɪɴɢ",
                     List.of("&8&oIt has always been watching.", "",
@@ -102,9 +102,9 @@ public final class CorruptionMenu implements Listener {
                     20, "corruption.skill.disguise", DECEIT, 2, null),
             new Skill("corruption.skill.stolenstep", 3, 33, ENH + "<##6B5A8E>sᴛᴏʟᴇɴ sᴛᴇᴘ",
                     List.of("&8&oYour place is theirs. Theirs is yours.", "",
-                            "&7- &fTwisted Fruit &6&lEAT", "&7 Eat a chorus fruit while looking at an enemy",
+                            "&7- &fTwisted Fruit &6&lHOLD RMB", "&7 Eat a chorus fruit while looking at an enemy",
                             "&7 to swap places with them, keeping your speed.", "&7 Looking at no one, the fruit works as normal.",
-                            "&7Tool: &fChorus Fruit", "&8Cost: <##2BBBE0>🧪 25 &7, &a⌛ 20s"),
+                            "&8Cooldown: &a⌛ 20s", "&8Cost: <##2BBBE0>🧪 25", "&7Tool: &fChorus Fruit &7(Consumes)"),
                     30, "corruption.skill.disguise", DECEIT, 0, "corruption.stolenstep"));
 
     static final List<Pane> PANES = List.of(
