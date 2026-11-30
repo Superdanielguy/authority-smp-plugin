@@ -141,7 +141,8 @@ public final class HeatMenu implements Listener {
                 if (D.skill(p, "heat.skill.frostring")) {
                     Gui.set(gui, 13, Items.named(Material.ENCHANTED_BOOK, "&b&l‹&fᴛ&b&l› <##6CDADE>ғʀᴏsᴛ ʀɪɴɢ", "&8&oCondense frost into specific patterns", "&8&oand create focused cold.", "", "&7- &fBase Technique", "&7 Create a wide circle of frost (&f7 blocks&7) that heavily", "&7 slows, freezes and chills enemies while in it.", "&7 You are immune from fire while in the ring.", "&8Cooldown: &a⌛ 1m", "&8Cost: <##2BBBE0>🧪 30", "", "&fLMB &7to select as &fAbility 1", "&fRMB &7to select as &fAbility 2", ""));
                     Gui.set(gui, 22, Items.named(Material.LIME_STAINED_GLASS_PANE, "&a✔ Unlocked"));
-                    Gui.set(gui, 11, Items.named(Material.BOOK, "&cComing Soon..."));
+                    // the Path of Frost's terminal technique, after Frost Ring
+                    absoluteZero(gui, p);
                 }
             }
         }
@@ -149,6 +150,46 @@ public final class HeatMenu implements Listener {
             Gui.set(gui, 49, Items.named(Material.ARROW, "&eLast Page"));
         }
         Gui.open(p, gui);
+    }
+
+    static void absoluteZero(Inventory gui, Player p) {
+        java.util.List<String> l = new java.util.ArrayList<>(AbsoluteZero.lore());
+        l.add("");
+        if (D.skill(p, AbsoluteZero.SKILL)) {
+            Gui.set(gui, 12, Items.named(Material.LIME_STAINED_GLASS_PANE, "&a✔ Unlocked"));
+            l.remove(l.size() - 1);
+            Gui.set(gui, 11, Items.named(Material.ENCHANTED_BOOK, AbsoluteZero.NAME, l.toArray(new String[0])));
+        } else {
+            l.add("&f&lᴄʟɪᴄᴋ ᴛᴏ ᴜɴʟᴏᴄᴋ");
+            l.add("&8Cost: &e⌀ " + AbsoluteZero.SKILL_COST);
+            l.add("");
+            Gui.set(gui, 11, Items.named(Material.BOOK, AbsoluteZero.NAME, l.toArray(new String[0])));
+        }
+    }
+
+    /** buying Absolute Zero (slot 11 on the Frost page) */
+    @EventHandler
+    public void zeroClick(InventoryClickEvent e) {
+        Inventory top = e.getView().getTopInventory();
+        if (!Gui.is(top, "<##FFB42B>Heat") || e.getClickedInventory() != top || e.getSlot() != 11) return;
+        if (!(e.getWhoClicked() instanceof Player p) || !Wm.nameIs(e.getCurrentItem(), AbsoluteZero.NAME)) return;
+        e.setCancelled(true);
+        if (D.skill(p, AbsoluteZero.SKILL) || !D.skill(p, "heat.skill.frostring")) return;
+        if (!Vars.ge("points::" + D.u(p), AbsoluteZero.SKILL_COST)) {
+            Fx.soundTo("block.anvil.land", 0.3, 1, p);
+            Txt.send(p, "<##FF0000>You do not have the required &e⌀ Skill Points");
+            return;
+        }
+        Vars.sub("points::" + D.u(p), AbsoluteZero.SKILL_COST);
+        Vars.listAdd("skills::" + D.u(p), AbsoluteZero.SKILL);
+        Txt.send(p, "<##A1FFFF>You have unlocked " + Core.legacyName(e.getCurrentItem()) + " <##A1FFFF>for &e" + AbsoluteZero.SKILL_COST + "⌀, <##A1FFFF>you now have &e" + Txt.of(Vars.get("points::" + D.u(p))) + "⌀");
+        Gui.close(p);
+        Sched.later(1, () -> {
+            Fx.sound("entity.player.levelup", 1, 1, p);
+            Fx.sound("item.totem.use", 1, 0.9, p);
+            Fx.sound("ui.toast.challenge_complete", 1, 1, p);
+            HeatMenu.menu(p, 3);
+        });
     }
 
     /** on inventory click (line 162) */
@@ -542,6 +583,7 @@ public final class HeatMenu implements Listener {
                             Vars.listRemove("skills::" + D.u(p), "heat.skill.habitualcold");
                             Vars.listRemove("skills::" + D.u(p), "heat.skill.frozenserum");
                             Vars.listRemove("skills::" + D.u(p), "heat.skill.frostring");
+                            Vars.listRemove("skills::" + D.u(p), AbsoluteZero.SKILL);
                             Vars.deleteList("technique::" + D.u(p));
                             Vars.listAdd("skills::" + D.u(p), "heat.path.flame");
                             Vars.listRemove("enabled::" + D.u(p), "heat.flamehit");

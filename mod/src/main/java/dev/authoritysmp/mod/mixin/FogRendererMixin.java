@@ -46,8 +46,24 @@ public abstract class FogRendererMixin {
 		authority$force(fog);
 	}
 
+	/** Absolute Zero: the fog closes in to a white wall a few blocks off */
+	private static void authority$winter(FogData fog) {
+		float k = dev.authoritysmp.mod.fx.Winter.fog();
+		if (k <= 0) return;
+		float e = k * k * (3 - 2 * k);
+		float end = 64f + (7f - 64f) * e, start = -4f + (-8f + 4f) * e;
+		fog.environmentalStart = Math.min(fog.environmentalStart, Math.max(start, fog.environmentalStart - (fog.environmentalStart - start) * e));
+		fog.environmentalEnd = Math.min(fog.environmentalEnd, fog.environmentalEnd + (end - fog.environmentalEnd) * e);
+		fog.skyEnd = Math.min(fog.skyEnd, fog.skyEnd + (end - fog.skyEnd) * e);
+		fog.cloudEnd = Math.min(fog.cloudEnd, fog.cloudEnd + (end - fog.cloudEnd) * e);
+		fog.renderDistanceEnd = Math.min(fog.renderDistanceEnd, fog.renderDistanceEnd + (end + 8f - fog.renderDistanceEnd) * e);
+		fog.renderDistanceStart = Math.min(fog.renderDistanceStart, fog.renderDistanceStart + (start - fog.renderDistanceStart) * e);
+	}
+
 	private static void authority$force(FogData fog) {
-		if (fog == null || !ServerFog.fogLocked()) return;
+		if (fog == null) return;
+		authority$winter(fog);
+		if (!ServerFog.fogLocked()) return;
 		fogEnabled = true;
 		Camera cam = authority$camera;
 		if (cam == null) return;
@@ -62,6 +78,7 @@ public abstract class FogRendererMixin {
 			fog.skyEnd = Math.min(fog.skyEnd, sky);
 			fog.cloudEnd = Math.min(fog.cloudEnd, cloud);
 		} catch (RuntimeException ignored) {}
+		authority$winter(fog);
 		// render-distance fog: only if something switched it off (LOD mods that push it further out keep working)
 		if (fog.renderDistanceEnd > 1.0e6f || fog.renderDistanceStart > 1.0e6f) {
 			float rd = authority$chunks * 16f;
