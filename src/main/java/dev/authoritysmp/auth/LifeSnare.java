@@ -19,6 +19,9 @@ import java.util.*;
 /**
  * Berry Snare (Path of Verdancy, an extension of Vine Grasp): sweet berries a Verdancy player plants grow into full
  * bushes at once that hold enemies like cobwebs and poison them while they're stuck. They wither after 30s.
+ *
+ * They're as tough as cobwebs: breaking one takes holding the attack for a while (the mod slows the digging and says
+ * when it's done, packet 8; the server checks the time). Shears don't help, and the berries can't be picked off.
  */
 public final class LifeSnare implements Listener {
     /** snare block -> [owner uuid, time it withers (ms)] */
@@ -39,6 +42,7 @@ public final class LifeSnare implements Listener {
                 b.setBlockData(ag);
             }
             SNARES.put(b, new Object[]{p.getUniqueId(), System.currentTimeMillis() + 30000});
+            ModNet.snare(b, true);
             Location c = b.getLocation().add(0.5, 0.5, 0.5);
             Fx.sound("block.sweet_berry_bush.place", 1, 0.7, c);
             Fx.sound("block.roots.place", 1, 0.8, c);
@@ -54,9 +58,10 @@ public final class LifeSnare implements Listener {
         while (it.hasNext()) {
             Map.Entry<Block, Object[]> en = it.next();
             Block b = en.getKey();
-            if (b.getType() != Material.SWEET_BERRY_BUSH) { it.remove(); continue; }
+            if (b.getType() != Material.SWEET_BERRY_BUSH) { it.remove(); ModNet.snare(b, false); continue; }
             if (now > (Long) en.getValue()[1]) {
                 it.remove();
+                ModNet.snare(b, false);
                 Location c = b.getLocation().add(0.5, 0.4, 0.5);
                 b.setType(Material.AIR);
                 Fx.draw(10, Particle.BLOCK, c, U.vec(0.3, 0.3, 0.3), 0, Material.SWEET_BERRY_BUSH.createBlockData(), false);
@@ -76,6 +81,75 @@ public final class LifeSnare implements Listener {
                 if (now % 1000 < 50) Fx.dust(3, Fx.rgb(160, 20, 40), 1, e.getLocation().add(0, 0.5, 0), U.vec(0.25, 0.3, 0.25), 0, false);
             }
         }
+    }
+
+    // ------------------------------------------------------------------ tough as a cobweb
+
+    /** how long breaking one takes (ticks): a sword cuts through faster, anything else (shears too) is slow */
+    static int digTicks(Player p) {
+        String m = p.getInventory().getItemInMainHand().getType().name();
+        return m.endsWith("_SWORD") ? 30 : 60;
+    }
+
+    /** who started digging which snare, and when (ms) */
+    static final Map<UUID, Object[]> DIG = new HashMap<>();
+
+    @EventHandler
+    public void startDig(org.bukkit.event.block.BlockDamageEvent e) {
+        if (!SNARES.containsKey(e.getBlock())) return;
+        DIG.put(e.getPlayer().getUniqueId(), new Object[]{e.getBlock(), System.currentTimeMillis()});
+    }
+
+    @EventHandler(priority = org.bukkit.event.EventPriority.LOW, ignoreCancelled = true)
+    public void breakSnare(org.bukkit.event.block.BlockBreakEvent e) {
+        if (!SNARES.containsKey(e.getBlock()) || e.getPlayer().getGameMode() == GameMode.CREATIVE) return;
+        // not like this: the bush comes off only once the mod says the digging is done
+        e.setCancelled(true);
+    }
+
+    /** packet 8: this player finished digging the snare at x y z */
+    public static void dug(Player p, int x, int y, int z) {
+        Block b = p.getWorld().getBlockAt(x, y, z);
+        if (!SNARES.containsKey(b) || b.getType() != Material.SWEET_BERRY_BUSH) return;
+        if (p.getLocation().distanceSquared(b.getLocation().add(0.5, 0.5, 0.5)) > 49) return;
+        if (p.getGameMode() != GameMode.CREATIVE) {
+            Object[] d = DIG.get(p.getUniqueId());
+            if (d == null || !b.equals(d[0])) return;
+            long held = System.currentTimeMillis() - (Long) d[1];
+            if (held < digTicks(p) * 50L * 0.7) return;
+        }
+        DIG.remove(p.getUniqueId());
+        SNARES.remove(b);
+        ModNet.snare(b, false);
+        Location c = b.getLocation().add(0.5, 0.4, 0.5);
+        b.setType(Material.AIR);
+        Fx.draw(14, Particle.BLOCK, c, U.vec(0.3, 0.3, 0.3), 0, Material.SWEET_BERRY_BUSH.createBlockData(), false);
+        Fx.sound("block.sweet_berry_bush.break", 1, 0.6, c);
+    }
+
+    /** the berries can't be picked off a snare */
+    @EventHandler(ignoreCancelled = true)
+    public void harvest(org.bukkit.event.player.PlayerHarvestBlockEvent e) {
+        if (SNARES.containsKey(e.getHarvestedBlock())) e.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void pick(org.bukkit.event.player.PlayerInteractEvent e) {
+        if (e.getClickedBlock() != null && e.getAction() == org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK && SNARES.containsKey(e.getClickedBlock())
+                && e.getClickedBlock().getBlockData() instanceof Ageable) e.setUseInteractedBlock(org.bukkit.event.Event.Result.DENY);
+    }
+
+    /** someone coming into range or joining sees the snares as tough too */
+    @EventHandler
+    public void join(org.bukkit.event.player.PlayerJoinEvent e) {
+        Player p = e.getPlayer();
+        Sched.later(40, () -> { if (p.isOnline()) for (Block b : SNARES.keySet()) if (b.getWorld() == p.getWorld()) ModNet.snareTo(p, b); });
+    }
+
+    @EventHandler
+    public void world(org.bukkit.event.player.PlayerChangedWorldEvent e) {
+        Player p = e.getPlayer();
+        Sched.later(10, () -> { if (p.isOnline()) for (Block b : SNARES.keySet()) if (b.getWorld() == p.getWorld()) ModNet.snareTo(p, b); });
     }
 
     public static void enable() {

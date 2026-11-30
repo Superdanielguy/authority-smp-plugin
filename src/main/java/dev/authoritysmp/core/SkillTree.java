@@ -549,6 +549,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
             if (action == 4 || action == 6) v[0] = in.readByte();
             if (action == 5) { v[0] = in.readByte(); v[1] = in.readByte(); }
             if (action == 7) { v[0] = in.readInt(); v[1] = in.readInt(); }
+            if (action == 8) { v[0] = in.readInt(); v[1] = in.readInt(); v[2] = in.readInt(); }
             // run it on the main thread, like a normal menu click
             Bukkit.getScheduler().runTask(AuthorityPlugin.get(), () -> {
                 if (!p.isOnline()) return;
@@ -565,6 +566,7 @@ public final class SkillTree implements Listener, PluginMessageListener {
                     case 6 -> { switchTo(p, v[0]); send(p, false); }
                     case 5 -> { buyBoon(p, v[0], v[1]); send(p, false); }
                     case 7 -> ModSync.reply(p, v[0], v[1]);
+                    case 8 -> dev.authoritysmp.auth.LifeSnare.dug(p, v[0], v[1], v[2]);
                     case 3 -> { if (OPEN.contains(p.getUniqueId())) send(p, false); }
                     default -> {}
                 }

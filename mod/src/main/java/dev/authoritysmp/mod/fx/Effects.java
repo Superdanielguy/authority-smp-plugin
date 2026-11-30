@@ -125,6 +125,7 @@ public final class Effects {
 				case 46 -> { Vec3 at = vec(b); int life = b.getInt(); ACTIVE.add(new EyeOfDecay(at, life, b.remaining() >= 4 ? b.getInt() : -1)); }
 				case 47 -> Corrupt.gaze(b.getFloat());
 				case 74 -> dev.authoritysmp.mod.ServerFog.locks(b.get());
+				case 76 -> dev.authoritysmp.mod.Snares.handle(b);
 				default -> {}
 			}
 		} catch (RuntimeException ex) {

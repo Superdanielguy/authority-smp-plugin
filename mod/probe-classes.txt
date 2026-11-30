@@ -1,0 +1,2 @@
+net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase
+net.minecraft.client.multiplayer.MultiPlayerGameMode

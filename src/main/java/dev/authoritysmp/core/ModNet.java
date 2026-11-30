@@ -397,6 +397,15 @@ public final class ModNet implements Listener {
 
     // ------------------------------------------------------------------ shrine trials (70-73)
 
+    /** 76: a Berry Snare bush there (add) or gone: the mod makes it as slow to break as a cobweb */
+    public static void snare(org.bukkit.block.Block b, boolean add) {
+        send(b.getLocation(), bytes(76, o -> { o.writeByte(add ? 1 : 0); o.writeInt(b.getX()); o.writeInt(b.getY()); o.writeInt(b.getZ()); }));
+    }
+
+    public static void snareTo(Player to, org.bukkit.block.Block b) {
+        if (hasMod(to)) to.sendPluginMessage(AuthorityPlugin.get(), CHANNEL, bytes(76, o -> { o.writeByte(1); o.writeInt(b.getX()); o.writeInt(b.getY()); o.writeInt(b.getZ()); }));
+    }
+
     /** 74: which client locks are on (bit 1 fog can't be thinned, bit 2 no fullbright) */
     public static void locks(Player to, boolean fog, boolean bright) {
         if (!hasMod(to)) return;
