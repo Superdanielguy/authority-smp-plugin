@@ -147,6 +147,8 @@ public final class Heat implements Listener {
             shown = true;
         }
         if (!shown && Items.model(tool) != 11) Wrath.techniqueBar(p, 2);
+        // the terminal (holding a Laderite Crystal, or while the winter lasts)
+        AbsoluteZero.bar(p);
     }
 
     // ================================================================== passives

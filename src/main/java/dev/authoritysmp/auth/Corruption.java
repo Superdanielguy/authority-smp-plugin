@@ -91,6 +91,8 @@ public final class Corruption implements Listener {
 
     static void step(Player p, boolean[] f) {
         if (Vars.has("-disguise::" + u(p))) f[0] = true;
+        // the terminal (holding a Laderite Crystal, or while Inverted World is open)
+        if (InvertedWorld.bar(p)) return;
         ItemStack tool = U.tool(p), off = U.offhand(p);
         boolean conc = D.skill(p, "corruption.skill.concoctions") && D.enabled(p, "corruption.concoctions");
         if (shard(tool)) {

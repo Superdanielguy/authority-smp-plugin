@@ -36,6 +36,20 @@ public final class AbsoluteZero implements Listener {
     static final double RADIUS = 32;
     static final Color FROST = Color.fromRGB(0xBFE8FF), ICE = Color.fromRGB(0x8FD3FF), SNOW = Color.fromRGB(0xF4FBFF);
     static final Set<UUID> ACTIVE = new HashSet<>();
+    /** when each caster's winter ends (ms), for the action bar */
+    static final Map<UUID, Long> UNTIL = new HashMap<>();
+
+    /** the action bar while holding a Laderite Crystal (or while the winter lasts); true if it showed something */
+    public static boolean bar(Player p) {
+        Long until = UNTIL.get(p.getUniqueId());
+        if (until != null && until > System.currentTimeMillis()) {
+            Txt.actionbar(p, "<##BFE8FF>&l❄ <##E0F7FF>&lᴀʙsᴏʟᴜᴛᴇ ᴢᴇʀᴏ <##BFE8FF>&l❄ &f" + (int) Math.ceil((until - System.currentTimeMillis()) / 1000.0) + "s");
+            return true;
+        }
+        if (!SkyUlt.laderite(U.tool(p)) || !owns(p)) return false;
+        Txt.actionbar(p, "<##BFE8FF>&k&lI <##E0F7FF>&lᴀʙsᴏʟᴜᴛᴇ ᴢᴇʀᴏ <##BFE8FF>&k&lI " + UltCharge.label(p));
+        return true;
+    }
 
     public static final String NAME = "<##BFE8FF>&l‹&f※<##BFE8FF>&l› <##7FC8FF>&lᴀ<##8FD0FF>&lʙ<##A0D8FF>&ls<##B0E0FF>&lᴏ<##C0E8FF>&lʟ<##D0F0FF>&lᴜ<##E0F7FF>&lᴛ<##F0FBFF>&lᴇ "
             + "<##FFFFFF>&lᴢ<##E0F7FF>&lᴇ<##C0E8FF>&lʀ<##A0D8FF>&lᴏ";
@@ -109,6 +123,7 @@ public final class AbsoluteZero implements Listener {
         void start() {
             UUID id = caster.getUniqueId();
             ACTIVE.add(id);
+            UNTIL.put(id, System.currentTimeMillis() + DURATION * 50L);
             Txt.title(caster, "&f&l❄ " + NAME + " &f&l❄", "<##BFE8FF>The world forgets what warmth was.", 5, 50, 15);
             Fx.sound("entity.player.hurt_freeze", 3, 0.5, center);
             Fx.sound("block.beacon.activate", 3, 0.5, center);
@@ -169,6 +184,7 @@ public final class AbsoluteZero implements Listener {
                 return true;
             }, () -> {
                 ACTIVE.remove(id);
+                UNTIL.remove(id);
                 thaw();
             });
         }
