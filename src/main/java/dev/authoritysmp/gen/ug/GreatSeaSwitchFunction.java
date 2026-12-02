@@ -10,7 +10,7 @@ import net.minecraft.world.level.levelgen.DensityFunction.Visitor;
 
 public record GreatSeaSwitchFunction(DensityFunction normal) implements DensityFunction {
    public static final MapCodec<GreatSeaSwitchFunction> CODEC = RecordCodecBuilder.mapCodec(
-      instance -> instance.group(DensityFunction.HOLDER_HELPER_CODEC.fieldOf("normal").forGetter(GreatSeaSwitchFunction::normal))
+      instance -> instance.group(DensityFunction.CODEC.fieldOf("normal").forGetter(GreatSeaSwitchFunction::normal))
          .apply(instance, GreatSeaSwitchFunction::new)
    );
    public static final KeyDispatchDataCodec<GreatSeaSwitchFunction> CODEC_HOLDER = KeyDispatchDataCodec.of(CODEC);

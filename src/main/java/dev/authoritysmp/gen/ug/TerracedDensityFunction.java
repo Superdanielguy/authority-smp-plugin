@@ -10,7 +10,7 @@ import net.minecraft.world.level.levelgen.DensityFunction.Visitor;
 
 public record TerracedDensityFunction(DensityFunction input) implements DensityFunction {
    public static final MapCodec<TerracedDensityFunction> CODEC = RecordCodecBuilder.mapCodec(
-      instance -> instance.group(DensityFunction.HOLDER_HELPER_CODEC.fieldOf("input").forGetter(TerracedDensityFunction::input))
+      instance -> instance.group(DensityFunction.CODEC.fieldOf("input").forGetter(TerracedDensityFunction::input))
          .apply(instance, TerracedDensityFunction::new)
    );
    public static final KeyDispatchDataCodec<TerracedDensityFunction> CODEC_HOLDER = KeyDispatchDataCodec.of(CODEC);

@@ -10,7 +10,7 @@ import net.minecraft.world.level.levelgen.DensityFunction.Visitor;
 
 public record SpokelandsSurfaceFunction(DensityFunction input) implements DensityFunction {
    public static final MapCodec<SpokelandsSurfaceFunction> CODEC = RecordCodecBuilder.mapCodec(
-      instance -> instance.group(DensityFunction.HOLDER_HELPER_CODEC.fieldOf("input").forGetter(SpokelandsSurfaceFunction::input))
+      instance -> instance.group(DensityFunction.CODEC.fieldOf("input").forGetter(SpokelandsSurfaceFunction::input))
          .apply(instance, SpokelandsSurfaceFunction::new)
    );
    public static final KeyDispatchDataCodec<SpokelandsSurfaceFunction> CODEC_HOLDER = KeyDispatchDataCodec.of(CODEC);

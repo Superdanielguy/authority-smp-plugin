@@ -11,8 +11,8 @@ import net.minecraft.world.level.levelgen.DensityFunction.Visitor;
 public record AmplifiedSwitchFunction(DensityFunction normal, DensityFunction amplified) implements DensityFunction {
    public static final MapCodec<AmplifiedSwitchFunction> CODEC = RecordCodecBuilder.mapCodec(
       instance -> instance.group(
-            DensityFunction.HOLDER_HELPER_CODEC.fieldOf("normal").forGetter(AmplifiedSwitchFunction::normal),
-            DensityFunction.HOLDER_HELPER_CODEC.fieldOf("amplified").forGetter(AmplifiedSwitchFunction::amplified)
+            DensityFunction.CODEC.fieldOf("normal").forGetter(AmplifiedSwitchFunction::normal),
+            DensityFunction.CODEC.fieldOf("amplified").forGetter(AmplifiedSwitchFunction::amplified)
          )
          .apply(instance, AmplifiedSwitchFunction::new)
    );

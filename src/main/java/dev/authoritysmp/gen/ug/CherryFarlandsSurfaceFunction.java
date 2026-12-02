@@ -10,7 +10,7 @@ import net.minecraft.world.level.levelgen.DensityFunction.Visitor;
 
 public record CherryFarlandsSurfaceFunction(DensityFunction input) implements DensityFunction {
    public static final MapCodec<CherryFarlandsSurfaceFunction> CODEC = RecordCodecBuilder.mapCodec(
-      instance -> instance.group(DensityFunction.HOLDER_HELPER_CODEC.fieldOf("input").forGetter(CherryFarlandsSurfaceFunction::input))
+      instance -> instance.group(DensityFunction.CODEC.fieldOf("input").forGetter(CherryFarlandsSurfaceFunction::input))
          .apply(instance, CherryFarlandsSurfaceFunction::new)
    );
    public static final KeyDispatchDataCodec<CherryFarlandsSurfaceFunction> CODEC_HOLDER = KeyDispatchDataCodec.of(CODEC);

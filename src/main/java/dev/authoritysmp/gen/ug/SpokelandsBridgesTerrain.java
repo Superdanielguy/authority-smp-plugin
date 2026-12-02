@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.PointedDripstoneBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DripstoneThickness;
+import net.minecraft.world.level.block.state.properties.SpeleothemThickness;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.JigsawReplacementProcessor;
@@ -62,8 +62,8 @@ public final class SpokelandsBridgesTerrain {
    }
 
    public static void generateHouses(WorldGenLevel world, ChunkAccess chunk) {
-      int chunkX = chunk.getPos().x;
-      int chunkZ = chunk.getPos().z;
+      int chunkX = chunk.getPos().x();
+      int chunkZ = chunk.getPos().z();
       int[][] slots = new int[][]{{2, 2}, {9, 2}, {2, 9}, {9, 9}};
       boolean[] hasHouse = new boolean[slots.length];
 
@@ -187,19 +187,19 @@ public final class SpokelandsBridgesTerrain {
    private static void placeStalagmite(WorldGenLevel world, BlockPos pos, int height) {
       for (int i = 0; i < height; i++) {
          BlockPos currentPos = pos.above(i);
-         BlockState state = (BlockState)Blocks.POINTED_DRIPSTONE.defaultBlockState().setValue(PointedDripstoneBlock.TIP_DIRECTION, Direction.UP);
-         DripstoneThickness thickness;
+         BlockState state = (BlockState)Blocks.POINTED_DRIPSTONE.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.VERTICAL_DIRECTION, Direction.UP);
+         SpeleothemThickness thickness;
          if (i == height - 1) {
-            thickness = DripstoneThickness.TIP;
+            thickness = SpeleothemThickness.TIP;
          } else if (i == height - 2) {
-            thickness = DripstoneThickness.FRUSTUM;
+            thickness = SpeleothemThickness.FRUSTUM;
          } else if (i == 0) {
-            thickness = DripstoneThickness.BASE;
+            thickness = SpeleothemThickness.BASE;
          } else {
-            thickness = DripstoneThickness.MIDDLE;
+            thickness = SpeleothemThickness.MIDDLE;
          }
 
-         state = (BlockState)state.setValue(PointedDripstoneBlock.THICKNESS, thickness);
+         state = (BlockState)state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.SPELEOTHEM_THICKNESS, thickness);
          world.setBlock(currentPos, state, 3);
       }
    }
