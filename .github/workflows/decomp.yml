@@ -36,12 +36,23 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: What Paper 26.2 builds and dev bundles exist
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Paper server classes
+        run: |
+          mkdir -p paper-server && cd paper-server
+          URL=$(curl -s https://fill.papermc.io/v3/projects/paper/versions/26.2/builds | python3 -c "import json,sys;print(json.load(sys.stdin)[0]['downloads']['server:default']['url'])")
+          curl -sSL -o paper.jar "$URL"
+          java -Dpaperclip.patchonly=true -jar paper.jar > /dev/null 2>&1 || true
+          find . -maxdepth 3 -name "*.jar" | head
+      - name: javap
         run: |
           mkdir -p probe-out
-          curl -s https://repo.papermc.io/repository/maven-public/io/papermc/paper/dev-bundle/maven-metadata.xml | grep -o "<version>[^<]*26\.2[^<]*</version>" | tail -5 > probe-out/devbundle.txt || true
-          curl -s https://fill.papermc.io/v3/projects/paper/versions/26.2/builds | head -c 3000 > probe-out/builds.json || true
-          curl -s https://repo.papermc.io/repository/maven-public/io/papermc/paperweight/userdev/io.papermc.paperweight.userdev.gradle.plugin/maven-metadata.xml | grep -o "<version>[^<]*</version>" | tail -5 > probe-out/paperweight.txt || true
+          CP=$(find paper-server/versions paper-server/libraries -name "*.jar" | tr '\n' ':')
+          for c in $(cat tools/ug-probe.txt); do echo "=== $c"; javap -cp "$CP" -p "$c" 2>&1; done > probe-out/nms.txt
+          wc -l probe-out/nms.txt
           git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
           git pull -q || true
-          git add probe-out && git commit -qm "probe: paper builds" && git push || true
+          git add probe-out && git commit -qm "probe: nms" && git push || true
