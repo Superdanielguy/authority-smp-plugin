@@ -1,0 +1,19 @@
+[17:30:52 ERROR]: [AuthoritySMP] Unstable Generation couldn't be set up, the world generates as vanilla
+java.lang.IllegalStateException: Tags already present before freezing
+	at AuthoritySMP.jar//dev.authoritysmp.gen.UnstableWorld.registerTypes(UnstableWorld.java:77) ~[?:?]
+	at AuthoritySMP.jar//dev.authoritysmp.gen.UnstableWorld.preload(UnstableWorld.java:44) ~[?:?]
+[17:31:23 INFO]: [AuthoritySMP] UGTEST spawn 10638ms
+[17:31:30 INFO]: [AuthoritySMP] UGTEST amplified_70k 6704ms
+[17:31:37 INFO]: [AuthoritySMP] UGTEST great_sea_beach_-250k 6736ms
+[17:31:45 INFO]: [AuthoritySMP] UGTEST great_sea_-400k 7800ms
+[17:31:52 INFO]: [AuthoritySMP] UGTEST flowerfield 7772ms
+[17:32:02 INFO]: [AuthoritySMP] UGTEST wartsfield 9947ms
+[17:32:08 INFO]: [AuthoritySMP] UGTEST waveylands 5719ms
+[17:32:14 INFO]: [AuthoritySMP] UGTEST spokelands_bridges 6345ms
+[17:32:21 INFO]: [AuthoritySMP] UGTEST spikes 6187ms
+[17:32:30 INFO]: [AuthoritySMP] UGTEST cherry 9499ms
+[17:32:36 INFO]: [AuthoritySMP] UGTEST grasshills 6286ms
+[17:32:42 INFO]: [AuthoritySMP] UGTEST chunklands 5495ms
+[17:32:49 INFO]: [AuthoritySMP] UGTEST decay_farlands 6698ms
+[17:32:54 INFO]: [AuthoritySMP] UGTEST furtherlands 5246ms
+[17:32:54 INFO]: [AuthoritySMP] UGTEST done
