@@ -74,7 +74,8 @@ public final class UnstableWorld {
             type(reg, "spokelands_function", SpokelandsFunction.CODEC_HOLDER.codec());
             type(reg, "spokelands_surface_function", SpokelandsSurfaceFunction.CODEC_HOLDER.codec());
         } finally {
-            reg.freeze();
+            // (freeze() would rebuild the tags, which are already bound: just lock it again)
+            frozen.setBoolean(reg, true);
         }
         registered = true;
     }
