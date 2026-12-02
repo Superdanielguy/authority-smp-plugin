@@ -1,8 +1,6 @@
-     1420  1980-02-01 00:00   net/minecraft/world/level/ChunkPos$1.class
-     1830  1980-02-01 00:00   net/minecraft/world/level/ChunkPos$2.class
-     9991  1980-02-01 00:00   net/minecraft/world/level/ChunkPos.class
      2275  1980-02-01 00:00   net/minecraft/world/level/block/PointedDripstoneBlock$FluidInfo.class
     22988  1980-02-01 00:00   net/minecraft/world/level/block/PointedDripstoneBlock.class
+     1947  1980-02-01 00:00   net/minecraft/world/level/block/state/properties/SpeleothemThickness.class
      5921  1980-02-01 00:00   net/minecraft/world/level/levelgen/feature/LargeDripstoneFeature$LargeDripstone.class
      2283  1980-02-01 00:00   net/minecraft/world/level/levelgen/feature/LargeDripstoneFeature$WindOffsetter.class
      9300  1980-02-01 00:00   net/minecraft/world/level/levelgen/feature/LargeDripstoneFeature.class
@@ -19,6 +17,11 @@
      1310  1980-02-01 00:00   data/minecraft/worldgen/configured_feature/dripstone_cluster.json
       973  1980-02-01 00:00   data/minecraft/worldgen/configured_feature/large_dripstone.json
      2828  1980-02-01 00:00   data/minecraft/worldgen/configured_feature/pointed_dripstone.json
+      373  1980-02-01 00:00   data/minecraft/worldgen/density_function/overworld/caves/spaghetti_2d_thickness_modulator.json
+       55  1980-02-01 00:00   data/minecraft/worldgen/noise/noodle_thickness.json
+       55  1980-02-01 00:00   data/minecraft/worldgen/noise/pillar_thickness.json
+       56  1980-02-01 00:00   data/minecraft/worldgen/noise/spaghetti_2d_thickness.json
+       55  1980-02-01 00:00   data/minecraft/worldgen/noise/spaghetti_3d_thickness.json
       572  1980-02-01 00:00   data/minecraft/worldgen/placed_feature/dripstone_cluster.json
       570  1980-02-01 00:00   data/minecraft/worldgen/placed_feature/large_dripstone.json
      1145  1980-02-01 00:00   data/minecraft/worldgen/placed_feature/pointed_dripstone.json
