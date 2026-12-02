@@ -81,8 +81,16 @@ public final class UnstableWorld {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    static void type(Registry reg, String name, MapCodec<? extends DensityFunction> codec) {
+    static void type(Registry reg, String name, MapCodec<? extends DensityFunction> codec) throws Exception {
         Registry.register(reg, id(name), codec);
+        // a registry binds its values when it's frozen; this one was frozen long ago, so bind this one by hand
+        java.util.Optional<?> ref = reg.get(id(name));
+        if (ref.isPresent()) {
+            Object h = ref.get();
+            java.lang.reflect.Method bind = net.minecraft.core.Holder.Reference.class.getDeclaredMethod("bindValue", Object.class);
+            bind.setAccessible(true);
+            if (!((net.minecraft.core.Holder<?>) h).isBound()) bind.invoke(h, codec);
+        }
     }
 
     static Identifier id(String path) { return Identifier.fromNamespaceAndPath("unstablegeneration", path); }
