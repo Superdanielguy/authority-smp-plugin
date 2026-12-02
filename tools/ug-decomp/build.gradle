@@ -1,0 +1,7 @@
+plugins { id 'fabric-loom' version '1.10-SNAPSHOT' }
+repositories { mavenCentral() }
+dependencies {
+	minecraft "com.mojang:minecraft:1.21.5"
+	mappings loom.officialMojangMappings()
+	modImplementation files('../../vendor/unstable-generation-1.0.7-1.21.5.jar')
+}

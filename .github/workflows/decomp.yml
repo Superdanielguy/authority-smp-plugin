@@ -1,0 +1,30 @@
+name: Decompile Unstable Generation
+on:
+  push:
+    branches: [decomp]
+jobs:
+  decomp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Remap to Mojang names
+        working-directory: tools/ug-decomp
+        run: gradle compileJava --no-daemon
+      - name: Decompile
+        run: |
+          J=$(find tools/ug-decomp/.gradle ~/.gradle -path "*remapped*" -name "*unstable*generation*.jar" | head -1)
+          echo "remapped: $J"
+          curl -sSL -o vf.jar https://repo1.maven.org/maven2/org/vineflower/vineflower/1.11.1/vineflower-1.11.1.jar
+          mkdir -p out && java -jar vf.jar -dgs=1 "$J" out/
+          ls -R out | head -50
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ug-src
+          path: out
