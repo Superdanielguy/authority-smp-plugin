@@ -1,19 +1,7 @@
-[17:36:05 ERROR]: [AuthoritySMP] Unstable Generation couldn't be set up, the world generates as vanilla
-java.lang.IllegalStateException: Trying to access unbound value 'ResourceKey[minecraft:worldgen/density_function_type / unstablegeneration:amplified_switch]' from registry Registry[ResourceKey[minecraft:root / minecraft:worldgen/density_function_type] (Stable)]
-	at AuthoritySMP.jar//dev.authoritysmp.gen.UnstableWorld.applyOverworldSettings(UnstableWorld.java:100) ~[?:?]
-	at AuthoritySMP.jar//dev.authoritysmp.gen.UnstableWorld.preload(UnstableWorld.java:45) ~[?:?]
-[17:36:34 INFO]: [AuthoritySMP] UGTEST spawn 11024ms
-[17:36:40 INFO]: [AuthoritySMP] UGTEST amplified_70k 6414ms
-[17:36:47 INFO]: [AuthoritySMP] UGTEST great_sea_beach_-250k 6598ms
-[17:36:54 INFO]: [AuthoritySMP] UGTEST great_sea_-400k 7233ms
-[17:37:01 INFO]: [AuthoritySMP] UGTEST flowerfield 7132ms
-[17:37:10 INFO]: [AuthoritySMP] UGTEST wartsfield 8742ms
-[17:37:16 INFO]: [AuthoritySMP] UGTEST waveylands 5943ms
-[17:37:22 INFO]: [AuthoritySMP] UGTEST spokelands_bridges 5796ms
-[17:37:28 INFO]: [AuthoritySMP] UGTEST spikes 6452ms
-[17:37:37 INFO]: [AuthoritySMP] UGTEST cherry 8589ms
-[17:37:43 INFO]: [AuthoritySMP] UGTEST grasshills 5926ms
-[17:37:48 INFO]: [AuthoritySMP] UGTEST chunklands 4993ms
-[17:37:54 INFO]: [AuthoritySMP] UGTEST decay_farlands 5947ms
-[17:37:59 INFO]: [AuthoritySMP] UGTEST furtherlands 5093ms
-[17:37:59 INFO]: [AuthoritySMP] UGTEST done
+[18:22:22 INFO]: [AuthoritySMP] Unstable Generation: the overworld now generates with Unstable SMP's terrain.
+java.lang.IllegalStateException
+	at net.minecraft.server.players.PlayerList.saveAll(PlayerList.java:959) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.server.players.PlayerList.saveAll(PlayerList.java:955) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.server.MinecraftServer.stopServer(MinecraftServer.java:1036) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.server.dedicated.DedicatedServer.stopServer(DedicatedServer.java:909) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.server.MinecraftServer.close(MinecraftServer.java:993) ~[paper-26.2.jar:26.2-135-e4d6dfd]
