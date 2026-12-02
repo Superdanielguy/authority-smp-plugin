@@ -85,6 +85,7 @@ jobs:
           cp ../build/libs/AuthoritySMP.jar plugins/
           echo "eula=true" > eula.txt
           printf "online-mode=false\nlevel-seed=12345\nspawn-protection=0\nmax-tick-time=-1\n" > server.properties
+          (sleep 120; for i in 1 2 3 4 5 6; do PID=$(pgrep -f paper.jar | head -1); [ -n "$PID" ] && jstack $PID > stack$i.txt 2>&1; sleep 60; done) &
           timeout -k 20 900 java -Xmx6G -Dauthority.ugtest=1 -jar paper.jar --nogui > log.txt 2>&1 || true
           tail -60 log.txt
       - name: Commit the results
@@ -93,6 +94,7 @@ jobs:
           cp srv/plugins/AuthoritySMP/ugtest/* probe-out/ugtest/ 2>/dev/null || true
           grep -E "UGTEST|Unstable|ERROR|Exception|Caused by|at dev.authoritysmp|at net.minecraft" srv/log.txt | head -200 > probe-out/ugtest/log.txt || true
           tail -80 srv/log.txt > probe-out/ugtest/tail.txt || true
+          cp srv/stack*.txt probe-out/ugtest/ 2>/dev/null || true
           git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
           git pull -q || true
           git add probe-out && git commit -qm "ugtest results" && git push || true
