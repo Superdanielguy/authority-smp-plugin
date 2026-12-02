@@ -10,13 +10,11 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.14.3'
       - name: Remap to Mojang names
         working-directory: tools/ug-decomp
-        run: gradle compileJava --no-daemon
+        run: ./gradlew compileJava --no-daemon
       - name: Decompile
         run: |
           J=$(find tools/ug-decomp/.gradle ~/.gradle -path "*remapped*" -name "*unstable*generation*.jar" | head -1)
