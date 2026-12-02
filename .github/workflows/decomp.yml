@@ -2,7 +2,7 @@ name: Decompile Unstable Generation
 on:
   push:
     branches: [decomp]
-    paths-ignore: ['ug-src/**']
+    paths-ignore: ['ug-src/**', 'probe-out/**']
 jobs:
   decomp:
     runs-on: ubuntu-latest
@@ -30,3 +30,18 @@ jobs:
           rm -rf ug-src && mv out ug-src
           git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
           git add ug-src && git commit -qm "decompiled Unstable Generation sources" && git push
+  probe:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: What Paper 26.2 builds and dev bundles exist
+        run: |
+          mkdir -p probe-out
+          curl -s https://repo.papermc.io/repository/maven-public/io/papermc/paper/dev-bundle/maven-metadata.xml | grep -o "<version>[^<]*26\.2[^<]*</version>" | tail -5 > probe-out/devbundle.txt || true
+          curl -s https://fill.papermc.io/v3/projects/paper/versions/26.2/builds | head -c 3000 > probe-out/builds.json || true
+          curl -s https://repo.papermc.io/repository/maven-public/io/papermc/paperweight/userdev/io.papermc.paperweight.userdev.gradle.plugin/maven-metadata.xml | grep -o "<version>[^<]*</version>" | tail -5 > probe-out/paperweight.txt || true
+          git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
+          git pull -q || true
+          git add probe-out && git commit -qm "probe: paper builds" && git push || true
