@@ -30,3 +30,8 @@ auto-update:
 # Spirit World: how much offered "worth" makes one skill point at a shrine (a diamond is 6, a netherite ingot 40)
 spirit-world:
   worth-per-point: 8
+
+# Unstable Generation (Unstable SMP's world terrain, ported from the Fabric mod): the overworld generates with it.
+# Only for a NEW world: an existing one would only get it in chunks nobody has been to yet, with hard seams.
+unstable-generation:
+  enabled: false

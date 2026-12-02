@@ -46,10 +46,13 @@ public final class AuthorityPlugin extends JavaPlugin {
         dev.authoritysmp.core.WorldRestore.enable(this);
         dev.authoritysmp.core.RealmCleanup.enable(this);
         getLogger().info("AuthoritySMP enabled");
+        if (dev.authoritysmp.gen.UgTest.on()) getServer().getScheduler().runTaskLater(this, () -> dev.authoritysmp.gen.UgTest.run(this), 40);
     }
 
     @Override
     public void onLoad() {
+        saveDefaultConfig();
+        if (dev.authoritysmp.gen.UgTest.on() || dev.authoritysmp.gen.UnstableWorld.enabled(this)) dev.authoritysmp.gen.UnstableWorld.preload(this);
         dev.authoritysmp.core.RealmCleanup.preload(this);
     }
 
