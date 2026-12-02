@@ -1,1 +1,1 @@
-net.minecraft.world.level.ChunkPos
+net.minecraft.world.level.block.state.properties.BlockStateProperties
