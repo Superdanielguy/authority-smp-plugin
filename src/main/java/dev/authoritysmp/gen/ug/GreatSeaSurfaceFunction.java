@@ -39,7 +39,7 @@ public record GreatSeaSurfaceFunction(DensityFunction normalLevel) implements De
    }
 
    public DensityFunction mapChildren(Visitor visitor) {
-      return new GreatSeaSurfaceFunction(this.normalLevel.mapAll(visitor));
+      return new GreatSeaSurfaceFunction(visitor.apply(this.normalLevel));
    }
 
    public double minValue() {

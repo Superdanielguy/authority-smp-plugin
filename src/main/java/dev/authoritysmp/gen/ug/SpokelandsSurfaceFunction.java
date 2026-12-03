@@ -150,7 +150,7 @@ public record SpokelandsSurfaceFunction(DensityFunction input) implements Densit
    }
 
    public DensityFunction mapChildren(Visitor visitor) {
-      return new SpokelandsSurfaceFunction(this.input.mapAll(visitor));
+      return new SpokelandsSurfaceFunction(visitor.apply(this.input));
    }
 
    public double minValue() {

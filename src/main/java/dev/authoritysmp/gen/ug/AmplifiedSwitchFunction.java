@@ -28,7 +28,7 @@ public record AmplifiedSwitchFunction(DensityFunction normal, DensityFunction am
    }
 
    public DensityFunction mapChildren(Visitor visitor) {
-      return new AmplifiedSwitchFunction(this.normal.mapAll(visitor), this.amplified.mapAll(visitor));
+      return new AmplifiedSwitchFunction(visitor.apply(this.normal), visitor.apply(this.amplified));
    }
 
    public double minValue() {

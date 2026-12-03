@@ -62,7 +62,7 @@ public record SpokelandsFunction(DensityFunction input) implements DensityFuncti
    }
 
    public DensityFunction mapChildren(Visitor visitor) {
-      return new SpokelandsFunction(this.input.mapAll(visitor));
+      return new SpokelandsFunction(visitor.apply(this.input));
    }
 
    public double minValue() {

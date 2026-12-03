@@ -162,7 +162,7 @@ public record CherryFarlandsSurfaceFunction(DensityFunction input) implements De
    }
 
    public DensityFunction mapChildren(Visitor visitor) {
-      return new CherryFarlandsSurfaceFunction(this.input.mapAll(visitor));
+      return new CherryFarlandsSurfaceFunction(visitor.apply(this.input));
    }
 
    public double minValue() {

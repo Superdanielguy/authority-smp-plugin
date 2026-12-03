@@ -42,7 +42,7 @@ public record GreatSeaSwitchFunction(DensityFunction normal) implements DensityF
    }
 
    public DensityFunction mapChildren(Visitor visitor) {
-      return new GreatSeaSwitchFunction(this.normal.mapAll(visitor));
+      return new GreatSeaSwitchFunction(visitor.apply(this.normal));
    }
 
    public double minValue() {

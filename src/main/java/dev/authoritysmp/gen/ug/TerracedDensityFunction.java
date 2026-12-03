@@ -33,7 +33,7 @@ public record TerracedDensityFunction(DensityFunction input) implements DensityF
    }
 
    public DensityFunction mapChildren(Visitor visitor) {
-      return new TerracedDensityFunction(this.input.mapAll(visitor));
+      return new TerracedDensityFunction(visitor.apply(this.input));
    }
 
    public double minValue() {

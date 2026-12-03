@@ -202,7 +202,7 @@ public record CherryFarlandsFunction(DensityFunction input) implements DensityFu
    }
 
    public DensityFunction mapChildren(Visitor visitor) {
-      return new CherryFarlandsFunction(this.input.mapAll(visitor));
+      return new CherryFarlandsFunction(visitor.apply(this.input));
    }
 
    public double minValue() {
