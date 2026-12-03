@@ -14,6 +14,9 @@ repositories {
 dependencies {
     // keep the "build" part so this never jumps to a different Minecraft version by accident
     compileOnly("io.papermc.paper:paper-api:26.2.build.+")
+    // the server itself (for the world generator), unpacked by CI into paper-server/
+    val paperServer = file("paper-server")
+    if (paperServer.exists()) compileOnly(fileTree(paperServer) { include("versions/**/*.jar", "libraries/**/*.jar") })
 }
 
 java {

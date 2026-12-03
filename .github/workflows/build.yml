@@ -26,6 +26,12 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Paper server classes (the world generator compiles against them)
+        run: |
+          mkdir -p paper-server && cd paper-server
+          URL=$(curl -s https://fill.papermc.io/v3/projects/paper/versions/26.2/builds | python3 -c "import json,sys;print(json.load(sys.stdin)[0]['downloads']['server:default']['url'])")
+          curl -sSL -o paper.jar "$URL"
+          java -Dpaperclip.patchonly=true -jar paper.jar > /dev/null 2>&1 || true
       - name: Build plugin
         run: ./gradlew build --no-daemon
       - name: Upload plugin jar

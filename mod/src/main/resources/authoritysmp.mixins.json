@@ -2,6 +2,6 @@
 	"required": true,
 	"package": "dev.authoritysmp.mod.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"client": ["CameraMixin", "SodiumExtraFogMixin", "FogRendererMixin", "LightmapMixin", "BactroModMixin", "SnareProgressMixin", "SnareDestroyMixin", "BiomeColorsMixin", "WeatherMixin", "RainLevelMixin"],
+	"client": ["CameraMixin", "SodiumExtraFogMixin", "FogRendererMixin", "LightmapMixin", "BactroModMixin", "SnareProgressMixin", "SnareDestroyMixin", "BiomeColorsMixin", "WeatherMixin", "RainLevelMixin", "MistFluidMixin", "MistDistanceMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

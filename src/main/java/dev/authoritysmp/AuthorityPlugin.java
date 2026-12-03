@@ -46,10 +46,18 @@ public final class AuthorityPlugin extends JavaPlugin {
         dev.authoritysmp.core.WorldRestore.enable(this);
         dev.authoritysmp.core.RealmCleanup.enable(this);
         getLogger().info("AuthoritySMP enabled");
+        if (dev.authoritysmp.gen.UnstableWorld.active) {
+            dev.authoritysmp.gen.UgHooks.enable(this);
+            dev.authoritysmp.gen.UgGameplay.enable(this);
+        }
+        if (dev.authoritysmp.gen.UgTest.on()) getServer().getScheduler().runTaskLater(this, () -> dev.authoritysmp.gen.UgTest.run(this), 40);
     }
 
     @Override
     public void onLoad() {
+        saveDefaultConfig();
+        // the types are always registered, so a world made with Unstable Generation still loads with it switched off
+        dev.authoritysmp.gen.UnstableWorld.preload(this, dev.authoritysmp.gen.UgTest.on() || dev.authoritysmp.gen.UnstableWorld.enabled(this));
         dev.authoritysmp.core.RealmCleanup.preload(this);
     }
 
