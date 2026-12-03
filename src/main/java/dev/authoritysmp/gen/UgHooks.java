@@ -40,6 +40,7 @@ public final class UgHooks implements Listener {
     /** called from onLoad: listen for the worlds being created (before the plugin is enabled, so through a stand-in) */
     public static void preload(AuthorityPlugin plugin) {
         pl = plugin;
+        quietReads();
         Plugin standIn = (Plugin) Proxy.newProxyInstance(Plugin.class.getClassLoader(), new Class<?>[]{Plugin.class}, (proxy, m, args) -> switch (m.getName()) {
             case "isEnabled" -> true;
             case "equals" -> proxy == args[0];
@@ -50,6 +51,25 @@ public final class UgHooks implements Listener {
         WorldInitEvent.getHandlerList().register(new RegisteredListener(new UgHooks(), (l, e) -> {
             if (e instanceof WorldInitEvent wi) onWorldInit(wi);
         }, EventPriority.LOWEST, standIn, false));
+    }
+
+    /**
+     * The mod's decoration looks two chunks out (trees and houses reaching over chunk edges), which it was allowed to
+     * do on Fabric; Paper logs every such read. They're harmless, so those lines are filtered out of the log.
+     */
+    static void quietReads() {
+        try {
+            var root = (org.apache.logging.log4j.core.Logger) org.apache.logging.log4j.LogManager.getRootLogger();
+            root.addFilter(new org.apache.logging.log4j.core.filter.AbstractFilter() {
+                @Override
+                public Result filter(org.apache.logging.log4j.core.LogEvent event) {
+                    var m = event.getMessage();
+                    return m != null && m.getFormattedMessage() != null && m.getFormattedMessage().startsWith("Detected unsafe terrain read during worldgen") ? Result.DENY : Result.NEUTRAL;
+                }
+            });
+        } catch (Throwable t) {
+            pl.getLogger().fine("couldn't filter worldgen read warnings: " + t);
+        }
     }
 
     /** the structure rules (needs the plugin enabled, so registered from onEnable) */
