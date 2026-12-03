@@ -13,7 +13,9 @@ chunklands heights 184..254 centre block BIRCH_LEAVES biome minecraft:jungle
 decay_farlands heights 160..245 centre block GRASS_BLOCK biome minecraft:forest
 warped_band heights 76..298 centre block WARPED_WART_BLOCK biome minecraft:warped_forest
 badlands_band heights 71..274 centre block RED_SAND biome minecraft:badlands
-furtherlands heights -60..253 centre block SNOW biome minecraft:snowy_plains
+furtherlands heights 187..256 centre block SNOW biome minecraft:snowy_plains
 nether_underworld world -512..1536 y-510=BEDROCK y-400=AIR y-300=AIR y-200=AIR y-150=MUD y-100=AIR y-60=AIR y10=NETHERRACK y64=CAVE_AIR y120=NETHERRACK biome-100 unstablegeneration:underworld biome64 minecraft:nether_wastes
 spokelands_flowerfield heights 64..83 centre block OXEYE_DAISY biome minecraft:plains
 chunklands_decor heights 174..286 centre block GRASS_BLOCK biome minecraft:meadow
+farlands_edge heights 62..265 centre block LEAF_LITTER biome minecraft:dark_forest
+farlands_negative heights 23..262 centre block SAND biome minecraft:beach

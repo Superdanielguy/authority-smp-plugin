@@ -1,32 +1,37 @@
-[05:25:50 INFO]: [AuthoritySMP] Unstable Generation: the overworld now generates with Unstable SMP's terrain.
-[05:25:50 INFO]: [AuthoritySMP] Unstable Generation: the nether runs from y -512 to 1535, with the Underworld below.
-[05:25:51 INFO]: [AuthoritySMP] Unstable Generation: hooked world
-[05:25:57 INFO]: [AuthoritySMP] Unstable Generation: hooked world_nether
-[05:25:59 INFO]: [AuthoritySMP] Unstable Generation: hooked world_the_end
-[05:26:08 INFO]: [AuthoritySMP] UGTEST spawn 5912ms
-[05:26:13 INFO]: [AuthoritySMP] UGTEST amplified_70k 5477ms
-[05:26:24 INFO]: [AuthoritySMP] UGTEST great_sea_beach_-250k 10638ms
-[05:26:31 INFO]: [AuthoritySMP] UGTEST great_sea_-400k 7241ms
-[05:26:41 INFO]: [AuthoritySMP] UGTEST flowerfield 9697ms
-[05:26:55 INFO]: [AuthoritySMP] UGTEST wartsfield 13797ms
-[05:27:10 INFO]: [AuthoritySMP] UGTEST waveylands 15298ms
-[05:27:37 INFO]: [AuthoritySMP] UGTEST spokelands_bridges 26747ms
-[05:27:45 INFO]: [AuthoritySMP] UGTEST spikes 8449ms
-[05:27:56 INFO]: [AuthoritySMP] UGTEST cherry 10697ms
-[05:28:04 INFO]: [AuthoritySMP] UGTEST grasshills 7697ms
-[05:28:11 WARN]: com.destroystokyo.paper.exception.ServerInternalException: Trying to set block entity net.minecraft.world.level.block.entity.SpawnerBlockEntity@277bd1f4 at position BlockPos{x=12699955, y=-12, z=22}, but state Block{minecraft:air} does not allow it
-[05:28:11 WARN]: 	at net.minecraft.world.level.chunk.LevelChunk.setBlockEntity(LevelChunk.java:532)
-[05:28:11 WARN]: 	at net.minecraft.world.level.chunk.LevelChunk.<init>(LevelChunk.java:194)
-[05:28:11 WARN]: 	at net.minecraft.server.MinecraftServer.runAllTasksAtTickStart(MinecraftServer.java:1209)
-[05:28:11 WARN]: 	at net.minecraft.server.MinecraftServer.processPacketsAndTick(MinecraftServer.java:1677)
-[05:28:11 WARN]: 	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1348)
-[05:28:11 WARN]: 	at net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:303)
-[05:28:11 INFO]: [AuthoritySMP] UGTEST chunklands 7649ms
-[05:28:21 INFO]: [AuthoritySMP] UGTEST decay_farlands 9948ms
-[05:28:36 INFO]: [AuthoritySMP] UGTEST warped_band 14648ms
-[05:28:45 INFO]: [AuthoritySMP] UGTEST badlands_band 8799ms
-[05:28:52 INFO]: [AuthoritySMP] UGTEST furtherlands 7600ms
-[05:28:57 INFO]: [AuthoritySMP] UGTEST nether_underworld 5104ms
-[05:28:58 INFO]: [AuthoritySMP] UGTEST spokelands_flowerfield 343ms
-[05:29:07 INFO]: [AuthoritySMP] UGTEST chunklands_decor 8994ms
-[05:29:07 INFO]: [AuthoritySMP] UGTEST done
+[05:31:12 INFO]: [AuthoritySMP] Unstable Generation: the overworld now generates with Unstable SMP's terrain.
+[05:31:12 INFO]: [AuthoritySMP] Unstable Generation: the nether runs from y -512 to 1535, with the Underworld below.
+[05:31:12 INFO]: [AuthoritySMP] Unstable Generation: the Farlands are back in world
+[05:31:12 INFO]: [AuthoritySMP] Unstable Generation: hooked world
+[05:31:19 INFO]: [AuthoritySMP] Unstable Generation: the Farlands are back in world_nether
+[05:31:19 INFO]: [AuthoritySMP] Unstable Generation: hooked world_nether
+[05:31:21 INFO]: [AuthoritySMP] Unstable Generation: the Farlands are back in world_the_end
+[05:31:21 INFO]: [AuthoritySMP] Unstable Generation: hooked world_the_end
+[05:31:31 INFO]: [AuthoritySMP] UGTEST spawn 6104ms
+[05:31:36 INFO]: [AuthoritySMP] UGTEST amplified_70k 5339ms
+[05:31:46 INFO]: [AuthoritySMP] UGTEST great_sea_beach_-250k 9790ms
+[05:31:53 INFO]: [AuthoritySMP] UGTEST great_sea_-400k 6593ms
+[05:32:03 INFO]: [AuthoritySMP] UGTEST flowerfield 10295ms
+[05:32:16 INFO]: [AuthoritySMP] UGTEST wartsfield 13197ms
+[05:32:30 INFO]: [AuthoritySMP] UGTEST waveylands 14045ms
+[05:32:51 INFO]: [AuthoritySMP] UGTEST spokelands_bridges 20598ms
+[05:33:00 INFO]: [AuthoritySMP] UGTEST spikes 8548ms
+[05:33:10 INFO]: [AuthoritySMP] UGTEST cherry 10147ms
+[05:33:18 INFO]: [AuthoritySMP] UGTEST grasshills 8449ms
+[05:33:27 WARN]: com.destroystokyo.paper.exception.ServerInternalException: Trying to set block entity net.minecraft.world.level.block.entity.SpawnerBlockEntity@2d7a10f5 at position BlockPos{x=12699955, y=-12, z=22}, but state Block{minecraft:air} does not allow it
+[05:33:27 WARN]: 	at net.minecraft.world.level.chunk.LevelChunk.setBlockEntity(LevelChunk.java:532)
+[05:33:27 WARN]: 	at net.minecraft.world.level.chunk.LevelChunk.<init>(LevelChunk.java:194)
+[05:33:27 WARN]: 	at net.minecraft.server.MinecraftServer.runAllTasksAtTickStart(MinecraftServer.java:1209)
+[05:33:27 WARN]: 	at net.minecraft.server.MinecraftServer.processPacketsAndTick(MinecraftServer.java:1677)
+[05:33:27 WARN]: 	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1348)
+[05:33:27 WARN]: 	at net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:303)
+[05:33:27 INFO]: [AuthoritySMP] UGTEST chunklands 8648ms
+[05:33:38 INFO]: [AuthoritySMP] UGTEST decay_farlands 11098ms
+[05:33:52 INFO]: [AuthoritySMP] UGTEST warped_band 13650ms
+[05:34:00 INFO]: [AuthoritySMP] UGTEST badlands_band 8897ms
+[05:34:08 INFO]: [AuthoritySMP] UGTEST furtherlands 7949ms
+[05:34:14 INFO]: [AuthoritySMP] UGTEST nether_underworld 6110ms
+[05:34:15 INFO]: [AuthoritySMP] UGTEST spokelands_flowerfield 486ms
+[05:34:25 INFO]: [AuthoritySMP] UGTEST chunklands_decor 9748ms
+[05:34:31 INFO]: [AuthoritySMP] UGTEST farlands_edge 6748ms
+[05:34:38 INFO]: [AuthoritySMP] UGTEST farlands_negative 6398ms
+[05:34:38 INFO]: [AuthoritySMP] UGTEST done

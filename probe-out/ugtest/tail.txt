@@ -1,80 +1,80 @@
-[05:26:00 INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
-[05:26:00 INFO]: Running delayed init tasks
-[05:26:00 INFO]: Done (16.716s)! For help, type "help"
-[05:26:00 INFO]: *************************************************************************************
-[05:26:00 INFO]: This is the first time you're starting this server.
-[05:26:00 INFO]: It's recommended you read our 'Getting Started' documentation for guidance.
-[05:26:00 INFO]: View this and more helpful information here: https://docs.papermc.io/paper/next-steps
-[05:26:00 INFO]: *************************************************************************************
-[05:26:00 WARN]: *************************************************************************************
-[05:26:00 WARN]: You are running the latest build for your Minecraft version (26.2)
-[05:26:00 WARN]: However, you are 2 releases behind the latest stable release (26.3)!
-[05:26:00 WARN]: It is recommended that you update as soon as possible
-[05:26:00 WARN]: https://papermc.io/downloads/paper
-[05:26:00 WARN]: *************************************************************************************
-[05:26:08 INFO]: [AuthoritySMP] UGTEST spawn 5912ms
-[05:26:13 INFO]: [AuthoritySMP] UGTEST amplified_70k 5477ms
-[05:26:24 INFO]: [AuthoritySMP] UGTEST great_sea_beach_-250k 10638ms
-[05:26:30 INFO]: [AuthoritySMP] auto-update: Auto-update has no GitHub token yet: put one in config.yml under auto-update.token.
-[05:26:31 INFO]: [AuthoritySMP] UGTEST great_sea_-400k 7241ms
-[05:26:41 INFO]: [AuthoritySMP] UGTEST flowerfield 9697ms
-[05:26:55 INFO]: [AuthoritySMP] UGTEST wartsfield 13797ms
-[05:27:10 INFO]: [AuthoritySMP] UGTEST waveylands 15298ms
-[05:27:37 INFO]: [AuthoritySMP] UGTEST spokelands_bridges 26747ms
-[05:27:45 INFO]: [AuthoritySMP] UGTEST spikes 8449ms
-[05:27:56 INFO]: [AuthoritySMP] UGTEST cherry 10697ms
-[05:28:04 INFO]: [AuthoritySMP] UGTEST grasshills 7697ms
-[05:28:11 WARN]: com.destroystokyo.paper.exception.ServerInternalException: Trying to set block entity net.minecraft.world.level.block.entity.SpawnerBlockEntity@277bd1f4 at position BlockPos{x=12699955, y=-12, z=22}, but state Block{minecraft:air} does not allow it
-[05:28:11 WARN]: 	at net.minecraft.world.level.chunk.LevelChunk.setBlockEntity(LevelChunk.java:532)
-[05:28:11 WARN]: 	at net.minecraft.world.level.chunk.LevelChunk.<init>(LevelChunk.java:194)
-[05:28:11 WARN]: 	at ca.spottedleaf.moonrise.patches.chunk_system.scheduling.task.ChunkFullTask.run(ChunkFullTask.java:67)
-[05:28:11 WARN]: 	at ca.spottedleaf.concurrentutil.executor.queue.PrioritisedTaskQueue$PrioritisedQueuedTask.execute(PrioritisedTaskQueue.java:345)
-[05:28:11 WARN]: 	at ca.spottedleaf.concurrentutil.executor.queue.PrioritisedTaskQueue.executeTask(PrioritisedTaskQueue.java:126)
-[05:28:11 WARN]: 	at ca.spottedleaf.moonrise.patches.chunk_system.scheduling.ChunkTaskScheduler.executeAllRecentlyQueuedMainThreadTasks(ChunkTaskScheduler.java:349)
-[05:28:11 WARN]: 	at net.minecraft.server.MinecraftServer.runAllTasksAtTickStart(MinecraftServer.java:1209)
-[05:28:11 WARN]: 	at net.minecraft.server.MinecraftServer.processPacketsAndTick(MinecraftServer.java:1677)
-[05:28:11 WARN]: 	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1348)
-[05:28:11 WARN]: 	at net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:303)
-[05:28:11 WARN]: 	at java.base/java.lang.Thread.run(Thread.java:1474)
-[05:28:11 INFO]: [AuthoritySMP] UGTEST chunklands 7649ms
-[05:28:21 INFO]: [AuthoritySMP] UGTEST decay_farlands 9948ms
-[05:28:36 INFO]: [AuthoritySMP] UGTEST warped_band 14648ms
-[05:28:45 INFO]: [AuthoritySMP] UGTEST badlands_band 8799ms
-[05:28:52 INFO]: [AuthoritySMP] UGTEST furtherlands 7600ms
-[05:28:57 INFO]: [AuthoritySMP] UGTEST nether_underworld 5104ms
-[05:28:58 INFO]: [AuthoritySMP] UGTEST spokelands_flowerfield 343ms
-[05:29:07 INFO]: [AuthoritySMP] UGTEST chunklands_decor 8994ms
-[05:29:07 INFO]: [AuthoritySMP] UGTEST done
-[05:29:07 INFO]: Stopping server
-[05:29:07 INFO]: [AuthoritySMP] Disabling AuthoritySMP v1.0.25
-[05:29:07 INFO]: Saving players
-[05:29:07 INFO]: Saving worlds
-[05:29:07 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
-[05:29:07 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:overworld'
-[05:29:07 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:overworld'
-[05:29:07 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:overworld'
-[05:29:07 INFO]: [ChunkHolderManager] Saved 791 block chunks, 49 entity chunks, 1 poi chunks in world 'minecraft:overworld' in 0.29s
-[05:29:07 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:overworld'
-[05:29:07 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:overworld'
-[05:29:07 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
-[05:29:07 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:the_nether'
-[05:29:07 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:the_nether'
-[05:29:07 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:the_nether'
-[05:29:07 INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:the_nether' in 0.00s
-[05:29:07 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:the_nether'
-[05:29:07 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:the_nether'
-[05:29:07 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
-[05:29:07 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:the_end'
-[05:29:07 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:the_end'
-[05:29:07 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:the_end'
-[05:29:07 INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:the_end' in 0.00s
-[05:29:07 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:the_end'
-[05:29:07 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:the_end'
-[05:29:07 INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[05:29:07 INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[05:29:07 INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[05:29:07 INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
-[05:29:07 INFO]: Waiting for all RegionFile I/O tasks to complete...
-[05:29:07 INFO]: All RegionFile I/O tasks to complete
-[05:29:07 INFO]: [MoonriseCommon] Awaiting termination of worker pool for up to 60s...
-[05:29:07 INFO]: [MoonriseCommon] Awaiting termination of I/O pool for up to 60s...
+[05:31:23 INFO]: Done (18.306s)! For help, type "help"
+[05:31:23 INFO]: *************************************************************************************
+[05:31:23 INFO]: This is the first time you're starting this server.
+[05:31:23 INFO]: It's recommended you read our 'Getting Started' documentation for guidance.
+[05:31:23 INFO]: View this and more helpful information here: https://docs.papermc.io/paper/next-steps
+[05:31:23 INFO]: *************************************************************************************
+[05:31:23 WARN]: *************************************************************************************
+[05:31:23 WARN]: You are running the latest build for your Minecraft version (26.2)
+[05:31:23 WARN]: However, you are 2 releases behind the latest stable release (26.3)!
+[05:31:23 WARN]: It is recommended that you update as soon as possible
+[05:31:23 WARN]: https://papermc.io/downloads/paper
+[05:31:23 WARN]: *************************************************************************************
+[05:31:31 INFO]: [AuthoritySMP] UGTEST spawn 6104ms
+[05:31:36 INFO]: [AuthoritySMP] UGTEST amplified_70k 5339ms
+[05:31:46 INFO]: [AuthoritySMP] UGTEST great_sea_beach_-250k 9790ms
+[05:31:53 INFO]: [AuthoritySMP] UGTEST great_sea_-400k 6593ms
+[05:31:54 INFO]: [AuthoritySMP] auto-update: Auto-update has no GitHub token yet: put one in config.yml under auto-update.token.
+[05:32:03 INFO]: [AuthoritySMP] UGTEST flowerfield 10295ms
+[05:32:16 INFO]: [AuthoritySMP] UGTEST wartsfield 13197ms
+[05:32:30 INFO]: [AuthoritySMP] UGTEST waveylands 14045ms
+[05:32:51 INFO]: [AuthoritySMP] UGTEST spokelands_bridges 20598ms
+[05:33:00 INFO]: [AuthoritySMP] UGTEST spikes 8548ms
+[05:33:10 INFO]: [AuthoritySMP] UGTEST cherry 10147ms
+[05:33:18 INFO]: [AuthoritySMP] UGTEST grasshills 8449ms
+[05:33:27 WARN]: com.destroystokyo.paper.exception.ServerInternalException: Trying to set block entity net.minecraft.world.level.block.entity.SpawnerBlockEntity@2d7a10f5 at position BlockPos{x=12699955, y=-12, z=22}, but state Block{minecraft:air} does not allow it
+[05:33:27 WARN]: 	at net.minecraft.world.level.chunk.LevelChunk.setBlockEntity(LevelChunk.java:532)
+[05:33:27 WARN]: 	at net.minecraft.world.level.chunk.LevelChunk.<init>(LevelChunk.java:194)
+[05:33:27 WARN]: 	at ca.spottedleaf.moonrise.patches.chunk_system.scheduling.task.ChunkFullTask.run(ChunkFullTask.java:67)
+[05:33:27 WARN]: 	at ca.spottedleaf.concurrentutil.executor.queue.PrioritisedTaskQueue$PrioritisedQueuedTask.execute(PrioritisedTaskQueue.java:345)
+[05:33:27 WARN]: 	at ca.spottedleaf.concurrentutil.executor.queue.PrioritisedTaskQueue.executeTask(PrioritisedTaskQueue.java:126)
+[05:33:27 WARN]: 	at ca.spottedleaf.moonrise.patches.chunk_system.scheduling.ChunkTaskScheduler.executeAllRecentlyQueuedMainThreadTasks(ChunkTaskScheduler.java:349)
+[05:33:27 WARN]: 	at net.minecraft.server.MinecraftServer.runAllTasksAtTickStart(MinecraftServer.java:1209)
+[05:33:27 WARN]: 	at net.minecraft.server.MinecraftServer.processPacketsAndTick(MinecraftServer.java:1677)
+[05:33:27 WARN]: 	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1348)
+[05:33:27 WARN]: 	at net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:303)
+[05:33:27 WARN]: 	at java.base/java.lang.Thread.run(Thread.java:1474)
+[05:33:27 INFO]: [AuthoritySMP] UGTEST chunklands 8648ms
+[05:33:38 INFO]: [AuthoritySMP] UGTEST decay_farlands 11098ms
+[05:33:52 INFO]: [AuthoritySMP] UGTEST warped_band 13650ms
+[05:34:00 INFO]: [AuthoritySMP] UGTEST badlands_band 8897ms
+[05:34:08 INFO]: [AuthoritySMP] UGTEST furtherlands 7949ms
+[05:34:14 INFO]: [AuthoritySMP] UGTEST nether_underworld 6110ms
+[05:34:15 INFO]: [AuthoritySMP] UGTEST spokelands_flowerfield 486ms
+[05:34:25 INFO]: [AuthoritySMP] UGTEST chunklands_decor 9748ms
+[05:34:31 INFO]: [AuthoritySMP] UGTEST farlands_edge 6748ms
+[05:34:38 INFO]: [AuthoritySMP] UGTEST farlands_negative 6398ms
+[05:34:38 INFO]: [AuthoritySMP] UGTEST done
+[05:34:38 INFO]: Stopping server
+[05:34:38 INFO]: [AuthoritySMP] Disabling AuthoritySMP v1.0.27
+[05:34:38 INFO]: Saving players
+[05:34:38 INFO]: Saving worlds
+[05:34:38 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[05:34:38 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:overworld'
+[05:34:38 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:overworld'
+[05:34:38 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:overworld'
+[05:34:38 INFO]: [ChunkHolderManager] Saved 788 block chunks, 49 entity chunks, 0 poi chunks in world 'minecraft:overworld' in 0.34s
+[05:34:38 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:overworld'
+[05:34:38 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:overworld'
+[05:34:38 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[05:34:38 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:the_nether'
+[05:34:38 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:the_nether'
+[05:34:38 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:the_nether'
+[05:34:38 INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:the_nether' in 0.01s
+[05:34:38 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:the_nether'
+[05:34:38 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:the_nether'
+[05:34:38 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[05:34:38 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:the_end'
+[05:34:38 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:the_end'
+[05:34:38 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:the_end'
+[05:34:38 INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:the_end' in 0.00s
+[05:34:38 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:the_end'
+[05:34:38 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:the_end'
+[05:34:38 INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[05:34:38 INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[05:34:38 INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[05:34:38 INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[05:34:38 INFO]: Waiting for all RegionFile I/O tasks to complete...
+[05:34:38 INFO]: All RegionFile I/O tasks to complete
+[05:34:38 INFO]: [MoonriseCommon] Awaiting termination of worker pool for up to 60s...
+[05:34:38 INFO]: [MoonriseCommon] Awaiting termination of I/O pool for up to 60s...
