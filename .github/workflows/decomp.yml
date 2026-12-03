@@ -77,7 +77,11 @@ jobs:
           curl -sSL -o paper.jar "$URL"
           java -Dpaperclip.patchonly=true -jar paper.jar > /dev/null 2>&1 || true
       - name: Build the plugin
-        run: ./gradlew build --no-daemon -x test 2>&1 | tail -40
+        run: |
+          ./gradlew build --no-daemon -x test > build.log 2>&1 || true
+          grep -E "error:|symbol:|location:|BUILD|^\s+[A-Za-z].*;$" build.log | head -400
+          CP=$(find paper-server/versions paper-server/libraries -name "*.jar" | tr '\n' ':')
+          javap -cp "$CP" net.minecraft.world.level.block.Blocks | grep -i "terracotta" | head -40 || true
       - name: Generate test terrain
         run: |
           mkdir -p srv/plugins && cd srv
