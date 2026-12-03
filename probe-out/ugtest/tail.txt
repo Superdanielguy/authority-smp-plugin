@@ -1,80 +1,80 @@
-[03:07:04 INFO]: Prepared spawn area in 7153 ms
-[03:07:04 INFO]: Loading 0 persistent chunks for level 'minecraft:the_nether'...
-[03:07:04 INFO]: Preparing spawn area: 100%
-[03:07:04 INFO]: Prepared spawn area in 789 ms
-[03:07:04 INFO]: Loading 0 persistent chunks for level 'minecraft:the_end'...
-[03:07:04 INFO]: Preparing spawn area: 100%
-[03:07:04 INFO]: Prepared spawn area in 163 ms
-[03:07:04 INFO]: Done preparing level "world" (7.433s)
-[03:07:04 INFO]: [AuthoritySMP] Enabling AuthoritySMP v1.0.16
-[03:07:05 INFO]: [AuthoritySMP] AuthoritySMP enabled
-[03:07:05 INFO]: [spark] Starting background profiler...
-[03:07:05 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
-[03:07:05 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
-[03:07:05 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
-[03:07:05 INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[03:07:05 INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[03:07:05 INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[03:07:05 INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
-[03:07:05 INFO]: Running delayed init tasks
-[03:07:05 INFO]: Done (14.994s)! For help, type "help"
-[03:07:05 INFO]: *************************************************************************************
-[03:07:05 INFO]: This is the first time you're starting this server.
-[03:07:05 INFO]: It's recommended you read our 'Getting Started' documentation for guidance.
-[03:07:05 INFO]: View this and more helpful information here: https://docs.papermc.io/paper/next-steps
-[03:07:05 INFO]: *************************************************************************************
-[03:07:06 WARN]: *************************************************************************************
-[03:07:06 WARN]: You are running the latest build for your Minecraft version (26.2)
-[03:07:06 WARN]: However, you are 2 releases behind the latest stable release (26.3)!
-[03:07:06 WARN]: It is recommended that you update as soon as possible
-[03:07:06 WARN]: https://papermc.io/downloads/paper
-[03:07:06 WARN]: *************************************************************************************
-[03:07:12 INFO]: [AuthoritySMP] UGTEST spawn 5114ms
-[03:07:17 INFO]: [AuthoritySMP] UGTEST amplified_70k 4230ms
-[03:07:25 INFO]: [AuthoritySMP] UGTEST great_sea_beach_-250k 7889ms
-[03:07:30 INFO]: [AuthoritySMP] UGTEST great_sea_-400k 4990ms
-[03:07:35 INFO]: [AuthoritySMP] UGTEST flowerfield 5146ms
-[03:07:36 INFO]: [AuthoritySMP] auto-update: Auto-update has no GitHub token yet: put one in config.yml under auto-update.token.
-[03:07:41 INFO]: [AuthoritySMP] UGTEST wartsfield 6196ms
-[03:07:45 INFO]: [AuthoritySMP] UGTEST waveylands 4295ms
-[03:07:49 INFO]: [AuthoritySMP] UGTEST spokelands_bridges 4198ms
-[03:07:54 INFO]: [AuthoritySMP] UGTEST spikes 4895ms
-[03:08:03 INFO]: [AuthoritySMP] UGTEST cherry 8247ms
-[03:08:07 INFO]: [AuthoritySMP] UGTEST grasshills 4191ms
-[03:08:11 INFO]: [AuthoritySMP] UGTEST chunklands 4447ms
-[03:08:16 INFO]: [AuthoritySMP] UGTEST decay_farlands 4998ms
-[03:08:20 INFO]: [AuthoritySMP] UGTEST furtherlands 3998ms
-[03:08:20 INFO]: [AuthoritySMP] UGTEST done
-[03:08:20 INFO]: Stopping server
-[03:08:20 INFO]: [AuthoritySMP] Disabling AuthoritySMP v1.0.16
-[03:08:20 INFO]: Saving players
-[03:08:20 INFO]: Saving worlds
-[03:08:20 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
-[03:08:20 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:overworld'
-[03:08:20 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:overworld'
-[03:08:20 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:overworld'
-[03:08:21 INFO]: [ChunkHolderManager] Saved 791 block chunks, 49 entity chunks, 0 poi chunks in world 'minecraft:overworld' in 0.29s
-[03:08:21 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:overworld'
-[03:08:21 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:overworld'
-[03:08:21 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
-[03:08:21 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:the_nether'
-[03:08:21 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:the_nether'
-[03:08:21 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:the_nether'
-[03:08:21 INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:the_nether' in 0.00s
-[03:08:21 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:the_nether'
-[03:08:21 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:the_nether'
-[03:08:21 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
-[03:08:21 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:the_end'
-[03:08:21 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:the_end'
-[03:08:21 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:the_end'
-[03:08:21 INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:the_end' in 0.00s
-[03:08:21 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:the_end'
-[03:08:21 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:the_end'
-[03:08:21 INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[03:08:21 INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[03:08:21 INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[03:08:21 INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
-[03:08:21 INFO]: Waiting for all RegionFile I/O tasks to complete...
-[03:08:21 INFO]: All RegionFile I/O tasks to complete
-[03:08:21 INFO]: [MoonriseCommon] Awaiting termination of worker pool for up to 60s...
-[03:08:21 INFO]: [MoonriseCommon] Awaiting termination of I/O pool for up to 60s...
+[03:35:44 INFO]: Using 4 threads for Netty based IO
+[03:35:44 INFO]: [MoonriseCommon] Paper is using 1 worker threads, 1 I/O threads
+[03:35:44 INFO]: Default game type: SURVIVAL
+[03:35:44 INFO]: Generating keypair
+[03:35:44 INFO]: Starting Minecraft server on *:25565
+[03:35:44 INFO]: Paper: Using libdeflate (Linux x86_64) compression from Velocity.
+[03:35:44 INFO]: Paper: Using OpenSSL 3.x.x (Linux x86_64) cipher from Velocity.
+[03:35:44 INFO]: [AuthoritySMP] Loading server plugin AuthoritySMP v1.0.18
+[03:35:44 INFO]: [AuthoritySMP] Unstable Generation: the overworld now generates with Unstable SMP's terrain.
+[03:35:44 WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[03:35:44 WARN]: The server will make no attempt to authenticate usernames. Beware.
+[03:35:44 WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[03:35:44 WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[03:35:44 INFO]: Preparing level "world"
+[03:35:45 INFO]: Selecting spawn point for level 'minecraft:overworld'...
+[03:35:53 INFO]: Selecting spawn point for level 'minecraft:the_nether'...
+[03:35:53 INFO]: Selecting spawn point for level 'minecraft:the_end'...
+[03:35:54 INFO]: Loading 0 persistent chunks for level 'minecraft:overworld'...
+[03:35:54 INFO]: Preparing spawn area: 100%
+[03:35:54 INFO]: Prepared spawn area in 8869 ms
+[03:35:54 INFO]: Loading 0 persistent chunks for level 'minecraft:the_nether'...
+[03:35:54 INFO]: Preparing spawn area: 100%
+[03:35:54 INFO]: Prepared spawn area in 881 ms
+[03:35:54 INFO]: Loading 0 persistent chunks for level 'minecraft:the_end'...
+[03:35:54 INFO]: Preparing spawn area: 100%
+[03:35:54 INFO]: Prepared spawn area in 230 ms
+[03:35:54 INFO]: Done preparing level "world" (9.243s)
+[03:35:54 INFO]: [AuthoritySMP] Enabling AuthoritySMP v1.0.18
+[03:35:54 INFO]: [AuthoritySMP] AuthoritySMP enabled
+[03:35:54 INFO]: [spark] Starting background profiler...
+[03:35:55 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[03:35:55 ERROR]: Encountered an unexpected exception
+java.lang.IllegalStateException: Unregistered holder in ResourceKey[minecraft:root / minecraft:worldgen/biome_source]: Direct{EitherMapCodec[Field[biomes: ListCodec[RecordCodec[UnitDecoder[net.minecraft.world.level.biome.Climate$ParameterList$$Lambda/0x000000004cbe3958@65a31d87] * Field[parameters: RecordCodec[UnitDecoder[net.minecraft.world.level.biome.Climate$ParameterPoint$$Lambda/0x000000004cbe3240@2cfc5352][mapped] * Field[temperature: EitherCodec[first=Float[flatXmapped], second=EitherCodec[first=ListCodec[Float[flatXmapped]][comapFlatMapped], second=RecordCodec[UnitDecoder[net.minecraft.util.ExtraCodecs$$Lambda/0x000000004cbb1b48@b19b375] * Field[min: Float[flatXmapped]] * Field[max: Float[flatXmapped]]][comapFlatMapped]][xmapped]][comapFlatMapped]] * Field[humidity: EitherCodec[first=Float[flatXmapped], second=EitherCodec[first=ListCodec[Float[flatXmapped]][comapFlatMapped], second=RecordCodec[UnitDecoder[net.minecraft.util.ExtraCodecs$$Lambda/0x000000004cbb1b48@b19b375] * Field[min: Float[flatXmapped]] * Field[max: Float[flatXmapped]]][comapFlatMapped]][xmapped]][comapFlatMapped]] * Field[continentalness: EitherCodec[first=Float[flatXmapped], second=EitherCodec[first=ListCodec[Float[flatXmapped]][comapFlatMapped], second=RecordCodec[UnitDecoder[net.minecraft.util.ExtraCodecs$$Lambda/0x000000004cbb1b48@b19b375] * Field[min: Float[flatXmapped]] * Field[max: Float[flatXmapped]]][comapFlatMapped]][xmapped]][comapFlatMapped]] * Field[erosion: EitherCodec[first=Float[flatXmapped], second=EitherCodec[first=ListCodec[Float[flatXmapped]][comapFlatMapped], second=RecordCodec[UnitDecoder[net.minecraft.util.ExtraCodecs$$Lambda/0x000000004cbb1b48@b19b375] * Field[min: Float[flatXmapped]] * Field[max: Float[flatXmapped]]][comapFlatMapped]][xmapped]][comapFlatMapped]] * Field[depth: EitherCodec[first=Float[flatXmapped], second=EitherCodec[first=ListCodec[Float[flatXmapped]][comapFlatMapped], second=RecordCodec[UnitDecoder[net.minecraft.util.ExtraCodecs$$Lambda/0x000000004cbb1b48@b19b375] * Field[min: Float[flatXmapped]] * Field[max: Float[flatXmapped]]][comapFlatMapped]][xmapped]][comapFlatMapped]] * Field[weirdness: EitherCodec[first=Float[flatXmapped], second=EitherCodec[first=ListCodec[Float[flatXmapped]][comapFlatMapped], second=RecordCodec[UnitDecoder[net.minecraft.util.ExtraCodecs$$Lambda/0x000000004cbb1b48@b19b375] * Field[min: Float[flatXmapped]] * Field[max: Float[flatXmapped]]][comapFlatMapped]][xmapped]][comapFlatMapped]] * Field[offset: Float[flatXmapped]][xmapped]]] * Field[biome: RegistryFileCodec[ResourceKey[minecraft:root / minecraft:worldgen/biome] RecordCodec[UnitDecoder[net.minecraft.world.level.biome.Biome$$Lambda/0x000000004cbdcb48@15bef385][mapped] * RecordCodec[UnitDecoder[net.minecraft.world.level.biome.Biome$ClimateSettings$$Lambda/0x000000004cbd4bb0@4a911efe] * Field[has_precipitation: Bool] * Field[temperature: Float] * OptionalFieldCodec[temperature_modifier: net.minecraft.util.StringRepresentable$EnumCodec@27f043d3][xmapped] * Field[downfall: Float]] * OptionalFieldCodec[attributes: RecursiveCodec[net.minecraft.world.attribute.EnvironmentAttributeMap$$Lambda/0x000000004cbd5268@100b166d][flatXmapped]][xmapped] * Field[effects: RecordCodec[UnitDecoder[net.minecraft.world.level.biome.BiomeSpecialEffects$$Lambda/0x000000004cbd7ba0@1aec3b2c][mapped] * Field[water_color: EitherCodec[first=String[comapFlatMapped][xmapped], second=EitherCodec[first=Int, second=ListCodec[Float][comapFlatMapped]][xmapped]][xmapped]] * OptionalFieldCodec[foliage_color: EitherCodec[first=String[comapFlatMapped][xmapped], second=EitherCodec[first=Int, second=ListCodec[Float][comapFlatMapped]][xmapped]][xmapped]] * OptionalFieldCodec[dry_foliage_color: EitherCodec[first=String[comapFlatMapped][xmapped], second=EitherCodec[first=Int, second=ListCodec[Float][comapFlatMapped]][xmapped]][xmapped]] * OptionalFieldCodec[grass_color: EitherCodec[first=String[comapFlatMapped][xmapped], second=EitherCodec[first=Int, second=ListCodec[Float][comapFlatMapped]][xmapped]][xmapped]] * OptionalFieldCodec[grass_color_modifier: net.minecraft.util.StringRepresentable$EnumCodec@782cc12f][xmapped]]] * RecordCodec[UnitDecoder[net.minecraft.world.level.biome.BiomeGenerationSettings$$Lambda/0x000000004cbd9e30@3a08563a] * Field[carvers: Codec[net.minecraft.resources.HolderSetCodec@349a743c net.minecraft.resources.HolderSetCodec@349a743c[promotePartial]]] * Field[features: Codec[ListCodec[net.minecraft.resources.HolderSetCodec@151de6d5] ListCodec[net.minecraft.resources.HolderSetCodec@151de6d5][promotePartial]]]] * RecordCodec[UnitDecoder[net.minecraft.world.level.biome.MobSpawnSettings$$Lambda/0x000000004cbdc6b8@1f437473] * OptionalFieldCodec[creature_spawn_probability: Float[flatXmapped]][xmapped] * Field[spawners: SimpleMapCodec[net.minecraft.util.StringRepresentable$EnumCodec@640d19ec -> Codec[ListCodec[RecordCodec[UnitDecoder[net.minecraft.util.random.Weighted$$Lambda/0x000000004cafd000@4c77432f] * RecordCodec[UnitDecoder[net.minecraft.world.level.biome.MobSpawnSettings$SpawnerData$$Lambda/0x000000004cb8f690@a9b6494] * Field[type: String[comapFlatMapped][comapFlatMapped][mapResult WithLifecycle[net.minecraft.core.Registry$$Lambda/0x000000004c4be578@61017ba1 net.minecraft.core.Registry$$Lambda/0x000000004c4be578@61017ba1]][flatComapMapped]] * Field[minCount: Int[flatXmapped]] * Field[maxCount: Int[flatXmapped]]][flatXmapped] * Field[weight: Int[flatXmapped]]]][xmapped] ListCodec[RecordCodec[UnitDecoder[net.minecraft.util.random.Weighted$$Lambda/0x000000004cafd000@4c77432f] * RecordCodec[UnitDecoder[net.minecraft.world.level.biome.MobSpawnSettings$SpawnerData$$Lambda/0x000000004cb8f690@a9b6494] * Field[type: String[comapFlatMapped][comapFlatMapped][mapResult WithLifecycle[net.minecraft.core.Registry$$Lambda/0x000000004c4be578@61017ba1 net.minecraft.core.Registry$$Lambda/0x000000004c4be578@61017ba1]][flatComapMapped]] * Field[minCount: Int[flatXmapped]] * Field[maxCount: Int[flatXmapped]]][flatXmapped] * Field[weight: Int[flatXmapped]]]][xmapped][promotePartial]]]] * Field[spawn_costs: SimpleMapCodec[String[comapFlatMapped][comapFlatMapped][mapResult WithLifecycle[net.minecraft.core.Registry$$Lambda/0x000000004c4be578@5edd206 net.minecraft.core.Registry$$Lambda/0x000000004c4be578@5edd206]][flatComapMapped] -> RecordCodec[UnitDecoder[net.minecraft.world.level.biome.MobSpawnSettings$MobSpawnCost$$Lambda/0x000000004cbdc238@7ab689fb] * Field[energy_budget: Double] * Field[charge: Double]]]]]]]]]][flatXmapped][xmapped]], Field[preset: RegistryFileCodec[ResourceKey[minecraft:root / minecraft:worldgen/multi_noise_biome_source_parameter_list] RecordCodec[UnitDecoder[net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList$$Lambda/0x000000004cbe9a80@713ff11b] * Field[preset: String[comapFlatMapped][flatXmapped]] * ContextRetrievalCodec[net.minecraft.resources.RegistryOps$$Lambda/0x000000004cbe95e8@78450a08]]]]][xmapped][xmapped]}
+	at com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287) ~[datafixerupper-10.0.21.jar:?]
+	at com.mojang.serialization.DataResult.getOrThrow(DataResult.java:81) ~[datafixerupper-10.0.21.jar:?]
+	at net.minecraft.world.level.storage.SavedDataStorage.encodeUnchecked(SavedDataStorage.java:201) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.world.level.storage.SavedDataStorage.lambda$collectDirtyTagsToSave$1(SavedDataStorage.java:192) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at java.base/java.util.Optional.ifPresent(Optional.java:178) ~[?:?]
+	at net.minecraft.world.level.storage.SavedDataStorage.lambda$collectDirtyTagsToSave$0(SavedDataStorage.java:191) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at java.base/java.util.HashMap.forEach(HashMap.java:1430) ~[?:?]
+	at net.minecraft.world.level.storage.SavedDataStorage.collectDirtyTagsToSave(SavedDataStorage.java:191) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.world.level.storage.SavedDataStorage.scheduleSave(SavedDataStorage.java:151) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.world.level.storage.SavedDataStorage.saveAndJoin(SavedDataStorage.java:218) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.server.level.ServerLevel.saveLevelData(ServerLevel.java:1515) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.server.level.ServerLevel.save(ServerLevel.java:1492) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.server.MinecraftServer.saveAllChunks(MinecraftServer.java:947) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.server.dedicated.DedicatedServer.saveAllChunks(DedicatedServer.java:413) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.server.MinecraftServer.saveAllChunks(MinecraftServer.java:935) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.server.MinecraftServer.saveEverything(MinecraftServer.java:983) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.server.dedicated.DedicatedServer.initServer(DedicatedServer.java:370) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1266) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:303) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at java.base/java.lang.Thread.run(Thread.java:1474) ~[?:?]
+[03:35:56 ERROR]: This crash report has been saved to: /home/runner/work/authority-smp-plugin/authority-smp-plugin/srv/crash-reports/crash-2026-12-03_03.35.56-server.txt
+[03:35:56 INFO]: Stopping server
+[03:35:56 INFO]: [AuthoritySMP] Disabling AuthoritySMP v1.0.18
+[03:35:56 INFO]: Saving players
+[03:35:56 INFO]: Saving worlds
+[03:35:56 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[03:35:56 ERROR]: Exception stopping the server
+java.lang.IllegalStateException: Unregistered holder in ResourceKey[minecraft:root / minecraft:worldgen/biome_source]: Direct{EitherMapCodec[Field[biomes: ListCodec[RecordCodec[UnitDecoder[net.minecraft.world.level.biome.Climate$ParameterList$$Lambda/0x000000004cbe3958@65a31d87] * Field[parameters: RecordCodec[UnitDecoder[net.minecraft.world.level.biome.Climate$ParameterPoint$$Lambda/0x000000004cbe3240@2cfc5352][mapped] * Field[temperature: EitherCodec[first=Float[flatXmapped], second=EitherCodec[first=ListCodec[Float[flatXmapped]][comapFlatMapped], second=RecordCodec[UnitDecoder[net.minecraft.util.ExtraCodecs$$Lambda/0x000000004cbb1b48@b19b375] * Field[min: Float[flatXmapped]] * Field[max: Float[flatXmapped]]][comapFlatMapped]][xmapped]][comapFlatMapped]] * Field[humidity: EitherCodec[first=Float[flatXmapped], second=EitherCodec[first=ListCodec[Float[flatXmapped]][comapFlatMapped], second=RecordCodec[UnitDecoder[net.minecraft.util.ExtraCodecs$$Lambda/0x000000004cbb1b48@b19b375] * Field[min: Float[flatXmapped]] * Field[max: Float[flatXmapped]]][comapFlatMapped]][xmapped]][comapFlatMapped]] * Field[continentalness: EitherCodec[first=Float[flatXmapped], second=EitherCodec[first=ListCodec[Float[flatXmapped]][comapFlatMapped], second=RecordCodec[UnitDecoder[net.minecraft.util.ExtraCodecs$$Lambda/0x000000004cbb1b48@b19b375] * Field[min: Float[flatXmapped]] * Field[max: Float[flatXmapped]]][comapFlatMapped]][xmapped]][comapFlatMapped]] * Field[erosion: EitherCodec[first=Float[flatXmapped], second=EitherCodec[first=ListCodec[Float[flatXmapped]][comapFlatMapped], second=RecordCodec[UnitDecoder[net.minecraft.util.ExtraCodecs$$Lambda/0x000000004cbb1b48@b19b375] * Field[min: Float[flatXmapped]] * Field[max: Float[flatXmapped]]][comapFlatMapped]][xmapped]][comapFlatMapped]] * Field[depth: EitherCodec[first=Float[flatXmapped], second=EitherCodec[first=ListCodec[Float[flatXmapped]][comapFlatMapped], second=RecordCodec[UnitDecoder[net.minecraft.util.ExtraCodecs$$Lambda/0x000000004cbb1b48@b19b375] * Field[min: Float[flatXmapped]] * Field[max: Float[flatXmapped]]][comapFlatMapped]][xmapped]][comapFlatMapped]] * Field[weirdness: EitherCodec[first=Float[flatXmapped], second=EitherCodec[first=ListCodec[Float[flatXmapped]][comapFlatMapped], second=RecordCodec[UnitDecoder[net.minecraft.util.ExtraCodecs$$Lambda/0x000000004cbb1b48@b19b375] * Field[min: Float[flatXmapped]] * Field[max: Float[flatXmapped]]][comapFlatMapped]][xmapped]][comapFlatMapped]] * Field[offset: Float[flatXmapped]][xmapped]]] * Field[biome: RegistryFileCodec[ResourceKey[minecraft:root / minecraft:worldgen/biome] RecordCodec[UnitDecoder[net.minecraft.world.level.biome.Biome$$Lambda/0x000000004cbdcb48@15bef385][mapped] * RecordCodec[UnitDecoder[net.minecraft.world.level.biome.Biome$ClimateSettings$$Lambda/0x000000004cbd4bb0@4a911efe] * Field[has_precipitation: Bool] * Field[temperature: Float] * OptionalFieldCodec[temperature_modifier: net.minecraft.util.StringRepresentable$EnumCodec@27f043d3][xmapped] * Field[downfall: Float]] * OptionalFieldCodec[attributes: RecursiveCodec[net.minecraft.world.attribute.EnvironmentAttributeMap$$Lambda/0x000000004cbd5268@100b166d][flatXmapped]][xmapped] * Field[effects: RecordCodec[UnitDecoder[net.minecraft.world.level.biome.BiomeSpecialEffects$$Lambda/0x000000004cbd7ba0@1aec3b2c][mapped] * Field[water_color: EitherCodec[first=String[comapFlatMapped][xmapped], second=EitherCodec[first=Int, second=ListCodec[Float][comapFlatMapped]][xmapped]][xmapped]] * OptionalFieldCodec[foliage_color: EitherCodec[first=String[comapFlatMapped][xmapped], second=EitherCodec[first=Int, second=ListCodec[Float][comapFlatMapped]][xmapped]][xmapped]] * OptionalFieldCodec[dry_foliage_color: EitherCodec[first=String[comapFlatMapped][xmapped], second=EitherCodec[first=Int, second=ListCodec[Float][comapFlatMapped]][xmapped]][xmapped]] * OptionalFieldCodec[grass_color: EitherCodec[first=String[comapFlatMapped][xmapped], second=EitherCodec[first=Int, second=ListCodec[Float][comapFlatMapped]][xmapped]][xmapped]] * OptionalFieldCodec[grass_color_modifier: net.minecraft.util.StringRepresentable$EnumCodec@782cc12f][xmapped]]] * RecordCodec[UnitDecoder[net.minecraft.world.level.biome.BiomeGenerationSettings$$Lambda/0x000000004cbd9e30@3a08563a] * Field[carvers: Codec[net.minecraft.resources.HolderSetCodec@349a743c net.minecraft.resources.HolderSetCodec@349a743c[promotePartial]]] * Field[features: Codec[ListCodec[net.minecraft.resources.HolderSetCodec@151de6d5] ListCodec[net.minecraft.resources.HolderSetCodec@151de6d5][promotePartial]]]] * RecordCodec[UnitDecoder[net.minecraft.world.level.biome.MobSpawnSettings$$Lambda/0x000000004cbdc6b8@1f437473] * OptionalFieldCodec[creature_spawn_probability: Float[flatXmapped]][xmapped] * Field[spawners: SimpleMapCodec[net.minecraft.util.StringRepresentable$EnumCodec@640d19ec -> Codec[ListCodec[RecordCodec[UnitDecoder[net.minecraft.util.random.Weighted$$Lambda/0x000000004cafd000@4c77432f] * RecordCodec[UnitDecoder[net.minecraft.world.level.biome.MobSpawnSettings$SpawnerData$$Lambda/0x000000004cb8f690@a9b6494] * Field[type: String[comapFlatMapped][comapFlatMapped][mapResult WithLifecycle[net.minecraft.core.Registry$$Lambda/0x000000004c4be578@61017ba1 net.minecraft.core.Registry$$Lambda/0x000000004c4be578@61017ba1]][flatComapMapped]] * Field[minCount: Int[flatXmapped]] * Field[maxCount: Int[flatXmapped]]][flatXmapped] * Field[weight: Int[flatXmapped]]]][xmapped] ListCodec[RecordCodec[UnitDecoder[net.minecraft.util.random.Weighted$$Lambda/0x000000004cafd000@4c77432f] * RecordCodec[UnitDecoder[net.minecraft.world.level.biome.MobSpawnSettings$SpawnerData$$Lambda/0x000000004cb8f690@a9b6494] * Field[type: String[comapFlatMapped][comapFlatMapped][mapResult WithLifecycle[net.minecraft.core.Registry$$Lambda/0x000000004c4be578@61017ba1 net.minecraft.core.Registry$$Lambda/0x000000004c4be578@61017ba1]][flatComapMapped]] * Field[minCount: Int[flatXmapped]] * Field[maxCount: Int[flatXmapped]]][flatXmapped] * Field[weight: Int[flatXmapped]]]][xmapped][promotePartial]]]] * Field[spawn_costs: SimpleMapCodec[String[comapFlatMapped][comapFlatMapped][mapResult WithLifecycle[net.minecraft.core.Registry$$Lambda/0x000000004c4be578@5edd206 net.minecraft.core.Registry$$Lambda/0x000000004c4be578@5edd206]][flatComapMapped] -> RecordCodec[UnitDecoder[net.minecraft.world.level.biome.MobSpawnSettings$MobSpawnCost$$Lambda/0x000000004cbdc238@7ab689fb] * Field[energy_budget: Double] * Field[charge: Double]]]]]]]]]][flatXmapped][xmapped]], Field[preset: RegistryFileCodec[ResourceKey[minecraft:root / minecraft:worldgen/multi_noise_biome_source_parameter_list] RecordCodec[UnitDecoder[net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList$$Lambda/0x000000004cbe9a80@713ff11b] * Field[preset: String[comapFlatMapped][flatXmapped]] * ContextRetrievalCodec[net.minecraft.resources.RegistryOps$$Lambda/0x000000004cbe95e8@78450a08]]]]][xmapped][xmapped]}
+	at com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287) ~[datafixerupper-10.0.21.jar:?]
+	at com.mojang.serialization.DataResult.getOrThrow(DataResult.java:81) ~[datafixerupper-10.0.21.jar:?]
+	at net.minecraft.world.level.storage.SavedDataStorage.encodeUnchecked(SavedDataStorage.java:201) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.world.level.storage.SavedDataStorage.lambda$collectDirtyTagsToSave$1(SavedDataStorage.java:192) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at java.base/java.util.Optional.ifPresent(Optional.java:178) ~[?:?]
+	at net.minecraft.world.level.storage.SavedDataStorage.lambda$collectDirtyTagsToSave$0(SavedDataStorage.java:191) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at java.base/java.util.HashMap.forEach(HashMap.java:1430) ~[?:?]
+	at net.minecraft.world.level.storage.SavedDataStorage.collectDirtyTagsToSave(SavedDataStorage.java:191) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.world.level.storage.SavedDataStorage.scheduleSave(SavedDataStorage.java:151) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.world.level.storage.SavedDataStorage.saveAndJoin(SavedDataStorage.java:218) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.server.level.ServerLevel.saveLevelData(ServerLevel.java:1515) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.server.level.ServerLevel.save(ServerLevel.java:1492) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.server.MinecraftServer.saveAllChunks(MinecraftServer.java:947) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.server.dedicated.DedicatedServer.saveAllChunks(DedicatedServer.java:413) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.server.MinecraftServer.stopServer(MinecraftServer.java:1067) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.server.dedicated.DedicatedServer.stopServer(DedicatedServer.java:909) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1384) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:303) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+	at java.base/java.lang.Thread.run(Thread.java:1474) ~[?:?]
