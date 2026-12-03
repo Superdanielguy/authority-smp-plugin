@@ -93,6 +93,19 @@ public final class UnstableWorld {
         }
     }
 
+    /** the biome overrides: swap the generator's biome source for the wrapper */
+    static void wrapBiomes(ChunkGenerator gen) throws Exception {
+        for (Field bf : ChunkGenerator.class.getDeclaredFields()) {
+            if (bf.getType() != net.minecraft.world.level.biome.BiomeSource.class) continue;
+            bf.setAccessible(true);
+            Object cur = bf.get(gen);
+            if (cur instanceof UgBiomes) return;
+            bf.set(gen, new UgBiomes((net.minecraft.world.level.biome.BiomeSource) cur));
+            return;
+        }
+        throw new IllegalStateException("no biome source field on ChunkGenerator");
+    }
+
     static Identifier id(String path) { return Identifier.fromNamespaceAndPath("unstablegeneration", path); }
 
     // ------------------------------------------------------------------ the overworld's noise settings
@@ -116,6 +129,7 @@ public final class UnstableWorld {
         Field f = NoiseBasedChunkGenerator.class.getDeclaredField("settings");
         f.setAccessible(true);
         f.set(noise, Holder.direct(settings));
+        wrapBiomes(gen);
         pl.getLogger().info("Unstable Generation: the overworld now generates with Unstable SMP's terrain.");
     }
 }
