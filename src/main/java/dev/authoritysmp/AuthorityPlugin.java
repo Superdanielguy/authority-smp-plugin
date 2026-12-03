@@ -52,7 +52,8 @@ public final class AuthorityPlugin extends JavaPlugin {
     @Override
     public void onLoad() {
         saveDefaultConfig();
-        if (dev.authoritysmp.gen.UgTest.on() || dev.authoritysmp.gen.UnstableWorld.enabled(this)) dev.authoritysmp.gen.UnstableWorld.preload(this);
+        // the types are always registered, so a world made with Unstable Generation still loads with it switched off
+        dev.authoritysmp.gen.UnstableWorld.preload(this, dev.authoritysmp.gen.UgTest.on() || dev.authoritysmp.gen.UnstableWorld.enabled(this));
         dev.authoritysmp.core.RealmCleanup.preload(this);
     }
 

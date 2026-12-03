@@ -9,6 +9,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -24,7 +25,7 @@ import java.util.stream.Stream;
  * The world saves the vanilla source underneath (codec), and the plugin wraps it again on every start.
  */
 public final class UgBiomes extends BiomeSource {
-    final BiomeSource vanilla;
+    final MultiNoiseBiomeSource vanilla;
     private final Map<String, Holder<Biome>> byName = new HashMap<>();
     private final List<Holder<Biome>> chunklands = new ArrayList<>();
     private Long seed;
@@ -33,26 +34,16 @@ public final class UgBiomes extends BiomeSource {
             "desert", "badlands", "jungle", "swamp", "cherry_grove", "meadow", "windswept_hills", "grove", "flower_forest", "mushroom_fields",
             "old_growth_pine_taiga", "wooded_badlands"};
 
-    public UgBiomes(BiomeSource vanilla) {
+    public UgBiomes(MultiNoiseBiomeSource vanilla) {
         this.vanilla = vanilla;
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
+    /** saved as the vanilla multi-noise source with this type on it; registered under unstablegeneration:wrapped_biomes */
+    public static final MapCodec<UgBiomes> CODEC = MultiNoiseBiomeSource.CODEC.xmap(UgBiomes::new, u -> (MultiNoiseBiomeSource) u.vanilla);
+
     @Override
     protected MapCodec<? extends BiomeSource> codec() {
-        // saved as the vanilla source underneath
-        MapCodec<BiomeSource> inner = (MapCodec) invokeCodec(vanilla);
-        return inner.xmap(UgBiomes::new, b -> b instanceof UgBiomes u ? u.vanilla : b);
-    }
-
-    static MapCodec<?> invokeCodec(BiomeSource src) {
-        try {
-            java.lang.reflect.Method m = BiomeSource.class.getDeclaredMethod("codec");
-            m.setAccessible(true);
-            return (MapCodec<?>) m.invoke(src);
-        } catch (Exception e) {
-            throw new IllegalStateException(e);
-        }
+        return CODEC;
     }
 
     @Override

@@ -36,13 +36,13 @@ import java.nio.charset.StandardCharsets;
 public final class UnstableWorld {
     private UnstableWorld() {}
 
-    public static boolean enabled(AuthorityPlugin pl) { return pl.getConfig().getBoolean("unstable-generation.enabled", true); }
+    public static boolean enabled(AuthorityPlugin pl) { return pl.getConfig().getBoolean("unstable-generation.enabled", false); }
 
     /** onLoad: before the worlds exist */
-    public static void preload(AuthorityPlugin pl) {
+    public static void preload(AuthorityPlugin pl, boolean apply) {
         try {
             registerTypes();
-            applyOverworldSettings(pl);
+            if (apply) applyOverworldSettings(pl);
         } catch (Throwable t) {
             pl.getLogger().log(java.util.logging.Level.SEVERE, "Unstable Generation couldn't be set up, the world generates as vanilla", t);
         }
@@ -77,11 +77,18 @@ public final class UnstableWorld {
             // (freeze() would rebuild the tags, which are already bound: just lock it again)
             frozen.setBoolean(reg, true);
         }
+        Registry bs = BuiltInRegistries.BIOME_SOURCE;
+        frozen.setBoolean(bs, false);
+        try {
+            type(bs, "wrapped_biomes", UgBiomes.CODEC);
+        } finally {
+            frozen.setBoolean(bs, true);
+        }
         registered = true;
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    static void type(Registry reg, String name, MapCodec<? extends DensityFunction> codec) throws Exception {
+    static void type(Registry reg, String name, MapCodec<?> codec) throws Exception {
         Registry.register(reg, id(name), codec);
         // a registry binds its values when it's frozen; this one was frozen long ago, so bind this one by hand
         java.util.Optional<?> ref = reg.get(id(name));
@@ -100,7 +107,8 @@ public final class UnstableWorld {
             bf.setAccessible(true);
             Object cur = bf.get(gen);
             if (cur instanceof UgBiomes) return;
-            bf.set(gen, new UgBiomes((net.minecraft.world.level.biome.BiomeSource) cur));
+            if (!(cur instanceof net.minecraft.world.level.biome.MultiNoiseBiomeSource mn)) throw new IllegalStateException("overworld biomes aren't multi-noise: " + cur);
+            bf.set(gen, new UgBiomes(mn));
             return;
         }
         throw new IllegalStateException("no biome source field on ChunkGenerator");
