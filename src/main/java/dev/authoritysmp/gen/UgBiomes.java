@@ -77,8 +77,11 @@ public final class UgBiomes extends BiomeSource {
 
     private long seed() {
         if (seed == null) {
-            try { seed = MinecraftServer.getServer().getWorldData().worldGenOptions().seed(); }
-            catch (Throwable t) { return 0L; }
+            try {
+                var level = MinecraftServer.getServer().overworld();
+                if (level == null) return 0L;
+                seed = level.getSeed();
+            } catch (Throwable t) { return 0L; }
         }
         return seed;
     }
