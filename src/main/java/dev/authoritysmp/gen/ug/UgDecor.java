@@ -2283,7 +2283,7 @@ public final class UgDecor {
             }
 
             if (roll < 0.1) {
-               return Blocks.CHAIN.defaultBlockState();
+               return UgBlocks.get("iron_chain|chain").defaultBlockState();
             }
          } else if (y <= tcY) {
             if (roll < 0.03) {
@@ -2315,7 +2315,7 @@ public final class UgDecor {
             }
 
             if (roll < 0.05) {
-               return Blocks.MOSS_CARPET.defaultBlockState();
+               return UgBlocks.get("moss_carpet").defaultBlockState();
             }
          }
 
@@ -2738,7 +2738,7 @@ public final class UgDecor {
                            }
 
                            if (isLightning) {
-                              return Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState();
+                              return UgBlocks.get("light_blue_stained_glass").defaultBlockState();
                            }
 
                            if (isFroglight) {
@@ -2960,20 +2960,20 @@ public final class UgDecor {
          case 0:
          case 1:
          case 2:
-            return Blocks.ORANGE_TERRACOTTA.defaultBlockState();
+            return UgBlocks.get("orange_terracotta").defaultBlockState();
          case 3:
             return Blocks.TERRACOTTA.defaultBlockState();
          case 4:
          case 5:
-            return Blocks.YELLOW_TERRACOTTA.defaultBlockState();
+            return UgBlocks.get("yellow_terracotta").defaultBlockState();
          case 6:
-            return Blocks.WHITE_TERRACOTTA.defaultBlockState();
+            return UgBlocks.get("white_terracotta").defaultBlockState();
          case 7:
          case 8:
          case 9:
-            return Blocks.RED_TERRACOTTA.defaultBlockState();
+            return UgBlocks.get("red_terracotta").defaultBlockState();
          case 10:
-            return Blocks.BROWN_TERRACOTTA.defaultBlockState();
+            return UgBlocks.get("brown_terracotta").defaultBlockState();
          case 11:
          case 12:
          case 13:
@@ -2981,7 +2981,7 @@ public final class UgDecor {
             return Blocks.RED_SANDSTONE.defaultBlockState();
          case 15:
          case 16:
-            return Blocks.ORANGE_TERRACOTTA.defaultBlockState();
+            return UgBlocks.get("orange_terracotta").defaultBlockState();
          default:
             return Blocks.TERRACOTTA.defaultBlockState();
       }

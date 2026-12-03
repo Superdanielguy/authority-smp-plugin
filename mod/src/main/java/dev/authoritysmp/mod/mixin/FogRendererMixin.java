@@ -71,7 +71,7 @@ public abstract class FogRendererMixin {
 
 	private static void authority$force(FogData fog) {
 		if (fog == null) return;
-		if (!ServerFog.fogLocked()) { authority$winter(fog); return; }
+		if (!ServerFog.fogLocked()) { authority$winter(fog); authority$mist(fog); return; }
 		fogEnabled = true;
 		Camera cam = authority$camera;
 		if (cam == null) return;
@@ -93,5 +93,19 @@ public abstract class FogRendererMixin {
 			fog.renderDistanceStart = rd - Math.max(4f, Math.min(64f, rd / 10f));
 		}
 		authority$winter(fog);
+		authority$mist(fog);
+	}
+
+	/** Unstable Generation's Mist (overworld, z -200,000 to -100,000): the world ends a chunk away, like a 1-chunk render distance */
+	private static void authority$mist(FogData fog) {
+		var mc = net.minecraft.client.Minecraft.getInstance();
+		if (mc.player == null || mc.level == null || mc.level.dimension() != net.minecraft.world.level.Level.OVERWORLD) return;
+		double z = mc.player.getZ();
+		if (z < -200000.0 || z > -100000.0) return;
+		float rd = 16f;
+		fog.renderDistanceEnd = Math.min(fog.renderDistanceEnd, rd);
+		fog.renderDistanceStart = Math.min(fog.renderDistanceStart, rd - 4f);
+		fog.skyEnd = Math.min(fog.skyEnd, rd);
+		fog.cloudEnd = Math.min(fog.cloudEnd, rd);
 	}
 }

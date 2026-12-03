@@ -32,26 +32,18 @@ public final class UgNoise {
       double t = (h & 2147483647L) / 2.147483647E9;
       return 200.0 + t * 30.0;
    }
-
-   @Unique
    private static double unstableGen$grad3D(int hash, double x, double y, double z) {
       int h = hash & 15;
       double u = h < 8 ? x : y;
       double v = h < 4 ? y : (h != 12 && h != 14 ? z : x);
       return ((h & 1) == 0 ? u : -u) + ((h & 2) == 0 ? v : -v);
    }
-
-   @Unique
    private static double unstableGen$fade(double t) {
       return t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
    }
-
-   @Unique
    private static double unstableGen$lerp(double t, double a, double b) {
       return a + t * (b - a);
    }
-
-   @Unique
    private static int unstableGen$hashCoord3D(int x, int y, int z, long seed) {
       long h = seed ^ x * -7046029254386353131L;
       h ^= y * 4547033064716201615L;
@@ -60,8 +52,6 @@ public final class UgNoise {
       h = (h ^ h >>> 27) * -7723592293110705685L;
       return (int)(h ^ h >>> 31);
    }
-
-   @Unique
    private static double unstableGen$noise3D(double x, double y, double z, long seed) {
       int xi = (int)Math.floor(x);
       int yi = (int)Math.floor(y);
@@ -88,8 +78,6 @@ public final class UgNoise {
       double r1 = unstableGen$lerp(v, x01, x11);
       return unstableGen$lerp(w, r0, r1);
    }
-
-   @Unique
    private static void unstableGen$drawSpikeStep(ChunkAccess c, int botY, int topY, int startX, int startZ, double x, double y, double z, double coreR) {
       MutableBlockPos pos = new MutableBlockPos();
       if (!(coreR < 0.0)) {
@@ -120,8 +108,8 @@ public final class UgNoise {
                            } else if (dist <= outerR) {
                               pos.set(localX, by, localZ);
                               BlockState current = c.getBlockState(pos);
-                              if (current.isAir() || current.is(Blocks.GREEN_STAINED_GLASS) || current.is(Blocks.WATER) || current.is(Blocks.LAVA)) {
-                                 c.setBlockState(pos, Blocks.GREEN_STAINED_GLASS.defaultBlockState(), 0);
+                              if (current.isAir() || current.is(UgBlocks.get("green_stained_glass")) || current.is(Blocks.WATER) || current.is(Blocks.LAVA)) {
+                                 c.setBlockState(pos, UgBlocks.get("green_stained_glass").defaultBlockState(), 0);
                               }
                            }
                         }
@@ -132,8 +120,6 @@ public final class UgNoise {
          }
       }
    }
-
-   @Unique
    private static void unstableGen$traceSpike(
       ChunkAccess c,
       int botY,
