@@ -27,7 +27,7 @@ public final class UgTest {
             {"spawn", 0, 0}, {"amplified_70k", 70000, 0}, {"great_sea_beach_-250k", -250600, 0}, {"great_sea_-400k", -400000, 0},
             {"flowerfield", 0, 12553000}, {"wartsfield", 0, 12557000}, {"waveylands", 0, 12570000}, {"spokelands_bridges", 0, 12585000},
             {"spikes", 12577000, 0}, {"cherry", 12610000, 0}, {"grasshills", 12635000, 0}, {"chunklands", 12700000, 0},
-            {"decay_farlands", 12801000, 0}, {"warped_band", 0, 12630000}, {"badlands_band", 0, 12610000}, {"furtherlands", 0, -17560000}, {"nether_underworld", 0, 0, "nether"}, {"spokelands_flowerfield", 0, 12553000}, {"chunklands_decor", 12660000, 0}};
+            {"decay_farlands", 12801000, 0}, {"warped_band", 0, 12630000}, {"badlands_band", 0, 12610000}, {"furtherlands", 0, -17560000}, {"nether_underworld", 0, 0, "nether"}, {"spokelands_flowerfield", 0, 12553000}, {"chunklands_decor", 12660000, 0}, {"farlands_edge", 12550821, 0}, {"farlands_negative", -12550821, 0}};
 
     public static void run(AuthorityPlugin pl) {
         File dir = new File(pl.getDataFolder(), "ugtest");

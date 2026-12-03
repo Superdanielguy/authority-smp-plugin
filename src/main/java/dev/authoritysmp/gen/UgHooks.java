@@ -101,6 +101,8 @@ public final class UgHooks implements Listener {
             ctxField.setAccessible(true);
             ctxField.set(map, ctx.getClass().getDeclaredConstructor(types).newInstance(args));
             e.getWorld().getPopulators().add(new Decor());
+            int far = dev.authoritysmp.gen.ug.FarlandsNoise.apply(level.getChunkSource().randomState());
+            if (far > 0) pl.getLogger().info("Unstable Generation: the Farlands are back in " + e.getWorld().getName());
             pl.getLogger().info("Unstable Generation: hooked " + e.getWorld().getName());
         } catch (Throwable t) {
             pl.getLogger().severe("Unstable Generation: couldn't hook " + e.getWorld().getName() + ": " + t);
