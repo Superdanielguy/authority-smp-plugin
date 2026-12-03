@@ -1,7 +1,16 @@
-[02:49:18 INFO]: [AuthoritySMP] Unstable Generation: the overworld now generates with Unstable SMP's terrain.
-java.lang.IllegalStateException
-	at net.minecraft.server.players.PlayerList.saveAll(PlayerList.java:959) ~[paper-26.2.jar:26.2-135-e4d6dfd]
-	at net.minecraft.server.players.PlayerList.saveAll(PlayerList.java:955) ~[paper-26.2.jar:26.2-135-e4d6dfd]
-	at net.minecraft.server.MinecraftServer.stopServer(MinecraftServer.java:1036) ~[paper-26.2.jar:26.2-135-e4d6dfd]
-	at net.minecraft.server.dedicated.DedicatedServer.stopServer(DedicatedServer.java:909) ~[paper-26.2.jar:26.2-135-e4d6dfd]
-	at net.minecraft.server.MinecraftServer.close(MinecraftServer.java:993) ~[paper-26.2.jar:26.2-135-e4d6dfd]
+[03:06:57 INFO]: [AuthoritySMP] Unstable Generation: the overworld now generates with Unstable SMP's terrain.
+[03:07:12 INFO]: [AuthoritySMP] UGTEST spawn 5114ms
+[03:07:17 INFO]: [AuthoritySMP] UGTEST amplified_70k 4230ms
+[03:07:25 INFO]: [AuthoritySMP] UGTEST great_sea_beach_-250k 7889ms
+[03:07:30 INFO]: [AuthoritySMP] UGTEST great_sea_-400k 4990ms
+[03:07:35 INFO]: [AuthoritySMP] UGTEST flowerfield 5146ms
+[03:07:41 INFO]: [AuthoritySMP] UGTEST wartsfield 6196ms
+[03:07:45 INFO]: [AuthoritySMP] UGTEST waveylands 4295ms
+[03:07:49 INFO]: [AuthoritySMP] UGTEST spokelands_bridges 4198ms
+[03:07:54 INFO]: [AuthoritySMP] UGTEST spikes 4895ms
+[03:08:03 INFO]: [AuthoritySMP] UGTEST cherry 8247ms
+[03:08:07 INFO]: [AuthoritySMP] UGTEST grasshills 4191ms
+[03:08:11 INFO]: [AuthoritySMP] UGTEST chunklands 4447ms
+[03:08:16 INFO]: [AuthoritySMP] UGTEST decay_farlands 4998ms
+[03:08:20 INFO]: [AuthoritySMP] UGTEST furtherlands 3998ms
+[03:08:20 INFO]: [AuthoritySMP] UGTEST done
