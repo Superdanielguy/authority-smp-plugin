@@ -36,13 +36,21 @@ import java.nio.charset.StandardCharsets;
 public final class UnstableWorld {
     private UnstableWorld() {}
 
+    /** whether this server start generates with it (the gameplay rules follow) */
+    public static boolean active;
+
     public static boolean enabled(AuthorityPlugin pl) { return pl.getConfig().getBoolean("unstable-generation.enabled", false); }
 
     /** onLoad: before the worlds exist */
     public static void preload(AuthorityPlugin pl, boolean apply) {
         try {
             registerTypes();
-            if (apply) applyOverworldSettings(pl);
+            if (apply) {
+                applyOverworldSettings(pl);
+                applyNether(pl);
+                UgHooks.preload(pl);
+                active = true;
+            }
         } catch (Throwable t) {
             pl.getLogger().log(java.util.logging.Level.SEVERE, "Unstable Generation couldn't be set up, the world generates as vanilla", t);
         }
@@ -107,11 +115,113 @@ public final class UnstableWorld {
             bf.setAccessible(true);
             Object cur = bf.get(gen);
             if (cur instanceof UgBiomes) return;
-            if (!(cur instanceof net.minecraft.world.level.biome.MultiNoiseBiomeSource mn)) throw new IllegalStateException("overworld biomes aren't multi-noise: " + cur);
+            if (!(cur instanceof net.minecraft.world.level.biome.MultiNoiseBiomeSource mn)) throw new IllegalStateException("biomes aren't multi-noise: " + cur);
             bf.set(gen, new UgBiomes(mn));
             return;
         }
         throw new IllegalStateException("no biome source field on ChunkGenerator");
+    }
+
+    // ------------------------------------------------------------------ the nether: 2048 tall from y -512, with the Underworld below 0
+
+    static void applyNether(AuthorityPlugin pl) throws Exception {
+        MinecraftServer server = MinecraftServer.getServer();
+        var access = server.registryAccess();
+        // the dimension type (the mod changed minY/height/logicalHeight of the nether's)
+        var dims = access.lookupOrThrow(Registries.DIMENSION_TYPE);
+        var netherKey = net.minecraft.world.level.dimension.BuiltinDimensionTypes.NETHER;
+        Holder.Reference<net.minecraft.world.level.dimension.DimensionType> dimRef = dims.get(netherKey).orElseThrow();
+        var old = dimRef.value();
+        if (old.minY() != -512) {
+            var comps = old.getClass().getRecordComponents();
+            Object[] args = new Object[comps.length];
+            Class<?>[] types = new Class<?>[comps.length];
+            for (int i = 0; i < comps.length; i++) {
+                types[i] = comps[i].getType();
+                args[i] = comps[i].getAccessor().invoke(old);
+                switch (comps[i].getName()) {
+                    case "minY" -> args[i] = -512;
+                    case "height", "logicalHeight" -> args[i] = 2048;
+                    default -> {}
+                }
+            }
+            Object made = old.getClass().getDeclaredConstructor(types).newInstance(args);
+            rebind(dims, dimRef, made);
+        }
+        // the Underworld biome (the mod's datapack biome), made from nether wastes with nothing growing or spawning
+        var biomes = access.lookupOrThrow(Registries.BIOME);
+        var uwKey = net.minecraft.resources.ResourceKey.create(Registries.BIOME, id("underworld"));
+        if (biomes.get(uwKey).isEmpty()) {
+            var wastes = biomes.getValueOrThrow(net.minecraft.world.level.biome.Biomes.NETHER_WASTES);
+            RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, access);
+            com.google.gson.JsonObject j = net.minecraft.world.level.biome.Biome.DIRECT_CODEC.encodeStart(ops, wastes).getOrThrow().getAsJsonObject();
+            j.addProperty("has_precipitation", false);
+            j.addProperty("temperature", 2.0);
+            j.addProperty("downfall", 0.0);
+            j.add("carvers", new com.google.gson.JsonArray());
+            j.add("features", new com.google.gson.JsonArray());
+            com.google.gson.JsonObject spawners = new com.google.gson.JsonObject();
+            if (j.has("spawners") && j.get("spawners").isJsonObject())
+                for (String k : j.getAsJsonObject("spawners").keySet()) spawners.add(k, new com.google.gson.JsonArray());
+            j.add("spawners", spawners);
+            j.add("spawn_costs", new com.google.gson.JsonObject());
+            recolour(j);
+            var biome = net.minecraft.world.level.biome.Biome.DIRECT_CODEC.parse(ops, j).getOrThrow();
+            Field frozen = MappedRegistry.class.getDeclaredField("frozen");
+            frozen.setAccessible(true);
+            frozen.setBoolean(biomes, false);
+            try {
+                Registry.register((Registry) biomes, uwKey, biome);
+                Holder.Reference<net.minecraft.world.level.biome.Biome> ref = biomes.get(uwKey).orElseThrow();
+                if (!ref.isBound()) {
+                    java.lang.reflect.Method bind = Holder.Reference.class.getDeclaredMethod("bindValue", Object.class);
+                    bind.setAccessible(true);
+                    bind.invoke(ref, biome);
+                }
+                Field tags = Holder.Reference.class.getDeclaredField("tags");
+                tags.setAccessible(true);
+                if (tags.get(ref) == null) tags.set(ref, java.util.Set.of());
+            } finally {
+                frozen.setBoolean(biomes, true);
+            }
+        }
+        // the nether's biome source picks the Underworld below y -50
+        LevelStem stem = access.lookupOrThrow(Registries.LEVEL_STEM).getValue(LevelStem.NETHER);
+        if (stem != null) wrapBiomes(stem.generator());
+        pl.getLogger().info("Unstable Generation: the nether runs from y -512 to 1535, with the Underworld below.");
+    }
+
+    /** the mod's underworld colours: a dark purple fog and sky */
+    static void recolour(com.google.gson.JsonElement e) {
+        if (e.isJsonObject()) {
+            var o = e.getAsJsonObject();
+            for (String k : new java.util.ArrayList<>(o.keySet())) {
+                var v = o.get(k);
+                if ((k.endsWith("fog_color") && !k.contains("water")) || k.endsWith("sky_color")) {
+                    if (v.isJsonPrimitive() && v.getAsJsonPrimitive().isString()) o.addProperty(k, "#1a111d");
+                    else if (v.isJsonPrimitive()) o.addProperty(k, 1708317);
+                } else recolour(v);
+            }
+        } else if (e.isJsonArray()) for (var x : e.getAsJsonArray()) recolour(x);
+    }
+
+    /** give a registry entry a new value, keeping its id (holder value + the registry's by-value maps) */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static void rebind(Object registry, Holder.Reference ref, Object made) throws Exception {
+        Object old = ref.value();
+        Field value = Holder.Reference.class.getDeclaredField("value");
+        value.setAccessible(true);
+        value.set(ref, made);
+        for (Class<?> c = registry.getClass(); c != null && c != Object.class; c = c.getSuperclass())
+            for (Field f : c.getDeclaredFields()) {
+                if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) || !java.util.Map.class.isAssignableFrom(f.getType())) continue;
+                f.setAccessible(true);
+                java.util.Map m = (java.util.Map) f.get(registry);
+                if (m != null && m.containsKey(old)) {
+                    Object v = m.remove(old);
+                    m.put(made, v);
+                }
+            }
     }
 
     static Identifier id(String path) { return Identifier.fromNamespaceAndPath("unstablegeneration", path); }

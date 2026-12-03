@@ -31,7 +31,24 @@ auto-update:
 spirit-world:
   worth-per-point: 8
 
-# Unstable Generation (Unstable SMP's world terrain, ported from the Fabric mod): the overworld generates with it.
+# Unstable Generation (by Tsunddere, ported from the Fabric mod): the Great Sea, the Farlands zones, the Spokelands,
+# the Mist, and a 2048-tall nether with the Underworld below it.
 # Only for a NEW world: an existing one would only get it in chunks nobody has been to yet, with hard seams.
+# The settings below are the mod's /unstable utility options (ops can change them in game with that command).
 unstable-generation:
   enabled: false
+  # out past the Farlands, ender chests open empty (and anything put in is lost)
+  enderchest-wipe: true
+  # remove every village / every trial chamber
+  remove-villages: false
+  remove-ominous-vaults: false
+  # let mobs live out past the Farlands (off: they're removed, except named, tamed and leashed ones)
+  mobs-spawn-farlands: false
+  # ancient debris generates in the nether (the mod turns it off by default)
+  ancient-debris: false
+  # fireworks work past the Farlands
+  firework-farlands: false
+  # nether portals can be lit in the Chunklands
+  netherportal-farlands: false
+  # view distance inside the Mist (z -200,000 to -100,000); /mistconfig changes it
+  mist-chunks: 1

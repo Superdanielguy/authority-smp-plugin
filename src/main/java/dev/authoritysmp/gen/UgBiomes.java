@@ -34,8 +34,23 @@ public final class UgBiomes extends BiomeSource {
             "desert", "badlands", "jungle", "swamp", "cherry_grove", "meadow", "windswept_hills", "grove", "flower_forest", "mushroom_fields",
             "old_growth_pine_taiga", "wooded_badlands"};
 
+    /** the nether's source (the mod's isNether): the Underworld below y -50 */
+    final boolean nether;
+    private Holder<Biome> underworld;
+    private boolean underworldLooked;
+
     public UgBiomes(MultiNoiseBiomeSource vanilla) {
         this.vanilla = vanilla;
+        this.nether = vanilla.possibleBiomes().stream().anyMatch(h -> h.is(net.minecraft.world.level.biome.Biomes.NETHER_WASTES));
+    }
+
+    private Holder<Biome> underworld() {
+        if (!underworldLooked) {
+            underworldLooked = true;
+            Registry<Biome> reg = MinecraftServer.getServer().registryAccess().lookupOrThrow(Registries.BIOME);
+            underworld = reg.get(Identifier.fromNamespaceAndPath("unstablegeneration", "underworld")).map(r -> (Holder<Biome>) r).orElse(null);
+        }
+        return underworld;
     }
 
     /** saved as the vanilla multi-noise source with this type on it; registered under unstablegeneration:wrapped_biomes */
@@ -95,6 +110,7 @@ public final class UgBiomes extends BiomeSource {
 
     private Holder<Biome> override(int x, int y, int z) {
         int realX = x << 2, realZ = z << 2;
+        if (nether && (y << 2) <= -50) return underworld();
         if (realZ <= -17550000) return b("snowy_plains");
         if (realZ >= 12550000 && realZ < 12600000) return b("plains");
         if (realZ >= 12600000 && realZ < 12620000) return b("badlands");
