@@ -1,0 +1,394 @@
+2026-12-03 02:54:08
+Full thread dump OpenJDK 64-Bit Server VM (25.0.5.1+2-LTS mixed mode, sharing)
+                 JDK version: OpenJDK Runtime Environment Temurin-25.0.5.1+2 (25.0.5.1+2) (build 25.0.5.1+2-LTS)
+
+Threads class SMR info:
+_java_thread_list=0x00007495c40143c0, length=23, elements={
+0x0000749650124010, 0x0000749650125840, 0x0000749650127290, 0x0000749650128bb0,
+0x000074965012a430, 0x000074965012c230, 0x000074965012dc20, 0x000074965013a020,
+0x000074965013cfd0, 0x000074965002aa90, 0x00007495e07d0d70, 0x00007495c404f470,
+0x00007495e2106af0, 0x00007495e1f822d0, 0x00007495e21505e0, 0x00007495e23c3ee0,
+0x00007495e00dab30, 0x00007495b81a4c80, 0x00007495b81a62e0, 0x00007495b8202640,
+0x00007495b822c310, 0x00007495b82fd9b0, 0x0000749604000f40
+}
+
+"Reference Handler" #13 [2550] daemon prio=10 os_prio=0 cpu=2.98ms elapsed=300.76s tid=0x0000749650124010 nid=2550 waiting on condition  [0x00007496301f6000]
+   java.lang.Thread.State: RUNNABLE
+	at java.lang.ref.Reference.waitForReferencePendingList(java.base@25.0.5.1/Native Method)
+	at java.lang.ref.Reference.processPendingReferences(java.base@25.0.5.1/Reference.java:246)
+	at java.lang.ref.Reference$ReferenceHandler.run(java.base@25.0.5.1/Reference.java:208)
+
+"Finalizer" #14 [2551] daemon prio=8 os_prio=0 cpu=0.32ms elapsed=300.76s tid=0x0000749650125840 nid=2551 in Object.wait()  [0x0000749621ffe000]
+   java.lang.Thread.State: WAITING (on object monitor)
+	at java.lang.Object.wait0(java.base@25.0.5.1/Native Method)
+	- waiting on <0x0000000681b56470> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.Object.wait(java.base@25.0.5.1/Object.java:389)
+	at java.lang.Object.wait(java.base@25.0.5.1/Object.java:351)
+	at java.lang.ref.ReferenceQueue.remove0(java.base@25.0.5.1/ReferenceQueue.java:137)
+	at java.lang.ref.ReferenceQueue.remove(java.base@25.0.5.1/ReferenceQueue.java:215)
+	- locked <0x0000000681b56470> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.ref.Finalizer$FinalizerThread.run(java.base@25.0.5.1/Finalizer.java:165)
+
+"Signal Dispatcher" #15 [2552] daemon prio=9 os_prio=0 cpu=0.26ms elapsed=300.76s tid=0x0000749650127290 nid=2552 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Service Thread" #16 [2553] daemon prio=9 os_prio=0 cpu=18.22ms elapsed=300.76s tid=0x0000749650128bb0 nid=2553 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Monitor Deflation Thread" #17 [2554] daemon prio=9 os_prio=0 cpu=27.70ms elapsed=300.76s tid=0x000074965012a430 nid=2554 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"C2 CompilerThread0" #18 [2555] daemon prio=9 os_prio=0 cpu=6905.63ms elapsed=300.75s tid=0x000074965012c230 nid=2555 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+   No compile task
+
+"C1 CompilerThread0" #20 [2556] daemon prio=9 os_prio=0 cpu=2101.25ms elapsed=300.75s tid=0x000074965012dc20 nid=2556 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+   No compile task
+
+"Notification Thread" #21 [2557] daemon prio=9 os_prio=0 cpu=0.07ms elapsed=300.75s tid=0x000074965013a020 nid=2557 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Common-Cleaner" #22 [2558] daemon prio=8 os_prio=0 cpu=0.77ms elapsed=300.75s tid=0x000074965013cfd0 nid=2558 in Object.wait()  [0x00007496215fe000]
+   java.lang.Thread.State: TIMED_WAITING (on object monitor)
+	at java.lang.Object.wait0(java.base@25.0.5.1/Native Method)
+	- waiting on <0x0000000681800958> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.Object.wait(java.base@25.0.5.1/Object.java:389)
+	at java.lang.ref.ReferenceQueue.remove0(java.base@25.0.5.1/ReferenceQueue.java:123)
+	at java.lang.ref.ReferenceQueue.remove(java.base@25.0.5.1/ReferenceQueue.java:201)
+	- locked <0x0000000681800958> (a java.lang.ref.ReferenceQueue$Lock)
+	at jdk.internal.ref.CleanerImpl.run(java.base@25.0.5.1/CleanerImpl.java:146)
+	at java.lang.Thread.runWith(java.base@25.0.5.1/Thread.java:1487)
+	at java.lang.Thread.run(java.base@25.0.5.1/Thread.java:1474)
+	at jdk.internal.misc.InnocuousThread.run(java.base@25.0.5.1/InnocuousThread.java:148)
+
+"DestroyJavaVM" #30 [2540] prio=5 os_prio=0 cpu=3554.51ms elapsed=296.98s tid=0x000074965002aa90 nid=2540 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Log4j2-AsyncAppenderEventDispatcher-1-Async" #35 [2579] daemon prio=5 os_prio=0 cpu=7.61ms elapsed=296.31s tid=0x00007495e07d0d70 nid=2579 waiting on condition  [0x00007496211fe000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@25.0.5.1/Native Method)
+	- parking to wait for  <0x00000006818e0530> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.park(java.base@25.0.5.1/LockSupport.java:369)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@25.0.5.1/AbstractQueuedSynchronizer.java:520)
+	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@25.0.5.1/ForkJoinPool.java:4364)
+	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@25.0.5.1/ForkJoinPool.java:4310)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@25.0.5.1/AbstractQueuedSynchronizer.java:1752)
+	at java.util.concurrent.ArrayBlockingQueue.take(java.base@25.0.5.1/ArrayBlockingQueue.java:421)
+	at org.apache.logging.log4j.core.appender.AsyncAppenderEventDispatcher.dispatchAll(AsyncAppenderEventDispatcher.java:100)
+	at org.apache.logging.log4j.core.appender.AsyncAppenderEventDispatcher.run(AsyncAppenderEventDispatcher.java:92)
+
+"JNA Cleaner" #38 [2582] daemon prio=5 os_prio=0 cpu=2.52ms elapsed=296.05s tid=0x00007495c404f470 nid=2582 in Object.wait()  [0x00007496209fe000]
+   java.lang.Thread.State: TIMED_WAITING (on object monitor)
+	at java.lang.Object.wait0(java.base@25.0.5.1/Native Method)
+	- waiting on <0x0000000681b56590> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.Object.wait(java.base@25.0.5.1/Object.java:389)
+	at java.lang.ref.ReferenceQueue.remove0(java.base@25.0.5.1/ReferenceQueue.java:123)
+	at java.lang.ref.ReferenceQueue.remove(java.base@25.0.5.1/ReferenceQueue.java:201)
+	- locked <0x0000000681b56590> (a java.lang.ref.ReferenceQueue$Lock)
+	at com.sun.jna.internal.Cleaner$CleanerThread.run(Cleaner.java:154)
+
+"Timer hack thread" #44 [2597] daemon prio=5 os_prio=0 cpu=0.12ms elapsed=292.47s tid=0x00007495e2106af0 nid=2597 waiting on condition  [0x00007496204fe000]
+   java.lang.Thread.State: TIMED_WAITING (sleeping)
+	at java.lang.Thread.sleepNanos0(java.base@25.0.5.1/Native Method)
+	at java.lang.Thread.sleepNanos(java.base@25.0.5.1/Thread.java:509)
+	at java.lang.Thread.sleep(java.base@25.0.5.1/Thread.java:540)
+	at net.minecraft.util.Util$10.run(Util.java:1027)
+
+"Yggdrasil Key Fetcher" #45 [2598] daemon prio=5 os_prio=0 cpu=36.61ms elapsed=292.36s tid=0x00007495e1f822d0 nid=2598 waiting on condition  [0x00007496203fe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@25.0.5.1/Native Method)
+	- parking to wait for  <0x00000006891eed48> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@25.0.5.1/LockSupport.java:271)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(java.base@25.0.5.1/AbstractQueuedSynchronizer.java:1803)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@25.0.5.1/ScheduledThreadPoolExecutor.java:1166)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@25.0.5.1/ScheduledThreadPoolExecutor.java:883)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@25.0.5.1/ThreadPoolExecutor.java:1016)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@25.0.5.1/ThreadPoolExecutor.java:1076)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@25.0.5.1/ThreadPoolExecutor.java:614)
+	at java.lang.Thread.runWith(java.base@25.0.5.1/Thread.java:1487)
+	at java.lang.Thread.run(java.base@25.0.5.1/Thread.java:1474)
+
+"PaperFilledProfileCache-cleanup-0" #46 [2599] daemon prio=5 os_prio=0 cpu=3.18ms elapsed=292.34s tid=0x00007495e21505e0 nid=2599 waiting on condition  [0x00007495d7efd000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@25.0.5.1/Native Method)
+	- parking to wait for  <0x00000006891ec690> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@25.0.5.1/LockSupport.java:271)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(java.base@25.0.5.1/AbstractQueuedSynchronizer.java:1803)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@25.0.5.1/ScheduledThreadPoolExecutor.java:1166)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@25.0.5.1/ScheduledThreadPoolExecutor.java:883)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@25.0.5.1/ThreadPoolExecutor.java:1016)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@25.0.5.1/ThreadPoolExecutor.java:1076)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@25.0.5.1/ThreadPoolExecutor.java:614)
+	at java.lang.Thread.runWith(java.base@25.0.5.1/Thread.java:1487)
+	at java.lang.Thread.run(java.base@25.0.5.1/Thread.java:1474)
+
+"Worker-Main-1" #48 [2601] daemon prio=4 os_prio=0 cpu=1290.27ms elapsed=291.88s tid=0x00007495e23c3ee0 nid=2601 waiting on condition  [0x00007496205fe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@25.0.5.1/Native Method)
+	- parking to wait for  <0x00000007ffb31300> (a java.util.concurrent.ForkJoinPool)
+	at java.util.concurrent.ForkJoinPool.awaitWork(java.base@25.0.5.1/ForkJoinPool.java:2109)
+	at java.util.concurrent.ForkJoinPool.deactivate(java.base@25.0.5.1/ForkJoinPool.java:2063)
+	at java.util.concurrent.ForkJoinPool.runWorker(java.base@25.0.5.1/ForkJoinPool.java:2027)
+	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@25.0.5.1/ForkJoinWorkerThread.java:187)
+
+"Server thread" #49 [2604] prio=7 os_prio=0 cpu=286286.80ms elapsed=290.33s tid=0x00007495e00dab30 nid=2604 runnable  [0x00007496206fb000]
+   java.lang.Thread.State: RUNNABLE
+	at java.util.Objects.hashCode(java.base@25.0.5.1/Objects.java:97)
+	at java.lang.invoke.DirectMethodHandle$Holder.invokeStatic(java.base@25.0.5.1/DirectMethodHandle$Holder)
+	at java.lang.invoke.LambdaForm$MH/0x00000000171c5800.invoke(java.base@25.0.5.1/LambdaForm$MH)
+	at java.lang.invoke.LambdaForm$MH/0x00000000173b0c00.invoke(java.base@25.0.5.1/LambdaForm$MH)
+	at java.lang.invoke.Invokers$Holder.linkToTargetMethod(java.base@25.0.5.1/Invokers$Holder)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Marker.hashCode(DensityFunctions.java:831)
+	at java.util.Objects.hashCode(java.base@25.0.5.1/Objects.java:97)
+	at java.lang.invoke.DirectMethodHandle$Holder.invokeStatic(java.base@25.0.5.1/DirectMethodHandle$Holder)
+	at java.lang.invoke.LambdaForm$MH/0x00000000171c5800.invoke(java.base@25.0.5.1/LambdaForm$MH)
+	at java.lang.invoke.LambdaForm$MH/0x00000000173b0c00.invoke(java.base@25.0.5.1/LambdaForm$MH)
+	at java.lang.invoke.Invokers$Holder.linkToTargetMethod(java.base@25.0.5.1/Invokers$Holder)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Marker.hashCode(DensityFunctions.java:831)
+	at java.util.Objects.hashCode(java.base@25.0.5.1/Objects.java:97)
+	at java.lang.invoke.DirectMethodHandle$Holder.invokeStatic(java.base@25.0.5.1/DirectMethodHandle$Holder)
+	at java.lang.invoke.LambdaForm$MH/0x00000000171c5800.invoke(java.base@25.0.5.1/LambdaForm$MH)
+	at java.lang.invoke.LambdaForm$MH/0x00000000173b0c00.invoke(java.base@25.0.5.1/LambdaForm$MH)
+	at java.lang.invoke.LambdaForm$MH/0x00000000173b0c00.invoke(java.base@25.0.5.1/LambdaForm$MH)
+	at java.lang.invoke.Invokers$Holder.linkToTargetMethod(java.base@25.0.5.1/Invokers$Holder)
+	at net.minecraft.core.Holder$Direct.hashCode(Holder.java:58)
+	at java.util.Objects.hashCode(java.base@25.0.5.1/Objects.java:97)
+	at java.lang.invoke.DirectMethodHandle$Holder.invokeStatic(java.base@25.0.5.1/DirectMethodHandle$Holder)
+	at java.lang.invoke.LambdaForm$MH/0x00000000171c5800.invoke(java.base@25.0.5.1/LambdaForm$MH)
+	at java.lang.invoke.LambdaForm$MH/0x00000000173b0c00.invoke(java.base@25.0.5.1/LambdaForm$MH)
+	at java.lang.invoke.Invokers$Holder.linkToTargetMethod(java.base@25.0.5.1/Invokers$Holder)
+	at net.minecraft.world.level.levelgen.DensityFunctions$HolderHolder.hashCode(DensityFunctions.java:638)
+	at java.util.HashMap.hash(java.base@25.0.5.1/HashMap.java:338)
+	at java.util.HashMap.computeIfAbsent(java.base@25.0.5.1/HashMap.java:1200)
+	at net.minecraft.world.level.levelgen.RandomState$1NoiseWiringHelper.apply(RandomState.java:80)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$ShiftedNoise.mapChildren(DensityFunctions.java:1184)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$MarkerOrMarked.mapChildren(DensityFunctions.java:888)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$HolderHolder.mapChildren(DensityFunctions.java:652)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Mapped.mapChildren(DensityFunctions.java:798)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Mapped.mapChildren(DensityFunctions.java:758)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$MulOrAdd.mapChildren(DensityFunctions.java:922)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Mapped.mapChildren(DensityFunctions.java:798)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Mapped.mapChildren(DensityFunctions.java:758)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$MulOrAdd.mapChildren(DensityFunctions.java:922)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$MulOrAdd.mapChildren(DensityFunctions.java:922)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$HolderHolder.mapChildren(DensityFunctions.java:652)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Spline$Coordinate.mapChildren(DensityFunctions.java:1286)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Spline.lambda$mapChildren$0(DensityFunctions.java:1239)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Spline$$Lambda/0x00000000182b9cc0.apply(Unknown Source)
+	at net.minecraft.util.CubicSpline$Multipoint.mapCoordinates(CubicSpline.java:302)
+	at net.minecraft.util.CubicSpline$Multipoint.lambda$mapCoordinates$0(CubicSpline.java:304)
+	at net.minecraft.util.CubicSpline$Multipoint$$Lambda/0x00000000182b9f28.apply(Unknown Source)
+	at java.util.stream.ReferencePipeline$3$1.accept(java.base@25.0.5.1/ReferencePipeline.java:214)
+	at java.util.AbstractList$RandomAccessSpliterator.forEachRemaining(java.base@25.0.5.1/AbstractList.java:722)
+	at java.util.stream.AbstractPipeline.copyInto(java.base@25.0.5.1/AbstractPipeline.java:570)
+	at java.util.stream.AbstractPipeline.wrapAndCopyInto(java.base@25.0.5.1/AbstractPipeline.java:560)
+	at java.util.stream.AbstractPipeline.evaluate(java.base@25.0.5.1/AbstractPipeline.java:635)
+	at java.util.stream.AbstractPipeline.evaluateToArrayNode(java.base@25.0.5.1/AbstractPipeline.java:291)
+	at java.util.stream.ReferencePipeline.toArray(java.base@25.0.5.1/ReferencePipeline.java:652)
+	at java.util.stream.ReferencePipeline.toArray(java.base@25.0.5.1/ReferencePipeline.java:658)
+	at java.util.stream.ReferencePipeline.toList(java.base@25.0.5.1/ReferencePipeline.java:663)
+	at net.minecraft.util.CubicSpline$Multipoint.mapCoordinates(CubicSpline.java:304)
+	at net.minecraft.util.CubicSpline$Multipoint.lambda$mapCoordinates$0(CubicSpline.java:304)
+	at net.minecraft.util.CubicSpline$Multipoint$$Lambda/0x00000000182b9f28.apply(Unknown Source)
+	at java.util.stream.ReferencePipeline$3$1.accept(java.base@25.0.5.1/ReferencePipeline.java:214)
+	at java.util.AbstractList$RandomAccessSpliterator.forEachRemaining(java.base@25.0.5.1/AbstractList.java:722)
+	at java.util.stream.AbstractPipeline.copyInto(java.base@25.0.5.1/AbstractPipeline.java:570)
+	at java.util.stream.AbstractPipeline.wrapAndCopyInto(java.base@25.0.5.1/AbstractPipeline.java:560)
+	at java.util.stream.AbstractPipeline.evaluate(java.base@25.0.5.1/AbstractPipeline.java:635)
+	at java.util.stream.AbstractPipeline.evaluateToArrayNode(java.base@25.0.5.1/AbstractPipeline.java:291)
+	at java.util.stream.ReferencePipeline.toArray(java.base@25.0.5.1/ReferencePipeline.java:652)
+	at java.util.stream.ReferencePipeline.toArray(java.base@25.0.5.1/ReferencePipeline.java:658)
+	at java.util.stream.ReferencePipeline.toList(java.base@25.0.5.1/ReferencePipeline.java:663)
+	at net.minecraft.util.CubicSpline$Multipoint.mapCoordinates(CubicSpline.java:304)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Spline.mapChildren(DensityFunctions.java:1239)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$MulOrAdd.mapChildren(DensityFunctions.java:922)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Ap2.mapChildren(DensityFunctions.java:338)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Ap2.mapChildren(DensityFunctions.java:338)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$MarkerOrMarked.mapChildren(DensityFunctions.java:888)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$MarkerOrMarked.mapChildren(DensityFunctions.java:888)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$HolderHolder.mapChildren(DensityFunctions.java:652)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Ap2.mapChildren(DensityFunctions.java:338)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$HolderHolder.mapChildren(DensityFunctions.java:652)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Ap2.mapChildren(DensityFunctions.java:338)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Ap2.mapChildren(DensityFunctions.java:338)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Mapped.mapChildren(DensityFunctions.java:798)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Mapped.mapChildren(DensityFunctions.java:758)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$MulOrAdd.mapChildren(DensityFunctions.java:922)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Ap2.mapChildren(DensityFunctions.java:338)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$HolderHolder.mapChildren(DensityFunctions.java:652)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Ap2.mapChildren(DensityFunctions.java:338)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$RangeChoice.mapChildren(DensityFunctions.java:1046)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$RangeChoice.mapChildren(DensityFunctions.java:1046)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$MulOrAdd.mapChildren(DensityFunctions.java:922)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Ap2.mapChildren(DensityFunctions.java:338)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$MulOrAdd.mapChildren(DensityFunctions.java:922)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$MulOrAdd.mapChildren(DensityFunctions.java:922)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Ap2.mapChildren(DensityFunctions.java:338)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$MulOrAdd.mapChildren(DensityFunctions.java:922)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$MarkerOrMarked.mapChildren(DensityFunctions.java:888)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$MarkerOrMarked.mapChildren(DensityFunctions.java:888)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$MulOrAdd.mapChildren(DensityFunctions.java:922)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Mapped.mapChildren(DensityFunctions.java:798)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Mapped.mapChildren(DensityFunctions.java:758)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunctions$Ap2.mapChildren(DensityFunctions.java:338)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunction.mapAll(DensityFunction.java:44)
+	at dev.authoritysmp.gen.ug.GreatSeaSwitchFunction.mapChildren(GreatSeaSwitchFunction.java:45)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunction.mapAll(DensityFunction.java:44)
+	at dev.authoritysmp.gen.ug.AmplifiedSwitchFunction.mapChildren(AmplifiedSwitchFunction.java:31)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunction.mapAll(DensityFunction.java:44)
+	at dev.authoritysmp.gen.ug.CherryFarlandsFunction.mapChildren(CherryFarlandsFunction.java:205)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunction.mapAll(DensityFunction.java:44)
+	at dev.authoritysmp.gen.ug.SpokelandsFunction.mapChildren(SpokelandsFunction.java:65)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunction.mapAll(DensityFunction.java:44)
+	at dev.authoritysmp.gen.ug.CherryFarlandsFunction.mapChildren(CherryFarlandsFunction.java:205)
+	at net.minecraft.world.level.levelgen.DensityFunction$1RecursiveVisitor.apply(DensityFunction.java:35)
+	at net.minecraft.world.level.levelgen.DensityFunction.mapAll(DensityFunction.java:44)
+	at net.minecraft.world.level.levelgen.NoiseRouter.mapAll(NoiseRouter.java:62)
+	at net.minecraft.world.level.levelgen.RandomState.<init>(RandomState.java:84)
+	at net.minecraft.world.level.levelgen.RandomState.create(RandomState.java:32)
+	at net.minecraft.server.level.ChunkMap.<init>(ChunkMap.java:209)
+	at net.minecraft.server.level.ServerChunkCache.<init>(ServerChunkCache.java:212)
+	at net.minecraft.server.level.ServerLevel.<init>(ServerLevel.java:683)
+	at net.minecraft.server.MinecraftServer.createLevel(MinecraftServer.java:712)
+	at io.papermc.paper.world.PaperWorldLoader.loadInitialWorld(PaperWorldLoader.java:166)
+	at io.papermc.paper.world.PaperWorldLoader.loadInitialWorlds(PaperWorldLoader.java:126)
+	at net.minecraft.server.MinecraftServer.loadLevel(MinecraftServer.java:618)
+	at net.minecraft.server.dedicated.DedicatedServer.initServer(DedicatedServer.java:339)
+	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1266)
+	at net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:303)
+	at net.minecraft.server.MinecraftServer$$Lambda/0x000000001809ee88.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@25.0.5.1/Thread.java:1487)
+	at java.lang.Thread.run(java.base@25.0.5.1/Thread.java:1474)
+
+"Paper Common Worker #0" #56 [2609] daemon prio=7 os_prio=0 cpu=0.28ms elapsed=290.01s tid=0x00007495b81a4c80 nid=2609 waiting on condition  [0x00007495d7afd000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@25.0.5.1/Native Method)
+	- parking to wait for  <0x000000068b000258> (a java.lang.String)
+	at java.util.concurrent.locks.LockSupport.park(java.base@25.0.5.1/LockSupport.java:223)
+	at ca.spottedleaf.concurrentutil.executor.QueueExecutorRunnable.mainLoop(QueueExecutorRunnable.java:108)
+	at ca.spottedleaf.concurrentutil.executor.QueueExecutorRunnable.doRun(QueueExecutorRunnable.java:115)
+	at ca.spottedleaf.concurrentutil.executor.QueueExecutorRunnable.run(QueueExecutorRunnable.java:42)
+	at ca.spottedleaf.concurrentutil.util.LazyRunnable.run(LazyRunnable.java:25)
+	at java.lang.Thread.runWith(java.base@25.0.5.1/Thread.java:1487)
+	at java.lang.Thread.run(java.base@25.0.5.1/Thread.java:1474)
+
+"Paper I/O Worker #0" #57 [2610] daemon prio=7 os_prio=0 cpu=0.09ms elapsed=290.01s tid=0x00007495b81a62e0 nid=2610 waiting on condition  [0x00007495d79fd000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@25.0.5.1/Native Method)
+	- parking to wait for  <0x000000068b000258> (a java.lang.String)
+	at java.util.concurrent.locks.LockSupport.park(java.base@25.0.5.1/LockSupport.java:223)
+	at ca.spottedleaf.concurrentutil.executor.QueueExecutorRunnable.mainLoop(QueueExecutorRunnable.java:108)
+	at ca.spottedleaf.concurrentutil.executor.QueueExecutorRunnable.doRun(QueueExecutorRunnable.java:115)
+	at ca.spottedleaf.concurrentutil.executor.QueueExecutorRunnable.run(QueueExecutorRunnable.java:42)
+	at ca.spottedleaf.concurrentutil.util.LazyRunnable.run(LazyRunnable.java:25)
+	at java.lang.Thread.runWith(java.base@25.0.5.1/Thread.java:1487)
+	at java.lang.Thread.run(java.base@25.0.5.1/Thread.java:1474)
+
+"Paper Watchdog Thread" #58 [2611] prio=7 os_prio=0 cpu=19.34ms elapsed=289.82s tid=0x00007495b8202640 nid=2611 waiting on condition  [0x00007495d78fd000]
+   java.lang.Thread.State: TIMED_WAITING (sleeping)
+	at java.lang.Thread.sleepNanos0(java.base@25.0.5.1/Native Method)
+	at java.lang.Thread.sleepNanos(java.base@25.0.5.1/Thread.java:509)
+	at java.lang.Thread.sleep(java.base@25.0.5.1/Thread.java:540)
+	at org.spigotmc.WatchdogThread.run(WatchdogThread.java:152)
+
+"pool-8-thread-1" #59 [2613] prio=5 os_prio=0 cpu=100.84ms elapsed=289.81s tid=0x00007495b822c310 nid=2613 waiting on condition  [0x00007495d77fd000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@25.0.5.1/Native Method)
+	- parking to wait for  <0x000000068b049390> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@25.0.5.1/LockSupport.java:271)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(java.base@25.0.5.1/AbstractQueuedSynchronizer.java:1803)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@25.0.5.1/ScheduledThreadPoolExecutor.java:1166)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@25.0.5.1/ScheduledThreadPoolExecutor.java:883)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@25.0.5.1/ThreadPoolExecutor.java:1016)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@25.0.5.1/ThreadPoolExecutor.java:1076)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@25.0.5.1/ThreadPoolExecutor.java:614)
+	at java.lang.Thread.runWith(java.base@25.0.5.1/Thread.java:1487)
+	at java.lang.Thread.run(java.base@25.0.5.1/Thread.java:1474)
+
+"Netty Epoll IO #0" #62 [2615] daemon prio=5 os_prio=0 cpu=32.17ms elapsed=289.68s tid=0x00007495b82fd9b0 nid=2615 runnable  [0x00007495d6ffe000]
+   java.lang.Thread.State: RUNNABLE
+	at io.netty.channel.epoll.Native.epollWait0(Native Method)
+	at io.netty.channel.epoll.Native.epollWait(Native.java:193)
+	at io.netty.channel.epoll.EpollIoHandler.epollWait(EpollIoHandler.java:404)
+	at io.netty.channel.epoll.EpollIoHandler.run(EpollIoHandler.java:470)
+	at io.netty.channel.SingleThreadIoEventLoop.runIo(SingleThreadIoEventLoop.java:225)
+	at io.netty.channel.SingleThreadIoEventLoop.run(SingleThreadIoEventLoop.java:196)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$5.run(SingleThreadEventExecutor.java:1195)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at java.lang.Thread.runWith(java.base@25.0.5.1/Thread.java:1487)
+	at java.lang.Thread.run(java.base@25.0.5.1/Thread.java:1474)
+
+"Attach Listener" #63 [2670] daemon prio=9 os_prio=0 cpu=0.88ms elapsed=180.57s tid=0x0000749604000f40 nid=2670 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"GC Thread#3" os_prio=0 cpu=3450.34ms elapsed=299.71s tid=0x0000749618008ec0 nid=2565 runnable  
+
+"GC Thread#2" os_prio=0 cpu=3473.65ms elapsed=299.71s tid=0x0000749618008180 nid=2564 runnable  
+
+"GC Thread#1" os_prio=0 cpu=3517.51ms elapsed=299.71s tid=0x0000749618007480 nid=2563 runnable  
+
+"VM Thread" os_prio=0 cpu=243.15ms elapsed=300.77s tid=0x0000749650118580 nid=2549 runnable  
+
+"VM Periodic Task Thread" os_prio=0 cpu=2.72ms elapsed=300.77s tid=0x0000749650108580 nid=2548 waiting on condition  
+
+"G1 Service" os_prio=0 cpu=92.29ms elapsed=300.78s tid=0x00007496500f2050 nid=2545 runnable  
+
+"G1 Refine#0" os_prio=0 cpu=247.95ms elapsed=300.78s tid=0x00007496500f0e60 nid=2544 runnable  
+
+"G1 Conc#0" os_prio=0 cpu=46351.19ms elapsed=300.78s tid=0x00007496500ccc30 nid=2543 runnable  
+
+"G1 Main Marker" os_prio=0 cpu=100.90ms elapsed=300.78s tid=0x00007496500cba60 nid=2542 runnable  
+
+"GC Thread#0" os_prio=0 cpu=3481.84ms elapsed=300.78s tid=0x00007496500b81e0 nid=2541 runnable  
+
+JNI global refs: 54, weak refs: 49
+
