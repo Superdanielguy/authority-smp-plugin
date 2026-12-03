@@ -1,200 +1,32 @@
-[05:19:07 INFO]: [AuthoritySMP] Unstable Generation: the overworld now generates with Unstable SMP's terrain.
-[05:19:07 INFO]: [AuthoritySMP] Unstable Generation: the nether runs from y -512 to 1535, with the Underworld below.
-[05:19:08 INFO]: [AuthoritySMP] Unstable Generation: hooked world
-[05:19:15 INFO]: [AuthoritySMP] Unstable Generation: hooked world_nether
-[05:19:17 INFO]: [AuthoritySMP] Unstable Generation: hooked world_the_end
-[05:19:27 INFO]: [AuthoritySMP] UGTEST spawn 6441ms
-[05:19:33 INFO]: [AuthoritySMP] UGTEST amplified_70k 6054ms
-[05:19:44 INFO]: [AuthoritySMP] UGTEST great_sea_beach_-250k 11238ms
-[05:19:52 INFO]: [AuthoritySMP] UGTEST great_sea_-400k 7742ms
-[05:20:04 INFO]: [AuthoritySMP] UGTEST flowerfield 12049ms
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:08 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [-2, 784813] while generating chunk [-1, 784811] (distance: 2, write radius: 1), step: minecraft:features
+[05:25:50 INFO]: [AuthoritySMP] Unstable Generation: the overworld now generates with Unstable SMP's terrain.
+[05:25:50 INFO]: [AuthoritySMP] Unstable Generation: the nether runs from y -512 to 1535, with the Underworld below.
+[05:25:51 INFO]: [AuthoritySMP] Unstable Generation: hooked world
+[05:25:57 INFO]: [AuthoritySMP] Unstable Generation: hooked world_nether
+[05:25:59 INFO]: [AuthoritySMP] Unstable Generation: hooked world_the_end
+[05:26:08 INFO]: [AuthoritySMP] UGTEST spawn 5912ms
+[05:26:13 INFO]: [AuthoritySMP] UGTEST amplified_70k 5477ms
+[05:26:24 INFO]: [AuthoritySMP] UGTEST great_sea_beach_-250k 10638ms
+[05:26:31 INFO]: [AuthoritySMP] UGTEST great_sea_-400k 7241ms
+[05:26:41 INFO]: [AuthoritySMP] UGTEST flowerfield 9697ms
+[05:26:55 INFO]: [AuthoritySMP] UGTEST wartsfield 13797ms
+[05:27:10 INFO]: [AuthoritySMP] UGTEST waveylands 15298ms
+[05:27:37 INFO]: [AuthoritySMP] UGTEST spokelands_bridges 26747ms
+[05:27:45 INFO]: [AuthoritySMP] UGTEST spikes 8449ms
+[05:27:56 INFO]: [AuthoritySMP] UGTEST cherry 10697ms
+[05:28:04 INFO]: [AuthoritySMP] UGTEST grasshills 7697ms
+[05:28:11 WARN]: com.destroystokyo.paper.exception.ServerInternalException: Trying to set block entity net.minecraft.world.level.block.entity.SpawnerBlockEntity@277bd1f4 at position BlockPos{x=12699955, y=-12, z=22}, but state Block{minecraft:air} does not allow it
+[05:28:11 WARN]: 	at net.minecraft.world.level.chunk.LevelChunk.setBlockEntity(LevelChunk.java:532)
+[05:28:11 WARN]: 	at net.minecraft.world.level.chunk.LevelChunk.<init>(LevelChunk.java:194)
+[05:28:11 WARN]: 	at net.minecraft.server.MinecraftServer.runAllTasksAtTickStart(MinecraftServer.java:1209)
+[05:28:11 WARN]: 	at net.minecraft.server.MinecraftServer.processPacketsAndTick(MinecraftServer.java:1677)
+[05:28:11 WARN]: 	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1348)
+[05:28:11 WARN]: 	at net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:303)
+[05:28:11 INFO]: [AuthoritySMP] UGTEST chunklands 7649ms
+[05:28:21 INFO]: [AuthoritySMP] UGTEST decay_farlands 9948ms
+[05:28:36 INFO]: [AuthoritySMP] UGTEST warped_band 14648ms
+[05:28:45 INFO]: [AuthoritySMP] UGTEST badlands_band 8799ms
+[05:28:52 INFO]: [AuthoritySMP] UGTEST furtherlands 7600ms
+[05:28:57 INFO]: [AuthoritySMP] UGTEST nether_underworld 5104ms
+[05:28:58 INFO]: [AuthoritySMP] UGTEST spokelands_flowerfield 343ms
+[05:29:07 INFO]: [AuthoritySMP] UGTEST chunklands_decor 8994ms
+[05:29:07 INFO]: [AuthoritySMP] UGTEST done

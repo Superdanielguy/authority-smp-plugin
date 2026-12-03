@@ -1,80 +1,80 @@
-[05:20:30 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [6, 784816] while generating chunk [4, 784816] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:30 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [6, 784816] while generating chunk [4, 784816] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:30 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [6, 784816] while generating chunk [4, 784816] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:30 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [6, 784816] while generating chunk [4, 784816] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:30 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [6, 784816] while generating chunk [4, 784816] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:30 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [6, 784816] while generating chunk [4, 784816] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:30 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [6, 784816] while generating chunk [4, 784816] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:30 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [6, 784816] while generating chunk [4, 784816] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:30 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [6, 784816] while generating chunk [4, 784816] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:30 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [6, 784816] while generating chunk [4, 784816] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:30 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [6, 784816] while generating chunk [4, 784816] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:30 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [6, 784816] while generating chunk [4, 784816] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:30 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [6, 784816] while generating chunk [4, 784816] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:30 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [6, 784816] while generating chunk [4, 784816] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:30 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [6, 784816] while generating chunk [4, 784816] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:30 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [6, 784816] while generating chunk [4, 784816] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:30 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [6, 784816] while generating chunk [4, 784816] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:30 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [6, 784816] while generating chunk [4, 784816] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:30 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [6, 784816] while generating chunk [4, 784816] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:30 ERROR]: Detected unsafe terrain read during worldgen: reading from chunk [6, 784816] while generating chunk [4, 784816] (distance: 2, write radius: 1), step: minecraft:features
-[05:20:30 INFO]: [AuthoritySMP] UGTEST wartsfield 25695ms
-[05:20:46 INFO]: [AuthoritySMP] UGTEST waveylands 15597ms
-[05:21:10 INFO]: [AuthoritySMP] UGTEST spokelands_bridges 24247ms
-[05:21:20 INFO]: [AuthoritySMP] UGTEST spikes 10199ms
-[05:21:33 INFO]: [AuthoritySMP] UGTEST cherry 13198ms
-[05:21:43 INFO]: [AuthoritySMP] UGTEST grasshills 9597ms
-[05:21:53 WARN]: com.destroystokyo.paper.exception.ServerInternalException: Trying to set block entity net.minecraft.world.level.block.entity.SpawnerBlockEntity@63171438 at position BlockPos{x=12699955, y=-12, z=22}, but state Block{minecraft:air} does not allow it
-[05:21:53 WARN]: 	at net.minecraft.world.level.chunk.LevelChunk.setBlockEntity(LevelChunk.java:532)
-[05:21:53 WARN]: 	at net.minecraft.world.level.chunk.LevelChunk.<init>(LevelChunk.java:194)
-[05:21:53 WARN]: 	at ca.spottedleaf.moonrise.patches.chunk_system.scheduling.task.ChunkFullTask.run(ChunkFullTask.java:67)
-[05:21:53 WARN]: 	at ca.spottedleaf.concurrentutil.executor.queue.PrioritisedTaskQueue$PrioritisedQueuedTask.execute(PrioritisedTaskQueue.java:345)
-[05:21:53 WARN]: 	at ca.spottedleaf.concurrentutil.executor.queue.PrioritisedTaskQueue.executeTask(PrioritisedTaskQueue.java:126)
-[05:21:53 WARN]: 	at ca.spottedleaf.moonrise.patches.chunk_system.scheduling.ChunkTaskScheduler.executeAllRecentlyQueuedMainThreadTasks(ChunkTaskScheduler.java:349)
-[05:21:53 WARN]: 	at net.minecraft.server.MinecraftServer.runAllTasksAtTickStart(MinecraftServer.java:1209)
-[05:21:53 WARN]: 	at net.minecraft.server.MinecraftServer.processPacketsAndTick(MinecraftServer.java:1677)
-[05:21:53 WARN]: 	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1348)
-[05:21:53 WARN]: 	at net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:303)
-[05:21:53 WARN]: 	at java.base/java.lang.Thread.run(Thread.java:1474)
-[05:21:53 INFO]: [AuthoritySMP] UGTEST chunklands 10048ms
-[05:22:06 INFO]: [AuthoritySMP] UGTEST decay_farlands 12899ms
-[05:22:20 INFO]: [AuthoritySMP] UGTEST warped_band 13898ms
-[05:22:30 INFO]: [AuthoritySMP] UGTEST badlands_band 10348ms
-[05:22:40 INFO]: [AuthoritySMP] UGTEST furtherlands 9548ms
-[05:22:47 INFO]: [AuthoritySMP] UGTEST nether_underworld 6962ms
-[05:22:47 INFO]: [AuthoritySMP] UGTEST spokelands_flowerfield 384ms
-[05:22:58 INFO]: [AuthoritySMP] UGTEST chunklands_decor 11100ms
-[05:22:58 INFO]: [AuthoritySMP] UGTEST done
-[05:22:58 INFO]: Stopping server
-[05:22:58 INFO]: [AuthoritySMP] Disabling AuthoritySMP v1.0.24
-[05:22:58 INFO]: Saving players
-[05:22:58 INFO]: Saving worlds
-[05:22:58 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
-[05:22:58 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:overworld'
-[05:22:58 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:overworld'
-[05:22:58 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:overworld'
-[05:22:58 INFO]: [ChunkHolderManager] Saved 791 block chunks, 49 entity chunks, 1 poi chunks in world 'minecraft:overworld' in 0.37s
-[05:22:58 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:overworld'
-[05:22:58 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:overworld'
-[05:22:58 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
-[05:22:58 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:the_nether'
-[05:22:58 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:the_nether'
-[05:22:58 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:the_nether'
-[05:22:58 INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:the_nether' in 0.02s
-[05:22:58 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:the_nether'
-[05:22:58 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:the_nether'
-[05:22:58 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
-[05:22:59 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:the_end'
-[05:22:59 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:the_end'
-[05:22:59 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:the_end'
-[05:22:59 INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:the_end' in 0.00s
-[05:22:59 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:the_end'
-[05:22:59 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:the_end'
-[05:22:59 INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[05:22:59 INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[05:22:59 INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[05:22:59 INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
-[05:22:59 INFO]: Waiting for all RegionFile I/O tasks to complete...
-[05:22:59 INFO]: All RegionFile I/O tasks to complete
-[05:22:59 INFO]: [MoonriseCommon] Awaiting termination of worker pool for up to 60s...
-[05:22:59 INFO]: [MoonriseCommon] Awaiting termination of I/O pool for up to 60s...
+[05:26:00 INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[05:26:00 INFO]: Running delayed init tasks
+[05:26:00 INFO]: Done (16.716s)! For help, type "help"
+[05:26:00 INFO]: *************************************************************************************
+[05:26:00 INFO]: This is the first time you're starting this server.
+[05:26:00 INFO]: It's recommended you read our 'Getting Started' documentation for guidance.
+[05:26:00 INFO]: View this and more helpful information here: https://docs.papermc.io/paper/next-steps
+[05:26:00 INFO]: *************************************************************************************
+[05:26:00 WARN]: *************************************************************************************
+[05:26:00 WARN]: You are running the latest build for your Minecraft version (26.2)
+[05:26:00 WARN]: However, you are 2 releases behind the latest stable release (26.3)!
+[05:26:00 WARN]: It is recommended that you update as soon as possible
+[05:26:00 WARN]: https://papermc.io/downloads/paper
+[05:26:00 WARN]: *************************************************************************************
+[05:26:08 INFO]: [AuthoritySMP] UGTEST spawn 5912ms
+[05:26:13 INFO]: [AuthoritySMP] UGTEST amplified_70k 5477ms
+[05:26:24 INFO]: [AuthoritySMP] UGTEST great_sea_beach_-250k 10638ms
+[05:26:30 INFO]: [AuthoritySMP] auto-update: Auto-update has no GitHub token yet: put one in config.yml under auto-update.token.
+[05:26:31 INFO]: [AuthoritySMP] UGTEST great_sea_-400k 7241ms
+[05:26:41 INFO]: [AuthoritySMP] UGTEST flowerfield 9697ms
+[05:26:55 INFO]: [AuthoritySMP] UGTEST wartsfield 13797ms
+[05:27:10 INFO]: [AuthoritySMP] UGTEST waveylands 15298ms
+[05:27:37 INFO]: [AuthoritySMP] UGTEST spokelands_bridges 26747ms
+[05:27:45 INFO]: [AuthoritySMP] UGTEST spikes 8449ms
+[05:27:56 INFO]: [AuthoritySMP] UGTEST cherry 10697ms
+[05:28:04 INFO]: [AuthoritySMP] UGTEST grasshills 7697ms
+[05:28:11 WARN]: com.destroystokyo.paper.exception.ServerInternalException: Trying to set block entity net.minecraft.world.level.block.entity.SpawnerBlockEntity@277bd1f4 at position BlockPos{x=12699955, y=-12, z=22}, but state Block{minecraft:air} does not allow it
+[05:28:11 WARN]: 	at net.minecraft.world.level.chunk.LevelChunk.setBlockEntity(LevelChunk.java:532)
+[05:28:11 WARN]: 	at net.minecraft.world.level.chunk.LevelChunk.<init>(LevelChunk.java:194)
+[05:28:11 WARN]: 	at ca.spottedleaf.moonrise.patches.chunk_system.scheduling.task.ChunkFullTask.run(ChunkFullTask.java:67)
+[05:28:11 WARN]: 	at ca.spottedleaf.concurrentutil.executor.queue.PrioritisedTaskQueue$PrioritisedQueuedTask.execute(PrioritisedTaskQueue.java:345)
+[05:28:11 WARN]: 	at ca.spottedleaf.concurrentutil.executor.queue.PrioritisedTaskQueue.executeTask(PrioritisedTaskQueue.java:126)
+[05:28:11 WARN]: 	at ca.spottedleaf.moonrise.patches.chunk_system.scheduling.ChunkTaskScheduler.executeAllRecentlyQueuedMainThreadTasks(ChunkTaskScheduler.java:349)
+[05:28:11 WARN]: 	at net.minecraft.server.MinecraftServer.runAllTasksAtTickStart(MinecraftServer.java:1209)
+[05:28:11 WARN]: 	at net.minecraft.server.MinecraftServer.processPacketsAndTick(MinecraftServer.java:1677)
+[05:28:11 WARN]: 	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1348)
+[05:28:11 WARN]: 	at net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:303)
+[05:28:11 WARN]: 	at java.base/java.lang.Thread.run(Thread.java:1474)
+[05:28:11 INFO]: [AuthoritySMP] UGTEST chunklands 7649ms
+[05:28:21 INFO]: [AuthoritySMP] UGTEST decay_farlands 9948ms
+[05:28:36 INFO]: [AuthoritySMP] UGTEST warped_band 14648ms
+[05:28:45 INFO]: [AuthoritySMP] UGTEST badlands_band 8799ms
+[05:28:52 INFO]: [AuthoritySMP] UGTEST furtherlands 7600ms
+[05:28:57 INFO]: [AuthoritySMP] UGTEST nether_underworld 5104ms
+[05:28:58 INFO]: [AuthoritySMP] UGTEST spokelands_flowerfield 343ms
+[05:29:07 INFO]: [AuthoritySMP] UGTEST chunklands_decor 8994ms
+[05:29:07 INFO]: [AuthoritySMP] UGTEST done
+[05:29:07 INFO]: Stopping server
+[05:29:07 INFO]: [AuthoritySMP] Disabling AuthoritySMP v1.0.25
+[05:29:07 INFO]: Saving players
+[05:29:07 INFO]: Saving worlds
+[05:29:07 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[05:29:07 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:overworld'
+[05:29:07 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:overworld'
+[05:29:07 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:overworld'
+[05:29:07 INFO]: [ChunkHolderManager] Saved 791 block chunks, 49 entity chunks, 1 poi chunks in world 'minecraft:overworld' in 0.29s
+[05:29:07 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:overworld'
+[05:29:07 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:overworld'
+[05:29:07 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[05:29:07 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:the_nether'
+[05:29:07 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:the_nether'
+[05:29:07 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:the_nether'
+[05:29:07 INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:the_nether' in 0.00s
+[05:29:07 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:the_nether'
+[05:29:07 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:the_nether'
+[05:29:07 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[05:29:07 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:the_end'
+[05:29:07 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:the_end'
+[05:29:07 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:the_end'
+[05:29:07 INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:the_end' in 0.00s
+[05:29:07 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:the_end'
+[05:29:07 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:the_end'
+[05:29:07 INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[05:29:07 INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[05:29:07 INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[05:29:07 INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[05:29:07 INFO]: Waiting for all RegionFile I/O tasks to complete...
+[05:29:07 INFO]: All RegionFile I/O tasks to complete
+[05:29:07 INFO]: [MoonriseCommon] Awaiting termination of worker pool for up to 60s...
+[05:29:07 INFO]: [MoonriseCommon] Awaiting termination of I/O pool for up to 60s...
