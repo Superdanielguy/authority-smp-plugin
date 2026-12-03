@@ -19,4 +19,3 @@ net.minecraft.world.level.levelgen.synth.PerlinNoise
 net.minecraft.world.level.levelgen.synth.ImprovedNoise
 net.minecraft.util.Mth
 net.minecraft.world.entity.Entity
-net.minecraft.client.Camera
