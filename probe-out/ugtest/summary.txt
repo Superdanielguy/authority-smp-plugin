@@ -1,0 +1,16 @@
+spawn heights 62..62 centre block WATER biome minecraft:ocean
+amplified_70k heights 62..84 centre block WATER biome minecraft:frozen_ocean
+great_sea_beach_-250k heights 67..101 centre block SAND biome minecraft:desert
+great_sea_-400k heights 62..62 centre block WATER biome minecraft:deep_lukewarm_ocean
+flowerfield heights 63..95 centre block STONE biome minecraft:plains
+wartsfield heights 61..87 centre block GRASS_BLOCK biome minecraft:plains
+waveylands heights 54..72 centre block SHORT_GRASS biome minecraft:plains
+spokelands_bridges heights 62..68 centre block GRASS_BLOCK biome minecraft:plains
+spikes heights 55..314 centre block SNOW biome minecraft:snowy_plains
+cherry heights 71..124 centre block CHERRY_LEAVES biome minecraft:cherry_grove
+grasshills heights 65..180 centre block STONE biome minecraft:cherry_grove
+chunklands heights 184..254 centre block BIRCH_LEAVES biome minecraft:jungle
+decay_farlands heights -55..93 centre block LAVA biome minecraft:forest
+warped_band heights 190..254 centre block GRASS_BLOCK biome minecraft:warped_forest
+badlands_band heights 53..254 centre block TERRACOTTA biome minecraft:badlands
+furtherlands heights -55..258 centre block LAVA biome minecraft:snowy_plains
