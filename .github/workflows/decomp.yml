@@ -32,7 +32,6 @@ jobs:
           git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
           git add ug-src && git commit -qm "decompiled Unstable Generation sources" && git push
   probe:
-    if: false
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -54,6 +53,7 @@ jobs:
           mkdir -p probe-out
           CP=$(find paper-server/versions paper-server/libraries -name "*.jar" | tr '\n' ':')
           for c in $(cat tools/ug-probe.txt); do echo "=== $c"; javap -cp "$CP" -p "$c" 2>&1; done > probe-out/nms.txt || true
+          for c in $(cat tools/ug-code.txt 2>/dev/null); do echo "=== $c"; javap -cp "$CP" -c -p "$c" 2>&1; done > probe-out/nms-code.txt || true
           for j in $(find paper-server/versions -name "*.jar"); do unzip -l "$j" | grep -iE "$(cat tools/ug-find.txt)" ; done > probe-out/find.txt || true
           wc -l probe-out/nms.txt
           git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
